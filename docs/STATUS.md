@@ -72,3 +72,5 @@ Full analysis #3 and regression #27 passed. [Run 3](research/recovery/N12_FULL_A
 Full analysis #4 and regression #28 passed. [Run 4](research/recovery/N12_FULL_ANALYSIS_RUN4.md): 508 contexts, 1356 RAM, 427 peripheral, 492 unknown-only; SPI aux read resolved; timer callback single-slot iteration confirmed by Capstone. Next bitwise propagation and targeted listings; check both workflows.
 
 Full analysis #5 and regression #29 passed. [Run 5](research/recovery/N12_FULL_ANALYSIS_RUN5.md): ADC phase listing reviewed, bitwise pass no improvement in resolved addresses. New synthetic stack analysis and byte-overlap checks; check both workflows. No runtime changes.
+
+Full analysis #6 and regression #30 passed. Stack analysis classified 192 sites, 300 unknown-only remain. User confirmed reverse-first strategy. New combined CAN/UART audit exports 27 local CFG listings, call closure and RAM references; pending CI. No runtime changes.

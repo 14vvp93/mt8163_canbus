@@ -252,3 +252,67 @@ for c in report["calls"]:
     if any(v is not None and any(lo<=v<hi for _,lo,hi in watch[:7]) for v in c["args"]):
         print(json.dumps(c,separators=(",",":")))
 print("UNRESOLVED_BY_ENTRY",json.dumps(collections.Counter(s for s,o,k in unknown),sort_keys=True))
+
+# Protocol package: separate handler-local CFGs and transitive call closure.
+# Keep exact input byte offsets distinct from inferred caller lengths.
+def local_walk(entry):
+    pending=[entry]; visited=set(); links=set(); stops=set()
+    while pending:
+        o=pending.pop()
+        if o in visited or not valid(o): continue
+        x=ins(o)
+        if x is None: stops.add((o,"decode"));continue
+        visited.add(o)
+        name=x.mnemonic.split(".")[0]
+        ops=x.operands
+        call=name in ("bl","blx")
+        if call:
+            if ops and ops[0].type==ARM_OP_IMM: links.add((o,off(ops[0].imm),"call"))
+            else: stops.add((o,"indirect_call"))
+        terminal=name in ("bx","tbb","tbh") or (name in ("pop","ldm","ldmia","ldmdb") and any(op.type==ARM_OP_REG and op.reg==ARM_REG_PC for op in ops))
+        if terminal: stops.add((o,name))
+        targets=[e["to"] for e in edges[o] if e["kind"] not in ("bl","reviewed-blx-literal","reviewed-scatter-call")]
+        if not terminal and not (name=="b" and x.cc==ARM_CC_AL): targets.append(o+x.size)
+        for t in targets:
+            if not valid(t): stops.add((o,"outside"));continue
+            if t!=entry and t in seeds: links.add((o,t,"tail_or_shared"))
+            else: pending.append(t)
+    return visited,links,stops
+protocol=[]
+listing=[]
+for entry in inv["dispatch"]:
+    target=entry["target"]; local,links,stops=local_walk(target)
+    closure={target}; todo=[target]
+    while todo:
+        a=todo.pop()
+        _,ll,_=local_walk(a)
+        for _,b,_ in ll:
+            if valid(b) and b not in closure:
+                closure.add(b);todo.append(b)
+    # Entry register usage is a candidate input footprint; R0 can be reassigned.
+    input_reads=[]
+    for o in sorted(local):
+        x=ins(o)
+        for op in x.operands:
+            if op.type==ARM_OP_MEM and op.mem.base==ARM_REG_R0 and x.mnemonic.startswith("ldr"):
+                input_reads.append(dict(offset=o,displacement=op.mem.disp,indexed=bool(op.mem.index),width=width(x.mnemonic.split(".")[0])))
+    refs=[r for r in report["accesses"] if r["seed"] in closure and r["region"]=="ram_all"]
+    row=dict(entry,local_instructions=len(local),closure_entries=sorted(closure),links=sorted(links),stops=sorted(stops),r0_load_candidates=input_reads,ram_refs=refs,unknown_sites=[list(x) for x in sorted(unknown-resolved_sites) if x[0] in closure])
+    protocol.append(row)
+    title=f"{entry['kind'].upper()} {entry['id']:03X} entry {target:04x}"
+    listing.append(title)
+    listing.extend(f"{o:04x} {bytes(ins(o).bytes).hex():10} {ins(o).mnemonic} {ins(o).op_str}" for o in sorted(local))
+    listing.append("")
+    print("HANDLER",title,"LOCAL",len(local),"CLOSURE",len(closure),"RAM_REFS",len(refs),"UNKNOWN",len(row["unknown_sites"]))
+    print("HANDLER_LINKS",json.dumps(sorted(links)))
+    print("HANDLER_R0_LOADS",json.dumps(input_reads))
+assert len(protocol)==27
+assert sum(r["kind"]=="can" for r in protocol)==15
+assert sum(r["kind"]=="uart" for r in protocol)==12
+assert all(r["local_instructions"] for r in protocol)
+(out/"protocol-handlers.json").write_text(json.dumps(protocol,indent=2))
+(out/"protocol-handlers.txt").write_text("\n".join(listing))
+# Emit exact local listings in runner log for review, not reconstructed pseudocode.
+print("PROTOCOL_LISTING_BEGIN")
+print("\n".join(listing))
+print("PROTOCOL_LISTING_END")

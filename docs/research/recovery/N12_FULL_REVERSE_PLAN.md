@@ -69,3 +69,7 @@ New map: 7769 candidate instructions, 19120 visited bytes, 160 direct BL target 
 [Numeric display source closure](../display/N12_NUMERIC_SOURCE_CLOSURE.md): all five direct 1900 page inputs originate from UART85/CAN400; no direct signed AMB renderer here. Continue CAN LCD record writers before claiming physical LCD behavior.
 
 [CAN LCD templates and writer boundary](../display/N12_CAN_LCD_TEMPLATES.md): cold records recovered; direct literal writers are host text/control and scheduler paths. Review derived pointers, TX ABI and physical routing before claiming closure.
+
+## Strategy reaffirmed
+
+User approved complete original reverse in large packages before implementing further functionality. Full analysis #6 and regression #30 passed. See [protocol audit package](N12_PROTOCOL_AUDIT_PACKAGE.md) for the next combined CAN/UART semantic review. Existing candidate firmware remains untouched. All workflow failures must be examined and fixed before advancing.

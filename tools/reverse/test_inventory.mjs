@@ -28,3 +28,10 @@ assert(synthetic.literals.some(e=>e.from===0x200&&e.at===0x208));
 assert.equal(synthetic.summary.seedCount,1);
 assert(synthetic.ranges.some(x=>x.overlap>0));
 console.log("Whole-image inventory: partitions, SHA gate, dispatch and synthetic control-flow checks passed");
+
+assert.equal(ref.format,2);
+assert.deepEqual(ref.reviewedEdges.map(x=>x.from),[0x1d2,0x1de,0x1e2,0x274,0xd10]);
+assert(ref.edges.some(e=>e.from===0x1d2&&e.to===0x533c));
+assert(ref.edges.some(e=>e.from===0x5352&&e.to===0x4ee4));
+assert(ref.edges.some(e=>e.from===0xd10&&e.to===0xd9c));
+assert.throws(()=>inventory(Array.from(image),Array.from(ram),true),/opcode mismatch/);

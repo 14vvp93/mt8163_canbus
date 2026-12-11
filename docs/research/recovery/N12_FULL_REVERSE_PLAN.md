@@ -48,3 +48,14 @@ Initial RAM rechecked: A[1] at 200003FD = 00, INFO gate 200003CF = 00, mode 2000
 ## Next
 
 Resolve startup literal/indirect flow, table branches and unclassified bins using real instruction disassembly, then semantic packages in order. Inventory is a starting point, not completion. Actual loader bytes are not included in this application image; no inference that full loader reverse is possible from UPG alone.
+
+## Package 1 follow-up: reviewed startup and switch edges
+
+Fresh archive reconstruction (21916 bytes; original SHA gate remains in reproduction script). Local LLVM Thumb disassembly executed on excerpts of startup, UART state switch and main loop. Exact halfword checks against original offsets used to guard the annotations; previous local pasted startup excerpt was two bytes short in the default handler region, so all addresses below use exact indexed source bytes, not the shifted listing.
+
+- Reset vector 1DC loads 08006FA5 at 1F8 and BLX at 1DE -> 4824 (system initialization), then loads 08002949 at 1FC and BX at 1E2 -> 1C8. 1C8 loads SP=200026A8, BL 264. 264 loads scatter table boundaries 08007B48 and 08007B68, then iterates 16-byte records; 274 BLX r3 calls the two initialization callbacks (0x288 and 0x4E80, as decoded from the table). 27C BL 1D0, which loads 08007ABD from 1D4 and BX at 1D2 -> 533C.
+- 533C main masks interrupts, countdown loop, calls 3B7E at 5348 and 4FE4 at 534C, enables interrupts, invokes 4EE4 at 5352 in a loop. This also corrects an older 3D20 startup-call annotation.
+- UART state machine at CF0 uses CMP r0,#8; BHS D9C; TBB [PC,r0] at D10. Eight bytes D14..D1B are 44 07 44 44 0E 17 1F 34, corresponding to targets D9C,D22,D9C,D9C,D30,D42,D52,D7C. State1 has separate call 52FC before returning to switch. These are real table entries, not instructions.
+- New data exclusions: startup literal pools, switch bytes and 5358..53C7 trailing constant/identity pool. Exact data/code boundary remains subject to review. Original-only annotations require exact opcode matches; generic synthetic walker remains annotation-free.
+
+New map: 7769 candidate instructions, 19120 visited bytes, 160 direct BL target candidates, 4 remaining indirect candidates, 0 instruction overlap conflicts. Previous initial inventory metrics above are historical. The remaining indirect transfers and unrecognized PC writes still require review. Do not call these coverage values semantic completeness. No application changes, no flashable image.

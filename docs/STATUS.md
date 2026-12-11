@@ -7,7 +7,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
 | LCD | Unified offline composition and input freshness; unified CAN/SPI event service with ordered input and loss reset; bounded mock transfer |
-| Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
+| Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed candidate decoder and opt-in minus/zero rendering; physical layout and scale unresolved |
 | Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; configurable host long-press actions; active caller and MODE/PREV/NEXT CAN source remain unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
@@ -46,3 +46,5 @@ CI #14 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/4884514666
 CI #15 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845490386), resolving #14. User decision: Java 17 is the Android host language and JDK baseline; API 28 remains the Android minimum. CI pins Temurin 17, restores all lint categories and includes android/** in push triggers. No Android APK or production modifications. Verify current CI.
 
 CI #16 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845844185). User priority: adapter firmware/recovery only; pause new Android development. [LCD foreground service](research/display/N12_LCD_SERVICE.md) records 10-tick CAN schedule, 50-tick SPI schedule, ordered RX and loss handling; candidate outputs only. Full CI required before next batch.
+
+CI #17 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48846552623). [Signed AMB audit](research/display/N12_AMBIENT_SIGNED.md) confirms stock UXTB/sentinel collision, locates logical middle segments and adds separate opt-in signed renderer. The default positive-only overlay remains unchanged; negative integer layout, decimal annunciators and physical LCD destination require validation. Verify current CI.

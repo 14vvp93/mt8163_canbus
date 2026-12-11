@@ -27,10 +27,16 @@ static inline void n12_display_control(uint8_t d[8],uint8_t flags){
  d[4]=(uint8_t)((d[4]&~0x18u)|((flags&32u)>>1)|((flags&64u)>>3));
  d[7]=(uint8_t)((d[7]&~0x1cu)|((flags&32u)>>3)|((flags&64u)>>2)|((flags&128u)>>4));
 }
+/* Stock 2824..283e C2 byte, with explicit signed candidate Celsius.
+ * Physical scale and invalid-value range still require captured data.
+ */
+static inline int16_t n12_ambient_candidate_c(uint8_t b5,uint8_t b6){
+ uint8_t c2=(uint8_t)(((b5&3u)<<6)+(b6>>2)+40u);
+ return (int16_t)c2-100;
+}
 /* Stock 149e..14b0: raw renderer argument, not signed Celsius. */
 static inline uint8_t n12_ambient_renderer_arg(uint8_t b5,uint8_t b6){
- uint8_t c2=(uint8_t)(((b5&3u)<<6)+(b6>>2)+40u);
- return (uint8_t)(2*(int)c2-200);
+ return (uint8_t)(2*n12_ambient_candidate_c(b5,b6));
 }
 /* Logical digit selectors recovered at stock file offsets 16b8, 176c,
  * 1c00 and 1c7c. No physical display position is assigned.

@@ -45,6 +45,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 signed AMB and logical minus](display/N12_AMBIENT_SIGNED.md)
+
 - [N12 LCD foreground service and CAN cadence](display/N12_LCD_SERVICE.md)
 
 - [N12 configurable key actions](display/N12_CONFIGURABLE_KEYS.md)

@@ -40,3 +40,5 @@ CI #11 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/4884043003
 CI #12 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48843155382). [Configurable gestures and lifecycle](research/display/N12_CONFIGURABLE_KEYS.md): optional action IDs for media PREV/NEXT and INFO PREV, release-confirmed custom actions, stuck timeout, replacement/cancel/gate loss handling. Android execution and settings UI not implemented. Check new CI.
 
 CI #13 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48843959417). [Java key/action core](research/android/N12_JAVA_KEYS.md) adds the first portable Android-facing classes and JVM regression; no Android framework calls. Verify current CI.
+
+CI #14 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845146666) after all C/JS tests succeeded, before Java test execution: runner javac emits obsolete source/target 8 option warnings and -Werror rejects them. Keep --release 8 and -Werror; disable only the compiler-options lint category (-Xlint:all,-options). Java source, runtime assertions and all previous tests unchanged. Full regression required before next package.

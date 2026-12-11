@@ -1,0 +1,717 @@
+# N32 device pack comparison
+
+Static offline inspection; no hardware access or programming.
+
+## Nationstech.N32G43x_DFP.0.9.3.pack
+
+SHA256: 1176c4200e4dc5d42aa5188ff3421cf11cb9ebb52d5fe49a573e88369ade640c, 133750 bytes
+- N32G430K8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G430.svd'}
+- N32G430C8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G430.svd'}
+- N32G432K8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G432.svd'}
+- N32G432KB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G432.svd'}
+- N32G432C8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G432.svd'}
+- N32G432CB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G432.svd'}
+- N32G432R8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G432.svd'}
+- N32G432RB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G432.svd'}
+- N32G435G8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x4000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435GB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435K8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x4000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435KB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435T8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435C8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435CB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435R8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- N32G435RB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32G43x.FLM': {'name': 'Flash/N32G43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32G435.svd'}
+- FLM Flash/N32G43x.FLM: 11800 bytes; SHA256 3e81484aa9f0abb927fe9f0639bef23171f00f1689db3ec96f9e5615515a5c1a
+### SVD svd/N32G430.svd
+- CAN base 0x40006400 derivedFrom 
+  - CAN_MCTRL: 0x0, access read-write, reset 0x00010002
+  - CAN_MSTS: 0x4, access read-write, reset 0x00000c02
+  - CAN_TSTS: 0x8, access read-write, reset 0x1c000000
+  - CAN_ESTS: 0x18, access read-write, reset 0x00000000
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+### SVD svd/N32G432.svd
+- CAN base 0x40006400 derivedFrom 
+  - CAN_MCTRL: 0x0, access read-write, reset 0x00010002
+  - CAN_MSTS: 0x4, access read-write, reset 0x00000c02
+  - CAN_TSTS: 0x8, access read-write, reset 0x1c000000
+  - CAN_ESTS: 0x18, access read-write, reset 0x00000000
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- LPUART base 0x40005000 derivedFrom 
+  - LPUART_STS: 0x0, access read-write, reset 0x00000000
+  - LPUART_CTRL: 0x8, access read-write, reset 0x00000000
+  - LPUART_BRCFG1: 0xc, access read-write, reset 0x00000174
+  - LPUART_BRCFG2: 0x14, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+### SVD svd/N32G435.svd
+- CAN base 0x40006400 derivedFrom 
+  - CAN_MCTRL: 0x0, access read-write, reset 0x00010002
+  - CAN_MSTS: 0x4, access read-write, reset 0x00000c02
+  - CAN_TSTS: 0x8, access read-write, reset 0x1c000000
+  - CAN_ESTS: 0x18, access read-write, reset 0x00000000
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- LPUART base 0x40005000 derivedFrom 
+  - LPUART_STS: 0x0, access read-write, reset 0x00000000
+  - LPUART_CTRL: 0x8, access read-write, reset 0x00000000
+  - LPUART_BRCFG1: 0xc, access read-write, reset 0x00000174
+  - LPUART_BRCFG2: 0x14, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+
+## Nationstech.N32L40x_DFP.0.9.0.pack
+
+SHA256: e028f5a3fb987927a06c08e28cf8392a1c3e97ffcd9d5b3cede2a4e8f1a7f932, 136855 bytes
+- N32L401C8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x4000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L401.svd'}
+- N32L401CB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x4000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L401.svd'}
+- N32L403K8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x4000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L403.svd'}
+- N32L403KB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L403.svd'}
+- N32L406C8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x4000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L406.svd'}
+- N32L406CB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L406.svd'}
+- N32L406R8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x4000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L406.svd'}
+- N32L406RB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L406.svd'}
+- N32L406MB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L40x.FLM': {'name': 'Flash/N32L40x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L406.svd'}
+- FLM Flash/N32L40x.FLM: 11860 bytes; SHA256 8084bf422be44739c0a70294ea7c71773dd29e3af5b265c5929b83b3e05e138b
+### SVD svd/N32L401.svd
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- LPUART base 0x40005000 derivedFrom 
+  - LPUART_STS: 0x0, access read-write, reset 0x00000000
+  - LPUART_CTRL: 0x8, access read-write, reset 0x00000000
+  - LPUART_BRCFG1: 0xc, access read-write, reset 0x00000174
+  - LPUART_BRCFG2: 0x14, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+### SVD svd/N32L403.svd
+- CAN base 0x40006400 derivedFrom 
+  - CAN_MCTRL: 0x0, access read-write, reset 0x00010002
+  - CAN_MSTS: 0x4, access read-write, reset 0x00000c02
+  - CAN_TSTS: 0x8, access read-write, reset 0x1c000000
+  - CAN_ESTS: 0x18, access read-write, reset 0x00000000
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- LPUART base 0x40005000 derivedFrom 
+  - LPUART_STS: 0x0, access read-write, reset 0x00000000
+  - LPUART_CTRL: 0x8, access read-write, reset 0x00000000
+  - LPUART_BRCFG1: 0xc, access read-write, reset 0x00000174
+  - LPUART_BRCFG2: 0x14, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+### SVD svd/N32L406.svd
+- CAN base 0x40006400 derivedFrom 
+  - CAN_MCTRL: 0x0, access read-write, reset 0x00010002
+  - CAN_MSTS: 0x4, access read-write, reset 0x00000c02
+  - CAN_TSTS: 0x8, access read-write, reset 0x1c000000
+  - CAN_ESTS: 0x18, access read-write, reset 0x00000000
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- LPUART base 0x40005000 derivedFrom 
+  - LPUART_STS: 0x0, access read-write, reset 0x00000000
+  - LPUART_CTRL: 0x8, access read-write, reset 0x00000000
+  - LPUART_BRCFG1: 0xc, access read-write, reset 0x00000174
+  - LPUART_BRCFG2: 0x14, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+
+## Nationstech.N32L43x_DFP.0.1.0.pack
+
+SHA256: 548cbf6118f64cd435f83f8dac20b894220aa28e907f26a67fa862a98e616711, 101995 bytes
+- N32L433K8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L43x.FLM': {'name': 'Flash/N32L43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L433.svd'}
+- N32L433KB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L43x.FLM': {'name': 'Flash/N32L43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L433.svd'}
+- N32L436C8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L43x.FLM': {'name': 'Flash/N32L43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L436.svd'}
+- N32L436CB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L43x.FLM': {'name': 'Flash/N32L43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L436.svd'}
+- N32L436R8: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x6000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L43x.FLM': {'name': 'Flash/N32L43x.FLM', 'start': '0x08000000', 'size': '0x10000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L436.svd'}
+- N32L436RB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L43x.FLM': {'name': 'Flash/N32L43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L436.svd'}
+- N32L436MB: core Cortex-M4; memory {'IRAM1': {'id': 'IRAM1', 'access': 'rw', 'start': '0x20000000', 'size': '0x8000', 'default': '1', 'init': '0'}, 'IROM1': {'id': 'IROM1', 'access': 'rx', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; algorithms {'Flash/N32L43x.FLM': {'name': 'Flash/N32L43x.FLM', 'start': '0x08000000', 'size': '0x20000', 'default': '1', 'startup': '1'}}; debug {'svd': 'svd/N32L436.svd'}
+- FLM Flash/N32L43x.FLM: 11860 bytes; SHA256 c5cafa39a52cb95fba83eb8a29857bd3c8d7031895b5a83c39189587178924f0
+### SVD svd/N32L433.svd
+- CAN base 0x40006400 derivedFrom 
+  - CAN_MCTRL: 0x0, access read-write, reset 0x00010002
+  - CAN_MSTS: 0x4, access read-write, reset 0x00000c02
+  - CAN_TSTS: 0x8, access read-write, reset 0x1c000000
+  - CAN_ESTS: 0x18, access read-write, reset 0x00000000
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- LPUART base 0x40005000 derivedFrom 
+  - LPUART_STS: 0x0, access read-write, reset 0x00000000
+  - LPUART_CTRL: 0x8, access read-write, reset 0x00000000
+  - LPUART_BRCFG1: 0xc, access read-write, reset 0x00000174
+  - LPUART_BRCFG2: 0x14, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+### SVD svd/N32L436.svd
+- CAN base 0x40006400 derivedFrom 
+  - CAN_MCTRL: 0x0, access read-write, reset 0x00010002
+  - CAN_MSTS: 0x4, access read-write, reset 0x00000c02
+  - CAN_TSTS: 0x8, access read-write, reset 0x1c000000
+  - CAN_ESTS: 0x18, access read-write, reset 0x00000000
+- DBG base 0xE0042000 derivedFrom 
+  - DBG_ID: 0x0, access read-write, reset 0x00000000
+  - DBG_CTRL: 0x4, access read-write, reset 0x00000000
+- EXTI base 0x40010400 derivedFrom 
+  - EXTI_RT_CFG: 0x8, access read-write, reset 0x00000000
+  - EXTI_FT_CFG: 0xc, access read-write, reset 0x00000000
+- FLASH base 0x40022000 derivedFrom 
+  - FLASH_KEY: 0x4, access read-write, reset 0x00000000
+  - FLASH_OPTKEY: 0x8, access read-write, reset 0x00000000
+  - FLASH_STS: 0xc, access read-write, reset 0x00000000
+  - FLASH_CTRL: 0x10, access read-write, reset 0x00000080
+- GPIOA base 0x40010800 derivedFrom 
+  - GPIOx_PMODE: 0x0, access read-write, reset 0xffffffff
+  - GPIOx_POTYPE: 0x4, access read-write, reset 0x00000000
+  - GPIOx_PUPD: 0xc, access read-write, reset 0x00000000
+  - GPIOx_PID: 0x10, access read-write, reset 0x00000000
+  - GPIOx_POD: 0x14, access read-write, reset 0x0000a000
+  - GPIOx_PBSC: 0x18, access read-write, reset 0x00000000
+  - GPIOx_PBC: 0x28, access read-write, reset 0x00000000
+  - GPIOx_PLOCK: 0x1c, access read-write, reset 0x00000000
+  - GPIOx_AFL: 0x20, access read-write, reset 0xffffffff
+  - GPIOx_AFH: 0x24, access read-write, reset 0xffffffff
+  - GPIOx_DS: 0x2c, access read-write, reset 0x55555555
+  - GPIOx_SR: 0x30, access read-write, reset 0x0000ffff
+- GPIOB base 0x40010C00 derivedFrom GPIOA
+- GPIOC base 0x40011000 derivedFrom GPIOA
+- GPIOD base 0x40011400 derivedFrom GPIOA
+- AFIO base 0x40010000 derivedFrom 
+  - AFIO_RMP_CFG: 0x0, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG1: 0x4, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG2: 0x8, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG3: 0xc, access read-write, reset 0x00000000
+  - AFIO_EXTI_CFG4: 0x10, access read-write, reset 0x00000000
+- LPUART base 0x40005000 derivedFrom 
+  - LPUART_STS: 0x0, access read-write, reset 0x00000000
+  - LPUART_CTRL: 0x8, access read-write, reset 0x00000000
+  - LPUART_BRCFG1: 0xc, access read-write, reset 0x00000174
+  - LPUART_BRCFG2: 0x14, access read-write, reset 0x00000000
+- RCC base 0x40021000 derivedFrom 
+  - RCC_CTRL: 0x0, access read-write, reset 0x00000040
+  - RCC_CFG: 0x4, access read-write, reset 0x00000000
+  - RCC_LDCTRL: 0x20, access read-write, reset 0x00000000
+  - RCC_CTRLSTS: 0x24, access read-write, reset 0x0c00246c
+  - RCC_CFG2: 0x2c, access read-write, reset 0x00007000
+  - RCC_CFG3: 0x30, access read-write, reset 0x00003840
+  - RCC_RDCTRL: 0x34, access read-write, reset 0x00000000
+  - RCC_SRAM_CTRLSTS: 0x44, access read-write, reset 0x00000000
+- SPI1 base 0x40013000 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- SPI2 base 0x40013C00 derivedFrom 
+  - SPI_CTRL1: 0x0, access read-write, reset 0x00000000
+  - SPI_CTRL2: 0x4, access read-write, reset 0x00000000
+  - SPI_STS: 0x8, access read-write, reset 0x00000002
+  - SPI_I2SCFG: 0x1c, access read-write, reset 0x00000000
+- TIM4 base 0x40000800 derivedFrom 
+  - TIMx_CTRL1: 0x0, access read-write, reset 0x00000000
+  - TIMx_CTRL2: 0x4, access read-write, reset 0x00000000
+  - TIMx_SMCTRL: 0x8, access read-write, reset 0x00000000
+  - TIMx_STS: 0x10, access read-write, reset 0x00000000
+  - TIMx_DCTRL: 0x48, access read-write, reset 0x00000000
+- USART1 base 0x40013800 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- USART2 base 0x40004400 derivedFrom USART1
+- USART3 base 0x40004800 derivedFrom USART1
+- UART4 base 0x40015000 derivedFrom 
+  - USART_STS: 0x0, access read-write, reset 0x000000c0
+  - USART_BRCF: 0x8, access read-write, reset 0x00000000
+  - USART_CTRL0: 0xc, access read-write, reset 0x00000000
+  - USART_CTRL1: 0x10, access read-write, reset 0x00000000
+  - USART_CTRL2: 0x14, access read-write, reset 0x00000000
+- UART5 base 0x40015400 derivedFrom UART4
+
+## Raise constraints
+Known application base 0x08002800; observed stack pointer 0x200026A8; persistent region 0x0801F000–0x0801FFFF; GPIOA 0x40010800, EXTI 0x40010400, CAN 0x40006400, SPI1 0x40013000, RCC 0x40021000, FLASH 0x40022000; GPIO PBSC +0x18, PBC +0x28.
+Compare device memory ranges and register offsets before selecting a target. No exact MCU identification from matching addresses alone. Do not run FLM algorithms or change protection during backup.

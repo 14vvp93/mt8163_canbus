@@ -1,0 +1,22 @@
+# Public BK MS-CAN capture evidence
+
+Source: https://she-devel.com/Mazda3_Controller_Area_Network_Experimentation.html (2005 BK manual transmission) and linked raw log https://she-devel.com/Mazda3_raw_CAN_monitor.txt (43,427 lines). Read selected line windows via web, not a full downloaded corpus or exhaustive ID census. Log switches from HS to MS at lines 29110–29112 (STP51 then STMA), and explicitly confirms 125K/11B at 33554–33559. Do not mix earlier HS frames into MS evidence. No capture software developed.
+
+## MS observations
+
+At lines 29113–29137 and 33527–33585 observed IDs/DLC: 023/1,201/8,265/2,285/3,400/8,401/1,420/8,433/8,460/8,4F3/8,4F4/8,4FA/3,501/3,511/3. 4F3/4F4 VIN fragment attribution corroborated by StarLine owner report below; do not publish complete vehicle VIN. 023 payload 40,501 11 02 00,511 01 02 00,4FA 11 85 C8; unknown meanings. Not exhaustive.
+
+- Blinker-labelled section starts 35013. Lines 35153–35208 show 265 first byte 00 ->20 ->00; matches left lamp mask candidate 0x20 from Madox and BK Trip Computer code. This is lamp phase, not necessarily stalk state. No independent right or hazards transition checked in this window.
+- Door-labelled section starts 38763. Lines 39210–39249 show 433 first byte 00 ->80, all remaining bytes unchanged. Door identity not labelled. Supports door bit7, not left/right physical assignment.
+- Accelerator section starts 38013. At 38450–38515 201 bytes0–1 vary; examples 0592=1426,059D=1437,0503=1283. Byte6 changes from 00 to14 to25. No independent tachometer measurement, so RPM scale remains candidate corroborated by other sources. Speed bytes remain zero in these samples.
+- 420 sample 8B 9E F7 at 29123 gives 99 C using raw minus40; third byte changes over capture, including 10->11 in 35157–35212. Counter scale unverified. Second byte 9E stays constant in inspected stationary windows; BL distance hypothesis cannot be promoted to BK.
+- 400 sample first word 0122: Raise mixed layout yields average speed 34 and unit flag1; current consumption raw FFFE, average raw0079, remaining range FFFE. Raw FFFE is unavailable candidate; second-generation table explicitly documents current consumption FFFE placeholder. Do not render 6553.4 L/100km or 65534km as real data. Preserve raw and mark unknown until target validation; Raise masks range and average fields differently for display, so don't infer identical sentinel behavior in all profiles.
+- 433 bytes2=08 and bytes5..6=0C F0 in inspected windows; no temperature reference or cabin changes. Prior Raise field A uses b5 low2 and b6 upper6, so for this sample A=100. No cabin inference.
+
+## Additional independent source
+
+StarLine forum https://support.starline.ru/communities/10/topics/127122-mazda-3-2006, owner 2006 car with 125kbps; inspected actual screenshot linked at line81, https://support.starline.ru/s/attachments/13469/10/101143/5c893cec5f566d15907b2d98239f1f47.png . Screenshot code corroborates BE RPM raw, speed /100, raw torque bytes2–3, raw pedal byte6, 400 average consumption /10 and range raw, 265 first byte exact 20/40/60 left/right/hazards. 420 raw minus40 variable named TEMP_OIL, conflicting with owner's text engine temperature and OEM MS-CAN signal chart coolant; retain coolant candidate not oil. Screenshot uses 433 byte7/4+4 as TEMPOX; meaning unclear, differs from Raise ambient source, do not promote. Door bits 80/40/20/10 assigned FL/FR/RL/RR (other BK project differs front side). Source lists 295/7 A/C clutch and 2A0/4 HVAC, not observed in selected log windows.
+Madox indexed MS table https://www.madox.net/blog/projects/mazda-can-bus/ gives 201 bytes2–3 offset 0x8000 tentative torque delta; inspected BK MS log idle baseline instead 0x4000 with variation around it, so neither offset nor torque units verified. Direct Madox page inaccessible, search snippets only.
+BL MS data https://docs.google.com/spreadsheets/d/1wjpo5WGLxsswjUi0MUDwKySKp3XejPfE5vdeieBFiGY/edit provides hypotheses for 420 byte1 distance counter and 433 byte2 cabin temp. BL HS 430 fuel-level table not MS evidence. No BK cabin temperature, fuel level or odometer passive mapping established.
+
+No full DBC for target found in this pass. No new EATC diagnostic PID, no firmware changes, live traffic or scanner implementation. Next use public capture evidence as offline validation fixtures and continue source searches for unexplained IDs and EATC, not a new scanner.

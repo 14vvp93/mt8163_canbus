@@ -1,0 +1,19 @@
+# Architecture
+
+The selected strategy is an independent application firmware on the existing Raise N12 hardware (retain original bootloader only if proven compatible) plus independent Android UART service. No dependency on AutoCan.apk in the final design.
+
+```text
+Mazda MS-CAN (125 kbit/s)
+    -> passive CAN RX / bounded queues
+    -> telemetry coalescing and diagnostics
+    -> native UART v1 (COBS + CRC16, 19200 8N1)
+    -> Android single-owner serial service (future)
+    -> typed state / Events / UI (future)
+
+Qualified LCD templates -> text / INFO / climate overlays
+    -> candidate CAN frames and SPI buffers (offline only)
+```
+
+Firmware code stays hardware-independent until exact MCU, pinout, clocks and recovery are qualified. Host JavaScript is a protocol reference, not Android production code. Stock UART parsing is separate from the native protocol. Preserve unknown fields and distinguish stale from unavailable. No concurrent serial ownership or polling without need.
+
+Older probes are retained for dependency and regression evidence; the canonical runtime is `n12_app.h`, with `n12_core.h`, `n12_runtime.h`, `n12_telemetry.h` and `n12_protocol.h`. Canonical host session is `host/native_session.mjs`. LCD model is `n12_lcd.h`.

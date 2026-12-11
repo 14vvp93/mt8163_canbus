@@ -1,0 +1,13 @@
+import {readFileSync} from "node:fs";
+import {fromLog} from "./recover.mjs";
+import {vectorReport,uartCandidate} from "./vector_analysis.mjs";
+const raw=fromLog(readFileSync(process.argv[2],"utf8"));
+let n=0;const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(JSON.stringify({a,b}));n++;};
+const rows=vectorReport(raw);
+eq(rows.map(x=>x.structuralMasks),[[35,39,51,55],[25,89],[29,93],[4,20],[107,111]]);
+eq(rows.map(x=>x.preferredByEntryShape),[[35],[25],[29],[20],[111]]);
+eq(rows[4].options.map(x=>x.resetStackMatches),[false,true]);
+eq(uartCandidate(raw).sourceMasks,[26,27]);
+eq(uartCandidate(raw).preferredSourceMasks,[27]);
+eq(uartCandidate(raw).targetMasks,[36]);
+console.log(n+" assertions passed");

@@ -1,0 +1,2431 @@
+[
+  {
+    "offset": 0,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 64,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 128,
+    "prior": null,
+    "anchorMasks": [
+      108
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
+  },
+  {
+    "offset": 192,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 256,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 320,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 384,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 448,
+    "prior": 111,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 512,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 576,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 640,
+    "prior": 69,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 704,
+    "prior": 68,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 768,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 832,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 896,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 960,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1024,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1088,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1152,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1216,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1280,
+    "prior": 54,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 1344,
+    "prior": 65,
+    "anchorMasks": [
+      65
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
+  },
+  {
+    "offset": 1408,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1472,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1536,
+    "prior": 43,
+    "anchorMasks": [
+      40,
+      41,
+      42,
+      43
+    ],
+    "distinctAnchoredBytes": 4,
+    "status": "ambiguous"
+  },
+  {
+    "offset": 1600,
+    "prior": 64,
+    "anchorMasks": [
+      64
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
+  },
+  {
+    "offset": 1664,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 1728,
+    "prior": 73,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 1792,
+    "prior": 94,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 1856,
+    "prior": 53,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 1920,
+    "prior": 68,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 1984,
+    "prior": 85,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 2048,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2112,
+    "prior": 22,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 2176,
+    "prior": 58,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 2240,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2304,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2368,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2432,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2496,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2560,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2624,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2688,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 2752,
+    "prior": 62,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 2816,
+    "prior": 91,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 2880,
+    "prior": 98,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 2944,
+    "prior": 55,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3008,
+    "prior": 53,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3072,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 3136,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 3200,
+    "prior": 48,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3264,
+    "prior": 56,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3328,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 3392,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 3456,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 3520,
+    "prior": 49,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3584,
+    "prior": 60,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3648,
+    "prior": 73,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3712,
+    "prior": 93,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3776,
+    "prior": 70,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3840,
+    "prior": 64,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3904,
+    "prior": 94,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 3968,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 4032,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 4096,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 4160,
+    "prior": 39,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4224,
+    "prior": 72,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4288,
+    "prior": 38,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4352,
+    "prior": 47,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4416,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 4480,
+    "prior": 65,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4544,
+    "prior": 56,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4608,
+    "prior": 77,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4672,
+    "prior": 61,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4736,
+    "prior": 71,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 4800,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 4864,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 4928,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 4992,
+    "prior": 51,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 5056,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5120,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5184,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5248,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5312,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5376,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5440,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5504,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5568,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5632,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5696,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5760,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5824,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5888,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 5952,
+    "prior": 54,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 6016,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6080,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6144,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6208,
+    "prior": 64,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 6272,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6336,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6400,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6464,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6528,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6592,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6656,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6720,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6784,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6848,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6912,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 6976,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7040,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7104,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7168,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7232,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7296,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7360,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7424,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7488,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7552,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7616,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7680,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7744,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7808,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7872,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 7936,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8000,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8064,
+    "prior": 30,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 8128,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8192,
+    "prior": 38,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 8256,
+    "prior": 45,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 8320,
+    "prior": 61,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 8384,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8448,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8512,
+    "prior": 11,
+    "anchorMasks": [
+      11
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
+  },
+  {
+    "offset": 8576,
+    "prior": 80,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 8640,
+    "prior": 30,
+    "anchorMasks": [
+      30,
+      31
+    ],
+    "distinctAnchoredBytes": 2,
+    "status": "ambiguous"
+  },
+  {
+    "offset": 8704,
+    "prior": 106,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 8768,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8832,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8896,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 8960,
+    "prior": 64,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9024,
+    "prior": 78,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9088,
+    "prior": 75,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9152,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 9216,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 9280,
+    "prior": 36,
+    "anchorMasks": [
+      36,
+      37
+    ],
+    "distinctAnchoredBytes": 2,
+    "status": "ambiguous"
+  },
+  {
+    "offset": 9344,
+    "prior": 79,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9408,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 9472,
+    "prior": 26,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9536,
+    "prior": 49,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9600,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 9664,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 9728,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 9792,
+    "prior": 70,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9856,
+    "prior": 70,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9920,
+    "prior": 38,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 9984,
+    "prior": 30,
+    "anchorMasks": [
+      30
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
+  },
+  {
+    "offset": 10048,
+    "prior": 42,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10112,
+    "prior": 66,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10176,
+    "prior": 42,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10240,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 10304,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 10368,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 10432,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 10496,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 10560,
+    "prior": 90,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10624,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 10688,
+    "prior": 75,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10752,
+    "prior": 53,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10816,
+    "prior": 35,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10880,
+    "prior": 25,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 10944,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11008,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11072,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11136,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11200,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11264,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11328,
+    "prior": 28,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 11392,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11456,
+    "prior": 112,
+    "anchorMasks": [
+      112,
+      120
+    ],
+    "distinctAnchoredBytes": 2,
+    "status": "ambiguous"
+  },
+  {
+    "offset": 11520,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11584,
+    "prior": 56,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 11648,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11712,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 11776,
+    "prior": 85,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 11840,
+    "prior": 64,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 11904,
+    "prior": 49,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 11968,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12032,
+    "prior": 60,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 12096,
+    "prior": 62,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 12160,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12224,
+    "prior": 69,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 12288,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12352,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12416,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12480,
+    "prior": 69,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 12544,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12608,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12672,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12736,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12800,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12864,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12928,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 12992,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13056,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13120,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13184,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13248,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13312,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13376,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13440,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13504,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13568,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 13632,
+    "prior": 42,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 13696,
+    "prior": 89,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 13760,
+    "prior": 22,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 13824,
+    "prior": 85,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 13888,
+    "prior": 44,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 13952,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14016,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14080,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14144,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14208,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14272,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14336,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14400,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14464,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14528,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14592,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14656,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14720,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14784,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14848,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14912,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 14976,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15040,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15104,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15168,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15232,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15296,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15360,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15424,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15488,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15552,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15616,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15680,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15744,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15808,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15872,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 15936,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16000,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16064,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16128,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16192,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16256,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16320,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16384,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16448,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16512,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16576,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16640,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16704,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16768,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16832,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16896,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 16960,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17024,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17088,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17152,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17216,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17280,
+    "prior": 63,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 17344,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17408,
+    "prior": 0,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 17472,
+    "prior": 5,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 17536,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17600,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17664,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17728,
+    "prior": 56,
+    "anchorMasks": [
+      56
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
+  },
+  {
+    "offset": 17792,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17856,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17920,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 17984,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18048,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18112,
+    "prior": 48,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 18176,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18240,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18304,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18368,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18432,
+    "prior": 43,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 18496,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18560,
+    "prior": 67,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 18624,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18688,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18752,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18816,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18880,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 18944,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19008,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19072,
+    "prior": 25,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 19136,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19200,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19264,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19328,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19392,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19456,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19520,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19584,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19648,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19712,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19776,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19840,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 19904,
+    "prior": 40,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 19968,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20032,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20096,
+    "prior": 36,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 20160,
+    "prior": 47,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 20224,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20288,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20352,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20416,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20480,
+    "prior": 13,
+    "anchorMasks": [
+      13
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
+  },
+  {
+    "offset": 20544,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20608,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20672,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20736,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20800,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20864,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 20928,
+    "prior": 81,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 20992,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 21056,
+    "prior": 81,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21120,
+    "prior": 48,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21184,
+    "prior": 30,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21248,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 21312,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 21376,
+    "prior": null,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "unknown"
+  },
+  {
+    "offset": 21440,
+    "prior": 5,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21504,
+    "prior": 82,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21568,
+    "prior": 58,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21632,
+    "prior": 76,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21696,
+    "prior": 51,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21760,
+    "prior": 68,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21824,
+    "prior": 45,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  },
+  {
+    "offset": 21888,
+    "prior": 79,
+    "anchorMasks": [],
+    "distinctAnchoredBytes": 0,
+    "status": "prior-candidate"
+  }
+]

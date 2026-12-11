@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {fromLog} from "./recover.mjs";
+import {merge,image,stats} from "./merge_recovery.mjs";
+const raw=fromLog(readFileSync(process.argv[2],"utf8"));
+const digest=createHash("sha256").update(Buffer.from(raw)).digest("hex");
+if(digest!=="263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074")throw Error("Unexpected firmware hash");
+const rows=merge(raw),img=image(raw,rows);
+writeFileSync("sparse_image.json",JSON.stringify(img,null,2)+"\n");
+writeFileSync("recovery_map.json",JSON.stringify({inputSize:raw.length,flashBase:img.flashBase,counts:stats(rows),rows},null,2)+"\n");
+console.log(stats(rows));

@@ -1,0 +1,8 @@
+*.o
+*.elf
+*.bin
+*.upg
+*.apk
+__pycache__/
+node_modules/
+local/

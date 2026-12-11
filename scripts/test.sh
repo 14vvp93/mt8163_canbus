@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+cd "$root/firmware/arm_probe"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_hal.c -o $work/n12_test
+$work/n12_test
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_runtime.c -o $work/n12_runtime_test
+$work/n12_runtime_test
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_init.c -o $work/n12_init_test
+$work/n12_init_test
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_registers.c -o $work/n12_reg_test
+$work/n12_reg_test
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_core.c -o $work/n12_core_test
+$work/n12_core_test
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_info.c -o $work/n12_info_test
+$work/n12_info_test
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_display.c -o $work/n12_display_test
+$work/n12_display_test
+printf '#include "n12_app.h"\nN12InitResult prepare(N12Runtime *s,N12CoreOps *o){return n12_core_prepare(s,o,100);}\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\nunsigned app_step(N12App *a,N12Runtime *s,const N12Bus *b,const N12Critical *c){return n12_app_step(a,s,b,c);}\n' > $work/n12_arm.c
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_arm.c -o $work/n12_arm.o
+printf '#include "n12_info.h"\nint info(N12Info *p,uint32_t t,int g){return n12_info_step(p,t,g);}\n' > $work/n12_info_arm.c
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_info_arm.c -o $work/n12_info_arm.o
+printf '#include "n12_display.h"\nint display(uint8_t *a,uint8_t *b,uint8_t *s,const uint8_t *t,unsigned n){return n12_display_text(a,b,s,t,n);}\nuint8_t status(uint8_t p,uint8_t b,uint8_t c){return n12_status43e(p,b,c);}\n' > $work/n12_display_arm.c
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_display_arm.c -o $work/n12_display_arm.o
+size $work/n12_arm.o $work/n12_info_arm.o $work/n12_display_arm.o
+cd "$root"
+node host/test_native_session.mjs
+cd "$root/host"
+cc -std=c11 -Wall -Wextra -Werror ../firmware/arm_probe/native_vectors.c -o $work/native_vectors
+$work/native_vectors > $work/native_vectors.txt
+N12_VECTORS="$work/native_vectors.txt" node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {encode} from './native_uart.mjs';
+import {NativeSession} from './native_session.mjs';
+const lines=readFileSync(process.env.N12_VECTORS,'utf8').trim().split('\n');
+const s=new NativeSession();
+for(const line of lines.slice(0,3))s.feed(Buffer.from(line,'hex'),100);
+assert.equal(s.ready,true);
+assert.equal(s.read(0x201,100).data[4],0x13);
+assert.equal(s.read(0x201,100).data[5],0x88);
+assert.equal(s.diagnostics.coalesced,3);
+assert.equal(s.gaps,0);
+let n=3;
+for(let len=0;len<=48;len++)for(let k=0;k<256;k++){
+  const p=Uint8Array.from({length:len},(_,i)=>(k+i)&255);
+  assert.equal(lines[n++],Buffer.from(encode(k,k*257,p)).toString('hex'));
+}
+assert.equal(n,lines.length);
+console.log('C/JS interoperability: 12544 identical frames and 3 session frames');
+JS
+cd "$root"
+node host/test_display_model.mjs
+node host/native_info_model.mjs
+node host/native_buttons_model.mjs
+node host/native_bc_model.mjs
+node host/native_status43e.mjs
+node host/native_key_edges.mjs
+node host/native_key_pipeline.mjs
+node host/native_info_bridge.mjs

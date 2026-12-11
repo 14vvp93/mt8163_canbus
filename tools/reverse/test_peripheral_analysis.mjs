@@ -1,0 +1,17 @@
+import {readFileSync} from "node:fs";
+import {fromLog} from "./recover.mjs";
+import {references,scan,localReport} from "./peripheral_analysis.mjs";
+const raw=fromLog(readFileSync(process.argv[2],"utf8"));
+let n=0;const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(JSON.stringify({a,b}));n++;};
+eq(references([0,0x48,0,0,0,0x64,0,0x40],0x100),[{at:256,literal:260,value:0x40006400,peripheral:"CAN1",register:0}]);
+eq(references([0,0x48,0,0],0x100),[]);
+eq(references([0,0x48,0,0,1,2,3,4],0x100),[]);
+eq(references([0,0,0,0,0,0x64,0,0x40],0x100),[]);
+eq(references([0,0x49,0,0,0,0x38,1,0x40],0x100)[0].register,1);
+const rows=scan(raw),local=localReport(raw,rows);
+eq(rows.length,19);
+eq(rows.reduce((n,r)=>n+r.options.length,0),80);
+eq(rows.filter(r=>r.prior===null).length,11);
+eq(local.map(r=>r.masks),[[58],[21],[28],[22],[72]]);
+eq(rows.filter(r=>r.priorMatched===false).map(r=>r.offset),[0x46c0,0x5280]);
+console.log(n+" assertions passed");

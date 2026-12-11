@@ -1,0 +1,397 @@
+{
+  "vectors": [
+    {
+      "offset": 192,
+      "options": [
+        {
+          "mask": 35,
+          "targets": [
+            {
+              "vector": 22,
+              "offset": 13896,
+              "prior": 44,
+              "priorEntry": true,
+              "entryMasks": [
+                40,
+                41,
+                44,
+                45
+              ]
+            },
+            {
+              "vector": 25,
+              "offset": 13948,
+              "prior": 44,
+              "priorEntry": true,
+              "entryMasks": [
+                40,
+                41,
+                44,
+                45
+              ]
+            }
+          ],
+          "resetStackMatches": null
+        },
+        {
+          "mask": 39,
+          "targets": [
+            {
+              "vector": 22,
+              "offset": 13384,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            },
+            {
+              "vector": 25,
+              "offset": 13434,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            }
+          ],
+          "resetStackMatches": null
+        },
+        {
+          "mask": 51,
+          "targets": [
+            {
+              "vector": 22,
+              "offset": 10312,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            },
+            {
+              "vector": 25,
+              "offset": 10350,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            }
+          ],
+          "resetStackMatches": null
+        },
+        {
+          "mask": 55,
+          "targets": [
+            {
+              "vector": 22,
+              "offset": 10312,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            },
+            {
+              "vector": 25,
+              "offset": 10350,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            }
+          ],
+          "resetStackMatches": null
+        }
+      ],
+      "structuralMasks": [
+        35,
+        39,
+        51,
+        55
+      ],
+      "preferredByEntryShape": [
+        35
+      ]
+    },
+    {
+      "offset": 256,
+      "options": [
+        {
+          "mask": 25,
+          "targets": [
+            {
+              "vector": 39,
+              "offset": 13972,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                40,
+                41,
+                44,
+                45
+              ]
+            },
+            {
+              "vector": 45,
+              "offset": 18628,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                17,
+                19,
+                21,
+                23,
+                49,
+                51,
+                53,
+                55
+              ]
+            },
+            {
+              "vector": 46,
+              "offset": 18632,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                18,
+                19,
+                26,
+                27,
+                50,
+                51,
+                58,
+                59
+              ]
+            }
+          ],
+          "resetStackMatches": null
+        },
+        {
+          "mask": 89,
+          "targets": [
+            {
+              "vector": 39,
+              "offset": 14020,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            },
+            {
+              "vector": 45,
+              "offset": 18580,
+              "prior": 67,
+              "priorEntry": false,
+              "entryMasks": []
+            },
+            {
+              "vector": 46,
+              "offset": 18584,
+              "prior": 67,
+              "priorEntry": false,
+              "entryMasks": []
+            }
+          ],
+          "resetStackMatches": null
+        }
+      ],
+      "structuralMasks": [
+        25,
+        89
+      ],
+      "preferredByEntryShape": [
+        25
+      ]
+    },
+    {
+      "offset": 320,
+      "options": [
+        {
+          "mask": 29,
+          "targets": [
+            {
+              "vector": 53,
+              "offset": 19536,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                18,
+                19,
+                26,
+                27,
+                50,
+                51,
+                58,
+                59
+              ]
+            },
+            {
+              "vector": 55,
+              "offset": 19592,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                36
+              ]
+            },
+            {
+              "vector": 56,
+              "offset": 13920,
+              "prior": 44,
+              "priorEntry": true,
+              "entryMasks": [
+                40,
+                41,
+                44,
+                45
+              ]
+            }
+          ],
+          "resetStackMatches": null
+        },
+        {
+          "mask": 93,
+          "targets": [
+            {
+              "vector": 53,
+              "offset": 19536,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                18,
+                19,
+                26,
+                27,
+                50,
+                51,
+                58,
+                59
+              ]
+            },
+            {
+              "vector": 55,
+              "offset": 19592,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                36
+              ]
+            },
+            {
+              "vector": 56,
+              "offset": 13872,
+              "prior": 85,
+              "priorEntry": false,
+              "entryMasks": []
+            }
+          ],
+          "resetStackMatches": null
+        }
+      ],
+      "structuralMasks": [
+        29,
+        93
+      ],
+      "preferredByEntryShape": [
+        29
+      ]
+    },
+    {
+      "offset": 384,
+      "options": [
+        {
+          "mask": 4,
+          "targets": [
+            {
+              "vector": 70,
+              "offset": 8556,
+              "prior": 11,
+              "priorEntry": false,
+              "entryMasks": []
+            },
+            {
+              "vector": 72,
+              "offset": 8816,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": []
+            }
+          ],
+          "resetStackMatches": null
+        },
+        {
+          "mask": 20,
+          "targets": [
+            {
+              "vector": 70,
+              "offset": 8568,
+              "prior": 11,
+              "priorEntry": true,
+              "entryMasks": [
+                2,
+                3,
+                10,
+                11,
+                66,
+                67,
+                74,
+                75
+              ]
+            },
+            {
+              "vector": 72,
+              "offset": 8804,
+              "prior": null,
+              "priorEntry": null,
+              "entryMasks": [
+                88,
+                89,
+                92,
+                93,
+                120,
+                121,
+                124,
+                125
+              ]
+            }
+          ],
+          "resetStackMatches": null
+        }
+      ],
+      "structuralMasks": [
+        4,
+        20
+      ],
+      "preferredByEntryShape": [
+        20
+      ]
+    },
+    {
+      "offset": 448,
+      "options": [
+        {
+          "mask": 107,
+          "targets": [],
+          "resetStackMatches": false
+        },
+        {
+          "mask": 111,
+          "targets": [],
+          "resetStackMatches": true
+        }
+      ],
+      "structuralMasks": [
+        107,
+        111
+      ],
+      "preferredByEntryShape": [
+        111
+      ]
+    }
+  ],
+  "uart": {
+    "sourceMasks": [
+      26,
+      27
+    ],
+    "preferredSourceMasks": [
+      27
+    ],
+    "targetMasks": [
+      36
+    ],
+    "peripheral": 1073821696,
+    "entry": 19536,
+    "adjacentStub": 19592
+  }
+}

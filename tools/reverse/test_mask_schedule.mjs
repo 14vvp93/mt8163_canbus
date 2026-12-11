@@ -1,0 +1,10 @@
+import {readFileSync} from "node:fs";
+import {fromLog} from "./recover.mjs";
+import {screen} from "./mask_schedule.mjs";
+const raw=fromLog(readFileSync(process.argv[2],"utf8"));
+const map=JSON.parse(readFileSync(new URL("./recovery_map.json",import.meta.url),"utf8"));
+const points=map.rows.filter(x=>x.selected!==null).map(x=>[x.offset/64,x.selected]);
+const actual=screen(points,raw);
+const expected=JSON.parse(readFileSync(new URL("./mask_schedule_report.json",import.meta.url),"utf8"));
+if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error("Schedule report mismatch");
+console.log("Schedule report reproduced");

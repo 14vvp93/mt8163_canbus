@@ -1,0 +1,376 @@
+{
+  "branches": [
+    {
+      "offset": 1536,
+      "edges": [
+        [
+          1536,
+          11626
+        ],
+        [
+          1554,
+          11642
+        ],
+        [
+          1564,
+          9324
+        ],
+        [
+          1574,
+          2164
+        ],
+        [
+          1594,
+          2408
+        ]
+      ],
+      "prior": 43,
+      "branchMasks": [
+        43
+      ],
+      "combined": [
+        43
+      ],
+      "status": "unique-under-constraints"
+    },
+    {
+      "offset": 1728,
+      "edges": [
+        [
+          1764,
+          8536
+        ]
+      ],
+      "prior": 73,
+      "branchMasks": [
+        73
+      ],
+      "combined": [
+        73
+      ],
+      "status": "unique-under-constraints"
+    },
+    {
+      "offset": 1920,
+      "edges": [
+        [
+          1956,
+          8100
+        ],
+        [
+          1964,
+          7896
+        ]
+      ],
+      "prior": 68,
+      "branchMasks": [
+        68
+      ],
+      "combined": [
+        68
+      ],
+      "status": "unique-under-constraints"
+    },
+    {
+      "offset": 1984,
+      "edges": [
+        [
+          2006,
+          8332
+        ]
+      ],
+      "prior": 85,
+      "branchMasks": [
+        21,
+        85
+      ],
+      "combined": [
+        21,
+        85
+      ],
+      "status": "ambiguous"
+    },
+    {
+      "offset": 2176,
+      "edges": [
+        [
+          2180,
+          8996
+        ],
+        [
+          2196,
+          9160
+        ],
+        [
+          2232,
+          17476
+        ]
+      ],
+      "prior": 58,
+      "branchMasks": [
+        58
+      ],
+      "combined": [
+        58
+      ],
+      "status": "unique-under-constraints"
+    },
+    {
+      "offset": 4608,
+      "edges": [
+        [
+          4618,
+          3580
+        ]
+      ],
+      "prior": 77,
+      "branchMasks": [
+        72,
+        73,
+        76,
+        77
+      ],
+      "combined": [
+        72,
+        73,
+        76,
+        77
+      ],
+      "status": "ambiguous"
+    },
+    {
+      "offset": 8576,
+      "edges": [
+        [
+          8622,
+          8660
+        ]
+      ],
+      "prior": 80,
+      "branchMasks": [
+        80
+      ],
+      "combined": [
+        80
+      ],
+      "status": "unique-under-constraints"
+    },
+    {
+      "offset": 9280,
+      "edges": [
+        [
+          9314,
+          11524
+        ]
+      ],
+      "prior": 36,
+      "branchMasks": [
+        36,
+        44
+      ],
+      "combined": [
+        36
+      ],
+      "status": "unique-under-constraints"
+    },
+    {
+      "offset": 10752,
+      "edges": [
+        [
+          10764,
+          4732
+        ]
+      ],
+      "prior": 53,
+      "branchMasks": [
+        5,
+        21,
+        37,
+        53
+      ],
+      "combined": [
+        5,
+        21,
+        37,
+        53
+      ],
+      "status": "ambiguous"
+    },
+    {
+      "offset": 18432,
+      "edges": [
+        [
+          18436,
+          3580
+        ]
+      ],
+      "prior": 43,
+      "branchMasks": [
+        43,
+        107
+      ],
+      "combined": [
+        43,
+        107
+      ],
+      "status": "ambiguous"
+    },
+    {
+      "offset": 18560,
+      "edges": [
+        [
+          18582,
+          17972
+        ]
+      ],
+      "prior": 67,
+      "branchMasks": [
+        67,
+        83,
+        99,
+        115
+      ],
+      "combined": [
+        67,
+        83,
+        99,
+        115
+      ],
+      "status": "ambiguous"
+    },
+    {
+      "offset": 20480,
+      "edges": [
+        [
+          20508,
+          1612
+        ]
+      ],
+      "prior": 13,
+      "branchMasks": [
+        12,
+        13
+      ],
+      "combined": [
+        13
+      ],
+      "status": "unique-under-constraints"
+    }
+  ],
+  "handlers": [
+    {
+      "offset": 10240,
+      "entries": [
+        {
+          "type": "CAN",
+          "id": 1075,
+          "entry": 10248
+        }
+      ],
+      "masks": [
+        40,
+        41,
+        44,
+        45
+      ],
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 10304,
+      "entries": [
+        {
+          "type": "CAN",
+          "id": 1086,
+          "entry": 10336
+        }
+      ],
+      "masks": [
+        8,
+        9,
+        11,
+        12,
+        13,
+        15,
+        24,
+        25,
+        27,
+        28,
+        29,
+        31,
+        40,
+        41,
+        43,
+        44,
+        45,
+        47,
+        56,
+        57,
+        59,
+        60,
+        61,
+        63,
+        72,
+        73,
+        75,
+        76,
+        77,
+        79,
+        88,
+        89,
+        91,
+        92,
+        93,
+        95,
+        104,
+        105,
+        107,
+        108,
+        109,
+        111,
+        120,
+        121,
+        123,
+        124,
+        125,
+        127
+      ],
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 10432,
+      "entries": [
+        {
+          "type": "CAN",
+          "id": 1093,
+          "entry": 10480
+        }
+      ],
+      "masks": [
+        18,
+        19,
+        26,
+        27,
+        50,
+        51,
+        58,
+        59
+      ],
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 13440,
+      "entries": [
+        {
+          "type": "UART",
+          "id": 132,
+          "entry": 13476
+        }
+      ],
+      "masks": [
+        46,
+        47
+      ],
+      "status": "heuristic-only"
+    }
+  ]
+}

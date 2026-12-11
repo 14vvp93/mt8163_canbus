@@ -1,0 +1,7 @@
+# Development rules
+
+- Work exclusively in this repository on `main`, Raise RZ-MZD05 / Pocket Link N12, Mazda 3 BK. The old public_worker branch is a pinned evidence archive; do not modify it for this project.
+- Read docs/STATUS.md, docs/ROADMAP.md and the research index before changes. Update status and evidence with each substantial batch.
+- Check every workflow for every commit; inspect failures/cancellations and fix them before proceeding. No force pushes. Prefer cohesive batches and simple efficient code.
+- Research-only: no hardware transmission, flashable installation images, flashing, purchases or production MT8163 Tools changes without explicit authorization and recovery qualification.
+- Cite evidence, distinguish confirmed source instructions from inferred physical meaning, do not repeat finished experiments. Documentation English; user reports Ukrainian.

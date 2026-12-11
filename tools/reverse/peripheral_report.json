@@ -1,0 +1,1361 @@
+{
+  "rows": [
+    {
+      "offset": 1152,
+      "prior": null,
+      "options": [
+        {
+          "mask": 100,
+          "refs": [
+            {
+              "at": 1180,
+              "literal": 1200,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 101,
+          "refs": [
+            {
+              "at": 1180,
+              "literal": 1200,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 103,
+          "refs": [
+            {
+              "at": 1180,
+              "literal": 1200,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 1
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        100,
+        101,
+        103
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 1280,
+      "prior": 54,
+      "options": [
+        {
+          "mask": 18,
+          "refs": [
+            {
+              "at": 1286,
+              "literal": 1316,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 20,
+          "refs": [
+            {
+              "at": 1302,
+              "literal": 1320,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 22,
+          "refs": [
+            {
+              "at": 1286,
+              "literal": 1316,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            },
+            {
+              "at": 1302,
+              "literal": 1320,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 50,
+          "refs": [
+            {
+              "at": 1286,
+              "literal": 1316,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 52,
+          "refs": [
+            {
+              "at": 1302,
+              "literal": 1320,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 54,
+          "refs": [
+            {
+              "at": 1286,
+              "literal": 1316,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            },
+            {
+              "at": 1302,
+              "literal": 1320,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        22,
+        54
+      ],
+      "priorMatched": true,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 1536,
+      "prior": 43,
+      "options": [
+        {
+          "mask": 40,
+          "refs": [
+            {
+              "at": 1560,
+              "literal": 1588,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            },
+            {
+              "at": 1570,
+              "literal": 1588,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 41,
+          "refs": [
+            {
+              "at": 1560,
+              "literal": 1588,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            },
+            {
+              "at": 1570,
+              "literal": 1588,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 42,
+          "refs": [
+            {
+              "at": 1570,
+              "literal": 1588,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 43,
+          "refs": [
+            {
+              "at": 1570,
+              "literal": 1588,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        40,
+        41
+      ],
+      "priorMatched": true,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 1600,
+      "prior": 64,
+      "options": [
+        {
+          "mask": 64,
+          "refs": [
+            {
+              "at": 1602,
+              "literal": 1608,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 66,
+          "refs": [
+            {
+              "at": 1602,
+              "literal": 1608,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 80,
+          "refs": [
+            {
+              "at": 1602,
+              "literal": 1608,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 82,
+          "refs": [
+            {
+              "at": 1602,
+              "literal": 1608,
+              "value": 1073767424,
+              "peripheral": "CAN1",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        64,
+        66,
+        80,
+        82
+      ],
+      "priorMatched": true,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 2304,
+      "prior": null,
+      "options": [
+        {
+          "mask": 58,
+          "refs": [
+            {
+              "at": 2332,
+              "literal": 2348,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        58
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 2368,
+      "prior": null,
+      "options": [
+        {
+          "mask": 21,
+          "refs": [
+            {
+              "at": 2392,
+              "literal": 2404,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            },
+            {
+              "at": 2412,
+              "literal": 2420,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 53,
+          "refs": [
+            {
+              "at": 2392,
+              "literal": 2404,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            },
+            {
+              "at": 2412,
+              "literal": 2420,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        21,
+        53
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 14016,
+      "prior": null,
+      "options": [
+        {
+          "mask": 28,
+          "refs": [
+            {
+              "at": 14016,
+              "literal": 14044,
+              "value": 1073808384,
+              "peripheral": "EXTI",
+              "register": 2
+            },
+            {
+              "at": 14024,
+              "literal": 14044,
+              "value": 1073808384,
+              "peripheral": "EXTI",
+              "register": 3
+            }
+          ]
+        },
+        {
+          "mask": 60,
+          "refs": [
+            {
+              "at": 14016,
+              "literal": 14044,
+              "value": 1073808384,
+              "peripheral": "EXTI",
+              "register": 2
+            },
+            {
+              "at": 14024,
+              "literal": 14044,
+              "value": 1073808384,
+              "peripheral": "EXTI",
+              "register": 3
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        28,
+        60
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 14464,
+      "prior": null,
+      "options": [
+        {
+          "mask": 16,
+          "refs": [
+            {
+              "at": 14488,
+              "literal": 14500,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 20,
+          "refs": [
+            {
+              "at": 14488,
+              "literal": 14500,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 32,
+          "refs": [
+            {
+              "at": 14488,
+              "literal": 14500,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 36,
+          "refs": [
+            {
+              "at": 14488,
+              "literal": 14500,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 48,
+          "refs": [
+            {
+              "at": 14488,
+              "literal": 14500,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 52,
+          "refs": [
+            {
+              "at": 14488,
+              "literal": 14500,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        16,
+        20,
+        32,
+        36,
+        48,
+        52
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 14784,
+      "prior": null,
+      "options": [
+        {
+          "mask": 0,
+          "refs": [
+            {
+              "at": 14820,
+              "literal": 14836,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 4,
+          "refs": [
+            {
+              "at": 14820,
+              "literal": 14836,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 16,
+          "refs": [
+            {
+              "at": 14820,
+              "literal": 14836,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 20,
+          "refs": [
+            {
+              "at": 14820,
+              "literal": 14836,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 48,
+          "refs": [
+            {
+              "at": 14820,
+              "literal": 14836,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 52,
+          "refs": [
+            {
+              "at": 14820,
+              "literal": 14836,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 1
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        0,
+        4,
+        16,
+        20,
+        48,
+        52
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 14912,
+      "prior": null,
+      "options": [
+        {
+          "mask": 16,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 17,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 20,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 21,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 32,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 33,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 36,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 37,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 48,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 49,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 52,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 53,
+          "refs": [
+            {
+              "at": 14920,
+              "literal": 14932,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        16,
+        17,
+        20,
+        21,
+        32,
+        33,
+        36,
+        37,
+        48,
+        49,
+        52,
+        53
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 15104,
+      "prior": null,
+      "options": [
+        {
+          "mask": 17,
+          "refs": [
+            {
+              "at": 15118,
+              "literal": 15156,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 49,
+          "refs": [
+            {
+              "at": 15118,
+              "literal": 15156,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        17,
+        49
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 15168,
+      "prior": null,
+      "options": [
+        {
+          "mask": 64,
+          "refs": [
+            {
+              "at": 15172,
+              "literal": 15188,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 68,
+          "refs": [
+            {
+              "at": 15172,
+              "literal": 15188,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 80,
+          "refs": [
+            {
+              "at": 15172,
+              "literal": 15188,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 84,
+          "refs": [
+            {
+              "at": 15172,
+              "literal": 15188,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 112,
+          "refs": [
+            {
+              "at": 15172,
+              "literal": 15188,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 116,
+          "refs": [
+            {
+              "at": 15172,
+              "literal": 15188,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        64,
+        68,
+        80,
+        84,
+        112,
+        116
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 17280,
+      "prior": 63,
+      "options": [
+        {
+          "mask": 31,
+          "refs": [
+            {
+              "at": 17316,
+              "literal": 17332,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 3
+            }
+          ]
+        },
+        {
+          "mask": 61,
+          "refs": [
+            {
+              "at": 17316,
+              "literal": 17332,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 3
+            }
+          ]
+        },
+        {
+          "mask": 63,
+          "refs": [
+            {
+              "at": 17316,
+              "literal": 17332,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 3
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        31,
+        61,
+        63
+      ],
+      "priorMatched": true,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 17344,
+      "prior": null,
+      "options": [
+        {
+          "mask": 22,
+          "refs": [
+            {
+              "at": 17356,
+              "literal": 17380,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 3
+            },
+            {
+              "at": 17384,
+              "literal": 17400,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 38,
+          "refs": [
+            {
+              "at": 17384,
+              "literal": 17400,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 54,
+          "refs": [
+            {
+              "at": 17356,
+              "literal": 17380,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 3
+            },
+            {
+              "at": 17384,
+              "literal": 17400,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 2
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        22,
+        54
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 17408,
+      "prior": 0,
+      "options": [
+        {
+          "mask": 0,
+          "refs": [
+            {
+              "at": 17428,
+              "literal": 17448,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 1,
+          "refs": [
+            {
+              "at": 17428,
+              "literal": 17448,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 3,
+          "refs": [
+            {
+              "at": 17428,
+              "literal": 17448,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 1
+            }
+          ]
+        },
+        {
+          "mask": 32,
+          "refs": [
+            {
+              "at": 17428,
+              "literal": 17448,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 33,
+          "refs": [
+            {
+              "at": 17428,
+              "literal": 17448,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 35,
+          "refs": [
+            {
+              "at": 17428,
+              "literal": 17448,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 1
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        0,
+        1,
+        3,
+        32,
+        33,
+        35
+      ],
+      "priorMatched": true,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 17472,
+      "prior": 5,
+      "options": [
+        {
+          "mask": 4,
+          "refs": [
+            {
+              "at": 17476,
+              "literal": 17496,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            },
+            {
+              "at": 17500,
+              "literal": 17520,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 5,
+          "refs": [
+            {
+              "at": 17476,
+              "literal": 17496,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            },
+            {
+              "at": 17500,
+              "literal": 17520,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 2
+            }
+          ]
+        },
+        {
+          "mask": 7,
+          "refs": [
+            {
+              "at": 17476,
+              "literal": 17496,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 1
+            },
+            {
+              "at": 17500,
+              "literal": 17520,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 1
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        4,
+        5,
+        7
+      ],
+      "priorMatched": true,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 18112,
+      "prior": 48,
+      "options": [
+        {
+          "mask": 5,
+          "refs": [
+            {
+              "at": 18122,
+              "literal": 18128,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 7,
+          "refs": [
+            {
+              "at": 18122,
+              "literal": 18132,
+              "value": 1073808384,
+              "peripheral": "EXTI",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 21,
+          "refs": [
+            {
+              "at": 18122,
+              "literal": 18128,
+              "value": 1073881088,
+              "peripheral": "FLASH",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 23,
+          "refs": [
+            {
+              "at": 18122,
+              "literal": 18132,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 53,
+          "refs": [
+            {
+              "at": 18122,
+              "literal": 18128,
+              "value": 1073876992,
+              "peripheral": "RCC",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        5,
+        7,
+        21,
+        23,
+        53
+      ],
+      "priorMatched": false,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 20672,
+      "prior": null,
+      "options": [
+        {
+          "mask": 72,
+          "refs": [
+            {
+              "at": 20672,
+              "literal": 20708,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 4
+            },
+            {
+              "at": 20686,
+              "literal": 20712,
+              "value": 1073811456,
+              "peripheral": "GPIOC",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 74,
+          "refs": [
+            {
+              "at": 20672,
+              "literal": 20708,
+              "value": 1073810432,
+              "peripheral": "GPIOB",
+              "register": 4
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        72
+      ],
+      "priorMatched": null,
+      "status": "heuristic-only"
+    },
+    {
+      "offset": 21120,
+      "prior": 48,
+      "options": [
+        {
+          "mask": 6,
+          "refs": [
+            {
+              "at": 21126,
+              "literal": 21168,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 22,
+          "refs": [
+            {
+              "at": 21126,
+              "literal": 21168,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 38,
+          "refs": [
+            {
+              "at": 21126,
+              "literal": 21168,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            }
+          ]
+        },
+        {
+          "mask": 54,
+          "refs": [
+            {
+              "at": 21126,
+              "literal": 21168,
+              "value": 1073809408,
+              "peripheral": "GPIOA",
+              "register": 0
+            }
+          ]
+        }
+      ],
+      "bestMasks": [
+        6,
+        22,
+        38,
+        54
+      ],
+      "priorMatched": false,
+      "status": "heuristic-only"
+    }
+  ],
+  "local": [
+    {
+      "offset": 2304,
+      "masks": [
+        58
+      ],
+      "status": "unique-under-local-constraints"
+    },
+    {
+      "offset": 2368,
+      "masks": [
+        21
+      ],
+      "status": "unique-under-local-constraints"
+    },
+    {
+      "offset": 14016,
+      "masks": [
+        28
+      ],
+      "status": "unique-under-local-constraints"
+    },
+    {
+      "offset": 17344,
+      "masks": [
+        22
+      ],
+      "status": "unique-under-local-constraints"
+    },
+    {
+      "offset": 20672,
+      "masks": [
+        72
+      ],
+      "status": "unique-under-local-constraints"
+    }
+  ]
+}

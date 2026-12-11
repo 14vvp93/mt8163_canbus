@@ -1,0 +1,87 @@
+{
+  "points": 20,
+  "affine": {
+    "best": 3,
+    "exact": 0,
+    "a": 31,
+    "b": 22
+  },
+  "lcg": {
+    "best": 4,
+    "exact": 0,
+    "a": 21,
+    "b": 55
+  },
+  "periods": [
+    {
+      "period": 161,
+      "collisions": 1
+    }
+  ],
+  "prng": [
+    {
+      "name": "MSVC",
+      "phase": 0,
+      "best": 4,
+      "seed": 31501,
+      "exact": 0
+    },
+    {
+      "name": "MSVC",
+      "phase": 1,
+      "best": 4,
+      "seed": 6360,
+      "exact": 0
+    },
+    {
+      "name": "ANSI",
+      "phase": 0,
+      "best": 4,
+      "seed": 38667,
+      "exact": 0
+    },
+    {
+      "name": "ANSI",
+      "phase": 1,
+      "best": 4,
+      "seed": 41841,
+      "exact": 0
+    },
+    {
+      "name": "Numerical Recipes",
+      "phase": 0,
+      "best": 4,
+      "seed": 1629,
+      "exact": 0
+    },
+    {
+      "name": "Numerical Recipes",
+      "phase": 1,
+      "best": 4,
+      "seed": 16994,
+      "exact": 0
+    },
+    {
+      "name": "Borland",
+      "phase": 0,
+      "best": 4,
+      "seed": 6876,
+      "exact": 0
+    },
+    {
+      "name": "Borland",
+      "phase": 1,
+      "best": 4,
+      "seed": 575,
+      "exact": 0
+    }
+  ],
+  "header": {
+    "best": 4,
+    "exact": 0,
+    "start": 0,
+    "period": 71,
+    "transform": "xor",
+    "c": 51
+  }
+}

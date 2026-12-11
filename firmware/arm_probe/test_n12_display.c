@@ -1,0 +1,127 @@
+#include "n12_lcd.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+int main(void){
+ const unsigned src[]={4,5,2,3,1},dst[]={7,6,5,4,2};
+ for(unsigned b=0;b<256;b++)for(unsigned c=0;c<256;c++)for(unsigned low=0;low<4;low++){
+  unsigned expected=low;
+  for(unsigned i=0;i<5;i++)if(b&(1u<<src[i]))expected|=1u<<dst[i];
+  if((b&1)||(c&128))expected|=8;
+  assert(n12_status43e(252|low,b,c)==expected);
+ }
+ const uint8_t text[]="MAZDA 3 BK!!";
+ for(unsigned n=0;n<=12;n++){
+  uint8_t a[8]={192},b[8]={135},s[14]={0};s[12]=42;s[13]=43;
+  assert(n12_display_text(a,b,s,text,n));
+  assert(a[0]==192&&b[0]==135&&s[12]==42&&s[13]==43);
+  for(unsigned i=0;i<14;i++){
+   unsigned expected=i<n?text[i]:32;
+   assert((i<7?a[i+1]:b[i-6])==expected);
+   if(i<12)assert(s[i]==expected);
+  }
+  uint8_t old[8];memcpy(old,a,8);
+  assert(!n12_display_text(a,b,s,text,13));
+  assert(!n12_display_text(a,b,s,(const uint8_t*)"A\n",2));
+  assert(!memcmp(a,old,8));
+ }
+ /* Independent mapping from stock 2e60..2f22, 2ff4..30b8. */
+ const unsigned source[]={0,1,2,3,4,5,5,6,6,7};
+ const unsigned byte[]={0,0,0,0,0,4,7,4,7,7};
+ const unsigned bit[]={6,5,4,2,1,3,4,4,2,3};
+ for(unsigned flags=0;flags<256;flags++)for(unsigned initial=0;initial<256;initial++){
+  uint8_t actual[8],expected[8];
+  memset(actual,initial,8);memset(expected,initial,8);
+  for(unsigned i=0;i<10;i++){
+   unsigned mask=1u<<bit[i];
+   if(flags&(1u<<source[i]))expected[byte[i]]|=mask;
+   else expected[byte[i]]&=(uint8_t)~mask;
+  }
+  n12_display_control(actual,(uint8_t)flags);
+  assert(!memcmp(actual,expected,8));
+ }
+ N12Lcd lcd={0};N12LcdFrames base={0};
+ memset(&base,0x55,sizeof base);
+ N12LcdFrames out=n12_lcd_snapshot(&lcd,&base,0,0);
+ assert(!memcmp(&out,&base,sizeof base));
+ assert(n12_lcd_text(&lcd,text,12));
+ assert(n12_info_start(&lcd.info,100,0,1));
+ out=n12_lcd_snapshot(&lcd,&base,100,1);
+ assert(out.control[4]==(base.control[4]|8));
+ assert(!memcmp(out.extra,base.extra,8));
+ assert(!memcmp(out.segments,base.segments,14));
+ assert(!memcmp(out.indicators,base.indicators,14));
+ assert(sizeof out==74);
+ assert(out.first[0]==base.first[0]&&out.second[0]==base.second[0]);
+ assert(out.spi[12]==base.spi[12]&&out.spi[13]==base.spi[13]);
+ assert(!memcmp(out.first+1,text,7));
+ assert(!n12_lcd_text(&lcd,text,13));
+ out=n12_lcd_snapshot(&lcd,&base,101,0);
+ assert(!lcd.info.duration&&out.control[4]==base.control[4]);
+ n12_lcd_clear(&lcd);
+ out=n12_lcd_snapshot(&lcd,&base,102,0);
+ assert(!memcmp(&out,&base,sizeof base));
+ for(unsigned flags=0;flags<256;flags++){
+  n12_lcd_control(&lcd,(uint8_t)flags,1);
+  N12LcdFrames expected=base;
+  n12_display_control(expected.control,(uint8_t)flags);
+  out=n12_lcd_snapshot(&lcd,&base,200,0);
+  assert(!memcmp(&out,&expected,sizeof out));
+  assert(n12_info_start(&lcd.info,200,0,1));
+  out=n12_lcd_snapshot(&lcd,&base,200,1);
+  expected.control[4]|=8;
+  assert(!memcmp(&out,&expected,sizeof out));
+  out=n12_lcd_snapshot(&lcd,&base,400,1);
+  expected.control[4]&=(uint8_t)~8u;
+  assert(!memcmp(&out,&expected,sizeof out));
+  n12_lcd_control(&lcd,255,0);
+  out=n12_lcd_snapshot(&lcd,&base,401,0);
+  assert(!memcmp(&out,&base,sizeof out));
+  n12_lcd_control(&lcd,255,1);
+  n12_lcd_clear(&lcd);
+  out=n12_lcd_snapshot(&lcd,&base,402,0);
+  assert(!memcmp(&out,&base,sizeof out));
+ }
+ N12LcdSchedule schedule={0};
+ memset(base.first,0x90,8);memset(base.second,0x91,8);
+ memset(base.extra,0x92,8);memset(base.control,0x8f,8);
+ const uint16_t ids[]={0,0x290,0,0x291,0,0x292,0,0x28f,0,0};
+ uint8_t data[8];
+ for(unsigned i=0;i<10000;i++){
+  memset(data,0xa5,8);
+  uint16_t id=n12_lcd_schedule(&schedule,&base,1,data);
+  assert(id==ids[i%10]);
+  for(unsigned j=0;j<8;j++)assert(data[j]==(id?(id&255):0xa5));
+ }
+ for(unsigned phase=0;phase<10;phase++){
+  for(unsigned i=0;i<phase;i++)n12_lcd_schedule(&schedule,&base,1,data);
+  memset(data,0xa5,8);
+  assert(!n12_lcd_schedule(&schedule,&base,0,data));
+  assert(!schedule.phase);
+  for(unsigned j=0;j<8;j++)assert(data[j]==0xa5);
+  assert(!n12_lcd_schedule(&schedule,&base,1,data));
+  assert(n12_lcd_schedule(&schedule,&base,1,data)==0x290);
+  assert(!n12_lcd_schedule(&schedule,0,1,data));
+  assert(!schedule.phase);
+  assert(!n12_lcd_schedule(&schedule,&base,1,0));
+ }
+ /* Verify every input pair, including ignored bits and byte wrap. */
+ for(unsigned a=0;a<256;a++)for(unsigned b=0;b<256;b++){
+  unsigned c=((a%4)*64+b/4+40)%256;
+  assert(n12_ambient_renderer_arg(a,b)==(uint8_t)(2*(int)c-200));
+ }
+ const uint8_t glyphs[]={63,24,118,124,89,109,111,56,127,125};
+ for(unsigned raw=0;raw<256;raw++){
+  uint8_t g[3]={0xa5,0xa5,0xa5};
+  int valid=raw>=1&&raw<=99;
+  assert(n12_temperature_digits(raw,g)==valid);
+  if(valid){
+   unsigned whole=raw/2;
+   assert(g[0]==glyphs[whole/10]);
+   assert(g[1]==glyphs[whole%10]);
+   assert(g[2]==glyphs[raw%2?5:0]);
+  }else assert(g[0]==0xa5&&g[1]==0xa5&&g[2]==0xa5);
+ }
+ assert(!n12_temperature_digits(44,0));
+ puts("LCD, 65536 control and 262144 status combinations passed");
+}

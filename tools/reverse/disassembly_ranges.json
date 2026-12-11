@@ -1,0 +1,42 @@
+[
+  [
+    "reset vector entry",
+    476,
+    484
+  ],
+  [
+    "startup stack setup",
+    456,
+    468
+  ],
+  [
+    "dispatch tail",
+    1344,
+    1372
+  ],
+  [
+    "CAN TX consumer",
+    1536,
+    1580
+  ],
+  [
+    "CAN init entry",
+    1612,
+    1664
+  ],
+  [
+    "CAN IRQ prefix",
+    8568,
+    8640
+  ],
+  [
+    "USART interrupt mask helper",
+    19594,
+    19642
+  ],
+  [
+    "boot function",
+    20484,
+    20528
+  ]
+]

@@ -1,0 +1,23 @@
+import {readFileSync} from "node:fs";
+import {fromLog,block} from "./recover.mjs";
+import {merge,image} from "./merge_recovery.mjs";
+const raw=fromLog(readFileSync(process.argv[2],"utf8"));
+let n=0;function check(ok){if(!ok)throw Error("Assertion "+n);n++;}
+const rows=merge(raw),img=image(raw,rows);
+check(rows.length===343);
+check(rows.every((r,i)=>r.offset===i*64));
+check(rows.every(r=>r.status!=="conflict"));
+check(rows.every(r=>r.selected===null||r.hard.every(c=>c.masks.includes(r.selected))));
+check(rows.every(r=>r.status==="unique-under-constraints"||r.selected===null));
+check(img.segments.length===rows.filter(r=>r.selected!==null).length);
+check(img.segments.every(s=>s.address===img.flashBase+s.offset));
+check(img.segments.every(s=>s.hex===block(raw,s.offset,s.mask).map(x=>x.toString(16).padStart(2,"0")).join("")));
+check(img.segments.every((s,i)=>!i||s.offset>=img.segments[i-1].offset+img.segments[i-1].hex.length/2));
+check(rows[0x80/64].selected===108);
+check(rows[0x1c0/64].selected===111);
+check(rows[0x4c80/64].selected===36);
+check(rows[0x4c40/64].selected===null);
+check(rows[0xc0/64].selected===null);
+check(rows[0x46c0/64].warnings.length===1);
+check(rows[0x5280/64].warnings.length===1);
+console.log(n+" assertions passed");

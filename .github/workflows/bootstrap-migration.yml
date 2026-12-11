@@ -1,0 +1,285 @@
+name: Import Raise research
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bootstrap-migration.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Import and verify pinned source
+        run: |
+          set -euo pipefail
+          export LEGACY="$(mktemp -d)"
+          git -C "$LEGACY" init -q
+          git -C "$LEGACY" remote add origin https://github.com/14vvp93/public_worker.git
+          git -C "$LEGACY" sparse-checkout init --cone
+          git -C "$LEGACY" sparse-checkout set artifacts/AutoCan/research
+          git -C "$LEGACY" fetch --depth=1 --filter=blob:none origin 8794b5ec1453aa452e69715e7d7fa41903d7782c
+          git -C "$LEGACY" checkout --detach FETCH_HEAD
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, hashlib, re, json, os
+          src=Path(os.environ['LEGACY'])/'artifacts/AutoCan/research'
+          root=Path('.')
+          archive='https://github.com/14vvp93/public_worker/blob/8794b5ec1453aa452e69715e7d7fa41903d7782c/artifacts/AutoCan/research/'
+          mapping={}
+          excluded=[]
+          host=re.compile(r'^(native_|test_native_|display_model|test_display_model|raise_stock_host_decoder|raise_uart_host_parser|raise_vehicle_state_model|telemetry_host_model)')
+          def category(n):
+              if any(x in n for x in ('DISPLAY','INFO','SPI','SEGMENT','CLIMATE','HVAC','GESTURES')): return 'display'
+              if any(x in n for x in ('HEADER','MASK','UPG','FLASH','IAP','RECOVERY','BOOTLOADER','FULL_IMAGE','ANDROID_UPDATER','AUTOUPDATE','PUBLIC_ARCHIVE')): return 'recovery'
+              if any(x in n for x in ('N12','N32','GPIO','CLOCK_CAN','POCKET_LINK')): return 'hardware'
+              if any(x in n for x in ('AUTOCAN','MT8163','STOCK_HOST','FC_DEX','FC_EXTENSION','INDEPENDENT_UART')): return 'android'
+              if any(x in n for x in ('UART','QUEUE','SERVICE','PROTOCOL','OBSERVER')): return 'protocol'
+              return 'can'
+          for p in sorted(src.rglob('*')):
+              if not p.is_file(): continue
+              rel=p.relative_to(src).as_posix()
+              n=p.name
+              dest=None
+              if rel.startswith('firmware/arm_probe/') and p.suffix in ('.c','.h'): dest=rel
+              elif rel.startswith('uart/') and p.suffix=='.mjs': dest=rel
+              elif rel.startswith('firmware/') and p.suffix=='.mjs' and host.match(n): dest='host/'+n
+              elif rel.startswith('firmware/') and p.suffix in ('.mjs','.py','.json') and n not in ('sparse_image.json','recovery_map.json'): dest='tools/reverse/'+n
+              elif rel=='firmware/DISASSEMBLY.md': dest='docs/research/recovery/DISASSEMBLY.md'
+              elif p.parent==src and n.startswith('RAISE_') and p.suffix=='.md' and not any(x in n for x in ('CABIN','PJCAN','VW_SERVICE','TOYOTA_UPG','EXTERNAL_BOOTLOADER_COMPARISON','BK_EATC_DIAGNOSTIC_COVERAGE')): dest='docs/research/'+category(n)+'/'+n
+              if dest: mapping[rel]=dest
+              else: excluded.append(rel)
+          for rel,dest in mapping.items():
+              target=root/dest
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(src/rel,target)
+          # Evidence documents retain their original text and source paths, including historical links.
+          # Rebuild local navigation, not historical inline path references.
+          idx=['# Research evidence','','Imported evidence is historical, not a current implementation claim. Original relative paths inside documents refer to the pinned source archive. Use the current status and roadmap for decisions.','',f'[Original archive]({archive[:-1]})','']
+          for cat in sorted({Path(d).parent.name for d in mapping.values() if d.startswith('docs/research/')}):
+              idx.extend(['## '+cat.title(),''])
+              idx.extend('- ['+Path(d).stem+']('+str(Path(d).relative_to('docs/research'))+')' for d in sorted(mapping.values()) if d.startswith('docs/research/'+cat+'/'))
+              idx.append('')
+          Path('docs/research/README.md').write_text('\n'.join(idx)+'\n')
+          lines=['# Migration manifest','','Pinned source: '+archive[:-1],'','Imported files are byte-for-byte copies. Code paths were reorganized; old evidence path references remain archival. Raw APKs, firmware images, raw logs, duplicate generated index and out-of-scope experiments stay in the source archive.','',f'Imported: {len(mapping)} files. Excluded within research root: {len(excluded)} files.','','| Source | Destination | SHA-256 |','| --- | --- | --- |']
+          for rel,dest in sorted(mapping.items()):
+              digest=hashlib.sha256((src/rel).read_bytes()).hexdigest()
+              assert hashlib.sha256(Path(dest).read_bytes()).hexdigest()==digest
+              lines.append(f'| [{rel}]({archive+rel}) | [{dest}](../{dest}) | \`{digest}\` |')
+          lines+=['','## Not copied (available in source archive)','']
+          lines+=['- ['+r+']('+archive+r+')' for r in excluded]
+          Path('docs/MIGRATION.md').write_text('\n'.join(lines)+'\n')
+          print('Imported',len(mapping),'files; excluded',len(excluded))
+          assert Path('firmware/arm_probe/n12_lcd.h').exists()
+          assert Path('host/native_session.mjs').exists()
+          assert Path('uart/info_controller.mjs').exists()
+          
+          PY
+          mkdir -p '.'
+          cat > 'README.md' <<'FILE_0'
+          # MT8163 CANBUS
+          
+          Independent firmware and Android host research for **Raise RZ-MZD05 / Pocket Link N12** on Mazda 3 BK (2007, ZJ-VE 1.4, manual, automatic climate control), MT8163 Android 9.
+          
+          **Research only. No deployable firmware, no physical CAN transmission, no flashing approval.**
+          
+          ## Project layout
+          
+          | Path | Purpose |
+          | --- | --- |
+          | [firmware/arm_probe](firmware/arm_probe) | C firmware models, HAL, passive runtime and tests |
+          | [host](host) | Native UART session/telemetry and reference display/key models |
+          | [uart](uart) | Stock protocol parser, emulator and INFO gesture reference |
+          | [tools/reverse](tools/reverse) | Offline firmware analysis and UPG verification |
+          | [docs](docs) | Architecture, current status, roadmap and classified evidence |
+          | [scripts/test.sh](scripts/test.sh) | Reproducible offline C, ARM compilation and C/JS tests |
+          
+          ## Start here
+          
+          - [Current status](docs/STATUS.md)
+          - [Architecture](docs/ARCHITECTURE.md)
+          - [Roadmap and recovery gate](docs/ROADMAP.md)
+          - [Migration manifest](docs/MIGRATION.md)
+          - [Research evidence](docs/research/README.md)
+          - [Development rules](AGENTS.md)
+          
+          Run `bash scripts/test.sh` with C11 compiler, clang (ARM target), binutils and Node.js 22 on Linux.
+          
+          The project is standalone research, not an Android APK. The eventual integration target is MT8163 Tools; production is unchanged.
+          
+          Original evidence archive: [public_worker @ 8794b5e](https://github.com/14vvp93/public_worker/tree/8794b5ec1453aa452e69715e7d7fa41903d7782c/artifacts/AutoCan/research).
+          FILE_0
+          mkdir -p '.'
+          cat > 'AGENTS.md' <<'FILE_1'
+          # Development rules
+          
+          - Work exclusively in this repository on `main`, Raise RZ-MZD05 / Pocket Link N12, Mazda 3 BK. The old public_worker branch is a pinned evidence archive; do not modify it for this project.
+          - Read docs/STATUS.md, docs/ROADMAP.md and the research index before changes. Update status and evidence with each substantial batch.
+          - Check every workflow for every commit; inspect failures/cancellations and fix them before proceeding. No force pushes. Prefer cohesive batches and simple efficient code.
+          - Research-only: no hardware transmission, flashable installation images, flashing, purchases or production MT8163 Tools changes without explicit authorization and recovery qualification.
+          - Cite evidence, distinguish confirmed source instructions from inferred physical meaning, do not repeat finished experiments. Documentation English; user reports Ukrainian.
+          FILE_1
+          mkdir -p 'docs'
+          cat > 'docs/STATUS.md' <<'FILE_2'
+          # Current status
+          
+          Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #57 and Index #137 succeeded. New repository CI must be checked independently.
+          
+          | Area | State |
+          | --- | --- |
+          | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
+          | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
+          | LCD | ASCII text, 28F control mapping, INFO pulse, 290/291/292/28F invocation scheduler; three opaque SPI buffers |
+          | Temperature | Positive ordinary glyph decomposition only, no exact segment placement or signed/sentinel handling |
+          | Steering buttons | Stock UART profile reference; actual native CAN input unknown |
+          | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
+          | Hardware | MCU variant, loader, recovery and UART routing unresolved |
+          | Android | JS reference only; no Java service or APK |
+          
+          Latest control correction: bit 5 -> 28F data[4] bit 3 and data[7] bit 4; bit 6 -> data[4] bit 4 and data[7] bit 2. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
+          
+          Known limitations: scheduler cadence unknown, templates must be fresh and qualified; partial telemetry DLC assumptions; missing SWC release timeout; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
+          FILE_2
+          mkdir -p 'docs'
+          cat > 'docs/ARCHITECTURE.md' <<'FILE_3'
+          # Architecture
+          
+          The selected strategy is an independent application firmware on the existing Raise N12 hardware (retain original bootloader only if proven compatible) plus independent Android UART service. No dependency on AutoCan.apk in the final design.
+          
+          ```text
+          Mazda MS-CAN (125 kbit/s)
+              -> passive CAN RX / bounded queues
+              -> telemetry coalescing and diagnostics
+              -> native UART v1 (COBS + CRC16, 19200 8N1)
+              -> Android single-owner serial service (future)
+              -> typed state / Events / UI (future)
+          
+          Qualified LCD templates -> text / INFO / climate overlays
+              -> candidate CAN frames and SPI buffers (offline only)
+          ```
+          
+          Firmware code stays hardware-independent until exact MCU, pinout, clocks and recovery are qualified. Host JavaScript is a protocol reference, not Android production code. Stock UART parsing is separate from the native protocol. Preserve unknown fields and distinguish stale from unavailable. No concurrent serial ownership or polling without need.
+          
+          Older probes are retained for dependency and regression evidence; the canonical runtime is `n12_app.h`, with `n12_core.h`, `n12_runtime.h`, `n12_telemetry.h` and `n12_protocol.h`. Canonical host session is `host/native_session.mjs`. LCD model is `n12_lcd.h`.
+          FILE_3
+          mkdir -p 'docs'
+          cat > 'docs/ROADMAP.md' <<'FILE_4'
+          # Roadmap
+          
+          1. Verify migrated offline regression workflow and fix every failure before new work.
+          2. Reconstruct exact LCD segment renderer at file offset 1570, including sentinel paths, signed temperatures and SPI placement; compare against original bytes. Continue HVAC flags and SPI transport audit. Do not guess physical meanings.
+          3. Resolve stock steering CAN source and gesture edge handling; validate INFO gate and PREV semantics. Qualify scheduler cadence and coherent LCD updates.
+          4. Harden UART session freshness, reconnect handling, 43E DLC and telemetry provenance; design Android API 28 single-owner service without changing production.
+          5. Confirm exact PCB/MCU, UART route, original application and bootloader, non-destructive backup/recovery route. No protection removal, erase, guessed SWD wiring, trial flash or installation image.
+          6. Only after separate user authorization and successful recovery qualification: bench validation, passive vehicle capture, calibrated decoding, hardware-in-loop checks.
+          
+          See the imported original recovery gate in the research index. Physical hardware access remains the blocking prerequisite for deployment. Preserve evidence and report verified vs candidate interpretations.
+          FILE_4
+          mkdir -p 'scripts'
+          cat > 'scripts/test.sh' <<'FILE_5'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")/.."
+          root="$PWD"
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          cd "$root/firmware/arm_probe"
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_hal.c -o $work/n12_test
+          $work/n12_test
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_runtime.c -o $work/n12_runtime_test
+          $work/n12_runtime_test
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_init.c -o $work/n12_init_test
+          $work/n12_init_test
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_registers.c -o $work/n12_reg_test
+          $work/n12_reg_test
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_core.c -o $work/n12_core_test
+          $work/n12_core_test
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_info.c -o $work/n12_info_test
+          $work/n12_info_test
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_display.c -o $work/n12_display_test
+          $work/n12_display_test
+          printf '#include "n12_app.h"\nN12InitResult prepare(N12Runtime *s,N12CoreOps *o){return n12_core_prepare(s,o,100);}\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\nunsigned app_step(N12App *a,N12Runtime *s,const N12Bus *b,const N12Critical *c){return n12_app_step(a,s,b,c);}\n' > $work/n12_arm.c
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_arm.c -o $work/n12_arm.o
+          printf '#include "n12_info.h"\nint info(N12Info *p,uint32_t t,int g){return n12_info_step(p,t,g);}\n' > $work/n12_info_arm.c
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_info_arm.c -o $work/n12_info_arm.o
+          printf '#include "n12_display.h"\nint display(uint8_t *a,uint8_t *b,uint8_t *s,const uint8_t *t,unsigned n){return n12_display_text(a,b,s,t,n);}\nuint8_t status(uint8_t p,uint8_t b,uint8_t c){return n12_status43e(p,b,c);}\n' > $work/n12_display_arm.c
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_display_arm.c -o $work/n12_display_arm.o
+          size $work/n12_arm.o $work/n12_info_arm.o $work/n12_display_arm.o
+          cd "$root"
+          node host/test_native_session.mjs
+          cd "$root/host"
+          cc -std=c11 -Wall -Wextra -Werror ../firmware/arm_probe/native_vectors.c -o $work/native_vectors
+          $work/native_vectors > $work/native_vectors.txt
+          N12_VECTORS="$work/native_vectors.txt" node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {encode} from './native_uart.mjs';
+          import {NativeSession} from './native_session.mjs';
+          const lines=readFileSync(process.env.N12_VECTORS,'utf8').trim().split('\n');
+          const s=new NativeSession();
+          for(const line of lines.slice(0,3))s.feed(Buffer.from(line,'hex'),100);
+          assert.equal(s.ready,true);
+          assert.equal(s.read(0x201,100).data[4],0x13);
+          assert.equal(s.read(0x201,100).data[5],0x88);
+          assert.equal(s.diagnostics.coalesced,3);
+          assert.equal(s.gaps,0);
+          let n=3;
+          for(let len=0;len<=48;len++)for(let k=0;k<256;k++){
+            const p=Uint8Array.from({length:len},(_,i)=>(k+i)&255);
+            assert.equal(lines[n++],Buffer.from(encode(k,k*257,p)).toString('hex'));
+          }
+          assert.equal(n,lines.length);
+          console.log('C/JS interoperability: 12544 identical frames and 3 session frames');
+          JS
+          cd "$root"
+          node host/test_display_model.mjs
+          node host/native_info_model.mjs
+          node host/native_buttons_model.mjs
+          node host/native_bc_model.mjs
+          node host/native_status43e.mjs
+          node host/native_key_edges.mjs
+          node host/native_key_pipeline.mjs
+          node host/native_info_bridge.mjs
+          FILE_5
+          mkdir -p '.github/workflows'
+          cat > '.github/workflows/ci.yml' <<'FILE_6'
+          name: Offline regression
+          on:
+            push:
+            pull_request:
+            workflow_dispatch:
+          permissions:
+            contents: read
+          jobs:
+            offline:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v4
+                - uses: actions/setup-node@v4
+                  with:
+                    node-version: '22'
+                - run: bash scripts/test.sh
+          FILE_6
+          mkdir -p '.'
+          cat > '.gitignore' <<'FILE_7'
+          *.o
+          *.elf
+          *.bin
+          *.upg
+          *.apk
+          __pycache__/
+          node_modules/
+          local/
+          FILE_7
+          bash scripts/test.sh
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/bootstrap-migration.yml
+          git add -A
+          git commit -m 'Import selected Raise firmware, host reference, evidence and offline regression'
+          git push origin HEAD:main
+          

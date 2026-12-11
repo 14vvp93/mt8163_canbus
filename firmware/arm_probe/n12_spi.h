@@ -1,0 +1,77 @@
+#ifndef N12_SPI_H
+#define N12_SPI_H
+#include "n12_lcd.h"
+enum {N12_SPI_BYTES=15,N12_SPI_TXE=2,N12_SPI_RXNE=1};
+typedef struct {uint8_t first,second,wire[N12_SPI_BYTES];} N12SpiPacket;
+/* Stock selector 1d02. Selector 1 is unresolved, not a data packet.
+ * The caller supplies a qualified snapshot and the selector; no assumed cadence.
+ */
+static inline int n12_spi_packet(const N12LcdFrames *f,unsigned selector,int qualified,N12SpiPacket *p){
+ if(!qualified||!f||!p||selector<2||selector>10)return 0;
+ const uint8_t *src;
+ unsigned type=(selector-2)%3;
+ p->first=type==2?2:0;p->second=4;
+ p->wire[0]=type==0?0x80:type==1?0x90:0;
+ src=type==0?f->spi:type==1?f->indicators:f->segments;
+ for(unsigned j=0;j<14;j++)p->wire[j+1]=src[j];
+ return 1;
+}
+typedef struct {
+ void *ctx;
+ uint32_t (*status)(void *);
+ void (*write)(void *,uint8_t);
+ uint8_t (*read)(void *);
+} N12SpiBus;
+typedef enum {N12_SPI_OK,N12_SPI_INVALID,N12_SPI_FAULT,N12_SPI_STALE_RX,N12_SPI_TX_TIMEOUT,N12_SPI_RX_TIMEOUT,N12_SPI_PHASE_FAILED} N12SpiResult;
+typedef struct {uint8_t fault;} N12SpiState;
+/* Poll budget per stage, NOT microseconds. Callbacks must themselves be bounded.
+ * No register access here. A fault blocks further writes until the caller
+ * has independently recovered/requalified the peripheral and reset this state.
+ */
+static inline N12SpiResult n12_spi_exchange(N12SpiState *s,const N12SpiBus *b,uint8_t value,unsigned budget){
+ if(!s||!b||!b->status||!b->write||!b->read||!budget)return N12_SPI_INVALID;
+ if(s->fault)return N12_SPI_FAULT;
+ unsigned j;
+ for(j=0;j<budget;j++){
+  uint32_t flags=b->status(b->ctx);
+  if(flags&N12_SPI_RXNE){s->fault=1;return N12_SPI_STALE_RX;}
+  if(flags&N12_SPI_TXE)break;
+ }
+ if(j==budget){s->fault=1;return N12_SPI_TX_TIMEOUT;}
+ b->write(b->ctx,value);
+ for(j=0;j<budget;j++)if(b->status(b->ctx)&N12_SPI_RXNE){
+  (void)b->read(b->ctx);return N12_SPI_OK;
+ }
+ s->fault=1;return N12_SPI_RX_TIMEOUT;
+}
+/* Logical phase boundary callbacks, NOT recovered GPIO levels or delays.
+ * prepare handles first/second selectors, before/after handle command/data
+ * framing. finish is mandatory after ANY prepare attempt, including failure.
+ * A failed transfer is never retried automatically.
+ */
+typedef struct {
+ void *ctx;
+ int (*prepare)(void *,uint8_t,uint8_t);
+ int (*before)(void *,unsigned);
+ int (*after)(void *,unsigned);
+ void (*finish)(void *,int);
+} N12SpiPhases;
+static inline N12SpiResult n12_spi_transfer(N12SpiState *s,const N12SpiBus *b,const N12SpiPhases *h,const N12SpiPacket *p,unsigned budget,int qualified){
+ if(!qualified||!s||!b||!b->status||!b->write||!b->read||!h||!h->prepare||!h->before||!h->after||!h->finish||!p||!budget)return N12_SPI_INVALID;
+ if(!((p->first==0&&(p->wire[0]==0x80||p->wire[0]==0x90))||(p->first==2&&p->wire[0]==0))||p->second!=4)return N12_SPI_INVALID;
+ if(s->fault)return N12_SPI_FAULT;
+ N12SpiResult result=N12_SPI_PHASE_FAILED;
+ if(h->prepare(h->ctx,p->first,p->second)){
+  result=N12_SPI_OK;
+  for(unsigned j=0;j<N12_SPI_BYTES;j++){
+   if(!h->before(h->ctx,j)){result=N12_SPI_PHASE_FAILED;break;}
+   result=n12_spi_exchange(s,b,p->wire[j],budget);
+   if(result!=N12_SPI_OK)break;
+   if(!h->after(h->ctx,j)){result=N12_SPI_PHASE_FAILED;break;}
+  }
+ }
+ if(result!=N12_SPI_OK)s->fault=1;
+ h->finish(h->ctx,result==N12_SPI_OK);
+ return result;
+}
+#endif

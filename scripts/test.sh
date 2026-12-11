@@ -21,6 +21,8 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_display.c -o
 $work/n12_display_test
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_lcd_input.c -o "$work/n12_lcd_input_test"
 "$work/n12_lcd_input_test"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_spi.c -o "$work/n12_spi_test"
+"$work/n12_spi_test"
 printf '#include "n12_app.h"\nN12InitResult prepare(N12Runtime *s,N12CoreOps *o){return n12_core_prepare(s,o,100);}\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\nunsigned app_step(N12App *a,N12Runtime *s,const N12Bus *b,const N12Critical *c){return n12_app_step(a,s,b,c);}\n' > $work/n12_arm.c
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_arm.c -o $work/n12_arm.o
 printf '#include "n12_info.h"\nint info(N12Info *p,uint32_t t,int g){return n12_info_step(p,t,g);}\n' > $work/n12_info_arm.c
@@ -31,7 +33,9 @@ printf '#include "n12_lcd.h"\nint digit(N12LcdFrames *f,N12Digit d,uint8_t v){re
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_lcd_arm.c -o $work/n12_lcd_arm.o
 printf '#include "n12_lcd_input.h"\nint compose(N12Lcd *l,N12LcdInput *s,const N12LcdFrames *b,N12LcdFrames *o,uint32_t t,int q,int g,unsigned *m){return n12_lcd_compose(l,s,b,o,t,q,g,m);}\nint observe(N12LcdInput *s,uint16_t id,const uint8_t *d,unsigned n,uint32_t t,uint32_t now){return n12_lcd_input_observe(s,id,d,n,t,now);}\n' > "$work/n12_lcd_input_arm.c"
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_lcd_input_arm.c" -o "$work/n12_lcd_input_arm.o"
-size "$work/n12_lcd_input_arm.o" $work/n12_lcd_arm.o $work/n12_arm.o $work/n12_info_arm.o $work/n12_display_arm.o
+printf '#include "n12_spi.h"\nint packet(const N12LcdFrames *f,unsigned n,int q,N12SpiPacket *p){return n12_spi_packet(f,n,q,p);}\nN12SpiResult transfer(N12SpiState *s,const N12SpiBus *b,const N12SpiPhases *h,const N12SpiPacket *p,unsigned n,int q){return n12_spi_transfer(s,b,h,p,n,q);}\n' > "$work/n12_spi_arm.c"
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_spi_arm.c" -o "$work/n12_spi_arm.o"
+size "$work/n12_spi_arm.o" "$work/n12_lcd_input_arm.o" $work/n12_lcd_arm.o $work/n12_arm.o $work/n12_info_arm.o $work/n12_display_arm.o
 cd "$root"
 node host/test_native_session.mjs
 cd "$root/host"

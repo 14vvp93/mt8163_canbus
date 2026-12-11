@@ -6,7 +6,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | --- | --- |
 | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
-| LCD | Unified offline composition of text, host control, INFO and qualified temperature/HVAC overlays; CAN scheduler remains separate |
+| LCD | Unified offline composition and input freshness; CAN scheduler plus SPI packet planning and bounded mock transfer |
 | Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
 | Steering buttons | Stock UART profile reference; actual native CAN input unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
@@ -26,3 +26,5 @@ Climate source batch: [2A0 setpoint arithmetic and CAN overlay](research/display
 HVAC flags batch: [1390 display update and 2A0 A[1] transitions](research/display/N12_HVAC_INDICATORS.md). Offline regression #4 passed before this batch. Physical pictogram names, A[1] initial state and sources of retained bits remain unresolved; status and temperature overlays remain explicit.
 
 LCD composition batch: [input qualification and freshness](research/display/N12_LCD_COMPOSITION.md). Offline regression #5 passed before this batch. Explicit caller qualification and A[1] seed required; physical transmission remains disabled.
+
+SPI batch: [packet and bounded transport model](research/display/N12_SPI_MODEL.md). Offline regression #6 passed before this batch. No physical GPIO adapter or scheduler cadence is assumed.

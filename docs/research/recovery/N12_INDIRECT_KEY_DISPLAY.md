@@ -33,4 +33,4 @@ This batch adds evidence only. Remaining display package: identify every state w
 
 ## Correction (superseding table numbering)
 
-See [ADC classifier and state machine](N12_ADC_KEY_STATE.md). Both pointer arrays have nine entries; selector4 is the MODE/PREV/NEXT table, selector10 has telephone/voice codes. 43 callback pointers, not 39. Normal periodic calls use selectors4 and10. Previous eight-table numbering is historical and incorrect.
+See [ADC classifier and state machine](N12_ADC_KEY_STATE.md). Both pointer arrays have nine entries; selector4 is the MODE/PREV/NEXT table, selector10 has telephone/voice codes. 39 callback pointers (original count correct; table indexing corrected). Normal periodic calls use selectors4 and10. Previous eight-table numbering is historical and incorrect.

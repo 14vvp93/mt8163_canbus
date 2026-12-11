@@ -28,7 +28,8 @@ for j,selector in enumerate([1,2,3,4,5,6,7,8,10]):
         records.append(dict(offset=o,key=k,raw=c,callback=off(p) if p else None))
         if not (k or c or p): break
     tables.append(dict(selector=selector,records=records))
-assert sum(r["callback"]==0x47b4 for t in tables for r in t["records"])==43
+assert [sum(r["callback"]==0x47b4 for r in t["records"]) for t in tables]==[4,4,4,7,4,4,4,4,4]
+assert sum(r["callback"]==0x47b4 for t in tables for r in t["records"])==39
 seeds={x["offset"] for x in inv["seeds"]}|set(inv["callTargets"])|{0x47b4,0x437c}
 edges=collections.defaultdict(list)
 for e in inv["edges"]: edges[e["from"]].append(e)
@@ -55,7 +56,7 @@ def memaddr(x,op,st):
     if op.shift.value:
         if op.shift.type!=ARM_SFT_LSL: return None
         ix <<= op.shift.value
-    return (b+ix*m.scale+m.disp)&0xffffffff
+    return (b+ix*(m.scale or 1)+m.disp)&0xffffffff
 for seed in sorted(seeds):
     states={seed:{}}; todo=collections.deque([seed])
     while todo:

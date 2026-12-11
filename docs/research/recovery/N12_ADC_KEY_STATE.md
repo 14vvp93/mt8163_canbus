@@ -18,7 +18,7 @@ Both 3D64 dispatch and 46E4 classifier contain nine table pointers, not eight. A
 | 8 | 324 | same |
 | 10 | 36C | 3803,3188,2438,1426 |
 
-Total 43 initialized callback pointers to 47B4, not 39. Selector 10 raw codes 00,31,30,08. The leading FFFF record has no callback. Records are 12 bytes: comparator key u32, code byte at +4, callback Thumb pointer at +8.
+Total 39 initialized callback pointers to 47B4 (seven ordinary tables x4, selector4 x7, selector10 x4). The earlier correction to 43 was an arithmetic mistake. Selector 10 raw codes 00,31,30,08. The leading FFFF record has no callback. Records are 12 bytes: comparator key u32, code byte at +4, callback Thumb pointer at +8.
 
 At 101C..1048, when mode bit7 is clear, periodic path calls 3DF4 with r0=4 and then r0=10 (1036 and 103C). 3DF4 passes selector into 3FB8 (restore state) and 4564 (ADC conversion and classification). This establishes active software routing for these two selectors in normal mode. 4564 uses ADC peripheral base 40020800 and configures a conversion with selector argument, stores result at 20001108+4*selector-4 then tail-branches to 46E4. Physical ADC pin and electrical source are not established by this code alone.
 

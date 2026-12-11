@@ -11,7 +11,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; configurable host long-press actions; active caller and MODE/PREV/NEXT CAN source remain unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
-| Android | Java 8 key/action core and JS protocol reference; no serial service, platform executor or APK |
+| Android | Java 17 key/action core and JS protocol reference; no serial service, platform executor or APK |
 
 Corrected migrated control regression: bit 5 -> 28F data[4] bit 4 and data[7] bit 2; bit 6 -> data[4] bit 3 and data[7] bit 4. The previous migration note and its matching test oracle were wrong. LSLS #26/#25 independently establish source bits 5/6. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
 
@@ -42,3 +42,5 @@ CI #12 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/4884315538
 CI #13 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48843959417). [Java key/action core](research/android/N12_JAVA_KEYS.md) adds the first portable Android-facing classes and JVM regression; no Android framework calls. Verify current CI.
 
 CI #14 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845146666) after all C/JS tests succeeded, before Java test execution: runner javac emits obsolete source/target 8 option warnings and -Werror rejects them. Keep --release 8 and -Werror; disable only the compiler-options lint category (-Xlint:all,-options). Java source, runtime assertions and all previous tests unchanged. Full regression required before next package.
+
+CI #15 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845490386), resolving #14. User decision: Java 17 is the Android host language and JDK baseline; API 28 remains the Android minimum. CI pins Temurin 17, restores all lint categories and includes android/** in push triggers. No Android APK or production modifications. Verify current CI.

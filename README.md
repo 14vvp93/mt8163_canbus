@@ -9,11 +9,12 @@ Independent firmware and Android host research for **Raise RZ-MZD05 / Pocket Lin
 | Path | Purpose |
 | --- | --- |
 | [firmware/arm_probe](firmware/arm_probe) | C firmware models, HAL, passive runtime and tests |
+| [android/core](android/core) | Portable Java 17 host core and JVM tests |
 | [host](host) | Native UART session/telemetry and reference display/key models |
 | [uart](uart) | Stock protocol parser, emulator and INFO gesture reference |
 | [tools/reverse](tools/reverse) | Offline firmware analysis and UPG verification |
 | [docs](docs) | Architecture, current status, roadmap and classified evidence |
-| [scripts/test.sh](scripts/test.sh) | Reproducible offline C, ARM compilation and C/JS tests |
+| [scripts/test.sh](scripts/test.sh) | Reproducible offline C, ARM compilation, C/JS and Java tests |
 
 ## Start here
 
@@ -24,7 +25,7 @@ Independent firmware and Android host research for **Raise RZ-MZD05 / Pocket Lin
 - [Research evidence](docs/research/README.md)
 - [Development rules](AGENTS.md)
 
-Run `bash scripts/test.sh` with C11 compiler, clang (ARM target), binutils and Node.js 22 on Linux.
+Run `bash scripts/test.sh` with C11 compiler, clang (ARM target), binutils Node.js 22 and JDK 17 on Linux. Android integration must retain minSdk 28.
 
 The project is standalone research, not an Android APK. The eventual integration target is MT8163 Tools; production is unchanged.
 

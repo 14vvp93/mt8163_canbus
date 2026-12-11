@@ -17,3 +17,7 @@ Qualified LCD templates -> text / INFO / climate overlays
 Firmware code stays hardware-independent until exact MCU, pinout, clocks and recovery are qualified. Host JavaScript is a protocol reference. Portable Java key and action classes live under android/core; no platform service or production integration yet. Stock UART parsing is separate from the native protocol. Preserve unknown fields and distinguish stale from unavailable. No concurrent serial ownership or polling without need.
 
 Older probes are retained for dependency and regression evidence; the canonical runtime is `n12_app.h`, with `n12_core.h`, `n12_runtime.h`, `n12_telemetry.h` and `n12_protocol.h`. Canonical host session is `host/native_session.mjs`. LCD model is `n12_lcd.h`.
+
+## Android toolchain
+
+Use JDK 17 and Java 17 for the host core. The future Android application targets minSdk 28 (Android 9); Java language level and Android API availability are separate. Configure the Android build toolchain and D8/desugaring when adding an APK, and validate platform API usage against API 28. JVM compilation alone does not establish Android runtime compatibility.

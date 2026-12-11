@@ -41,7 +41,7 @@ for e in inv["edges"]: edges[e["from"]].append(e)
 # Per-function forward constant propagation with conservative join; unknown is omitted.
 # Calls clobber caller-saved regs, no interprocedural pointer propagation claimed.
 watch=[("aux",0x20000008,0x2000000b),("ambient",0x200003c2,0x200003c3),("second433",0x200003cd,0x200003ce),("climate",0x200003fc,0x20000404),("canLCD",0x200004a0,0x200004f0),("spi",0x2000113a,0x20001164),("settings",0x20000436,0x2000044e),("state",0x200003b4,0x200003fc),("ram_all",0x20000000,0x200026a8),("peripherals",0x40000000,0x60000000),("system",0xe0000000,0xe0100000)]
-accesses=set(); unknown=set(); decoded={}; failures=set(); calls=set()
+accesses=set(); unknown=set(); decoded={}; failures=set(); calls=set(); tx_tail=set()
 def readreg(st,r): return st.get(r)
 def value(op,st):
     if op.type==ARM_OP_IMM: return op.imm&0xffffffff
@@ -207,6 +207,8 @@ while contexts:
             # Calls may mutate escaped frame pointers; invalidate all stack bytes.
             forget_stack(new)
             for reg in (ARM_REG_R0,ARM_REG_R1,ARM_REG_R2,ARM_REG_R3,ARM_REG_R12,ARM_REG_LR): new.pop(reg,None)
+        if name=="b" and ops and ops[0].type==ARM_OP_IMM and off(ops[0].imm) in (0xdfc,0x05b8,0x245c):
+            tx_tail.add((seed,o,tuple(st.get(r) for r in argregs)))
         es=edges[o]; nxt=o+x.size
         targets=[e["to"] for e in es if e["kind"] not in ("bl","reviewed-blx-literal","reviewed-scatter-call")]
         # Recover reviewed indirect edges without treating arbitrary RAM as immutable.
@@ -316,3 +318,42 @@ assert all(r["local_instructions"] for r in protocol)
 print("PROTOCOL_LISTING_BEGIN")
 print("\n".join(listing))
 print("PROTOCOL_LISTING_END")
+
+# Outgoing protocol audit: distinguish instruction sites from caller contexts.
+# Record tail-call arguments before the branch, not after caller clobber.
+tx_targets={0xdfc:"UART",0x05b8:"CAN_builder",0x245c:"CAN_queue"}
+tx_sites=[]
+for o in sorted(decoded):
+    x=ins(o)
+    if not x or not x.operands or x.operands[0].type!=ARM_OP_IMM: continue
+    name=x.mnemonic.split(".")[0]
+    if name not in ("bl","b"): continue
+    t=off(x.operands[0].imm)
+    if t not in tx_targets: continue
+    row=dict(offset=o,target=t,kind=tx_targets[t],branch=name,contexts=[c for c in report["calls"] if c["offset"]==o],tail_contexts=[dict(seed=s,args=list(a)) for s,p,a in sorted(tx_tail,key=str) if p==o])
+    tx_sites.append(row)
+    print("TX_SITE",json.dumps(row,separators=(",",":")))
+    # Local instruction window from decoded starts, not arbitrary halfword starts.
+    for k in sorted(p for p in decoded if o-36<=p<=o+4):
+        print(f"{k:04x} {decoded[k]}")
+assert any(r["offset"]==0x2966 and r["target"]==0xdfc for r in tx_sites)
+assert any(r["offset"]==0x29e8 and r["target"]==0xdfc for r in tx_sites)
+assert any(r["offset"]==0x4804 and r["target"]==0xdfc for r in tx_sites)
+(out/"protocol-tx.json").write_text(json.dumps(tx_sites,indent=2))
+print("TX_COUNTS",json.dumps(collections.Counter(r["kind"] for r in tx_sites),sort_keys=True))
+# Literal provenance across all decoded candidate instructions.
+literals=[]
+for o in sorted(decoded):
+    x=ins(o)
+    for op in x.operands:
+        if op.type!=ARM_OP_MEM or op.mem.base!=ARM_REG_PC: continue
+        a=memaddr(x,op,{})
+        if a is None or not base<=a<=base+len(image)-4: continue
+        literals.append(dict(offset=o,pool=a-base,value=word(image,a-base)))
+(out/"literal-references.json").write_text(json.dumps(literals,indent=2))
+for r in literals:
+    if 0x24ac<=r["offset"]<0x2cd8 or 0x30c0<=r["offset"]<0x3634:
+        print("PROTOCOL_LITERAL",json.dumps(r,separators=(",",":")))
+for a,b in [(0xdfc,0xf58),(0x05b8,0x05fc),(0x0500,0x0560),(0x0c40,0x0cf0),(0x4ee4,0x4fb0),(0x0f94,0x12ac)]:
+    print("TX_REVIEW",hex(a),hex(b))
+    for o in sorted(k for k in decoded if a<=k<b): print(f"{o:04x} {decoded[o]}")

@@ -76,3 +76,5 @@ Full analysis #5 and regression #29 passed. [Run 5](research/recovery/N12_FULL_A
 Full analysis #6 and regression #30 passed. Stack analysis classified 192 sites, 300 unknown-only remain. User confirmed reverse-first strategy. New combined CAN/UART audit exports 27 local CFG listings, call closure and RAM references; pending CI. No runtime changes.
 
 Full analysis #7 and regression #31 passed. [Protocol semantic review](research/recovery/N12_PROTOCOL_SEMANTICS_RUN7.md): CAN445 UART32/33 six-byte records, CAN482/48B exact field mapping, CAN43E and UART85/other handlers reviewed. Original listings retained. Reverse-first; no runtime changes. Check current regression.
+
+Regression #32 passed. Added [TX audit package](research/recovery/N12_TX_AUDIT_PACKAGE.md) with UART/CAN call and tail-site reports, literal provenance and scheduler/parser excerpts. Check both workflows. No runtime changes.

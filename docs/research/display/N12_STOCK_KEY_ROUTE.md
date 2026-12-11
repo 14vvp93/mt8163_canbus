@@ -29,3 +29,5 @@ n12_stock_key_route models the pair normalization, change detection, gate and co
 ## Superseding callback evidence
 
 See [indirect route audit](../recovery/N12_INDIRECT_KEY_DISPLAY.md): 39 initialized RAM records point to 47B4, accessed via 3D64/3DB8 from analog processing. Selector 5 table contains raw 11/12/13/14/15/16. Prior direct-branch scan was insufficient to find this route. Physical channel, classification and gate behavior require additional analysis.
+
+[Corrected ADC source](../recovery/N12_ADC_KEY_STATE.md): selector4 (not5) MODE/PREV/NEXT table; selector10 telephone/voice. Nine tables, 43 callbacks. Midpoint classification and marker state machine recovered.

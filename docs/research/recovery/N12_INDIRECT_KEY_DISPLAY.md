@@ -30,3 +30,7 @@ Raw codes in last two columns are hexadecimal. These are stored comparator keys,
 Format-2 map finds 12AC -> 1518 (tail at 1348), 1900 (1352), 1390 (136C); only direct calls to 1570 from 1390 at 14B0 and 1518 at 154E. 1518 supplies FE (blank); 1390 supplies AMB/setpoint raw value. No alternative signed conversion in these direct calls. 1900 is a separate numeric rendering path fed by state at 200003B4, including mode fields; calls 16B8,176C,1C00,1C7C. It must be fully traced before excluding other negative display paths. Separate SPI buffers at 2000113A/48/56; CAN LCD records remain distinct. 1858 is a tail branch to 1DDC, not itself a temperature renderer. 1D80 handles two record buffers including AB special path. Physical destination not asserted.
 
 This batch adds evidence only. Remaining display package: identify every state writer/reader of C2 and second numeric CD, 1900 mode formulas, exact CAN LCD output templates and distinction from SPI local display. Next steering package: fully decode ADC sampling/classification and qualification. No hardware transmission, flash or changes to Android.
+
+## Correction (superseding table numbering)
+
+See [ADC classifier and state machine](N12_ADC_KEY_STATE.md). Both pointer arrays have nine entries; selector4 is the MODE/PREV/NEXT table, selector10 has telephone/voice codes. 43 callback pointers, not 39. Normal periodic calls use selectors4 and10. Previous eight-table numbering is historical and incorrect.

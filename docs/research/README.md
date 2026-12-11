@@ -118,6 +118,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Recovery
 
+- [N12 ADC classifier and key state machine](recovery/N12_ADC_KEY_STATE.md)
+
 - [N12 indirect key route and display audit](recovery/N12_INDIRECT_KEY_DISPLAY.md)
 
 - [N12 full reverse work plan and image inventory](recovery/N12_FULL_REVERSE_PLAN.md)

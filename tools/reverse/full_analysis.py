@@ -32,6 +32,9 @@ for j,selector in enumerate([1,2,3,4,5,6,7,8,10]):
 assert [sum(r["callback"]==0x47b4 for r in t["records"]) for t in tables]==[4,4,4,7,4,4,4,4,4]
 assert sum(r["callback"]==0x47b4 for t in tables for r in t["records"])==39
 seeds={x["offset"] for x in inv["seeds"]}|set(inv["callTargets"])|{0x47b4,0x437c}
+# Verified callback tail was excluded by the old range endpoint.
+assert word(ram,0xf4)==base+0x437d
+assert word(image,0x4378)==0x200000f0
 edges=collections.defaultdict(list)
 for e in inv["edges"]: edges[e["from"]].append(e)
 # Decode every reachable candidate and identify direct memory operations.
@@ -57,6 +60,7 @@ def memaddr(x,op,st):
     if op.shift.value:
         if op.shift.type!=ARM_SFT_LSL: return None
         ix <<= op.shift.value
+    if op.subtracted: ix=-ix
     return (b+ix*(m.scale or 1)+m.disp)&0xffffffff
 argregs=(ARM_REG_R0,ARM_REG_R1,ARM_REG_R2,ARM_REG_R3)
 contexts=collections.deque((s,()) for s in sorted(seeds))
@@ -104,6 +108,23 @@ while contexts:
                 a=st.get(dst) if len(ops)==2 else value(ops[1],st)
                 b=value(ops[-1],st)
                 if a is not None and b is not None: v=a-b if name.startswith("sub") else a+b
+            elif name in ("and","ands","orr","orrs","eor","eors","bic","bics","lsl","lsls","lsr","lsrs","mul","muls") and len(ops) in (2,3):
+                a=st.get(dst) if len(ops)==2 else value(ops[1],st)
+                b=value(ops[-1],st)
+                if a is not None and b is not None:
+                    opn=name.rstrip("s")
+                    if opn=="and": v=a&b
+                    elif opn=="orr": v=a|b
+                    elif opn=="eor": v=a^b
+                    elif opn=="bic": v=a&~b
+                    elif opn=="mul": v=a*b
+                    elif name.startswith("lsl"): v=a<<min(b,32)
+                    elif name.startswith("lsr"): v=a>>min(b,32)
+            elif name in ("uxtb","uxth") and len(ops)==2:
+                a=value(ops[1],st)
+                if a is not None: v=a&(255 if name=="uxtb" else 65535)
+            elif name=="adr" and len(ops)==2:
+                v=value(ops[1],st)
             elif name=="ldr" and len(ops)==2 and ops[1].type==ARM_OP_MEM:
                 a=memaddr(x,ops[1],st)
                 if a is not None and base<=a<=base+len(image)-4: v=word(image,a-base)
@@ -116,6 +137,8 @@ while contexts:
             for reg in (ARM_REG_R0,ARM_REG_R1,ARM_REG_R2,ARM_REG_R3,ARM_REG_R12,ARM_REG_LR): new.pop(reg,None)
         es=edges[o]; nxt=o+x.size
         targets=[e["to"] for e in es if e["kind"] not in ("bl","reviewed-blx-literal","reviewed-scatter-call")]
+        # Recover reviewed indirect edges without treating arbitrary RAM as immutable.
+        if o==0x435e: schedule(0x437c,{},o)
         stop=name in ("bx","tbb","tbh") or (name in ("pop","ldm","ldmia","ldmdb") and any(op.type==ARM_OP_REG and op.reg==ARM_REG_PC for op in ops))
         unconditional=name=="b" and x.cc==ARM_CC_AL
         if not stop and not unconditional: targets.append(nxt)
@@ -147,7 +170,7 @@ print("UNKNOWN_MEMORY",len(unknown),"CALLS",len(calls))
 print("CONTEXTS",len(seen),"LIMIT_HITS",len(context_dropped),"UNKNOWN_ONLY",len(unknown-resolved_sites))
 
 # Targeted review bundle, printed to logs so no artifact extraction is required.
-for a,b in [(0x47b4,0x481c),(0x1cf8,0x1d80),(0x25b4,0x2630),(0x30c0,0x34a0),(0x4324,0x4378)]:
+for a,b in [(0x41a4,0x42a0),(0x3df4,0x3ec0),(0x3fb8,0x40dc),(0x47b4,0x481c),(0x1cf8,0x1d80),(0x25b4,0x2630),(0x30c0,0x34a0),(0x4324,0x4398)]:
     print("REVIEW",hex(a),hex(b))
     for x in md.disasm(image[a:b],base+a):
         print(f"{x.address-base:04x} {x.mnemonic} {x.op_str}")

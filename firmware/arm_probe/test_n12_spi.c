@@ -9,8 +9,8 @@ typedef struct {
 } Mock;
 static uint32_t status(void *ctx){
  Mock *m=ctx;m->polls++;
- if(m->fail_kind==1&&m->writes==m->fail_index)return 0;
  if(m->phase==0){
+  if(m->fail_kind==1&&m->writes==m->fail_index)return 0;
   if(m->fail_kind==2&&m->writes==m->fail_index)return 3;
   if(m->tx_wait){m->tx_wait--;return 0;}
   return 2;
@@ -66,7 +66,9 @@ int main(void){
  const N12SpiResult errors[]={N12_SPI_TX_TIMEOUT,N12_SPI_STALE_RX,N12_SPI_RX_TIMEOUT,N12_SPI_PHASE_FAILED,N12_SPI_PHASE_FAILED,N12_SPI_PHASE_FAILED};
  for(unsigned kind=1;kind<=6;kind++)for(unsigned index=0;index<15;index++){
   memset(&m,0,sizeof m);state=(N12SpiState){0};m.fail_kind=kind;m.fail_index=index;
-  assert(n12_spi_transfer(&state,&bus,&hooks,&p,3,1)==errors[kind-1]);
+  N12SpiResult actual=n12_spi_transfer(&state,&bus,&hooks,&p,3,1);
+  if(actual!=errors[kind-1])fprintf(stderr,"SPI failure kind=%u index=%u actual=%d expected=%d\n",kind,index,(int)actual,(int)errors[kind-1]);
+  assert(actual==errors[kind-1]);
   assert(state.fault&&m.starts==1&&m.ends==1&&!m.ok);
   unsigned expected=kind==4?0:index+(kind==3||kind==6);
   assert(m.writes==expected&&m.polls<=15*6);

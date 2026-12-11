@@ -6,7 +6,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | --- | --- |
 | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
-| LCD | Unified offline composition and input freshness; CAN scheduler plus SPI packet planning and bounded mock transfer |
+| LCD | Unified offline composition and input freshness; unified CAN/SPI event service with ordered input and loss reset; bounded mock transfer |
 | Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
 | Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; configurable host long-press actions; active caller and MODE/PREV/NEXT CAN source remain unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
@@ -15,7 +15,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 
 Corrected migrated control regression: bit 5 -> 28F data[4] bit 4 and data[7] bit 2; bit 6 -> data[4] bit 3 and data[7] bit 4. The previous migration note and its matching test oracle were wrong. LSLS #26/#25 independently establish source bits 5/6. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
 
-Known limitations: SPI nominal cadence recovered (50 ms event; actual timing unmeasured), CAN scheduler cadence not yet qualified, templates must be fresh and qualified; partial telemetry DLC assumptions; SWC timeout implemented in host policy; physical release timing unverified; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
+Known limitations: SPI nominal cadence recovered (50 ms event; actual timing unmeasured), CAN nominal cadence recovered (10 ms event, 100 ms cycle; physical timing unmeasured), templates must be fresh and qualified; partial telemetry DLC assumptions; SWC timeout implemented in host policy; physical release timing unverified; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
 
 Digit placement batch: [source mapping and test boundary](research/display/N12_DIGIT_MODEL.md). No automatic digit overlay in LCD snapshot, pending identification of each digit's purpose. Check the CI result for this revision.
 
@@ -44,3 +44,5 @@ CI #13 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/4884395941
 CI #14 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845146666) after all C/JS tests succeeded, before Java test execution: runner javac emits obsolete source/target 8 option warnings and -Werror rejects them. Keep --release 8 and -Werror; disable only the compiler-options lint category (-Xlint:all,-options). Java source, runtime assertions and all previous tests unchanged. Full regression required before next package.
 
 CI #15 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845490386), resolving #14. User decision: Java 17 is the Android host language and JDK baseline; API 28 remains the Android minimum. CI pins Temurin 17, restores all lint categories and includes android/** in push triggers. No Android APK or production modifications. Verify current CI.
+
+CI #16 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48845844185). User priority: adapter firmware/recovery only; pause new Android development. [LCD foreground service](research/display/N12_LCD_SERVICE.md) records 10-tick CAN schedule, 50-tick SPI schedule, ordered RX and loss handling; candidate outputs only. Full CI required before next batch.

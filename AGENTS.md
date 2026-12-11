@@ -7,3 +7,5 @@
 - Cite evidence, distinguish confirmed source instructions from inferred physical meaning, do not repeat finished experiments. Documentation English; user reports Ukrainian.
 
 - Use Java 17 / JDK 17 for new Android host code; retain Android 9 (minSdk 28) compatibility. Validate Android APIs and desugaring separately from JVM tests.
+
+- Current user priority: adapter firmware and recovery. Defer new Android host implementation until requested; continue existing host regressions.

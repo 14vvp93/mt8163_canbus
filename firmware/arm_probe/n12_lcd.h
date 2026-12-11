@@ -92,13 +92,14 @@ static inline int n12_lcd_climate_status(N12LcdFrames *f,const uint8_t *d,unsign
  n12_climate_indicators(f->indicators,*a1,(uint8_t)(fan?fan-1:0));
  return 1;
 }
-/* Stock scheduler 4e90: invocation counts, not milliseconds.
+/* Stock scheduler 4e90: 10-tick events under normal clocks.
  * Caller must qualify base templates and their freshness.
  * No hardware access; output is a candidate frame only.
  */
 typedef struct {uint8_t phase;} N12LcdSchedule;
 static inline uint16_t n12_lcd_schedule(N12LcdSchedule *s,const N12LcdFrames *f,int qualified,uint8_t data[8]){
- if(!qualified||!f||!data){s->phase=0;return 0;}
+ if(!s)return 0;
+ if(!qualified||!f||!data||s->phase>=10){s->phase=0;return 0;}
  const uint8_t *src;
  uint16_t id;
  switch(++s->phase){

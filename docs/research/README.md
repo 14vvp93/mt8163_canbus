@@ -45,6 +45,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 LCD foreground service and CAN cadence](display/N12_LCD_SERVICE.md)
+
 - [N12 configurable key actions](display/N12_CONFIGURABLE_KEYS.md)
 
 - [N12 stock key routing and MODE gate](display/N12_STOCK_KEY_ROUTE.md)

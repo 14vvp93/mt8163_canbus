@@ -2,7 +2,7 @@
 
 Imported evidence is historical, not a current implementation claim. Original relative paths inside documents refer to the pinned source archive. Use the current status and roadmap for decisions.
 
-[Original archive](https://github.com/14vvp93/public_worker/blob/8794b5ec1453aa452e69715e7d7fa41903d7782c/artifacts/AutoCan/research)
+[Original archive](https://github.com/14vvp93/public_worker/tree/8794b5ec1453aa452e69715e7d7fa41903d7782c/artifacts/AutoCan/research)
 
 ## Android
 
@@ -13,7 +13,7 @@ Imported evidence is historical, not a current implementation claim. Original re
 - [RAISE_MT8163_INTEGRATION_AUDIT](android/RAISE_MT8163_INTEGRATION_AUDIT.md)
 - [RAISE_STOCK_HOST_DECODER](android/RAISE_STOCK_HOST_DECODER.md)
 
-## Can
+## CAN
 
 - [RAISE_ARM_TELEMETRY_PROBE](can/RAISE_ARM_TELEMETRY_PROBE.md)
 - [RAISE_BK_COMPACT_PROBE](can/RAISE_BK_COMPACT_PROBE.md)
@@ -111,4 +111,3 @@ Imported evidence is historical, not a current implementation claim. Original re
 - [RAISE_RECOVERY_GATE](recovery/RAISE_RECOVERY_GATE.md)
 - [RAISE_UPG_CORPUS_SOURCES](recovery/RAISE_UPG_CORPUS_SOURCES.md)
 - [RAISE_UPG_HEADER_INTEGRITY](recovery/RAISE_UPG_HEADER_INTEGRITY.md)
-

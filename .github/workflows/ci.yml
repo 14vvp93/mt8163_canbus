@@ -2,6 +2,7 @@ name: Offline regression
 on:
   push:
     paths:
+      - '.github/workflows/ci.yml'
       - 'firmware/**'
       - 'host/**'
       - 'uart/**'

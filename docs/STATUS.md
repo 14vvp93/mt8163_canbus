@@ -1,6 +1,6 @@
 # Current status
 
-Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #57 and Index #137 succeeded. New repository CI must be checked independently.
+Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #57 and Index #137 succeeded. Migration commit `1fd6280b21e356bd922c4223be821c4efe03dcb5` published after [successful import #2](https://github.com/14vvp93/mt8163_canbus/actions/runs/48806013077). All migrated offline regressions passed. Standalone CI is configured; check its run for the current HEAD.
 
 | Area | State |
 | --- | --- |

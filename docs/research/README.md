@@ -45,6 +45,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 numeric display source closure](display/N12_NUMERIC_SOURCE_CLOSURE.md)
+
 - [N12 signed AMB and logical minus](display/N12_AMBIENT_SIGNED.md)
 
 - [N12 LCD foreground service and CAN cadence](display/N12_LCD_SERVICE.md)

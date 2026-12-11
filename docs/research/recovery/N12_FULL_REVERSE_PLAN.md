@@ -65,3 +65,5 @@ New map: 7769 candidate instructions, 19120 visited bytes, 160 direct BL target 
 [Indirect key route and display audit](N12_INDIRECT_KEY_DISPLAY.md) resolves the previously missing table-driven route to 47B4 through 3D64/3DB8. CAN/UART dispatch targets already seeded. Countdown callback still needs independent verification. Display direct callers and separate numeric path 1900 identified. Do not assume MODE/PREV/NEXT CAN source; ADC-oriented route is now the leading evidence. No speculative implementation changes.
 
 [ADC classifier and key state machine](N12_ADC_KEY_STATE.md) supersedes earlier key table numbering. Continue numeric LCD semantic package, then independently confirm per-channel ADC state restore and physical mapping.
+
+[Numeric display source closure](../display/N12_NUMERIC_SOURCE_CLOSURE.md): all five direct 1900 page inputs originate from UART85/CAN400; no direct signed AMB renderer here. Continue CAN LCD record writers before claiming physical LCD behavior.

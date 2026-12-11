@@ -21,3 +21,7 @@ Literal at 1BF8 = 0x20001156, loaded into r12 at 1904; literal at 1BFC = 0x20000
 Mode 0 also reads base+5 at 19A8 and sets a segment if >=5. Mode 1 and 2 compare unsigned input against 10000, select decimal formatting with divisors 1000, 100, 10 and suppress leading digits as applicable. Mode 3 uses an invalid/special threshold of 2000 (1B2C), and ordinary four-digit formatting below it. Mode 4 uses a special threshold >=253 (1994) and otherwise formats up to three decimal digits; base+21 (0x200003C9) changes indicator bits. Digit helpers at 16B8,176C,1C00,1C7C match the previous segment mapping. Selector 11 blanks digits, selector 10 leaves special segments; the routine tail at 1A3A restores registers and branches to 1C7C.
 
 These are numeric display data paths, not verified physical quantities. The mode number alone does not prove which page corresponds to range, average speed or consumption. The two CAN 0x433 numeric destinations 0x200003C2 and 0x200003CD are not directly read in this routine. Indirect transfer remains possible. Next trace writers of the five mode inputs and the transmission consumer of segment buffers at 0x20001148 and 0x20001156. No live captures, original firmware modifications or MT8163 Tools changes. Central recovery map unchanged.
+
+## Producer closure
+
+See [numeric source closure](N12_NUMERIC_SOURCE_CLOSURE.md) for confirmed UART85/CAN400 source offsets and separation from direct AMB rendering.

@@ -43,6 +43,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 LCD composition and input freshness](display/N12_LCD_COMPOSITION.md)
+
 - [N12 HVAC indicators](display/N12_HVAC_INDICATORS.md)
 
 - [N12 climate source and qualified overlay](display/N12_CLIMATE_SOURCE.md)

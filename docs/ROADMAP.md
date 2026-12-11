@@ -1,7 +1,7 @@
 # Roadmap
 
 1. Verify migrated offline regression workflow and fix every failure before new work.
-2. Validate the recovered 1570 raw-byte renderer, trace the setpoint/ambient source and resolve signed physical interpretation; integrate only qualified inputs into LCD snapshot. The raw-byte segment placement and sentinel paths are now implemented offline. Continue HVAC flags and SPI transport audit. Do not guess physical meanings.
+2. Validate the recovered 1570 raw-byte renderer, trace the setpoint/ambient source and resolve signed physical interpretation; integrate only qualified inputs into LCD snapshot. The raw-byte segment placement and sentinel paths are now implemented offline. The unified offline composition and input age policy are implemented; verify CI, then model bounded SPI transport and scheduling. Continue HVAC flags and SPI transport audit. Do not guess physical meanings.
 3. Resolve stock steering CAN source and gesture edge handling; validate INFO gate and PREV semantics. Qualify scheduler cadence and coherent LCD updates.
 4. Harden UART session freshness, reconnect handling, 43E DLC and telemetry provenance; design Android API 28 single-owner service without changing production.
 5. Confirm exact PCB/MCU, UART route, original application and bootloader, non-destructive backup/recovery route. No protection removal, erase, guessed SWD wiring, trial flash or installation image.

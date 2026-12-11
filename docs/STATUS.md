@@ -6,7 +6,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | --- | --- |
 | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
-| LCD | ASCII text, 28F control, INFO pulse, CAN scheduler; four digit slots, temperature renderer and qualified 2A0 HVAC indicator overlay |
+| LCD | Unified offline composition of text, host control, INFO and qualified temperature/HVAC overlays; CAN scheduler remains separate |
 | Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
 | Steering buttons | Stock UART profile reference; actual native CAN input unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
@@ -24,3 +24,5 @@ Temperature renderer batch: [1570 instruction evidence](research/display/N12_TEM
 Climate source batch: [2A0 setpoint arithmetic and CAN overlay](research/display/N12_CLIMATE_SOURCE.md). Offline regression #3 passed before this batch. New overlay is explicit; no automatic CAN transmission, no stale source fallback.
 
 HVAC flags batch: [1390 display update and 2A0 A[1] transitions](research/display/N12_HVAC_INDICATORS.md). Offline regression #4 passed before this batch. Physical pictogram names, A[1] initial state and sources of retained bits remain unresolved; status and temperature overlays remain explicit.
+
+LCD composition batch: [input qualification and freshness](research/display/N12_LCD_COMPOSITION.md). Offline regression #5 passed before this batch. Explicit caller qualification and A[1] seed required; physical transmission remains disabled.

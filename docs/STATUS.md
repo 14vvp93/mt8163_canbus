@@ -80,3 +80,5 @@ Full analysis #7 and regression #31 passed. [Protocol semantic review](research/
 Regression #32 passed. Added [TX audit package](research/recovery/N12_TX_AUDIT_PACKAGE.md) with UART/CAN call and tail-site reports, literal provenance and scheduler/parser excerpts. Check both workflows. No runtime changes.
 
 Full #8 failed on missing 4804 UART call; regression #33 passed. Corrected direct branch destination recovery for additional callback seeds, retained original assertion and added 4816/47C2 RAM checks. Pending both workflows. No runtime changes.
+
+Full #9 and regression #34 passed. Archived 39 TX sites and reviewed UART modes. Hardware inventory/vector package added, pending CI. No runtime changes.

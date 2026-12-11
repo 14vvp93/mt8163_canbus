@@ -363,3 +363,24 @@ for r in literals:
 for a,b in [(0xdfc,0xf58),(0x05b8,0x05fc),(0x0500,0x0560),(0x0c40,0x0cf0),(0x4ee4,0x4fb0),(0x0f94,0x12ac)]:
     print("TX_REVIEW",hex(a),hex(b))
     for o in sorted(k for k in decoded if a<=k<b): print(f"{o:04x} {decoded[o]}")
+
+# Hardware inventory: group resolved accesses by 1 KiB register block,
+# preserving exact addresses and instruction sites. Not a chip identification.
+blocks=collections.defaultdict(list)
+for r in report["accesses"]:
+    if r["region"] in ("peripherals","system"):
+        blocks[r["address"]&~0x3ff].append(r)
+hardware=[]
+for a,rows in sorted(blocks.items()):
+    item=dict(base=a,registers=sorted({r["address"] for r in rows}),entries=sorted({r["seed"] for r in rows}),accesses=rows)
+    hardware.append(item)
+    print("MMIO_BLOCK",hex(a),"REGISTERS",len(item["registers"]),"SITES",len(rows))
+    for r in rows: print("MMIO",f'{r["seed"]:04x} {r["offset"]:04x} {r["kind"]} {r["address"]:08x}')
+(out/"hardware-map.json").write_text(json.dumps(hardware,indent=2))
+# Exact vector words, including reserved/zero entries.
+vectors=[dict(index=i,irq=i-16,word=word(image,0x80+4*i)) for i in range(82)]
+(out/"hardware-vectors.json").write_text(json.dumps(vectors,indent=2))
+for r in vectors: print("VECTOR",json.dumps(r,separators=(",",":")))
+for a,b in [(0x4824,0x4e80),(0x4fe4,0x51b0),(0x3634,0x3d64),(0x40a8,0x41a4),(0x439c,0x4680),(0x0cf0,0x0dfc),(0x0978,0x0ac8)]:
+    print("HARDWARE_REVIEW",hex(a),hex(b))
+    for o in sorted(k for k in decoded if a<=k<b): print(f"{o:04x} {decoded[o]}")

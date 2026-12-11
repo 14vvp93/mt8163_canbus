@@ -1,7 +1,9 @@
 #ifndef N12_SPI_H
 #define N12_SPI_H
 #include "n12_lcd.h"
-enum {N12_SPI_BYTES=15,N12_SPI_TXE=2,N12_SPI_RXNE=1};
+enum {N12_SPI_BYTES=15,N12_SPI_TXE=2,N12_SPI_RXNE=1,N12_SPI_EVENT_MS=50,N12_SPI_CYCLE_EVENTS=11};
+/* Initial RAM 20000008..0A, not a guarantee of live values. */
+static const uint8_t n12_spi_initial_aux[3]={0x0c,0x06,0x02};
 typedef struct {uint8_t first,second,length,wire[N12_SPI_BYTES];} N12SpiPacket;
 /* Stock selector 1d02. Selector 1 is handled by n12_spi_schedule with a qualified auxiliary buffer.
  * The caller supplies a qualified snapshot and the selector; no assumed cadence.
@@ -27,6 +29,17 @@ static inline int n12_spi_schedule(N12SpiSchedule *s,const N12LcdFrames *f,const
  if(++s->phase!=1)return n12_spi_packet(f,s->phase,1,p);
  *p=(N12SpiPacket){.first=0,.second=3,.length=4,.wire={0x49,aux[0],aux[1],aux[2]}};
  return 1;
+}
+/* Stock 4f36..4f44 -> 1114: consumed 50-tick event, mode bit7
+ * inhibits the call without changing its phase. Event coalescing is
+ * external; never catch up by bursting missed packets.
+ * Loss of qualification is a separate proposed reset policy.
+ */
+static inline int n12_spi_event(N12SpiSchedule *s,const N12LcdFrames *f,const uint8_t aux[3],int qualified,int event50,uint8_t mode,N12SpiPacket *p){
+ if(!s)return 0;
+ if(!qualified){s->phase=0;return 0;}
+ if(!event50||(mode&0x80u))return 0;
+ return n12_spi_schedule(s,f,aux,1,p);
 }
 static inline int n12_spi_packet_valid(const N12SpiPacket *p){
  return p&&((p->length==4&&p->first==0&&p->second==3&&p->wire[0]==0x49)||

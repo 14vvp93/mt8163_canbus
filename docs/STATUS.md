@@ -13,9 +13,9 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
 | Android | JS reference only; no Java service or APK |
 
-Latest control correction: bit 5 -> 28F data[4] bit 3 and data[7] bit 4; bit 6 -> data[4] bit 4 and data[7] bit 2. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
+Corrected migrated control regression: bit 5 -> 28F data[4] bit 4 and data[7] bit 2; bit 6 -> data[4] bit 3 and data[7] bit 4. The previous migration note and its matching test oracle were wrong. LSLS #26/#25 independently establish source bits 5/6. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
 
-Known limitations: scheduler cadence unknown, templates must be fresh and qualified; partial telemetry DLC assumptions; missing SWC release timeout; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
+Known limitations: SPI nominal cadence recovered (50 ms event; actual timing unmeasured), CAN scheduler cadence not yet qualified, templates must be fresh and qualified; partial telemetry DLC assumptions; missing SWC release timeout; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
 
 Digit placement batch: [source mapping and test boundary](research/display/N12_DIGIT_MODEL.md). No automatic digit overlay in LCD snapshot, pending identification of each digit's purpose. Check the CI result for this revision.
 
@@ -32,3 +32,5 @@ SPI batch: [packet and bounded transport model](research/display/N12_SPI_MODEL.m
 CI #7 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48814308502) at test_n12_spi.c:69, after all preceding C tests passed. The mock injected TX timeout during the preceding RX phase when writes matched the next byte index. Restrict TX timeout injection to the pre-write phase and print scenario details on mismatch. Driver and assertion expectations unchanged. Full regression required again before further development.
 
 Offline regression #8 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48814795407), resolving #7. [SPI selector and phase trace](research/display/N12_SPI_TRACE.md) now includes auxiliary command 49, invocation counter and exact logical GPIO helper calls. Auxiliary RAM semantics, real pin levels and delay units remain unknown. Verify current CI.
+
+CI #9 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48817142902) on signed/unsigned comparison in SPI trace test; fixed by 63483e7, [CI #10 passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48818779763). [SPI cadence and initial auxiliary bytes](research/display/N12_SPI_CADENCE.md) records recovered 50-tick call, mode gate, initialized RAM and clock calculation. Runtime auxiliary producers remain unresolved. This batch also fixes the migrated 28F control bit reversal and adds one-hot assertions. Verify new CI before proceeding.

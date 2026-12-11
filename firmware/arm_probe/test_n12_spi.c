@@ -123,6 +123,29 @@ int main(void){
   const uint8_t tail_kind[]={2,1,1,1},tail_value[]={60,16,4,64};
   for(unsigned j=0;j<4;j++)assert(trace[n-4+j].kind==tail_kind[j]&&trace[n-4+j].value==tail_value[j]);
  }
+ /* The periodic event wrapper is independent of physical timing. */
+ assert(N12_SPI_EVENT_MS*N12_SPI_CYCLE_EVENTS==550);
+ sched.phase=0;
+ for(unsigned mode=0;mode<256;mode++){
+  sched.phase=0;old=p;
+  assert(!n12_spi_event(&sched,&frames,n12_spi_initial_aux,1,0,(uint8_t)mode,&p));
+  assert(!sched.phase&&!memcmp(&p,&old,sizeof p));
+  int enabled=mode<128;
+  assert(n12_spi_event(&sched,&frames,n12_spi_initial_aux,1,1,(uint8_t)mode,&p)==enabled);
+  assert(sched.phase==(unsigned)enabled);
+  if(enabled){
+   const uint8_t initial[]={0x49,0x0c,0x06,0x02};
+   assert(p.length==4&&!memcmp(p.wire,initial,4));
+   old=p;
+   assert(!n12_spi_event(&sched,&frames,n12_spi_initial_aux,1,1,128,&p));
+   assert(sched.phase==1&&!memcmp(&p,&old,sizeof p));
+   assert(n12_spi_event(&sched,&frames,n12_spi_initial_aux,1,1,0,&p)&&p.wire[0]==0x80);
+  }else assert(!memcmp(&p,&old,sizeof p));
+  old=p;
+  assert(!n12_spi_event(&sched,&frames,n12_spi_initial_aux,0,0,128,&p));
+  assert(!sched.phase&&!memcmp(&p,&old,sizeof p));
+ }
+ puts("SPI 50-tick event: all 256 mode bytes passed");
  puts("SPI scheduler: 1000 complete cycles passed");
  puts("SPI: selector domain, 9 packet transactions, 90 injected failures passed");
 }

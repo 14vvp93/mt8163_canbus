@@ -28,7 +28,7 @@ int main(void){
  /* Independent mapping from stock 2e60..2f22, 2ff4..30b8. */
  const unsigned source[]={0,1,2,3,4,5,5,6,6,7};
  const unsigned byte[]={0,0,0,0,0,4,7,4,7,7};
- const unsigned bit[]={6,5,4,2,1,3,4,4,2,3};
+ const unsigned bit[]={6,5,4,2,1,4,2,3,4,3};
  for(unsigned flags=0;flags<256;flags++)for(unsigned initial=0;initial<256;initial++){
   uint8_t actual[8],expected[8];
   memset(actual,initial,8);memset(expected,initial,8);
@@ -40,6 +40,14 @@ int main(void){
   n12_display_control(actual,(uint8_t)flags);
   assert(!memcmp(actual,expected,8));
  }
+ /* Literal one-hot oracle: LSLS #0x1a shifts bit 5 to N;
+  * LSLS #0x19 shifts bit 6 to N. Record data starts at +11.
+  */
+ uint8_t onehot[8]={0};
+ n12_display_control(onehot,0x20);
+ assert(onehot[4]==0x10&&onehot[7]==0x04);
+ n12_display_control(onehot,0x40);
+ assert(onehot[4]==0x08&&onehot[7]==0x10);
  N12Lcd lcd={0};N12LcdFrames base={0};
  memset(&base,0x55,sizeof base);
  N12LcdFrames out=n12_lcd_snapshot(&lcd,&base,0,0);

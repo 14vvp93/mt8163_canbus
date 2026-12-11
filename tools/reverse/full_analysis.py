@@ -62,7 +62,37 @@ def memaddr(x,op,st):
         ix <<= op.shift.value
     if op.subtracted: ix=-ix
     return (b+ix*(m.scale or 1)+m.disp)&0xffffffff
+# Synthetic stack addresses are local to each analysis context, never real RAM.
+STACK=0x71000000
+def stackaddr(a): return a is not None and STACK-0x10000<=a<STACK+0x10000
 argregs=(ARM_REG_R0,ARM_REG_R1,ARM_REG_R2,ARM_REG_R3)
+stack_sites=set()
+def width(name):
+    if name in ("ldrb","strb","ldrsb"): return 1
+    if name in ("ldrh","strh","ldrsh"): return 2
+    if name in ("ldr","str"): return 4
+    if name in ("ldrd","strd"): return 8
+    return 0
+def stack_load(st,a,n):
+    if not all(("stack",a+i) in st for i in range(n)): return None
+    return sum(st["stack",a+i]<<(8*i) for i in range(n))
+def stack_store(st,a,n,v):
+    for i in range(n):
+        k=("stack",a+i)
+        if v is None: st.pop(k,None)
+        else: st[k]=(v>>(8*i))&255
+def forget_stack(st):
+    for k in list(st):
+        if isinstance(k,tuple): st.pop(k)
+# Small independent byte-overlap and unknown-store checks.
+_t={}
+stack_store(_t,STACK,4,0x12345678)
+assert stack_load(_t,STACK+1,2)==0x3456
+stack_store(_t,STACK+1,1,None)
+assert stack_load(_t,STACK,4) is None
+assert stack_load(_t,STACK+2,2)==0x1234
+forget_stack(_t)
+assert not _t
 contexts=collections.deque((s,()) for s in sorted(seeds))
 seen=set(contexts)
 context_limit=32
@@ -71,7 +101,7 @@ context_dropped=set()
 resolved_sites=set()
 def schedule(target,st,caller):
     if not valid(target): return
-    args=tuple((r,st[r]) for r in argregs if r in st)
+    args=tuple((r,st[r]) for r in argregs if r in st and not stackaddr(st[r]))
     if not args: return
     key=(target,args)
     if key in seen: return
@@ -80,7 +110,7 @@ def schedule(target,st,caller):
     context_counts[target]+=1;seen.add(key);contexts.append(key)
 while contexts:
     seed,args=contexts.popleft()
-    states={seed:dict(args)}; todo=collections.deque([seed])
+    states={seed:{**dict(args),ARM_REG_SP:STACK}}; todo=collections.deque([seed])
     while todo:
         o=todo.popleft()
         if not valid(o): continue
@@ -95,6 +125,7 @@ while contexts:
             kind="write" if name.startswith("str") else "read" if name.startswith("ldr") else "other"
             if a is None: unknown.add((seed,o,kind));continue
             resolved_sites.add((seed,o,kind))
+            if stackaddr(a): stack_sites.add((seed,o,kind))
             for label,lo,hi in watch:
                 if lo<=a<hi: accesses.add((label,seed,o,kind,a))
         _,written=x.regs_access()
@@ -129,11 +160,52 @@ while contexts:
                 a=memaddr(x,ops[1],st)
                 if a is not None and base<=a<=base+len(image)-4: v=word(image,a-base)
             if v is not None: new[dst]=v&0xffffffff
+        # Track frame-local stack bytes. Unknown stores invalidate local memory.
+        # Do not interpret synthetic pointers as physical RAM or propagate them to callees.
+        sp=st.get(ARM_REG_SP)
+        if name in ("push","pop") and sp is not None:
+            regs=[op.reg for op in ops if op.type==ARM_OP_REG]
+            if name=="push":
+                start=sp-4*len(regs)
+                for i,r in enumerate(regs): stack_store(new,start+4*i,4,st.get(r))
+                new[ARM_REG_SP]=start
+            else:
+                for i,r in enumerate(regs):
+                    v=stack_load(st,sp+4*i,4)
+                    if v is not None: new[r]=v
+                new[ARM_REG_SP]=sp+4*len(regs)
+        elif name.startswith(("ldr","str")):
+            mem=next((op for op in ops if op.type==ARM_OP_MEM),None)
+            if mem is not None:
+                a=memaddr(x,mem,st); n=width(name)
+                # Writeback and post-index forms are not modeled here.
+                if x.writeback: forget_stack(new)
+                elif name.startswith("str"):
+                    if a is None or (stackaddr(a) and not n): forget_stack(new)
+                    elif stackaddr(a):
+                        regs=[op.reg for op in ops if op.type==ARM_OP_REG]
+                        if n==8:
+                            for i,r in enumerate(regs[:2]): stack_store(new,a+4*i,4,st.get(r))
+                        else: stack_store(new,a,n,st.get(regs[0]) if regs else None)
+                elif stackaddr(a) and n:
+                    regs=[op.reg for op in ops if op.type==ARM_OP_REG]
+                    if n==8:
+                        for i,r in enumerate(regs[:2]):
+                            v=stack_load(st,a+4*i,4)
+                            if v is not None: new[r]=v
+                    elif regs:
+                        v=stack_load(st,a,n)
+                        if v is not None:
+                            if name in ("ldrsb","ldrsh") and v>>(8*n-1): v-=1<<(8*n)
+                            new[regs[0]]=v&0xffffffff
+        elif name.startswith(("stm","ldm")): forget_stack(new)
         # Predication: retain only constants identical on both outcomes.
         if x.cc not in (ARM_CC_AL,ARM_CC_INVALID): new={r:v for r,v in new.items() if st.get(r)==v}
         if name in ("bl","blx"):
             calls.add((seed,o,x.op_str,tuple(st.get(r) for r in (ARM_REG_R0,ARM_REG_R1,ARM_REG_R2))))
             if ops and ops[0].type==ARM_OP_IMM: schedule(off(ops[0].imm),st,o)
+            # Calls may mutate escaped frame pointers; invalidate all stack bytes.
+            forget_stack(new)
             for reg in (ARM_REG_R0,ARM_REG_R1,ARM_REG_R2,ARM_REG_R3,ARM_REG_R12,ARM_REG_LR): new.pop(reg,None)
         es=edges[o]; nxt=o+x.size
         targets=[e["to"] for e in es if e["kind"] not in ("bl","reviewed-blx-literal","reviewed-scatter-call")]
@@ -157,7 +229,7 @@ with (out/"full-listing.txt").open("w") as f:
         x=ins(o)
         if x: f.write(f"{o:04x} {bytes(x.bytes).hex():10} {x.mnemonic} {x.op_str}\n");o+=x.size
         else: f.write(f"{o:04x} UNKNOWN {image[o:o+2].hex()}\n");o+=2
-report=dict(context_count=len(seen),context_limit_hits=sorted(context_dropped),unknown_only_sites=sorted(unknown-resolved_sites),source_sha256=inv["sha256"],seeds=sorted(seeds),decoded_count=len(decoded),decode_failures=sorted(failures),tables=tables,accesses=[dict(region=a,seed=s,offset=o,kind=k,address=v) for a,s,o,k,v in sorted(accesses)],unknown_memory_sites=[list(x) for x in sorted(unknown)],calls=[dict(seed=s,offset=o,operand=p,args=list(a)) for s,o,p,a in sorted(calls,key=lambda x:(x[0],x[1],x[2],str(x[3])))],templates=[dict(offset=o,record=ram[o:o+20].hex()) for o in range(0x4a0,0x4f0,20)],excerpt_hashes={f"{a:x}-{b:x}":hashlib.sha256(image[a:b]).hexdigest() for a,b in [(0x1480,0x1518),(0x1570,0x16b8)]},limitations=["Bounded argument-context propagation, no complete alias or return-value analysis","Unknown memory accesses retained; absence of resolved reference is not proof of absence","Function seeds and linear listing include candidates","No physical destination or loader acceptance"])
+report=dict(stack_sites=sorted(stack_sites),context_count=len(seen),context_limit_hits=sorted(context_dropped),unknown_only_sites=sorted(unknown-resolved_sites),source_sha256=inv["sha256"],seeds=sorted(seeds),decoded_count=len(decoded),decode_failures=sorted(failures),tables=tables,accesses=[dict(region=a,seed=s,offset=o,kind=k,address=v) for a,s,o,k,v in sorted(accesses)],unknown_memory_sites=[list(x) for x in sorted(unknown)],calls=[dict(seed=s,offset=o,operand=p,args=list(a)) for s,o,p,a in sorted(calls,key=lambda x:(x[0],x[1],x[2],str(x[3])))],templates=[dict(offset=o,record=ram[o:o+20].hex()) for o in range(0x4a0,0x4f0,20)],excerpt_hashes={f"{a:x}-{b:x}":hashlib.sha256(image[a:b]).hexdigest() for a,b in [(0x1480,0x1518),(0x1570,0x16b8)]},limitations=["Bounded argument-context and local stack propagation; no complete alias or return-value analysis","Unknown memory accesses retained; absence of resolved reference is not proof of absence","Function seeds and linear listing include candidates","No physical destination or loader acceptance"])
 (out/"analysis.json").write_text(json.dumps(report,indent=2))
 (out/"reachable-listing.txt").write_text("\n".join(f"{o:04x} {v}" for o,v in sorted(decoded.items())))
 for label,lo,hi in watch:
@@ -167,10 +239,11 @@ for label,lo,hi in watch:
         for r in rows: print(f"  {r['seed']:04x} {r['offset']:04x} {r['kind']} {r['address']:08x}")
 print("SUMMARY",json.dumps({k:report[k] for k in ("decoded_count","decode_failures","excerpt_hashes")}))
 print("UNKNOWN_MEMORY",len(unknown),"CALLS",len(calls))
+print("STACK_SITES",len(stack_sites))
 print("CONTEXTS",len(seen),"LIMIT_HITS",len(context_dropped),"UNKNOWN_ONLY",len(unknown-resolved_sites))
 
 # Targeted review bundle, printed to logs so no artifact extraction is required.
-for a,b in [(0x41a4,0x42a0),(0x3df4,0x3ec0),(0x3fb8,0x40dc),(0x47b4,0x481c),(0x1cf8,0x1d80),(0x25b4,0x2630),(0x30c0,0x34a0),(0x4324,0x4398)]:
+for a,b in [(0x4680,0x47b4),(0x245c,0x24ac),(0x41a4,0x42a0),(0x3d64,0x3fb8),(0x3fb8,0x40dc),(0x47b4,0x481c),(0x1cf8,0x1d80),(0x25b4,0x2630),(0x30c0,0x34a0),(0x4324,0x4398)]:
     print("REVIEW",hex(a),hex(b))
     for x in md.disasm(image[a:b],base+a):
         print(f"{x.address-base:04x} {x.mnemonic} {x.op_str}")

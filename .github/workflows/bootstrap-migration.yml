@@ -245,25 +245,6 @@ jobs:
           node host/native_key_pipeline.mjs
           node host/native_info_bridge.mjs
           FILE_5
-          mkdir -p '.github/workflows'
-          cat > '.github/workflows/ci.yml' <<'FILE_6'
-          name: Offline regression
-          on:
-            push:
-            pull_request:
-            workflow_dispatch:
-          permissions:
-            contents: read
-          jobs:
-            offline:
-              runs-on: ubuntu-latest
-              steps:
-                - uses: actions/checkout@v4
-                - uses: actions/setup-node@v4
-                  with:
-                    node-version: '22'
-                - run: bash scripts/test.sh
-          FILE_6
           mkdir -p '.'
           cat > '.gitignore' <<'FILE_7'
           *.o
@@ -278,7 +259,6 @@ jobs:
           bash scripts/test.sh
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git rm .github/workflows/bootstrap-migration.yml
           git add -A
           git commit -m 'Import selected Raise firmware, host reference, evidence and offline regression'
           git push origin HEAD:main

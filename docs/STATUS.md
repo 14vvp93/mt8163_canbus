@@ -30,3 +30,5 @@ LCD composition batch: [input qualification and freshness](research/display/N12_
 SPI batch: [packet and bounded transport model](research/display/N12_SPI_MODEL.md). Offline regression #6 passed before this batch. No physical GPIO adapter or scheduler cadence is assumed.
 
 CI #7 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48814308502) at test_n12_spi.c:69, after all preceding C tests passed. The mock injected TX timeout during the preceding RX phase when writes matched the next byte index. Restrict TX timeout injection to the pre-write phase and print scenario details on mismatch. Driver and assertion expectations unchanged. Full regression required again before further development.
+
+Offline regression #8 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48814795407), resolving #7. [SPI selector and phase trace](research/display/N12_SPI_TRACE.md) now includes auxiliary command 49, invocation counter and exact logical GPIO helper calls. Auxiliary RAM semantics, real pin levels and delay units remain unknown. Verify current CI.

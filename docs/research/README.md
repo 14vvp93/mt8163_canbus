@@ -43,6 +43,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 SPI selector and logical GPIO trace](display/N12_SPI_TRACE.md)
+
 - [N12 SPI packet and bounded transport model](display/N12_SPI_MODEL.md)
 
 - [N12 LCD composition and input freshness](display/N12_LCD_COMPOSITION.md)

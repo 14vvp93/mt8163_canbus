@@ -6,6 +6,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Android
 
+- [N12 Java key/action core](android/N12_JAVA_KEYS.md)
+
 - [RAISE_AUTOCAN_REPLACEMENT_AUDIT](android/RAISE_AUTOCAN_REPLACEMENT_AUDIT.md)
 - [RAISE_FC_DEX_BRANCH_VERIFIED](android/RAISE_FC_DEX_BRANCH_VERIFIED.md)
 - [RAISE_FC_EXTENSION_HOST_BOUNDARY](android/RAISE_FC_EXTENSION_HOST_BOUNDARY.md)

@@ -14,6 +14,6 @@ Qualified LCD templates -> text / INFO / climate overlays
     -> candidate CAN frames and SPI buffers (offline only)
 ```
 
-Firmware code stays hardware-independent until exact MCU, pinout, clocks and recovery are qualified. Host JavaScript is a protocol reference, not Android production code. Stock UART parsing is separate from the native protocol. Preserve unknown fields and distinguish stale from unavailable. No concurrent serial ownership or polling without need.
+Firmware code stays hardware-independent until exact MCU, pinout, clocks and recovery are qualified. Host JavaScript is a protocol reference. Portable Java key and action classes live under android/core; no platform service or production integration yet. Stock UART parsing is separate from the native protocol. Preserve unknown fields and distinguish stale from unavailable. No concurrent serial ownership or polling without need.
 
 Older probes are retained for dependency and regression evidence; the canonical runtime is `n12_app.h`, with `n12_core.h`, `n12_runtime.h`, `n12_telemetry.h` and `n12_protocol.h`. Canonical host session is `host/native_session.mjs`. LCD model is `n12_lcd.h`.

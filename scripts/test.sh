@@ -77,3 +77,7 @@ node host/native_key_pipeline.mjs
 node host/native_info_bridge.mjs
 
 node host/test_configurable_keys.mjs
+
+mkdir -p "$work/java"
+javac --release 8 -Xlint:all -Werror -d "$work/java" android/core/src/n12/host/*.java android/core/test/n12/host/*.java
+java -ea -cp "$work/java" n12.host.KeyControllerTest

@@ -11,7 +11,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; configurable host long-press actions; active caller and MODE/PREV/NEXT CAN source remain unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
-| Android | JS reference only; no Java service or APK |
+| Android | Java 8 key/action core and JS protocol reference; no serial service, platform executor or APK |
 
 Corrected migrated control regression: bit 5 -> 28F data[4] bit 4 and data[7] bit 2; bit 6 -> data[4] bit 3 and data[7] bit 4. The previous migration note and its matching test oracle were wrong. LSLS #26/#25 independently establish source bits 5/6. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
 
@@ -38,3 +38,5 @@ CI #9 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48817142902
 CI #11 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48840430035). [Stock key routing audit](research/display/N12_STOCK_KEY_ROUTE.md) describes newly verified 47B4 and 437C, 401/433 gate dependence, and the limits of the caller scan. Separate C model and regressions; not wired to output. Verify new CI.
 
 CI #12 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48843155382). [Configurable gestures and lifecycle](research/display/N12_CONFIGURABLE_KEYS.md): optional action IDs for media PREV/NEXT and INFO PREV, release-confirmed custom actions, stuck timeout, replacement/cancel/gate loss handling. Android execution and settings UI not implemented. Check new CI.
+
+CI #13 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48843959417). [Java key/action core](research/android/N12_JAVA_KEYS.md) adds the first portable Android-facing classes and JVM regression; no Android framework calls. Verify current CI.

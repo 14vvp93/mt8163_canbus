@@ -9,3 +9,5 @@
 - Use Java 17 / JDK 17 for new Android host code; retain Android 9 (minSdk 28) compatibility. Validate Android APIs and desugaring separately from JVM tests.
 
 - Current user priority: adapter firmware and recovery. Defer new Android host implementation until requested; continue existing host regressions.
+
+- Current reverse phase: systematically classify the full original application in large documented work packages before new speculative implementations. Track unresolved branches/data; do not claim complete reverse from successful decoding or pattern scans.

@@ -10,3 +10,5 @@ Original UPG files, APKs, logs and reconstructed sparse bytes are intentionally 
 Example: `node tools/reverse/audit_upg.mjs local/original.upg`.
 
 No loader acceptance, flashability or recovery is implied by a codec roundtrip. No installation images may be generated without the recovery gate and explicit authorization.
+
+- `inventory_image.mjs`: SHA256-gated original image inventory, conservative recursive control-flow pattern walker and linear branch candidates. `node tools/reverse/inventory_image.mjs local/original.upg` (or `local/dump.log`). Not a complete ISA disassembler; see docs/research/recovery/N12_FULL_REVERSE_PLAN.md.

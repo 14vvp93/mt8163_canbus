@@ -111,7 +111,7 @@ int main(void){
   assert(n12_spi_schedule(&sched,&frames,aux,1,&p));
   N12TraceEvent trace[N12_TRACE_MAX];
   unsigned n=n12_spi_trace(&p,trace);
-  assert(n==14+5*(p.length-1));
+  assert(n==14u+5u*(p.length-1u));
   const uint8_t prefix_kind[]={0,k==4?1:0,0,2,3,2,1,2,0,k==1?0:1};
   const uint8_t prefix_value[]={64,16,4,20,p.wire[0],40,64,40,16,4};
   for(unsigned j=0;j<10;j++)assert(trace[j].kind==prefix_kind[j]&&trace[j].value==prefix_value[j]);

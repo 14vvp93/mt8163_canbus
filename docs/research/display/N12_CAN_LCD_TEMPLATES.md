@@ -28,3 +28,7 @@ Direct literal loads of 200004A0: 2E66,2EC2,2F24,2FFA,3056. Direct literal loads
 The 2A0 handler uses 200003FC and 20001164; 433 uses 200003B4 and derives other fields, not the CAN LCD templates in the reviewed arithmetic. 1390 writes SPI indicators and calls 1570; 1900 uses separate SPI numeric modes. This supports distinct CAN text/control and SPI climate/numeric paths. It does not establish physical display wiring, or that no computed-pointer writes exist. In particular, UART83 starts at 20000436 and must be reviewed for derived addresses; other generic copy calls and indirect callbacks remain open. Do not conclude complete CAN writer closure from literal scan.
 
 Next: resolve TX record ABI at 245C/5FC/874, inspect derived-pointer writes in UART83 and remaining indirect paths. No changes to application code, no traffic or hardware.
+
+## Whole-image run 2
+
+See [automated reference audit](../recovery/N12_FULL_ANALYSIS_RUN2.md). UART83 has 70 resolved settings accesses, no resolved LCD writes. Known 47B4 callback writer is a false negative of the analyzer, so no complete writer closure claimed. TX ABI independently documented in ../can/RAISE_CAN_TX_DRIVER.md.

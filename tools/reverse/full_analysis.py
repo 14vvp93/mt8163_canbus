@@ -36,7 +36,7 @@ for e in inv["edges"]: edges[e["from"]].append(e)
 # Decode every reachable candidate and identify direct memory operations.
 # Per-function forward constant propagation with conservative join; unknown is omitted.
 # Calls clobber caller-saved regs, no interprocedural pointer propagation claimed.
-watch=[("aux",0x20000008,0x2000000b),("ambient",0x200003c2,0x200003c3),("second433",0x200003cd,0x200003ce),("climate",0x200003fc,0x20000404),("canLCD",0x200004a0,0x200004f0),("spi",0x2000113a,0x20001164),("settings",0x20000436,0x2000044e)]
+watch=[("aux",0x20000008,0x2000000b),("ambient",0x200003c2,0x200003c3),("second433",0x200003cd,0x200003ce),("climate",0x200003fc,0x20000404),("canLCD",0x200004a0,0x200004f0),("spi",0x2000113a,0x20001164),("settings",0x20000436,0x2000044e),("state",0x200003b4,0x200003fc),("ram_all",0x20000000,0x200026a8),("peripherals",0x40000000,0x60000000),("system",0xe0000000,0xe0100000)]
 accesses=set(); unknown=set(); decoded={}; failures=set(); calls=set()
 def readreg(st,r): return st.get(r)
 def value(op,st):
@@ -118,6 +118,18 @@ report=dict(source_sha256=inv["sha256"],seeds=sorted(seeds),decoded_count=len(de
 for label,lo,hi in watch:
     rows=[r for r in report["accesses"] if r["region"]==label]
     print("REGION",label,"resolved",len(rows))
-    for r in rows: print(f"  {r['seed']:04x} {r['offset']:04x} {r['kind']} {r['address']:08x}")
+    if label not in ("ram_all","peripherals","system","state"):
+        for r in rows: print(f"  {r['seed']:04x} {r['offset']:04x} {r['kind']} {r['address']:08x}")
 print("SUMMARY",json.dumps({k:report[k] for k in ("decoded_count","decode_failures","excerpt_hashes")}))
 print("UNKNOWN_MEMORY",len(unknown),"CALLS",len(calls))
+
+# Targeted review bundle, printed to logs so no artifact extraction is required.
+for a,b in [(0x47b4,0x4818),(0x1cf8,0x1d80),(0x25b4,0x2630),(0x30c0,0x34a0),(0x4324,0x4378)]:
+    print("REVIEW",hex(a),hex(b))
+    for x in md.disasm(image[a:b],base+a):
+        print(f"{x.address-base:04x} {x.mnemonic} {x.op_str}")
+print("POINTER_ARGUMENTS")
+for c in report["calls"]:
+    if any(v is not None and any(lo<=v<hi for _,lo,hi in watch[:7]) for v in c["args"]):
+        print(json.dumps(c,separators=(",",":")))
+print("UNRESOLVED_BY_ENTRY",json.dumps(collections.Counter(s for s,o,k in unknown),sort_keys=True))

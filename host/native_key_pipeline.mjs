@@ -5,17 +5,25 @@ import {KeyEdges} from "./native_key_edges.mjs";
 import {InfoController} from "../uart/info_controller.mjs";
 // Offline bridge. Explicit profile; semantic intents only.
 export class KeyPipeline {
- constructor(profile){this.profile=profile;this.parser=parser(profile);this.edges=new KeyEdges(profile);this.gesture=new InfoController();}
+ constructor(profile,options){this.profile=profile;this.parser=parser(profile);this.edges=new KeyEdges(profile);this.gesture=new InfoController(options);this.waitRelease=false;}
  feed(bytes,now){
+  this.gesture.clock(now);
   const out=[];
   for(const f of this.parser.feed(bytes))for(const e of decode(this.profile,f)){
    if(e.type!=="key")continue;
-   for(const k of this.edges.feed(e.raw))out.push(...this.gesture.event(k.key??("RAW_"+k.raw),k.pressed,now));
+   if(this.waitRelease){if(e.raw===0)this.waitRelease=false;continue;}
+   // A changed nonzero code is not an observed release.
+   if(e.raw&&this.edges.held&&e.raw!==this.edges.held){
+    out.push(...this.gesture.abortHold(now));
+    const edges=this.edges.feed(e.raw);
+    for(const k of edges)if(k.pressed||k.key===null)out.push(...this.gesture.event(k.key??("RAW_"+k.raw),k.pressed,now));
+   }else for(const k of this.edges.feed(e.raw))out.push(...this.gesture.event(k.key??("RAW_"+k.raw),k.pressed,now));
   }
   return out;
  }
  advance(now){return this.gesture.advance(now);}
- cancel(now){this.edges.cancel();this.parser=parser(this.profile);return this.gesture.cancel(now);}
+ setInfoGate(now,gate){return this.gesture.setInfoGate(now,gate);}
+ cancel(now){const out=this.gesture.cancel(now);this.waitRelease=this.waitRelease||this.edges.held!==0;this.edges.cancel();this.parser=parser(this.profile);return out;}
 }
 for(const profile of ["standard","mixed"]){
  const p=new KeyPipeline(profile);

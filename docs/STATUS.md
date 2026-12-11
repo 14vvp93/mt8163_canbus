@@ -8,14 +8,14 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
 | LCD | Unified offline composition and input freshness; CAN scheduler plus SPI packet planning and bounded mock transfer |
 | Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
-| Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; active caller and MODE/PREV/NEXT CAN source remain unknown |
+| Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; configurable host long-press actions; active caller and MODE/PREV/NEXT CAN source remain unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
 | Android | JS reference only; no Java service or APK |
 
 Corrected migrated control regression: bit 5 -> 28F data[4] bit 4 and data[7] bit 2; bit 6 -> data[4] bit 3 and data[7] bit 4. The previous migration note and its matching test oracle were wrong. LSLS #26/#25 independently establish source bits 5/6. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
 
-Known limitations: SPI nominal cadence recovered (50 ms event; actual timing unmeasured), CAN scheduler cadence not yet qualified, templates must be fresh and qualified; partial telemetry DLC assumptions; missing SWC release timeout; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
+Known limitations: SPI nominal cadence recovered (50 ms event; actual timing unmeasured), CAN scheduler cadence not yet qualified, templates must be fresh and qualified; partial telemetry DLC assumptions; SWC timeout implemented in host policy; physical release timing unverified; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
 
 Digit placement batch: [source mapping and test boundary](research/display/N12_DIGIT_MODEL.md). No automatic digit overlay in LCD snapshot, pending identification of each digit's purpose. Check the CI result for this revision.
 
@@ -36,3 +36,5 @@ Offline regression #8 [passed](https://github.com/14vvp93/mt8163_canbus/actions/
 CI #9 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48817142902) on signed/unsigned comparison in SPI trace test; fixed by 63483e7, [CI #10 passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48818779763). [SPI cadence and initial auxiliary bytes](research/display/N12_SPI_CADENCE.md) records recovered 50-tick call, mode gate, initialized RAM and clock calculation. Runtime auxiliary producers remain unresolved. This batch also fixes the migrated 28F control bit reversal and adds one-hot assertions. Verify new CI before proceeding.
 
 CI #11 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48840430035). [Stock key routing audit](research/display/N12_STOCK_KEY_ROUTE.md) describes newly verified 47B4 and 437C, 401/433 gate dependence, and the limits of the caller scan. Separate C model and regressions; not wired to output. Verify new CI.
+
+CI #12 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48843155382). [Configurable gestures and lifecycle](research/display/N12_CONFIGURABLE_KEYS.md): optional action IDs for media PREV/NEXT and INFO PREV, release-confirmed custom actions, stuck timeout, replacement/cancel/gate loss handling. Android execution and settings UI not implemented. Check new CI.

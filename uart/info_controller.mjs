@@ -1,22 +1,55 @@
-// Offline gesture controller; no vehicle I/O. Defaults are experimental, not measured SimpleSoft timings.
+// Offline semantic controller; timings are policy, not measured stock behaviour.
+const tracked=new Set(["MODE","NEXT","PREV"]);
+const actionId=v=>{
+  if(v==null)return null;
+  if(typeof v!=="string"||!v.trim()||v.length>128)throw Error("Invalid action ID");
+  return v;
+};
 export class InfoController {
-  constructor({holdMs=1200,idleMs=5000}={}) {
-    if(!Number.isFinite(holdMs)||holdMs<=0||!Number.isFinite(idleMs)||idleMs<=0)throw Error("Invalid timing");
-    this.holdMs=holdMs; this.idleMs=idleMs; this.active=false;
-    this.held=null; this.deadline=null; this.lastTime=-Infinity;
+  constructor({holdMs=1200,idleMs=5000,stuckMs=5000,actions={}}={}) {
+    if(![holdMs,idleMs,stuckMs].every(v=>Number.isFinite(v)&&v>0)||stuckMs<=holdMs)throw Error("Invalid timing");
+    this.holdMs=holdMs;this.idleMs=idleMs;this.stuckMs=stuckMs;
+    this.actions={prev:actionId(actions.prev),next:actionId(actions.next),infoPrev:actionId(actions.infoPrev)};
+    this.active=false;this.infoAllowed=true;this.held=null;this.blocked=null;
+    this.deadline=null;this.lastTime=-Infinity;
   }
-  // Deterministic offline state machine. Returns semantic intents, not CAN/UART frames.
-  advance(now) {
+  clock(now){
     if(!Number.isFinite(now)||now<this.lastTime)throw Error("Nonmonotonic time");
     this.lastTime=now;
+  }
+  // Abort without treating a synthetic release as a tap or executing a due action.
+  abortHold(now,block=false){
+    this.clock(now);
+    const h=this.held;this.held=null;
+    this.blocked=block&&h?h.key:null;
+    this.deadline=this.active?now+this.idleMs:null;
+    return h&&!h.consume?[{type:"pass",key:h.key,down:false}]:[];
+  }
+  setInfoGate(now,allowed){
+    this.clock(now);
     const out=[];
-    const h=this.held;
+    if(!allowed&&this.infoAllowed){
+      if(this.held&&(this.held.info||this.held.key==="MODE"))out.push(...this.abortHold(now,true));
+      if(this.active)out.push({type:"exitInfo",reason:"gate"});
+      this.active=false;this.deadline=null;
+    }
+    this.infoAllowed=!!allowed;return out;
+  }
+  advance(now){
+    this.clock(now);
+    const out=[],h=this.held;
+    if(h&&now-h.start>=this.stuckMs){
+      out.push(...this.abortHold(now,true));
+      if(this.active){this.active=false;this.deadline=null;out.push({type:"exitInfo",reason:"stuck"});}
+      return out;
+    }
     if(h&&h.consume&&!h.long&&now-h.start>=this.holdMs){
       h.long=true;
-      if(h.key==="MODE"){
+      // Custom actions require an explicit release before the stuck deadline.
+      if(h.key==="MODE"&&this.infoAllowed){
         this.active=!this.active;
         out.push({type:this.active?"enterInfo":"exitInfo"});
-      }else if(h.key==="NEXT"&&this.active)out.push({type:"resetCandidate"});
+      }else if(h.key==="NEXT"&&h.info&&this.active&&this.infoAllowed)out.push({type:"resetCandidate"});
     }
     if(this.active&&!h&&this.deadline!==null&&now>=this.deadline){
       this.active=false;this.deadline=null;out.push({type:"exitInfo",reason:"timeout"});
@@ -25,16 +58,19 @@ export class InfoController {
   }
   event(key,down,now){
     if(typeof down!=="boolean")throw Error("Invalid edge");
-    const out=this.advance(now);
-    if(!["MODE","NEXT","PREV"].includes(key))return [...out,{type:"pass",key,down}];
+    this.clock(now);
+    const out=[];
+    if(down&&this.held&&this.held.key!==key)out.push(...this.abortHold(now));
+    out.push(...this.advance(now));
+    if(this.blocked===key){if(!down)this.blocked=null;return out;}
+    if(down&&this.blocked!==null)this.blocked=null;
+    if(!tracked.has(key))return [...out,{type:"pass",key,down}];
     if(down){
-      if(this.held){
-        if(this.held.key===key&&!this.held.consume)out.push({type:"pass",key,down});
-        // Ignore overlapping tracked keys; this model expects one held key.
-        return out;
-      }
-      const consume=key==="MODE"||this.active;
-      this.held={key,start:now,consume,long:false};
+      if(this.held)return out;
+      const info=this.active;
+      const action=key==="PREV"?(info?this.actions.infoPrev:this.actions.prev):key==="NEXT"&&!info?this.actions.next:null;
+      const consume=key==="MODE"||info||action!==null;
+      this.held={key,start:now,consume,long:false,info,action};
       if(!consume)out.push({type:"pass",key,down});
       return out;
     }
@@ -42,20 +78,20 @@ export class InfoController {
     if(!h||h.key!==key)return out;
     this.held=null;
     if(!h.consume)out.push({type:"pass",key,down});
+    else if(h.long&&h.action!==null)out.push({type:"customAction",key,mode:h.info?"info":"media",action:h.action});
     else if(!h.long){
       if(key==="MODE"&&!this.active)out.push({type:"mediaModeTap"});
-      else if(key==="NEXT"&&this.active)out.push({type:"nextCandidate"});
-      else if(key==="PREV"&&this.active)out.push({type:"prevUnresolved"});
+      else if(key==="NEXT"&&h.info&&this.active)out.push({type:"nextCandidate"});
+      else if(key==="PREV"&&h.info&&this.active)out.push({type:"prevUnresolved"});
+      else if(!h.info&&key!=="MODE")out.push({type:"mediaKeyTap",key});
     }
     this.deadline=this.active?now+this.idleMs:null;
     return out;
   }
   cancel(now){
-    const out=this.advance(now);
-    // Do not dispatch any newly due vehicle intents when cancelling.
-    const wasActive=this.active;
-    this.active=false;this.held=null;this.deadline=null;
-    return wasActive||out.some(x=>x.type==="exitInfo")?[{type:"exitInfo",reason:"cancel"}]:[];
+    const out=this.abortHold(now);
+    if(this.active)out.push({type:"exitInfo",reason:"cancel"});
+    this.active=false;this.deadline=null;return out;
   }
 }
 
@@ -94,7 +130,7 @@ function runTests(){
   eq(c.event("MODE",false,12500),[{type:"exitInfo"}]);
   eq(c.active,false);
   eq(c.event("MODE",true,13000),[]);
-  eq(c.cancel(15000),[{type:"exitInfo",reason:"cancel"}]);
+  eq(c.cancel(15000),[]);
   eq(c.event("MODE",false,15100),[]);
   eq(c.active,false);
   eq(c.event("MODE",true,16000),[]);

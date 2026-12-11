@@ -4,10 +4,10 @@ import {InfoPulse} from "./native_info_model.mjs";
 import {infoState} from "./display_model.mjs";
 // Offline only. Gate freshness is the caller's responsibility.
 export class InfoBridge {
- constructor(profile){this.keys=new KeyPipeline(profile);this.pulse=new InfoPulse();}
+ constructor(profile,options){this.keys=new KeyPipeline(profile,options);this.pulse=new InfoPulse();this.pending=[];}
  apply(events,now,gate){
   this.pulse.step(now,gate);
-  if(!gate){this.pulse.cancel();return events.filter(e=>e.type==="pass"||e.type==="mediaModeTap");}
+  if(!gate){this.pulse.cancel();return events.filter(e=>["pass","mediaModeTap","mediaKeyTap","customAction","exitInfo"].includes(e.type));}
   return events.map(e=>{
    if(e.type==="exitInfo")this.pulse.cancel();
    if(e.type==="nextCandidate"||e.type==="resetCandidate")
@@ -15,10 +15,15 @@ export class InfoBridge {
    return e;
   });
  }
- feed(bytes,now,gate){return this.apply(this.keys.feed(bytes,now),now,gate);}
- advance(now,gate){return this.apply(this.keys.advance(now),now,gate);}
- frame(template,now,gate){return infoState(template,this.pulse.step(now,gate),gate);}
- cancel(now){this.pulse.cancel();return this.keys.cancel(now);}
+ sync(now,gate){
+  const events=this.keys.setInfoGate(now,gate);
+  if(!gate)this.pulse.cancel();
+  return events;
+ }
+ feed(bytes,now,gate){const events=this.sync(now,gate);return this.apply([...this.pending.splice(0),...events,...this.keys.feed(bytes,now)],now,gate);}
+ advance(now,gate){const events=this.sync(now,gate);return this.apply([...this.pending.splice(0),...events,...this.keys.advance(now)],now,gate);}
+ frame(template,now,gate){this.pending.push(...this.sync(now,gate));return infoState(template,this.pulse.step(now,gate),gate);}
+ cancel(now){const events=this.keys.cancel(now);this.pulse.cancel();return [...this.pending.splice(0),...events];}
 }
 for(const profile of ["standard","mixed"]){
  const b=new InfoBridge(profile),f=Uint8Array.of(0,0,0,0,128,0,0,0);

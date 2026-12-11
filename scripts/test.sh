@@ -75,3 +75,5 @@ node host/native_status43e.mjs
 node host/native_key_edges.mjs
 node host/native_key_pipeline.mjs
 node host/native_info_bridge.mjs
+
+node host/test_configurable_keys.mjs

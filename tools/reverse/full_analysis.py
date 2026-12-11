@@ -1,0 +1,122 @@
+"""Whole original image analysis. Read-only; never emits installation images."""
+import json, pathlib, collections, hashlib
+from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS
+from capstone.arm import *
+from capstone import CS_AC_READ, CS_AC_WRITE
+
+root=pathlib.Path("local/reverse")
+image=(root/"code.bin").read_bytes()
+ram=(root/"ram.bin").read_bytes()
+inv=json.loads((root/"inventory.json").read_text())
+base=inv["flashBase"]
+md=Cs(CS_ARCH_ARM, CS_MODE_THUMB|CS_MODE_MCLASS)
+md.detail=True
+out=root/"report"
+out.mkdir(exist_ok=True)
+def word(b,o): return int.from_bytes(b[o:o+4],"little")
+def off(v): return (v&~1)-base
+def valid(o): return 0x1c8<=o<0x5358 and not any(a<=o<b for a,b in inv["dataRanges"])
+def ins(o): return next(md.disasm(image[o:o+4],base+o,count=1),None)
+# Exact RAM table evidence; add callback seeds, not speculative direct call edges.
+tables=[]
+for j,selector in enumerate([1,2,3,4,5,6,7,8,10]):
+    a=word(image,0x3dd0+4*j)-0x20000000
+    assert a==word(image,0x4790+4*j)-0x20000000
+    records=[]
+    for o in range(a,len(ram)-11,12):
+        k,c,p=word(ram,o),ram[o+4],word(ram,o+8)
+        records.append(dict(offset=o,key=k,raw=c,callback=off(p) if p else None))
+        if not (k or c or p): break
+    tables.append(dict(selector=selector,records=records))
+assert sum(r["callback"]==0x47b4 for t in tables for r in t["records"])==43
+seeds={x["offset"] for x in inv["seeds"]}|set(inv["callTargets"])|{0x47b4,0x437c}
+edges=collections.defaultdict(list)
+for e in inv["edges"]: edges[e["from"]].append(e)
+# Decode every reachable candidate and identify direct memory operations.
+# Per-function forward constant propagation with conservative join; unknown is omitted.
+# Calls clobber caller-saved regs, no interprocedural pointer propagation claimed.
+watch=[("aux",0x20000008,0x2000000b),("ambient",0x200003c2,0x200003c3),("second433",0x200003cd,0x200003ce),("climate",0x200003fc,0x20000404),("canLCD",0x200004a0,0x200004f0),("spi",0x2000113a,0x20001164),("settings",0x20000436,0x2000044e)]
+accesses=set(); unknown=set(); decoded={}; failures=set(); calls=set()
+def readreg(st,r): return st.get(r)
+def value(op,st):
+    if op.type==ARM_OP_IMM: return op.imm&0xffffffff
+    if op.type==ARM_OP_REG:
+        v=st.get(op.reg)
+        if v is not None and op.shift.value:
+            if op.shift.type==ARM_SFT_LSL: v=(v<<op.shift.value)&0xffffffff
+            elif op.shift.type==ARM_SFT_LSR: v>>=op.shift.value
+            else: return None
+        return v
+def memaddr(x,op,st):
+    m=op.mem
+    b=((x.address+4)&~3) if m.base==ARM_REG_PC else st.get(m.base)
+    ix=st.get(m.index) if m.index else 0
+    if b is None or ix is None: return None
+    if op.shift.value:
+        if op.shift.type!=ARM_SFT_LSL: return None
+        ix <<= op.shift.value
+    return (b+ix*m.scale+m.disp)&0xffffffff
+for seed in sorted(seeds):
+    states={seed:{}}; todo=collections.deque([seed])
+    while todo:
+        o=todo.popleft()
+        if not valid(o): continue
+        x=ins(o)
+        if x is None: failures.add(o);continue
+        decoded[o]=x.mnemonic+" "+x.op_str
+        st=states[o].copy(); ops=x.operands; name=x.mnemonic.split(".")[0]
+        # Always record memory operations before destination clobber.
+        for op in ops:
+            if op.type!=ARM_OP_MEM: continue
+            a=memaddr(x,op,st)
+            kind="write" if name.startswith("str") else "read" if name.startswith("ldr") else "other"
+            if a is None: unknown.add((seed,o,kind));continue
+            for label,lo,hi in watch:
+                if lo<=a<hi: accesses.add((label,seed,o,kind,a))
+        _,written=x.regs_access()
+        new=st.copy()
+        for reg in written: new.pop(reg,None)
+        if ops and ops[0].type==ARM_OP_REG:
+            dst=ops[0].reg; v=None
+            if name in ("mov","movs","movw") and len(ops)==2: v=value(ops[1],st)
+            elif name=="movt" and len(ops)==2 and dst in st: v=(st[dst]&65535)|(ops[1].imm<<16)
+            elif name in ("add","adds","addw","sub","subs","subw") and len(ops) in (2,3):
+                a=st.get(dst) if len(ops)==2 else value(ops[1],st)
+                b=value(ops[-1],st)
+                if a is not None and b is not None: v=a-b if name.startswith("sub") else a+b
+            elif name=="ldr" and len(ops)==2 and ops[1].type==ARM_OP_MEM:
+                a=memaddr(x,ops[1],st)
+                if a is not None and base<=a<=base+len(image)-4: v=word(image,a-base)
+            if v is not None: new[dst]=v&0xffffffff
+        # Predication: retain only constants identical on both outcomes.
+        if x.cc not in (ARM_CC_AL,ARM_CC_INVALID): new={r:v for r,v in new.items() if st.get(r)==v}
+        if name in ("bl","blx"):
+            calls.add((seed,o,x.op_str,tuple(st.get(r) for r in (ARM_REG_R0,ARM_REG_R1,ARM_REG_R2))))
+            for reg in (ARM_REG_R0,ARM_REG_R1,ARM_REG_R2,ARM_REG_R3,ARM_REG_R12,ARM_REG_LR): new.pop(reg,None)
+        es=edges[o]; nxt=o+x.size
+        targets=[e["to"] for e in es if e["kind"] not in ("bl","reviewed-blx-literal","reviewed-scatter-call")]
+        stop=name in ("bx","tbb","tbh") or (name in ("pop","ldm","ldmia","ldmdb") and any(op.type==ARM_OP_REG and op.reg==ARM_REG_PC for op in ops))
+        unconditional=name=="b" and x.cc==ARM_CC_AL
+        if not stop and not unconditional: targets.append(nxt)
+        for t in targets:
+            if not valid(t) or (t in seeds and t!=seed): continue
+            old=states.get(t)
+            merged=new.copy() if old is None else {r:v for r,v in old.items() if new.get(r)==v}
+            if old is None or merged!=old: states[t]=merged;todo.append(t)
+# Complete linear listing, including data labeled as such; not a CFG proof.
+with (out/"full-listing.txt").open("w") as f:
+    o=0x1c8
+    while o<0x53c8:
+        if not valid(o): f.write(f"{o:04x} DATA {image[o:o+2].hex()}\n");o+=2;continue
+        x=ins(o)
+        if x: f.write(f"{o:04x} {bytes(x.bytes).hex():10} {x.mnemonic} {x.op_str}\n");o+=x.size
+        else: f.write(f"{o:04x} UNKNOWN {image[o:o+2].hex()}\n");o+=2
+report=dict(source_sha256=inv["sha256"],seeds=sorted(seeds),decoded_count=len(decoded),decode_failures=sorted(failures),tables=tables,accesses=[dict(region=a,seed=s,offset=o,kind=k,address=v) for a,s,o,k,v in sorted(accesses)],unknown_memory_sites=[list(x) for x in sorted(unknown)],calls=[dict(seed=s,offset=o,operand=p,args=list(a)) for s,o,p,a in sorted(calls,key=lambda x:(x[0],x[1],x[2],str(x[3])))],templates=[dict(offset=o,record=ram[o:o+20].hex()) for o in range(0x4a0,0x4f0,20)],excerpt_hashes={f"{a:x}-{b:x}":hashlib.sha256(image[a:b]).hexdigest() for a,b in [(0x1480,0x1518),(0x1570,0x16b8)]},limitations=["Constant propagation only, no complete alias/interprocedural analysis","Unknown memory accesses retained; absence of resolved reference is not proof of absence","Function seeds and linear listing include candidates","No physical destination or loader acceptance"])
+(out/"analysis.json").write_text(json.dumps(report,indent=2))
+(out/"reachable-listing.txt").write_text("\n".join(f"{o:04x} {v}" for o,v in sorted(decoded.items())))
+for label,lo,hi in watch:
+    rows=[r for r in report["accesses"] if r["region"]==label]
+    print("REGION",label,"resolved",len(rows))
+    for r in rows: print(f"  {r['seed']:04x} {r['offset']:04x} {r['kind']} {r['address']:08x}")
+print("SUMMARY",json.dumps({k:report[k] for k in ("decoded_count","decode_failures","excerpt_hashes")}))
+print("UNKNOWN_MEMORY",len(unknown),"CALLS",len(calls))

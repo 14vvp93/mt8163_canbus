@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {fromLog,recoverRam} from "./recover.mjs";
+import {decodeImage} from "./whole_image_codec.mjs";
+import {inventoryOriginal} from "./inventory_image.mjs";
+const raw=fromLog(readFileSync(process.argv[2],"utf8"));
+const inv=inventoryOriginal(raw);
+mkdirSync("local/reverse",{recursive:true});
+writeFileSync("local/reverse/code.bin",decodeImage(raw));
+writeFileSync("local/reverse/ram.bin",Uint8Array.from(recoverRam(raw)));
+writeFileSync("local/reverse/inventory.json",JSON.stringify(inv,null,2));
+console.log("SHA verified",inv.sha256);

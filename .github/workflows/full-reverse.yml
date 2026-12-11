@@ -1,0 +1,31 @@
+name: Full N12 reverse analysis
+on:
+  push:
+    paths:
+      - '.github/workflows/full-reverse.yml'
+      - 'tools/reverse/full_analysis.py'
+      - 'tools/reverse/prepare_full_analysis.mjs'
+      - 'tools/reverse/evidence/n12-original-dump.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install capstone==5.0.3
+      - run: node tools/reverse/prepare_full_analysis.mjs tools/reverse/evidence/n12-original-dump.txt
+      - run: python tools/reverse/full_analysis.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: n12-full-analysis
+          path: local/reverse/report/
+          if-no-files-found: error

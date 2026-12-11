@@ -148,3 +148,7 @@ Imported evidence is historical, not a current implementation claim. Original re
 - [RAISE_RECOVERY_GATE](recovery/RAISE_RECOVERY_GATE.md)
 - [RAISE_UPG_CORPUS_SOURCES](recovery/RAISE_UPG_CORPUS_SOURCES.md)
 - [RAISE_UPG_HEADER_INTEGRITY](recovery/RAISE_UPG_HEADER_INTEGRITY.md)
+
+## Automated full-image research
+
+Full N12 reverse workflow generates complete linear and candidate reachable listings, watched-memory references (including unresolved sites), call arguments, key tables and hashes. See tools/reverse/full_analysis.py. Results require review; no automatic semantic closure or deployment.

@@ -31,15 +31,40 @@ static inline uint8_t n12_ambient_renderer_arg(uint8_t b5,uint8_t b6){
  uint8_t c2=(uint8_t)(((b5&3u)<<6)+(b6>>2)+40u);
  return (uint8_t)(2*(int)c2-200);
 }
+/* Logical digit selectors recovered at stock file offsets 16b8, 176c,
+ * 1c00 and 1c7c. No physical display position is assigned.
+ * See docs/research/display/RAISE_DISPLAY_DIGITS.md.
+ */
+typedef enum {N12_DIGIT_16B8,N12_DIGIT_176C,N12_DIGIT_1C00,N12_DIGIT_1C7C} N12Digit;
+static inline uint8_t n12_digit_glyph(uint8_t selector){
+ static const uint8_t table[]={0x3f,0x18,0x76,0x7c,0x59,0x6d,0x6f,0x38,0x7f,0x7d};
+ return selector<10?table[selector]:selector==10?0x40:0;
+}
+/* Candidate bit placement only: preserve all unrelated bits of both buffers. */
+static inline int n12_display_digit(uint8_t segments[14],uint8_t indicators[14],N12Digit slot,uint8_t selector){
+ static const uint8_t positions[4][7]={
+  {12,36,52,44,20,4,28},
+  {11,35,51,43,19,3,27},
+  {16,27,4,3,18,17,19},
+  {8,20,1,0,10,9,11}
+ };
+ if((unsigned)slot>=4||!segments||!indicators)return 0;
+ uint8_t *buf=slot<N12_DIGIT_1C00?segments:indicators;
+ uint8_t glyph=n12_digit_glyph(selector);
+ for(unsigned j=0;j<7;j++){
+  unsigned p=positions[slot][j],mask=1u<<(p%8);
+  buf[p/8]=(uint8_t)((buf[p/8]&~mask)|((glyph&(1u<<j))?mask:0));
+ }
+ return 1;
+}
 /* Stock 1570 ordinary path only. Sentinel and segment placement unresolved.
  * Restrict to positive plausible values until signed handling is recovered.
  */
 static inline int n12_temperature_digits(uint8_t raw,uint8_t glyph[3]){
- static const uint8_t table[]={0x3f,0x18,0x76,0x7c,0x59,0x6d,0x6f,0x38,0x7f,0x7d};
  if(!glyph||raw==0||raw>99)return 0;
- glyph[0]=table[raw/20];
- glyph[1]=table[(raw/2)%10];
- glyph[2]=table[(5*(raw%2))%10];
+ glyph[0]=n12_digit_glyph(raw/20);
+ glyph[1]=n12_digit_glyph((raw/2)%10);
+ glyph[2]=n12_digit_glyph(raw%2?5:0);
  return 1;
 }
 #endif

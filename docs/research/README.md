@@ -43,6 +43,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 digit model implementation](display/N12_DIGIT_MODEL.md)
+
 - [RAISE_BK_HVAC_SOURCE_FOLLOWUP](display/RAISE_BK_HVAC_SOURCE_FOLLOWUP.md)
 - [RAISE_CAN_2A0_CLIMATE_FULL](display/RAISE_CAN_2A0_CLIMATE_FULL.md)
 - [RAISE_CLIMATE_TEMPERATURE](display/RAISE_CLIMATE_TEMPERATURE.md)

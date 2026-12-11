@@ -123,5 +123,46 @@ int main(void){
   }else assert(g[0]==0xa5&&g[1]==0xa5&&g[2]==0xa5);
  }
  assert(!n12_temperature_digits(44,0));
+ /* Independent per-byte oracle for the four stock selector routines.
+  * Sweep every selector and every uniform initial byte value.
+  */
+ for(unsigned slot=0;slot<4;slot++)for(unsigned selector=0;selector<256;selector++)for(unsigned fill=0;fill<256;fill++){
+  uint8_t seg[14],ind[14],es[14],ei[14];
+  memset(seg,fill,14);memset(ind,255-fill,14);
+  memcpy(es,seg,14);memcpy(ei,ind,14);
+  unsigned g=selector<10?glyphs[selector]:selector==10?64:0;
+  if(slot<2){
+   const unsigned source[]={5,0,4,6,1,3,2};
+   unsigned mask=slot==0?16:8;
+   for(unsigned j=0;j<7;j++)es[j]=(uint8_t)((es[j]&~mask)|((g&(1u<<source[j]))?mask:0));
+  }else{
+   unsigned digit=(g&1)|((g&32)>>4)|((g&16)>>2)|((g&64)>>3);
+   if(slot==2){
+    ei[0]=(uint8_t)((ei[0]&~24u)|((g&4)<<2)|(g&8));
+    ei[2]=(uint8_t)((ei[2]&~15u)|digit);
+    ei[3]=(uint8_t)((ei[3]&~8u)|((g&2)<<2));
+   }else{
+    ei[0]=(uint8_t)((ei[0]&~3u)|((g&4)>>1)|((g&8)>>3));
+    ei[1]=(uint8_t)((ei[1]&~15u)|digit);
+    ei[2]=(uint8_t)((ei[2]&~16u)|((g&2)<<3));
+   }
+  }
+  assert(n12_display_digit(seg,ind,(N12Digit)slot,selector));
+  assert(!memcmp(seg,es,14)&&!memcmp(ind,ei,14));
+ }
+ uint8_t seg[14]={0},ind[14]={0},blank[14]={0};
+ assert(!n12_display_digit(seg,ind,(N12Digit)4,8));
+ assert(!n12_display_digit(seg,ind,(N12Digit)-1,8));
+ assert(!n12_display_digit(0,ind,N12_DIGIT_16B8,8));
+ assert(!n12_display_digit(seg,0,N12_DIGIT_1C00,8));
+ assert(!memcmp(seg,blank,14)&&!memcmp(ind,blank,14));
+ /* Both digits in each buffer must coexist. */
+ assert(n12_display_digit(seg,ind,N12_DIGIT_16B8,8));
+ assert(n12_display_digit(seg,ind,N12_DIGIT_176C,8));
+ assert(n12_display_digit(seg,ind,N12_DIGIT_1C00,8));
+ assert(n12_display_digit(seg,ind,N12_DIGIT_1C7C,8));
+ for(unsigned j=0;j<7;j++)assert(seg[j]==24);
+ assert(ind[0]==27&&ind[1]==15&&ind[2]==31&&ind[3]==8);
+ puts("262144 digit placement combinations passed");
  puts("LCD, 65536 control and 262144 status combinations passed");
 }

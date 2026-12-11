@@ -43,6 +43,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 stock key routing and MODE gate](display/N12_STOCK_KEY_ROUTE.md)
+
 - [N12 SPI nominal cadence and auxiliary initialization](display/N12_SPI_CADENCE.md)
 
 - [N12 SPI selector and logical GPIO trace](display/N12_SPI_TRACE.md)

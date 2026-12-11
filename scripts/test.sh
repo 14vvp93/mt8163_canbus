@@ -23,6 +23,8 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_lcd_input.c 
 "$work/n12_lcd_input_test"
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_spi.c -o "$work/n12_spi_test"
 "$work/n12_spi_test"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_stock_keys.c -o "$work/n12_stock_keys_test"
+"$work/n12_stock_keys_test"
 printf '#include "n12_app.h"\nN12InitResult prepare(N12Runtime *s,N12CoreOps *o){return n12_core_prepare(s,o,100);}\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\nunsigned app_step(N12App *a,N12Runtime *s,const N12Bus *b,const N12Critical *c){return n12_app_step(a,s,b,c);}\n' > $work/n12_arm.c
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_arm.c -o $work/n12_arm.o
 printf '#include "n12_info.h"\nint info(N12Info *p,uint32_t t,int g){return n12_info_step(p,t,g);}\n' > $work/n12_info_arm.c
@@ -35,7 +37,9 @@ printf '#include "n12_lcd_input.h"\nint compose(N12Lcd *l,N12LcdInput *s,const N
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_lcd_input_arm.c" -o "$work/n12_lcd_input_arm.o"
 printf '#include "n12_spi_trace.h"\nunsigned trace(const N12SpiPacket *p,N12TraceEvent *o){return n12_spi_trace(p,o);}\nint scheduler(N12SpiSchedule *s,const N12LcdFrames *f,const uint8_t *a,int q,N12SpiPacket *p){return n12_spi_schedule(s,f,a,q,p);}\nint packet(const N12LcdFrames *f,unsigned n,int q,N12SpiPacket *p){return n12_spi_packet(f,n,q,p);}\nN12SpiResult transfer(N12SpiState *s,const N12SpiBus *b,const N12SpiPhases *h,const N12SpiPacket *p,unsigned n,int q){return n12_spi_transfer(s,b,h,p,n,q);}\n' > "$work/n12_spi_arm.c"
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_spi_arm.c" -o "$work/n12_spi_arm.o"
-size "$work/n12_spi_arm.o" "$work/n12_lcd_input_arm.o" $work/n12_lcd_arm.o $work/n12_arm.o $work/n12_info_arm.o $work/n12_display_arm.o
+printf '#include "n12_stock_keys.h"\nN12KeyRoute route(N12StockKey *p,uint8_t k,uint8_t m,uint8_t g,uint8_t i,uint8_t *c){return n12_stock_key_route(p,k,m,g,i,c);}\nint key470(const uint8_t *d,unsigned n,uint8_t *r){return n12_key470(d,n,r);}\n' > "$work/n12_stock_keys_arm.c"
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_stock_keys_arm.c" -o "$work/n12_stock_keys_arm.o"
+size "$work/n12_stock_keys_arm.o" "$work/n12_spi_arm.o" "$work/n12_lcd_input_arm.o" $work/n12_lcd_arm.o $work/n12_arm.o $work/n12_info_arm.o $work/n12_display_arm.o
 cd "$root"
 node host/test_native_session.mjs
 cd "$root/host"

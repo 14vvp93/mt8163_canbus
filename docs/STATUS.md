@@ -8,7 +8,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
 | LCD | Unified offline composition and input freshness; CAN scheduler plus SPI packet planning and bounded mock transfer |
 | Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
-| Steering buttons | Stock UART profile reference; actual native CAN input unknown |
+| Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; active caller and MODE/PREV/NEXT CAN source remain unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
 | Android | JS reference only; no Java service or APK |
@@ -34,3 +34,5 @@ CI #7 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48814308502
 Offline regression #8 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48814795407), resolving #7. [SPI selector and phase trace](research/display/N12_SPI_TRACE.md) now includes auxiliary command 49, invocation counter and exact logical GPIO helper calls. Auxiliary RAM semantics, real pin levels and delay units remain unknown. Verify current CI.
 
 CI #9 [failed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48817142902) on signed/unsigned comparison in SPI trace test; fixed by 63483e7, [CI #10 passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48818779763). [SPI cadence and initial auxiliary bytes](research/display/N12_SPI_CADENCE.md) records recovered 50-tick call, mode gate, initialized RAM and clock calculation. Runtime auxiliary producers remain unresolved. This batch also fixes the migrated 28F control bit reversal and adds one-hot assertions. Verify new CI before proceeding.
+
+CI #11 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48840430035). [Stock key routing audit](research/display/N12_STOCK_KEY_ROUTE.md) describes newly verified 47B4 and 437C, 401/433 gate dependence, and the limits of the caller scan. Separate C model and regressions; not wired to output. Verify new CI.

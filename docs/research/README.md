@@ -43,6 +43,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 climate source and qualified overlay](display/N12_CLIMATE_SOURCE.md)
+
 - [N12 temperature renderer 1570](display/N12_TEMPERATURE_RENDERER.md)
 
 - [N12 digit model implementation](display/N12_DIGIT_MODEL.md)

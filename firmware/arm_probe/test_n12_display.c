@@ -203,5 +203,47 @@ int main(void){
  for(unsigned j=0;j<7;j++)assert(seg[j]==24);
  assert(!ind[6]&&!ind[13]);
  puts("65536 raw temperature renderer combinations passed");
+ /* Exhaustive setpoint source, including off-state sentinel. */
+ const uint8_t modes[]={0,8,0x78,0x80,0xff};
+ for(unsigned a=0;a<256;a++)for(unsigned b=0;b<256;b++)for(unsigned m=0;m<sizeof modes;m++){
+  uint8_t c[4]={0,a,b,modes[m]};
+  unsigned expected=(c[3]&120)?(2*(10*(a/16)+a%16)+(b/8%8!=0))%256:254;
+  assert(n12_setpoint_renderer_arg(c)==expected);
+ }
+ N12LcdFrames template;
+ memset(&template,0xa5,sizeof template);
+ uint8_t climate[4]={0,0x23,8,8},ambient[8]={0};
+ N12LcdFrames f=template,expect=template;
+ n12_temperature_render(expect.segments,expect.indicators,47);
+ expect.indicators[6]&=(uint8_t)~2u;
+ assert(n12_lcd_climate(&f,climate,4,0,0));
+ assert(!memcmp(&f,&expect,sizeof f));
+ climate[3]=0;f=template;expect=template;
+ n12_temperature_render(expect.segments,expect.indicators,254);
+ expect.indicators[6]&=(uint8_t)~2u;
+ assert(n12_lcd_climate(&f,climate,4,0,0));
+ assert(!memcmp(&f,&expect,sizeof f));
+ climate[0]=2;
+ for(unsigned a=0;a<256;a++)for(unsigned b=0;b<256;b++){
+  ambient[5]=a;ambient[6]=b;
+  unsigned c=(64*(a%4)+b/4+40)%256;
+  int valid=c>=101&&c<=149;
+  f=template;expect=template;
+  if(valid){
+   n12_temperature_render(expect.segments,expect.indicators,(uint8_t)(2*(c-100)));
+   expect.indicators[6]|=2;
+  }
+  assert(n12_lcd_climate(&f,climate,4,ambient,8)==valid);
+  assert(!memcmp(&f,&expect,sizeof f));
+ }
+ f=template;
+ assert(!n12_lcd_climate(&f,climate,3,ambient,8));
+ assert(!n12_lcd_climate(&f,climate,5,ambient,8));
+ assert(!n12_lcd_climate(&f,climate,4,ambient,7));
+ assert(!n12_lcd_climate(&f,climate,4,0,0));
+ assert(!n12_lcd_climate(&f,0,0,ambient,8));
+ assert(!n12_lcd_climate(0,climate,4,ambient,8));
+ assert(!memcmp(&f,&template,sizeof f));
+ puts("327680 setpoint and 65536 ambient overlay combinations passed");
  puts("LCD, 65536 control and 262144 status combinations passed");
 }

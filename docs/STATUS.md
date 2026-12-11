@@ -7,7 +7,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
 | LCD | ASCII text, 28F control mapping, INFO pulse, 290/291/292/28F invocation scheduler; three SPI buffers; four candidate logical digit mappings available as isolated helpers |
-| Temperature | Full byte-domain stock 1570 segment renderer and sentinel branches modelled offline; signed physical meaning and calibrated input still unresolved |
+| Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
 | Steering buttons | Stock UART profile reference; actual native CAN input unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
@@ -20,3 +20,5 @@ Known limitations: scheduler cadence unknown, templates must be fresh and qualif
 Digit placement batch: [source mapping and test boundary](research/display/N12_DIGIT_MODEL.md). No automatic digit overlay in LCD snapshot, pending identification of each digit's purpose. Check the CI result for this revision.
 
 Temperature renderer batch: [1570 instruction evidence](research/display/N12_TEMPERATURE_RENDERER.md). It is an isolated raw-byte helper, not automatically connected to CAN or LCD snapshot. CI must be checked for this revision.
+
+Climate source batch: [2A0 setpoint arithmetic and CAN overlay](research/display/N12_CLIMATE_SOURCE.md). Offline regression #3 passed before this batch. New overlay is explicit; no automatic CAN transmission, no stale source fallback.

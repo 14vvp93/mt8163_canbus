@@ -245,5 +245,51 @@ int main(void){
  assert(!n12_lcd_climate(0,climate,4,ambient,8));
  assert(!memcmp(&f,&template,sizeof f));
  puts("327680 setpoint and 65536 ambient overlay combinations passed");
+ /* Exhaustive A[1] transition: previous byte, flag byte, eight airflow codes. */
+ const uint8_t codes[]={0,8,16,24,64,72,80,88};
+ const uint8_t airflow[]={0,16,8,24,64,80,0,0};
+ for(unsigned prev=0;prev<256;prev++)for(unsigned flags=0;flags<256;flags++)for(unsigned m=0;m<8;m++){
+  uint8_t c[4]={flags,0,(uint8_t)(codes[m]>>4),(uint8_t)((codes[m]&8u)<<4)};
+  unsigned expected=prev&0x7a;
+  if(flags&64)expected|=128;
+  if(flags&16)expected|=4;
+  if(flags&4)expected|=1;
+  if(m>0&&m<6)expected=(expected&0xa7)|airflow[m];
+  assert(n12_climate_a1(prev,c)==expected);
+ }
+ /* Per-bit oracle from 1390..150c, including preserved bit 8.4 at fan=0. */
+ for(unsigned a=0;a<256;a++)for(unsigned fan=0;fan<16;fan++)for(unsigned fill=0;fill<256;fill++){
+  uint8_t actual[14],expected[14];
+  memset(actual,fill,14);memset(expected,fill,14);
+  const unsigned byte[]={9,9,9,9,8,8,13,11,8,6,7,7,7,7,12,12,12,13};
+  const unsigned bit[]={1,2,3,4,0,2,3,1,3,2,4,0,2,3,0,1,2,2};
+  const unsigned on[]={fan!=0,fan!=0,fan>=2,fan>=3,fan>=4,fan>=5,fan>=6,fan>=7,fan&&(a&1),fan&&(a&1),fan&&(a&4),1,(a&128)!=0,(a&128)==0,1,(a&64)!=0,(a&16)!=0,(a&8)!=0};
+  for(unsigned j=0;j<sizeof byte/sizeof *byte;j++){
+   unsigned mask=1u<<bit[j];
+   if(on[j])expected[byte[j]]|=mask;else expected[byte[j]]&=(uint8_t)~mask;
+  }
+  if(fan){if(a&2)expected[8]|=16;else expected[8]&=(uint8_t)~16u;}
+  n12_climate_indicators(actual,a,fan);
+  assert(!memcmp(actual,expected,14));
+ }
+ uint8_t state=0x22,cl[4]={0x54,0x23,1,64};
+ f=template;expect=template;
+ n12_climate_indicators(expect.indicators,0xaf,7);
+ assert(n12_lcd_climate_status(&f,cl,4,&state));
+ assert(state==0xaf&&!memcmp(&f,&expect,sizeof f));
+ assert(!n12_lcd_climate_status(&f,cl,3,&state));
+ assert(!n12_lcd_climate_status(&f,cl,4,0));
+ assert(!n12_lcd_climate_status(&f,0,4,&state));
+ assert(!n12_lcd_climate_status(0,cl,4,&state));
+ assert(state==0xaf&&!memcmp(&f,&expect,sizeof f));
+ /* Status and temperature own disjoint bits. */
+ N12LcdFrames first=template,second=template;
+ uint8_t pa=0x22,pb=0x22;
+ assert(n12_lcd_climate_status(&first,cl,4,&pa));
+ assert(n12_lcd_climate(&first,cl,4,0,0));
+ assert(n12_lcd_climate(&second,cl,4,0,0));
+ assert(n12_lcd_climate_status(&second,cl,4,&pb));
+ assert(pa==pb&&!memcmp(&first,&second,sizeof first));
+ puts("524288 A1 transitions and 1048576 HVAC indicator patterns passed");
  puts("LCD, 65536 control and 262144 status combinations passed");
 }

@@ -43,6 +43,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 HVAC indicators](display/N12_HVAC_INDICATORS.md)
+
 - [N12 climate source and qualified overlay](display/N12_CLIMATE_SOURCE.md)
 
 - [N12 temperature renderer 1570](display/N12_TEMPERATURE_RENDERER.md)

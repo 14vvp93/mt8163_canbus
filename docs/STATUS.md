@@ -6,7 +6,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | --- | --- |
 | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
-| LCD | ASCII text, 28F control mapping, INFO pulse, 290/291/292/28F invocation scheduler; three SPI buffers; four candidate logical digit mappings available as isolated helpers |
+| LCD | ASCII text, 28F control, INFO pulse, CAN scheduler; four digit slots, temperature renderer and qualified 2A0 HVAC indicator overlay |
 | Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed physical meaning unresolved |
 | Steering buttons | Stock UART profile reference; actual native CAN input unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
@@ -22,3 +22,5 @@ Digit placement batch: [source mapping and test boundary](research/display/N12_D
 Temperature renderer batch: [1570 instruction evidence](research/display/N12_TEMPERATURE_RENDERER.md). It is an isolated raw-byte helper, not automatically connected to CAN or LCD snapshot. CI must be checked for this revision.
 
 Climate source batch: [2A0 setpoint arithmetic and CAN overlay](research/display/N12_CLIMATE_SOURCE.md). Offline regression #3 passed before this batch. New overlay is explicit; no automatic CAN transmission, no stale source fallback.
+
+HVAC flags batch: [1390 display update and 2A0 A[1] transitions](research/display/N12_HVAC_INDICATORS.md). Offline regression #4 passed before this batch. Physical pictogram names, A[1] initial state and sources of retained bits remain unresolved; status and temperature overlays remain explicit.

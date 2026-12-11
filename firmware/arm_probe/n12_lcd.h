@@ -53,6 +53,45 @@ static inline int n12_lcd_climate(N12LcdFrames *f,const uint8_t *climate,unsigne
  f->indicators[6]=(uint8_t)((f->indicators[6]&~2u)|(amb?2u:0u));
  return 1;
 }
+/* Stock 254c..2696: A[1] flag/airflow byte. Caller supplies previous
+ * qualified A[1]; unknown airflow codes retain bits 3/4/6.
+ */
+static inline uint8_t n12_climate_a1(uint8_t previous,const uint8_t d[4]){
+ uint8_t a=(uint8_t)((previous&~0x85u)|((d[0]&0x40u)<<1)|((d[0]&0x10u)>>2)|((d[0]&4u)>>2));
+ unsigned code=((d[2]&5u)<<4)|((d[3]>>4)&8u);
+ switch(code){
+ case 0x10:return (uint8_t)((a&0xa7u)|0x08u);
+ case 0x18:return (uint8_t)((a&0xa7u)|0x18u);
+ case 0x08:return (uint8_t)((a&0xa7u)|0x10u);
+ case 0x48:return (uint8_t)((a&0xa7u)|0x50u);
+ case 0x40:return (uint8_t)((a&0xa7u)|0x40u);
+ default:return a;
+ }
+}
+/* Stock 1390..1488 and 14b4..150c. Logical bits only.
+ * A[2] low nibble is fan; temperature renderer owns separate bits.
+ */
+static inline void n12_climate_indicators(uint8_t b[14],uint8_t a1,uint8_t fan){
+ fan&=15u;
+ b[9]=(uint8_t)((b[9]&~0x1eu)|(fan?6u:0u)|(fan>=2?8u:0u)|(fan>=3?16u:0u));
+ b[8]=(uint8_t)((b[8]&~0x0du)|(fan>=4?1u:0u)|(fan>=5?4u:0u)|((fan&&(a1&1u))?8u:0u));
+ if(fan)b[8]=(uint8_t)((b[8]&~16u)|((a1&2u)<<3));
+ b[6]=(uint8_t)((b[6]&~4u)|((fan&&(a1&1u))?4u:0u));
+ b[7]=(uint8_t)((b[7]&~0x1du)|1u|(a1&128u?4u:8u)|((fan&&(a1&4u))?16u:0u));
+ b[11]=(uint8_t)((b[11]&~2u)|(fan>=7?2u:0u));
+ b[12]=(uint8_t)((b[12]&~7u)|1u|((a1&64u)>>5)|((a1&16u)>>2));
+ b[13]=(uint8_t)((b[13]&~0x0cu)|(fan>=6?8u:0u)|((a1&8u)>>1));
+}
+/* Independent from temperature: valid 2A0 can update flags even if AMB
+ * data is unavailable. A[1] history must be supplied by the caller.
+ */
+static inline int n12_lcd_climate_status(N12LcdFrames *f,const uint8_t *d,unsigned dlc,uint8_t *a1){
+ if(!f||!d||dlc!=4||!a1)return 0;
+ *a1=n12_climate_a1(*a1,d);
+ unsigned fan=(d[3]>>3)&15u;
+ n12_climate_indicators(f->indicators,*a1,(uint8_t)(fan?fan-1:0));
+ return 1;
+}
 /* Stock scheduler 4e90: invocation counts, not milliseconds.
  * Caller must qualify base templates and their freshness.
  * No hardware access; output is a candidate frame only.

@@ -118,6 +118,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Recovery
 
+- [N12 indirect key route and display audit](recovery/N12_INDIRECT_KEY_DISPLAY.md)
+
 - [N12 full reverse work plan and image inventory](recovery/N12_FULL_REVERSE_PLAN.md)
 - [N12 machine-readable image inventory](recovery/N12_IMAGE_INVENTORY.json)
 

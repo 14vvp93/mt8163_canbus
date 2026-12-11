@@ -25,3 +25,7 @@ Decoded-image scan of halfword positions 0080..53BF for immediate BL/B.W and nar
 ## Implementation and tests
 
 n12_stock_key_route models the pair normalization, change detection, gate and control-byte mutation. It produces an abstract route enum, not a CAN/UART frame; caller must supply valid prior state and control pointer. Tested 256x256 raw pairs x 4x4 marker values x 3x3 gate values = 9437184 cases, plus explicit MODE transitions, 2560 CAN470 input/DLC combinations and null guards. Existing host gesture policy remains unchanged pending lifecycle hardening. ARM compile wrapper added. No physical traffic or firmware installation.
+
+## Superseding callback evidence
+
+See [indirect route audit](../recovery/N12_INDIRECT_KEY_DISPLAY.md): 39 initialized RAM records point to 47B4, accessed via 3D64/3DB8 from analog processing. Selector 5 table contains raw 11/12/13/14/15/16. Prior direct-branch scan was insufficient to find this route. Physical channel, classification and gate behavior require additional analysis.

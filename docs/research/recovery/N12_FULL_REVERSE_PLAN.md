@@ -59,3 +59,7 @@ Fresh archive reconstruction (21916 bytes; original SHA gate remains in reproduc
 - New data exclusions: startup literal pools, switch bytes and 5358..53C7 trailing constant/identity pool. Exact data/code boundary remains subject to review. Original-only annotations require exact opcode matches; generic synthetic walker remains annotation-free.
 
 New map: 7769 candidate instructions, 19120 visited bytes, 160 direct BL target candidates, 4 remaining indirect candidates, 0 instruction overlap conflicts. Previous initial inventory metrics above are historical. The remaining indirect transfers and unrecognized PC writes still require review. Do not call these coverage values semantic completeness. No application changes, no flashable image.
+
+## Package 1/2 follow-up
+
+[Indirect key route and display audit](N12_INDIRECT_KEY_DISPLAY.md) resolves the previously missing table-driven route to 47B4 through 3D64/3DB8. CAN/UART dispatch targets already seeded. Countdown callback still needs independent verification. Display direct callers and separate numeric path 1900 identified. Do not assume MODE/PREV/NEXT CAN source; ADC-oriented route is now the leading evidence. No speculative implementation changes.

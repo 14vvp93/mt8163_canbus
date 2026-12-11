@@ -1,0 +1,5 @@
+# Full analysis run 3 and context expansion
+
+Both run 48867071583 and regression 48867071537 passed. Artifact 16565940627. 1033 resolved RAM access contexts, 199 peripheral, 17 system; 829 unresolved contexts, 7789 decoded candidates. New targeted disassembly confirms 47B4: 47E6 LDR r3 literal, 47E8 adds CF, 4816 STRB r0,[r3,#F] (28F bit3). Prior listing cut before its final branch, and the analyzer missed this writer. 1D3A loads auxiliary pointer and uses 1D54 common SPI call. UART83 calls file 05B8 (flash 08002D38) with IDs 489,480,49A and 8-byte pointers 20000436,43E,446. This separates settings TX from display TX. 25C8 confirms C2 climate staging read. No CD reader resolved. 
+
+Next pass caches disassembly and propagates known R0..R3 arguments to direct calls and tail entry edges, with 32 distinct nonempty contexts per target; reports dropped contexts and unresolved-only sites separately from sites unknown in at least one context. Not sound whole-program alias analysis: no return propagation, stack values, complete IT semantics or all indirect edges. More resolved sites do not imply every execution resolved. No runtime changes. 

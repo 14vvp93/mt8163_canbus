@@ -66,3 +66,5 @@ CI #24 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/4885814507
 Offline regression #25 passed. Full analysis #1 failed on mistaken expected ADC callback count 43. Independently enumerated all nine RAM tables from archived dump: counts 4,4,4,7,4,4,4,4,4 = 39. Corrected exact per-table and total assertions; no check skipped. New workflow run pending.
 
 Full analysis #2 and offline #26 passed. [Run 2 evidence](research/recovery/N12_FULL_ANALYSIS_RUN2.md) and machine-readable resolved references saved. 7789 decoded candidates, 440 calls, 829 unknown memory contexts. Expanded next-pass reporting for RAM/MMIO and pointer arguments; known misses explicitly retained. No runtime changes.
+
+Full analysis #3 and regression #27 passed. [Run 3](research/recovery/N12_FULL_ANALYSIS_RUN3.md): expanded RAM/MMIO references; UART83 settings transmit IDs 489/480/49A; next pass bounded call argument propagation. No runtime changes. Check both new workflows.

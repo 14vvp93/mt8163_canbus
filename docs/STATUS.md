@@ -58,3 +58,5 @@ CI #20 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/4885099893
 [ADC classification and steering state machine](research/recovery/N12_ADC_KEY_STATE.md): corrected prior shifted table numbering, nine tables/43 callback pointers; active normal-mode selectors 4 and 10; midpoint classifier and four-phase marker state machine independently disassembled. Physical wiring, timing, final numeric LCD trace pending. CI #21 passed before this batch.
 
 CI #22 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48854669166). [Numeric display source closure](research/display/N12_NUMERIC_SOURCE_CLOSURE.md) maps all five numeric page inputs to UART85/CAN400, separates them from direct AMB renderer. Physical quantities/units and CAN LCD writers still need review. Evidence only.
+
+CI #23 [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/48856197410). [Stock CAN LCD templates](research/display/N12_CAN_LCD_TEMPLATES.md) recovered exact initialized records and audited direct literal writers. TX metadata differs from RX; derived-pointer writes and physical routing remain open. No application changes.

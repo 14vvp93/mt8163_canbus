@@ -67,3 +67,5 @@ New map: 7769 candidate instructions, 19120 visited bytes, 160 direct BL target 
 [ADC classifier and key state machine](N12_ADC_KEY_STATE.md) supersedes earlier key table numbering. Continue numeric LCD semantic package, then independently confirm per-channel ADC state restore and physical mapping.
 
 [Numeric display source closure](../display/N12_NUMERIC_SOURCE_CLOSURE.md): all five direct 1900 page inputs originate from UART85/CAN400; no direct signed AMB renderer here. Continue CAN LCD record writers before claiming physical LCD behavior.
+
+[CAN LCD templates and writer boundary](../display/N12_CAN_LCD_TEMPLATES.md): cold records recovered; direct literal writers are host text/control and scheduler paths. Review derived pointers, TX ABI and physical routing before claiming closure.

@@ -43,6 +43,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [N12 temperature renderer 1570](display/N12_TEMPERATURE_RENDERER.md)
+
 - [N12 digit model implementation](display/N12_DIGIT_MODEL.md)
 
 - [RAISE_BK_HVAC_SOURCE_FOLLOWUP](display/RAISE_BK_HVAC_SOURCE_FOLLOWUP.md)

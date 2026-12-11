@@ -7,7 +7,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | CAN RX, UART transport, queues, diagnostics | Offline C model and host reference tested; physical device unverified |
 | Telemetry | Candidate IDs 201/420/265/433/285/400/460/2A0/295/43E; DLC/units require captures |
 | LCD | ASCII text, 28F control mapping, INFO pulse, 290/291/292/28F invocation scheduler; three SPI buffers; four candidate logical digit mappings available as isolated helpers |
-| Temperature | Positive ordinary glyph decomposition; four separate stock digit routines modelled, but linkage to renderer 1570 and signed/sentinel handling unresolved |
+| Temperature | Full byte-domain stock 1570 segment renderer and sentinel branches modelled offline; signed physical meaning and calibrated input still unresolved |
 | Steering buttons | Stock UART profile reference; actual native CAN input unknown |
 | UPG | Header/payload codec roundtrip on original files; unknown tag meaning and loader acceptance |
 | Hardware | MCU variant, loader, recovery and UART routing unresolved |
@@ -18,3 +18,5 @@ Latest control correction: bit 5 -> 28F data[4] bit 3 and data[7] bit 4; bit 6 -
 Known limitations: scheduler cadence unknown, templates must be fresh and qualified; partial telemetry DLC assumptions; missing SWC release timeout; INFO gate preserves base state; no physical tests. Do not treat self-consistent tests as independent stock evidence.
 
 Digit placement batch: [source mapping and test boundary](research/display/N12_DIGIT_MODEL.md). No automatic digit overlay in LCD snapshot, pending identification of each digit's purpose. Check the CI result for this revision.
+
+Temperature renderer batch: [1570 instruction evidence](research/display/N12_TEMPERATURE_RENDERER.md). It is an isolated raw-byte helper, not automatically connected to CAN or LCD snapshot. CI must be checked for this revision.

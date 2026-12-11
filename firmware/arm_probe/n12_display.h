@@ -67,4 +67,29 @@ static inline int n12_temperature_digits(uint8_t raw,uint8_t glyph[3]){
  glyph[2]=n12_digit_glyph(raw%2?5:0);
  return 1;
 }
+/* Stock 1570, byte argument as passed by caller. This is NOT a signed
+ * Celsius converter. Raw 00/FE/FF have distinct sentinel paths.
+ * Source: docs/research/display/N12_TEMPERATURE_RENDERER.md.
+ */
+static inline int n12_temperature_render(uint8_t segments[14],uint8_t indicators[14],uint8_t raw){
+ static const uint8_t table[]={0x3f,0x18,0x76,0x7c,0x59,0x6d,0x6f,0x38,0x7f,0x7d,0x07,0x4e,0x5b,0x18,0x00,0x04};
+ static const uint8_t source[]={5,0,4,6,1,3,2};
+ if(!segments||!indicators)return 0;
+ unsigned a,b,c;
+ int ordinary=raw!=0&&raw<254;
+ if(ordinary){a=raw/20;b=(raw/2)%10;c=raw%2?5:0;}
+ else{
+  a=14;
+  b=raw==0?10:raw==255?12:14;
+  c=raw==0?11:raw==255?13:14;
+ }
+ indicators[13]=(uint8_t)((indicators[13]&~2u)|(ordinary?2u:0u));
+ indicators[6]=(uint8_t)((indicators[6]&~0x18u)|(ordinary?16u:0u));
+ for(unsigned j=0;j<7;j++){
+  unsigned k=source[j];
+  unsigned bits=((table[a]>>k)&1u)|(((table[b]>>k)&1u)<<2)|(((table[c]>>k)&1u)<<1);
+  segments[j]=(uint8_t)((segments[j]&~7u)|bits);
+ }
+ return 1;
+}
 #endif

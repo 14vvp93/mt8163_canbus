@@ -164,5 +164,44 @@ int main(void){
  for(unsigned j=0;j<7;j++)assert(seg[j]==24);
  assert(ind[0]==27&&ind[1]==15&&ind[2]==31&&ind[3]==8);
  puts("262144 digit placement combinations passed");
+ /* 1570 oracle: per-glyph bit positions from BFI instructions.
+  * Full byte argument domain including the three sentinel branches.
+  */
+ const uint8_t allglyph[]={63,24,118,124,89,109,111,56,127,125,7,78,91,24,0,4};
+ const unsigned dest[]={1,4,6,5,2,0,3};
+ const unsigned shift[]={0,2,1};
+ for(unsigned raw=0;raw<256;raw++)for(unsigned fill=0;fill<256;fill++){
+  uint8_t a[14],b[14],ea[14],eb[14];
+  memset(a,fill,14);memset(b,255-fill,14);
+  memcpy(ea,a,14);memcpy(eb,b,14);
+  unsigned sel[3];
+  if(raw==0){sel[0]=14;sel[1]=10;sel[2]=11;}
+  else if(raw==254){sel[0]=14;sel[1]=14;sel[2]=14;}
+  else if(raw==255){sel[0]=14;sel[1]=12;sel[2]=13;}
+  else{sel[0]=raw/20;sel[1]=(raw/2)%10;sel[2]=(5*(raw%10))%10;}
+  int normal=raw!=0&&raw!=254&&raw!=255;
+  eb[6]&=(uint8_t)~24u;eb[13]&=(uint8_t)~2u;
+  if(normal){eb[6]|=16;eb[13]|=2;}
+  for(unsigned digit=0;digit<3;digit++)for(unsigned bitno=0;bitno<7;bitno++){
+   unsigned mask=1u<<shift[digit];
+   if(allglyph[sel[digit]]&(1u<<bitno))ea[dest[bitno]]|=mask;
+   else ea[dest[bitno]]&=(uint8_t)~mask;
+  }
+  assert(n12_temperature_render(a,b,raw));
+  assert(!memcmp(a,ea,14)&&!memcmp(b,eb,14));
+ }
+ memset(seg,0,14);memset(ind,0,14);
+ assert(!n12_temperature_render(0,ind,44));
+ assert(!n12_temperature_render(seg,0,44));
+ assert(!memcmp(seg,blank,14)&&!memcmp(ind,blank,14));
+ /* Renderer and earlier digit slots occupy disjoint bits. */
+ assert(n12_display_digit(seg,ind,N12_DIGIT_16B8,8));
+ assert(n12_display_digit(seg,ind,N12_DIGIT_176C,8));
+ assert(n12_temperature_render(seg,ind,45));
+ for(unsigned j=0;j<7;j++)assert((seg[j]&24u)==24);
+ assert(n12_temperature_render(seg,ind,254));
+ for(unsigned j=0;j<7;j++)assert(seg[j]==24);
+ assert(!ind[6]&&!ind[13]);
+ puts("65536 raw temperature renderer combinations passed");
  puts("LCD, 65536 control and 262144 status combinations passed");
 }

@@ -211,10 +211,12 @@ while contexts:
             tx_tail.add((seed,o,tuple(st.get(r) for r in argregs)))
         es=edges[o]; nxt=o+x.size
         targets=[e["to"] for e in es if e["kind"] not in ("bl","reviewed-blx-literal","reviewed-scatter-call")]
-        # Recover reviewed indirect edges without treating arbitrary RAM as immutable.
-        if o==0x435e: schedule(0x437c,{},o)
+        # Recover direct branch destinations even in callback bodies absent from
+        # the earlier inventory walk. The immediate is an absolute Thumb address.
+        if x.id in (ARM_INS_B,ARM_INS_CBZ,ARM_INS_CBNZ):
+            targets.extend(off(op.imm) for op in ops if op.type==ARM_OP_IMM)
         stop=name in ("bx","tbb","tbh") or (name in ("pop","ldm","ldmia","ldmdb") and any(op.type==ARM_OP_REG and op.reg==ARM_REG_PC for op in ops))
-        unconditional=name=="b" and x.cc==ARM_CC_AL
+        unconditional=x.id==ARM_INS_B and x.cc in (ARM_CC_AL,ARM_CC_INVALID)
         if not stop and not unconditional: targets.append(nxt)
         for t in targets:
             if not valid(t): continue
@@ -274,7 +276,9 @@ def local_walk(entry):
         terminal=name in ("bx","tbb","tbh") or (name in ("pop","ldm","ldmia","ldmdb") and any(op.type==ARM_OP_REG and op.reg==ARM_REG_PC for op in ops))
         if terminal: stops.add((o,name))
         targets=[e["to"] for e in edges[o] if e["kind"] not in ("bl","reviewed-blx-literal","reviewed-scatter-call")]
-        if not terminal and not (name=="b" and x.cc==ARM_CC_AL): targets.append(o+x.size)
+        if x.id in (ARM_INS_B,ARM_INS_CBZ,ARM_INS_CBNZ):
+            targets.extend(off(op.imm) for op in ops if op.type==ARM_OP_IMM)
+        if not terminal and not (x.id==ARM_INS_B and x.cc in (ARM_CC_AL,ARM_CC_INVALID)): targets.append(o+x.size)
         for t in targets:
             if not valid(t): stops.add((o,"outside"));continue
             if t!=entry and t in seeds: links.add((o,t,"tail_or_shared"))
@@ -339,6 +343,8 @@ for o in sorted(decoded):
 assert any(r["offset"]==0x2966 and r["target"]==0xdfc for r in tx_sites)
 assert any(r["offset"]==0x29e8 and r["target"]==0xdfc for r in tx_sites)
 assert any(r["offset"]==0x4804 and r["target"]==0xdfc for r in tx_sites)
+assert ("canLCD",0x47b4,0x4816,"write",0x200004af) in accesses
+assert ("state",0x47b4,0x47c2,"write",0x200003d1) in accesses
 (out/"protocol-tx.json").write_text(json.dumps(tx_sites,indent=2))
 print("TX_COUNTS",json.dumps(collections.Counter(r["kind"] for r in tx_sites),sort_keys=True))
 # Literal provenance across all decoded candidate instructions.

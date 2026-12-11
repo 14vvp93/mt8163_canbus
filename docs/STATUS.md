@@ -78,3 +78,5 @@ Full analysis #6 and regression #30 passed. Stack analysis classified 192 sites,
 Full analysis #7 and regression #31 passed. [Protocol semantic review](research/recovery/N12_PROTOCOL_SEMANTICS_RUN7.md): CAN445 UART32/33 six-byte records, CAN482/48B exact field mapping, CAN43E and UART85/other handlers reviewed. Original listings retained. Reverse-first; no runtime changes. Check current regression.
 
 Regression #32 passed. Added [TX audit package](research/recovery/N12_TX_AUDIT_PACKAGE.md) with UART/CAN call and tail-site reports, literal provenance and scheduler/parser excerpts. Check both workflows. No runtime changes.
+
+Full #8 failed on missing 4804 UART call; regression #33 passed. Corrected direct branch destination recovery for additional callback seeds, retained original assertion and added 4816/47C2 RAM checks. Pending both workflows. No runtime changes.

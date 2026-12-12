@@ -124,3 +124,5 @@ Offline #75/#76 passed. [Bounded stock UART transport](research/recovery/N12_STO
 Offline #82/#83 passed. [Foreground recovery](research/recovery/N12_FOREGROUND_RECOVERY.md): one retained UART batch, bounded backpressure, fail-closed CAN loss/stale/order invalidation, independent RX gaps, explicit rearm and neutral key resync. No physical delivery guarantee; new CI pending. Next hardware FIFO status and qualified startup/stop/restart with injected mocks, then loader/recovery gates.
 
 Offline baseline 0818605 passed both runs. [Candidate FIFO loss and UART completion](research/recovery/N12_FIFO_UART_COMPLETION.md): observed FIFO overrun episodes now feed existing recovery counter; independent TX ring + TC helper and mock tests. New CI pending; lifecycle and actual silicon qualification remain open.
+
+Offline #90 passed. [Qualified lifecycle candidate](research/recovery/N12_LIFECYCLE.md) adds startup/sync/run/fault/drain/stop composition, explicit reset boundary and ten mock restart cycles. Pending CI; no physical deployment.

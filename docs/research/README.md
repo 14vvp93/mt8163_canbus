@@ -154,3 +154,5 @@ Imported evidence is historical, not a current implementation claim. Original re
 Full N12 reverse workflow generates complete linear and candidate reachable listings, watched-memory references (including unresolved sites), call arguments, key tables and hashes. See tools/reverse/full_analysis.py. Results require review; no automatic semantic closure or deployment.
 
 - [Candidate FIFO loss and UART completion](recovery/N12_FIFO_UART_COMPLETION.md)
+
+- [Qualified lifecycle candidate](recovery/N12_LIFECYCLE.md)

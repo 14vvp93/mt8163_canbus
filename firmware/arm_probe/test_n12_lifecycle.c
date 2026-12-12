@@ -1,0 +1,56 @@
+#include "n12_lifecycle.h"
+#include <assert.h>
+#include <stdio.h>
+typedef struct {uint32_t can[160],uart[8],tim[16];unsigned masked,unmasked;int board;} Mock;
+static uint32_t rd(void *p,uintptr_t a){
+ Mock *m=p;
+ if(a>=N12_CAN_BASE&&a<N12_CAN_BASE+sizeof m->can)return m->can[(a-N12_CAN_BASE)/4];
+ if(a>=N12_UART_BASE&&a<N12_UART_BASE+sizeof m->uart)return m->uart[(a-N12_UART_BASE)/4];
+ if(a>=N12_TIM_BASE&&a<N12_TIM_BASE+sizeof m->tim)return m->tim[(a-N12_TIM_BASE)/4];
+ assert(0);return 0;
+}
+static void wr(void *p,uintptr_t a,uint32_t v){
+ Mock *m=p;
+ if(a>=N12_CAN_BASE&&a<N12_CAN_BASE+sizeof m->can){
+  m->can[(a-N12_CAN_BASE)/4]=v;
+  if(a==N12_CAN_BASE)m->can[1]=v&1u;
+ }else if(a>=N12_UART_BASE&&a<N12_UART_BASE+sizeof m->uart)m->uart[(a-N12_UART_BASE)/4]=v;
+ else if(a>=N12_TIM_BASE&&a<N12_TIM_BASE+sizeof m->tim)m->tim[(a-N12_TIM_BASE)/4]=v;
+ else assert(0);
+}
+static int qualified(void *p){return ((Mock*)p)->board;}
+static int yes(void *p){(void)p;return 1;}
+static void mask(void *p,unsigned n){(void)n;((Mock*)p)->masked++;}
+static void unmask(void *p,unsigned n){(void)n;((Mock*)p)->unmasked++;}
+static void clear(void *p,unsigned n){(void)p;(void)n;}
+static void priority(void *p,unsigned n,unsigned v){(void)p;(void)n;(void)v;}
+int main(void){
+ Mock m={0};N12Lifecycle s;N12Runtime r;
+ N12CoreOps o={{&m,rd,wr},&m,qualified,yes,yes};
+ N12IrqOps irq={&m,mask,clear,priority,unmask};
+ n12_life_init(&s);
+ assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,0));
+ assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1)&&s.state==N12_LIFE_FAULT);
+ assert(!n12_life_reset_confirmed(&s,0)&&n12_life_reset_confirmed(&s,1));
+ m.board=1;
+ for(unsigned i=0;i<10;i++){
+  assert(n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1)&&s.state==N12_LIFE_SYNC);
+  assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1));
+  m.uart[0]=0x80;assert(!n12_life_sync_locked(&s,&r,&o.bus,1,0));
+  m.uart[0]=0xc0;assert(!n12_life_sync_locked(&s,&r,&o.bus,0,0));
+  assert(n12_life_sync_locked(&s,&r,&o.bus,1,0)&&s.state==N12_LIFE_RUN);
+  assert(n12_life_service_locked(&s,&r,&o.bus,0)==N12_REC_READY);
+  atomic_fetch_add(&r.can_dropped,1);
+  assert(n12_life_service_locked(&s,&r,&o.bus,1)==N12_REC_BLOCKED&&s.state==N12_LIFE_FAULT);
+  assert(!n12_life_reset_confirmed(&s,1));
+  assert(n12_life_stop_locked(&s,&r)&&s.state==N12_LIFE_DRAIN);
+  assert(!n12_life_finish_locked(&s,&r,&o.bus,&irq));
+  uint8_t c;unsigned n=0;while(N12ByteQueue_pop(&r.tx,&c))n++;
+  assert(n==5);
+  m.uart[0]=0x80;assert(!n12_life_finish_locked(&s,&r,&o.bus,&irq));
+  m.uart[0]=0xc0;assert(n12_life_finish_locked(&s,&r,&o.bus,&irq)&&s.state==N12_LIFE_STOPPED);
+  assert(!s.prepared&&!m.uart[3]&&!m.tim[0]);
+ }
+ assert(m.masked==60&&m.unmasked==30);
+ puts("Lifecycle: qualification, fault, UART drain and 10 restart cycles passed");
+}

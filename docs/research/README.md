@@ -186,3 +186,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Optimized core audit](recovery/N12_CORE_LOAD_AUDIT.md)
 
 - [Scheduler bounded deferral](recovery/N12_SCHEDULER_DEFERRAL.md)
+
+- [Bench readiness checkpoint](recovery/N12_BENCH_READINESS.md)

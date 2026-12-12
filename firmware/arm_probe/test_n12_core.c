@@ -5,7 +5,7 @@
 #include "n12_app.h"
 #include "bk_integrated.c"
 static void observe_bk(void *p,const uint8_t *r,unsigned n,uint32_t tick){bk_observe(p,r,n,tick);}
-typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;} Mock;
+typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;uintptr_t ignore;} Mock;
 static uint32_t *reg(Mock*m,uintptr_t a){
  if(a>=N12_CAN_BASE&&a<=N12_CAN_BASE+0x244)return &m->can[(a-N12_CAN_BASE)/4];
  if(a>=N12_UART_BASE&&a<=N12_UART_BASE+0x14)return &m->uart[(a-N12_UART_BASE)/4];
@@ -14,7 +14,7 @@ static uint32_t *reg(Mock*m,uintptr_t a){
 }
 static uint32_t rd(void*p,uintptr_t a){return *reg(p,a);}
 static void wr(void*p,uintptr_t a,uint32_t v){
- Mock*m=p;assert(m->board&&m->isolate&&m->clock);*reg(m,a)=v;m->writes++;
+ Mock*m=p;assert(m->board&&m->isolate&&m->clock);m->writes++;if(a==m->ignore)return;*reg(m,a)=v;
  if(a==N12_CAN_BASE&&!m->stuck)m->can[1]=v&3u;
 }
 static int board(void*p){return ((Mock*)p)->board;}
@@ -56,7 +56,18 @@ int main(void){
  assert(q.events[9]==2054&&q.events[10]==2037&&q.events[11]==2030);
  q.n=0;m.board=0;
  assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_BOARD&&q.n==0);
- m.board=1;assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_OK&&q.n==12);
+ m.board=1;
+ /* Simulate writes that silently fail: no source activation or IRQ
+  * callbacks are allowed after configuration readback mismatch. */
+ const uintptr_t checked[]={N12_CAN_BASE+0x1c,N12_CAN_BASE+0x244,
+  N12_UART_BASE+8,N12_TIM_BASE+0x28,N12_TIM_BASE+0x2c};
+ for(unsigned i=0;i<sizeof checked/sizeof checked[0];i++){
+  *reg(&m,checked[i])=0;m.ignore=checked[i];
+  assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_CONFIG&&q.n==0);
+  assert(m.uart[3]==0&&m.tim[0]==0&&m.can[5]==0);
+ }
+ m.ignore=0;
+ assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_OK&&q.n==12);
  assert(m.can[5]==2&&m.uart[3]==0x202c&&m.tim[0]==1);
  q.n=0;n12_core_stop(&o.bus,&irq);
  assert(q.n==6&&q.events[0]==154&&q.events[3]==254);

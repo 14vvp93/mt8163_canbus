@@ -39,7 +39,12 @@ static inline int n12_reg_can_filter(const N12Bus *b){
  b->write(b->ctx,a+0x244,6);
  b->write(b->ctx,a+0x21c,1);
  n12_reg_bits(b,a+0x200,1,0);
- return 1;
+ return !(b->read(b->ctx,a+0x200)&1u)&&
+  b->read(b->ctx,a+0x21c)==1u&&
+  (b->read(b->ctx,a+0x20c)&1u)&&
+  !(b->read(b->ctx,a+0x204)&1u)&&
+  !(b->read(b->ctx,a+0x214)&1u)&&
+  b->read(b->ctx,a+0x240)==0u&&b->read(b->ctx,a+0x244)==6u;
 }
 /* Reset-owned peripherals; clocks qualified, NVIC masked.
  * Configure only; activation is a separate step. */
@@ -58,5 +63,19 @@ static inline void n12_reg_timer_prepare(const N12Bus *b){
  b->write(b->ctx,a+0x2c,99);
  b->write(b->ctx,a+0x14,1);
  b->write(b->ctx,a+0x10,~UINT32_C(1));
+}
+/* Candidate configuration readback, not proof of electrical isolation.
+ * Check only stable programmed fields; do not read UART data or FIFO. */
+static inline int n12_reg_prepared(const N12Bus *b){
+ return b->read(b->ctx,N12_CAN_BASE+0x1c)==n12_can_timing(1)&&
+  n12_reg_can_ack(b)==0&&
+  b->read(b->ctx,N12_UART_BASE+8)==N12_UART_BRR&&
+  b->read(b->ctx,N12_UART_BASE+0xc)==0u&&
+  b->read(b->ctx,N12_UART_BASE+0x10)==0u&&
+  b->read(b->ctx,N12_UART_BASE+0x14)==0u&&
+  b->read(b->ctx,N12_TIM_BASE)==0u&&
+  b->read(b->ctx,N12_TIM_BASE+0xc)==0u&&
+  b->read(b->ctx,N12_TIM_BASE+0x28)==N12_TIM_PSC&&
+  b->read(b->ctx,N12_TIM_BASE+0x2c)==N12_TIM_ARR;
 }
 #endif

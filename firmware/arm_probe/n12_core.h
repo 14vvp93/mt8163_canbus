@@ -29,7 +29,7 @@ static inline N12InitResult n12_core_prepare(N12Runtime *s,N12CoreOps *o,unsigne
  n12_runtime_init(s);
  n12_reg_uart_prepare(&o->bus);
  n12_reg_timer_prepare(&o->bus);
- return N12_INIT_OK;
+ return n12_reg_prepared(&o->bus)?N12_INIT_OK:N12_INIT_CONFIG;
 }
 /* Only after successful preparation, with platform IRQs masked.
  * Physical CAN TX remains isolated; UART TXE starts disabled. */

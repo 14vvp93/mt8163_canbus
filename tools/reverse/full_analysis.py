@@ -40,7 +40,7 @@ for e in inv["edges"]: edges[e["from"]].append(e)
 # Decode every reachable candidate and identify direct memory operations.
 # Per-function forward constant propagation with conservative join; unknown is omitted.
 # Calls clobber caller-saved regs, no interprocedural pointer propagation claimed.
-watch=[("aux",0x20000008,0x2000000b),("ambient",0x200003c2,0x200003c3),("second433",0x200003cd,0x200003ce),("climate",0x200003fc,0x20000404),("canLCD",0x200004a0,0x200004f0),("spi",0x2000113a,0x20001164),("settings",0x20000436,0x2000044e),("state",0x200003b4,0x200003fc),("ram_all",0x20000000,0x200026a8),("peripherals",0x40000000,0x60000000),("system",0xe0000000,0xe0100000)]
+watch=[("key_timer",0x200000f0,0x200000f8),("key_callback",0x200003cb,0x200003d5),("aux",0x20000008,0x2000000b),("ambient",0x200003c2,0x200003c3),("second433",0x200003cd,0x200003ce),("climate",0x200003fc,0x20000404),("canLCD",0x200004a0,0x200004f0),("spi",0x2000113a,0x20001164),("settings",0x20000436,0x2000044e),("state",0x200003b4,0x200003fc),("ram_all",0x20000000,0x200026a8),("peripherals",0x40000000,0x60000000),("system",0xe0000000,0xe0100000)]
 accesses=set(); unknown=set(); decoded={}; failures=set(); calls=set(); tx_tail=set()
 def readreg(st,r): return st.get(r)
 def value(op,st):

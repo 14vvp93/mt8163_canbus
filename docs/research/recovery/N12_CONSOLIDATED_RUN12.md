@@ -1,0 +1,14 @@
+# Consolidated audit run 12: semantic review
+
+Full #12 48909725453, regression #37 48909725468 passed. Artifact 16587866609. Candidate coverage 19272/20720 bytes = 93.01%; 212 entry seeds, 7837 decoded candidate starts, 50 shared starts, 300 unknown-only (seed, instruction, kind) tuples, 9 non-return indirect sites. Coverage does not measure semantic completeness. Zero IT blocks in decoded candidates, not proof there are none elsewhere. Gaps include obvious literal pools and default self-loop handlers; do not disassemble all gaps as code.
+
+## Receive parser at CF0
+State at RAM 2000004D, current byte +8, state +6, index +5, payload length +3, type +4, checksum +7. D22 waits for FD in its state; D30 subtracts 3 from length and stores original length into buffer 20000DC8; D42 stores type; D52 appends bytes until index equals payload length+2; D68 sums buffered length/type/data modulo256; D7C compares incoming checksum and D8C enqueues on match. D90..D98 clears state fields after acceptance. Other entry modes/header detection and malformed-length behavior not fully established. No bounds check demonstrated at individual append sites. DD0 dequeues from 20000CF0 and forwards to CB0 dispatch. Ring 2CF8 initializes pointer, capacity, read/write positions; 2D04 length-prefix record enqueue, refuses insufficient space (reserves one byte); 2D7A dequeue clears consumed bytes. Do not claim stock malformed input safety.
+
+## Residual classification
+Largest unknown groups: 208C (21), 30C0 (17), 276C (16), 254C/3BAC (15 each), 4474 (14), 2AA8 (12). Many are expected dynamic input pointers or peripheral configuration structs; unresolved absolute addresses are not missing instructions. Preserve exact residual JSON. Nine indirect transfers: 1D2,1DE,1E2,274,D10 have reviewed inventory edges; 548 CAN dispatch, CE4 UART dispatch, 3DB8 ADC callback,435E timer callback have separately recovered RAM evidence. Timer pointer is initial state only, not proof of immutable runtime destination. New audit cross-checks RAM dispatch records against inventory and classifies literal-backed gap bytes.
+
+## ADC classifier
+46E4 selects nine tables. 4730..473C compares sample with floor midpoint between consecutive thresholds and advances if below. 473E loads selected threshold; 4742..4780 maps idle threshold4096 (ordinary),3422 (selector4),3803 (selector10) to FFFF. End record handling at 4782..478E. 47B4 callback stores raw/phase or clears both, compares previous pair, gated raw11 sets LCD record bit3 and release clears it; otherwise sends UART12 len1. 4808..480E copies pair into previous state. This confirms earlier midpoint candidate and gate behavior, not physical button labels.
+
+No application runtime changes. Remaining tasks: classify nonliteral gaps, finish receive-mode detection and input-length constraints, reconcile settings field semantics, establish hardware/loader recovery gate.

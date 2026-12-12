@@ -86,3 +86,5 @@ Full #9 and regression #34 passed. Archived 39 TX sites and reviewed UART modes.
 Full #10 and regression #35 passed. [Persistent storage journal](research/recovery/N12_STORAGE_JOURNAL.md): 64 slots, 64-byte stride, 52 programmed bytes, additive sum; service address 0801F800 overlaps journal. Added storage evidence audit, pending CI. No hardware operations.
 
 Full #11 and regression #36 passed. Consolidated residual audit added: per-entry graph, candidate byte coverage, indirect transfers, unknown memory, IT blocks, remaining subsystem listings. Pending CI. Loader remains absent.
+
+Full #12 and regression #37 passed. 93.01% candidate byte coverage; archived residual evidence and RX/ADC semantic review. Added literal gap and RAM indirect route cross-checks, pending CI. No runtime changes.

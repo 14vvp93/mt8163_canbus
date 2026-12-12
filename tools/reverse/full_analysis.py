@@ -468,3 +468,27 @@ for a,b in [(0x1c8,0x500),(0x560,0x978),(0xac8,0xc40),(0xcf0,0xdfc),(0x0f58,0x0f
 assert len(residual)==len(unknown-resolved_sites)
 assert len(protocol)==27 and len(tx_sites)==39
 assert all(a<b for a,b in gaps)
+
+# Classify uncovered bytes against explicit PC-relative literal evidence.
+# A reference is evidence of data use, not proof against overlapping code.
+literal_bytes=set()
+for r in literals:
+    x=ins(r["offset"])
+    if x.mnemonic.split(".")[0]=="ldr":
+        literal_bytes.update(range(r["pool"],r["pool"]+4))
+gap_bytes={p for a,b in gaps for p in range(a,b)}
+literal_gap=gap_bytes&literal_bytes
+remaining=gap_bytes-literal_gap
+print("GAP_CLASSIFICATION",json.dumps(dict(total=len(gap_bytes),literal_referenced=len(literal_gap),other=len(remaining))))
+# Exact RAM-backed indirect routes, separately from direct CFG edges.
+routes=[]
+for kind,site,start,count in [("CAN",0x548,0x574,15),("UART",0xce4,0x50c,12)]:
+    entries=[dict(id=word(ram,start+8*i) if kind=="CAN" else ram[start+8*i],target=off(word(ram,start+8*i+4))) for i in range(count)]
+    assert sorted((r["id"],r["target"]) for r in entries)==sorted((r["id"],r["target"]) for r in inv["dispatch"] if r["kind"]==kind.lower())
+    routes.append(dict(site=site,kind=kind,entries=entries))
+routes.append(dict(site=0x3db8,kind="ADC",targets=sorted({r["callback"] for t in tables for r in t["records"] if r["callback"] is not None})))
+routes.append(dict(site=0x435e,kind="timer_initial",targets=[off(word(ram,0xf4))]))
+assert routes[-2]["targets"]==[0x47b4]
+assert routes[-1]["targets"]==[0x437c]
+for r in routes: print("RAM_INDIRECT_ROUTE",json.dumps(r,separators=(",",":")))
+(out/"residual-classification.json").write_text(json.dumps(dict(literal_gap_bytes=sorted(literal_gap),other_gap_bytes=sorted(remaining),ram_indirect_routes=routes),indent=2))

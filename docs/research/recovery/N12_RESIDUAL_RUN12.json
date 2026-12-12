@@ -1,0 +1,4922 @@
+{
+  "memory": [
+    {
+      "seed": 512,
+      "offset": 534,
+      "kind": "read",
+      "instruction": "ldrb r3, [r1], #1",
+      "window": [
+        "020a ldm r1!, {r3}",
+        "020c subs r2, r2, #4",
+        "020e stm r0!, {r3}",
+        "0210 cmp r2, #4",
+        "0212 bhs #0x800298a",
+        "0214 b #0x800299e",
+        "0216 ldrb r3, [r1], #1",
+        "021a strb r3, [r0], #1"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 652,
+      "kind": "read",
+      "instruction": "ldrb r5, [r0], #1",
+      "window": [
+        "0288 push {r4, r5, r6, lr}",
+        "028a adds r4, r1, r2",
+        "028c ldrb r5, [r0], #1",
+        "0290 ands r3, r5, #7"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 662,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0], #1",
+      "window": [
+        "028a adds r4, r1, r2",
+        "028c ldrb r5, [r0], #1",
+        "0290 ands r3, r5, #7",
+        "0294 bne #0x8002a1a",
+        "0296 ldrb r3, [r0], #1",
+        "029a asrs r2, r5, #4"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 670,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0], #1",
+      "window": [
+        "0294 bne #0x8002a1a",
+        "0296 ldrb r3, [r0], #1",
+        "029a asrs r2, r5, #4",
+        "029c bne #0x8002a2c",
+        "029e ldrb r2, [r0], #1",
+        "02a2 b #0x8002a2c"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 676,
+      "kind": "read",
+      "instruction": "ldrb r6, [r0], #1",
+      "window": [
+        "029a asrs r2, r5, #4",
+        "029c bne #0x8002a2c",
+        "029e ldrb r2, [r0], #1",
+        "02a2 b #0x8002a2c",
+        "02a4 ldrb r6, [r0], #1",
+        "02a8 strb r6, [r1], #1"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 680,
+      "kind": "write",
+      "instruction": "strb r6, [r1], #1",
+      "window": [
+        "029c bne #0x8002a2c",
+        "029e ldrb r2, [r0], #1",
+        "02a2 b #0x8002a2c",
+        "02a4 ldrb r6, [r0], #1",
+        "02a8 strb r6, [r1], #1",
+        "02ac subs r3, r3, #1"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 698,
+      "kind": "write",
+      "instruction": "strb r3, [r1], #1",
+      "window": [
+        "02ae bne #0x8002a24",
+        "02b0 lsls r3, r5, #0x1c",
+        "02b2 bmi #0x8002a40",
+        "02b4 movs r3, #0",
+        "02b6 subs r2, r2, #1",
+        "02b8 bmi #0x8002a56",
+        "02ba strb r3, [r1], #1",
+        "02be b #0x8002a36"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 704,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0], #1",
+      "window": [
+        "02b4 movs r3, #0",
+        "02b6 subs r2, r2, #1",
+        "02b8 bmi #0x8002a56",
+        "02ba strb r3, [r1], #1",
+        "02be b #0x8002a36",
+        "02c0 ldrb r3, [r0], #1",
+        "02c4 subs r3, r1, r3"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 714,
+      "kind": "read",
+      "instruction": "ldrb r5, [r3], #1",
+      "window": [
+        "02be b #0x8002a36",
+        "02c0 ldrb r3, [r0], #1",
+        "02c4 subs r3, r1, r3",
+        "02c6 adds r2, r2, #2",
+        "02c8 b #0x8002a52",
+        "02ca ldrb r5, [r3], #1",
+        "02ce strb r5, [r1], #1"
+      ]
+    },
+    {
+      "seed": 648,
+      "offset": 718,
+      "kind": "write",
+      "instruction": "strb r5, [r1], #1",
+      "window": [
+        "02c4 subs r3, r1, r3",
+        "02c6 adds r2, r2, #2",
+        "02c8 b #0x8002a52",
+        "02ca ldrb r5, [r3], #1",
+        "02ce strb r5, [r1], #1",
+        "02d2 subs r2, r2, #1"
+      ]
+    },
+    {
+      "seed": 1044,
+      "offset": 1062,
+      "kind": "read",
+      "instruction": "ldrb r3, [r1]",
+      "window": [
+        "041a orr r3, r3, #0x28",
+        "041e str r3, [r2]",
+        "0420 ldr r2, [r0, #4]",
+        "0422 ldr r3, [pc, #0x38]",
+        "0424 ands r2, r3",
+        "0426 ldrb r3, [r1]",
+        "0428 orr.w r2, r2, r3, lsl #8"
+      ]
+    },
+    {
+      "seed": 1044,
+      "offset": 1076,
+      "kind": "read",
+      "instruction": "ldrd r4, r3, [r1, #4]",
+      "window": [
+        "0428 orr.w r2, r2, r3, lsl #8",
+        "042c str r2, [r0, #4]",
+        "042e ldr r2, [r0, #8]",
+        "0430 ldr r3, [pc, #0x2c]",
+        "0432 ands r2, r3",
+        "0434 ldrd r4, r3, [r1, #4]",
+        "0438 orrs r3, r4"
+      ]
+    },
+    {
+      "seed": 1044,
+      "offset": 1082,
+      "kind": "read",
+      "instruction": "ldrb r4, [r1, #1]",
+      "window": [
+        "042e ldr r2, [r0, #8]",
+        "0430 ldr r3, [pc, #0x2c]",
+        "0432 ands r2, r3",
+        "0434 ldrd r4, r3, [r1, #4]",
+        "0438 orrs r3, r4",
+        "043a ldrb r4, [r1, #1]",
+        "043c orr.w r2, r2, r4, lsl #1"
+      ]
+    },
+    {
+      "seed": 1044,
+      "offset": 1094,
+      "kind": "read",
+      "instruction": "ldrb r1, [r1, #0xc]",
+      "window": [
+        "043a ldrb r4, [r1, #1]",
+        "043c orr.w r2, r2, r4, lsl #1",
+        "0440 orrs r3, r2",
+        "0442 str r3, [r0, #8]",
+        "0444 ldr r2, [r0, #0x2c]",
+        "0446 ldrb r1, [r1, #0xc]",
+        "0448 bic r2, r2, #0xf00000"
+      ]
+    },
+    {
+      "seed": 1324,
+      "offset": 1328,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #8]",
+      "window": [
+        "052c push {r4, r5}",
+        "052e ldr r2, [pc, #0x2c]",
+        "0530 ldrb r1, [r0, #8]",
+        "0532 cbz r1, #0x8002cb8",
+        "0534 ldr r3, [r0, #4]"
+      ]
+    },
+    {
+      "seed": 1324,
+      "offset": 1332,
+      "kind": "read",
+      "instruction": "ldr r3, [r0, #4]",
+      "window": [
+        "052c push {r4, r5}",
+        "052e ldr r2, [pc, #0x2c]",
+        "0530 ldrb r1, [r0, #8]",
+        "0532 cbz r1, #0x8002cb8",
+        "0534 ldr r3, [r0, #4]",
+        "0536 b #0x8002ccc",
+        "0538 ldr r3, [r0]"
+      ]
+    },
+    {
+      "seed": 1324,
+      "offset": 1336,
+      "kind": "read",
+      "instruction": "ldr r3, [r0]",
+      "window": [
+        "052c push {r4, r5}",
+        "052e ldr r2, [pc, #0x2c]",
+        "0530 ldrb r1, [r0, #8]",
+        "0532 cbz r1, #0x8002cb8",
+        "0534 ldr r3, [r0, #4]",
+        "0536 b #0x8002ccc",
+        "0538 ldr r3, [r0]",
+        "053a b #0x8002ccc",
+        "053c cmp r1, r3"
+      ]
+    },
+    {
+      "seed": 1324,
+      "offset": 1344,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #0xa]",
+      "window": [
+        "0534 ldr r3, [r0, #4]",
+        "0536 b #0x8002ccc",
+        "0538 ldr r3, [r0]",
+        "053a b #0x8002ccc",
+        "053c cmp r1, r3",
+        "053e bne #0x8002cca",
+        "0540 ldrb r1, [r0, #0xa]",
+        "0542 ldr r2, [r2, #4]",
+        "0544 pop {r4, r5}"
+      ]
+    },
+    {
+      "seed": 1376,
+      "offset": 1436,
+      "kind": "write",
+      "instruction": "strb r4, [r2, #0xb]",
+      "window": [
+        "0590 ldrb.w r0, [sp, #0xa]",
+        "0594 mov r1, sp",
+        "0596 b #0x8002d20",
+        "0598 adds r2, r1, r0",
+        "059a adds r0, r0, #1",
+        "059c strb r4, [r2, #0xb]",
+        "059e uxtb r0, r0",
+        "05a0 cmp r0, #8"
+      ]
+    },
+    {
+      "seed": 3312,
+      "offset": 3344,
+      "kind": "other",
+      "instruction": "tbb [pc, r0]",
+      "window": [
+        "0d04 ldrb r0, [r5, #6]",
+        "0d06 movs r7, #1",
+        "0d08 movs r3, #6",
+        "0d0a ldr r2, [pc, #0xb8]",
+        "0d0c cmp r0, #8",
+        "0d0e bhs #0x800351c",
+        "0d10 tbb [pc, r0]"
+      ]
+    },
+    {
+      "seed": 3312,
+      "offset": 3384,
+      "kind": "write",
+      "instruction": "strb r0, [r2, r1]",
+      "window": [
+        "0d2c pop.w {r4, r5, r6, r7, r8, pc}",
+        "0d30 ldrb r0, [r5, #8]",
+        "0d32 subs r1, r0, #3",
+        "0d34 strb r1, [r5, #3]",
+        "0d36 ldrb r1, [r5, #5]",
+        "0d38 strb r0, [r2, r1]",
+        "0d3a adds r1, r1, #1",
+        "0d3c strb r1, [r5, #5]"
+      ]
+    },
+    {
+      "seed": 3312,
+      "offset": 3400,
+      "kind": "write",
+      "instruction": "strb r1, [r2, r0]",
+      "window": [
+        "0d3c strb r1, [r5, #5]",
+        "0d3e movs r0, #5",
+        "0d40 b #0x80034aa",
+        "0d42 ldrb r1, [r5, #8]",
+        "0d44 strb r1, [r5, #4]",
+        "0d46 ldrb r0, [r5, #5]",
+        "0d48 strb r1, [r2, r0]",
+        "0d4a adds r0, r0, #1",
+        "0d4c strb r0, [r5, #5]"
+      ]
+    },
+    {
+      "seed": 3312,
+      "offset": 3414,
+      "kind": "write",
+      "instruction": "strb r1, [r2, r0]",
+      "window": [
+        "0d4a adds r0, r0, #1",
+        "0d4c strb r0, [r5, #5]",
+        "0d4e strb r3, [r5, #6]",
+        "0d50 b #0x80034ac",
+        "0d52 ldrb r0, [r5, #5]",
+        "0d54 ldrb r1, [r5, #8]",
+        "0d56 strb r1, [r2, r0]",
+        "0d58 adds r0, r0, #1",
+        "0d5a uxtb r0, r0"
+      ]
+    },
+    {
+      "seed": 4780,
+      "offset": 4852,
+      "kind": "write",
+      "instruction": "str r2, [r0, #4]",
+      "window": [
+        "12e8 ldm.w r0, {r1, r2, r3}",
+        "12ec sub.w r0, r4, #0x26",
+        "12f0 str r1, [r0, #0xa]!",
+        "12f4 str r2, [r0, #4]",
+        "12f6 str r3, [r0, #8]",
+        "12f8 b #0x8003a94"
+      ]
+    },
+    {
+      "seed": 4780,
+      "offset": 4854,
+      "kind": "write",
+      "instruction": "str r3, [r0, #8]",
+      "window": [
+        "12ec sub.w r0, r4, #0x26",
+        "12f0 str r1, [r0, #0xa]!",
+        "12f4 str r2, [r0, #4]",
+        "12f6 str r3, [r0, #8]",
+        "12f8 b #0x8003a94",
+        "12fa ldr r5, [pc, #0x84]"
+      ]
+    },
+    {
+      "seed": 7552,
+      "offset": 7556,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0]",
+      "window": [
+        "1d80 push {r4, r5, r6, lr}",
+        "1d82 mov r5, r0",
+        "1d84 ldrb r0, [r0]",
+        "1d86 mov r4, r1",
+        "1d88 mov r2, r1"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8144,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #6]",
+      "window": [
+        "1fc4 bne #0x800474a",
+        "1fc6 cmp r2, r3",
+        "1fc8 bne #0x800473e",
+        "1fca ldr r2, [r0, #4]",
+        "1fcc lsls r2, r2, #0x1f",
+        "1fce beq #0x80047ce",
+        "1fd0 ldrb r2, [r1, #6]",
+        "1fd2 cmp r2, #1",
+        "1fd4 ldr r2, [r0]"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8158,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #7]",
+      "window": [
+        "1fd2 cmp r2, #1",
+        "1fd4 ldr r2, [r0]",
+        "1fd6 beq #0x80047d2",
+        "1fd8 bic r2, r2, #0x80",
+        "1fdc str r2, [r0]",
+        "1fde ldrb r2, [r1, #7]",
+        "1fe0 cmp r2, #1",
+        "1fe2 ldr r2, [r0]"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8172,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #8]",
+      "window": [
+        "1fe0 cmp r2, #1",
+        "1fe2 ldr r2, [r0]",
+        "1fe4 beq #0x80047d8",
+        "1fe6 bic r2, r2, #0x40",
+        "1fea str r2, [r0]",
+        "1fec ldrb r2, [r1, #8]",
+        "1fee cmp r2, #1",
+        "1ff0 ldr r2, [r0]"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8186,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #9]",
+      "window": [
+        "1fee cmp r2, #1",
+        "1ff0 ldr r2, [r0]",
+        "1ff2 beq #0x80047de",
+        "1ff4 bic r2, r2, #0x20",
+        "1ff8 str r2, [r0]",
+        "1ffa ldrb r2, [r1, #9]",
+        "1ffc cmp r2, #1",
+        "1ffe ldr r2, [r0]"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8200,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #0xa]",
+      "window": [
+        "1ffc cmp r2, #1",
+        "1ffe ldr r2, [r0]",
+        "2000 beq #0x80047e4",
+        "2002 bic r2, r2, #0x10",
+        "2006 str r2, [r0]",
+        "2008 ldrb r2, [r1, #0xa]",
+        "200a cmp r2, #1",
+        "200c ldr r2, [r0]"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8214,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #0xb]",
+      "window": [
+        "200a cmp r2, #1",
+        "200c ldr r2, [r0]",
+        "200e beq #0x80047ea",
+        "2010 bic r2, r2, #8",
+        "2014 str r2, [r0]",
+        "2016 ldrb r2, [r1, #0xb]",
+        "2018 cmp r2, #1",
+        "201a ldr r2, [r0]"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8228,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #2]",
+      "window": [
+        "2018 cmp r2, #1",
+        "201a ldr r2, [r0]",
+        "201c beq #0x80047f0",
+        "201e bic r2, r2, #4",
+        "2022 str r2, [r0]",
+        "2024 ldrb r2, [r1, #2]",
+        "2026 ldrb r4, [r1, #3]",
+        "2028 lsls r2, r2, #0x1e"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8230,
+      "kind": "read",
+      "instruction": "ldrb r4, [r1, #3]",
+      "window": [
+        "201a ldr r2, [r0]",
+        "201c beq #0x80047f0",
+        "201e bic r2, r2, #4",
+        "2022 str r2, [r0]",
+        "2024 ldrb r2, [r1, #2]",
+        "2026 ldrb r4, [r1, #3]",
+        "2028 lsls r2, r2, #0x1e",
+        "202a orr.w r2, r2, r4, lsl #24"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8238,
+      "kind": "read",
+      "instruction": "ldrb r4, [r1, #4]",
+      "window": [
+        "2022 str r2, [r0]",
+        "2024 ldrb r2, [r1, #2]",
+        "2026 ldrb r4, [r1, #3]",
+        "2028 lsls r2, r2, #0x1e",
+        "202a orr.w r2, r2, r4, lsl #24",
+        "202e ldrb r4, [r1, #4]",
+        "2030 orr.w r2, r2, r4, lsl #16"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8244,
+      "kind": "read",
+      "instruction": "ldrb r4, [r1, #5]",
+      "window": [
+        "2028 lsls r2, r2, #0x1e",
+        "202a orr.w r2, r2, r4, lsl #24",
+        "202e ldrb r4, [r1, #4]",
+        "2030 orr.w r2, r2, r4, lsl #16",
+        "2034 ldrb r4, [r1, #5]",
+        "2036 ldrh r1, [r1]",
+        "2038 orr.w r2, r2, r4, lsl #20"
+      ]
+    },
+    {
+      "seed": 8100,
+      "offset": 8246,
+      "kind": "read",
+      "instruction": "ldrh r1, [r1]",
+      "window": [
+        "202a orr.w r2, r2, r4, lsl #24",
+        "202e ldrb r4, [r1, #4]",
+        "2030 orr.w r2, r2, r4, lsl #16",
+        "2034 ldrb r4, [r1, #5]",
+        "2036 ldrh r1, [r1]",
+        "2038 orr.w r2, r2, r4, lsl #20"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8334,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #0xa]",
+      "window": [
+        "2082 ldr r0, [r0, #4]",
+        "2084 lsls r0, r0, #0x1f",
+        "2086 bne #0x80047ce",
+        "2088 movs r0, #1",
+        "208a pop {r4, pc}",
+        "208c push {r4, r5, r6, r7, lr}",
+        "208e ldrb r2, [r0, #0xa]",
+        "2090 ldr r5, [pc, #0xbc]",
+        "2092 movs r1, #1"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8362,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, #0xc]",
+      "window": [
+        "209e ldr r6, [pc, #0xb0]",
+        "20a0 adds r6, #0x1c",
+        "20a2 ldr r2, [r6]",
+        "20a4 bics r2, r1",
+        "20a6 str r2, [r6]",
+        "20a8 ldr r2, [pc, #0xa4]",
+        "20aa ldrb r4, [r0, #0xc]",
+        "20ac ldr r3, [pc, #0xa4]",
+        "20ae adds r2, #0xc"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8376,
+      "kind": "read",
+      "instruction": "ldrh r4, [r0, #2]",
+      "window": [
+        "20ac ldr r3, [pc, #0xa4]",
+        "20ae adds r2, #0xc",
+        "20b0 cbnz r4, #0x800485c",
+        "20b2 ldr r4, [r2]",
+        "20b4 bics r4, r1",
+        "20b6 str r4, [r2]",
+        "20b8 ldrh r4, [r0, #2]",
+        "20ba ldrh r7, [r0, #6]",
+        "20bc orr.w r4, r4, r7, lsl #16"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8378,
+      "kind": "read",
+      "instruction": "ldrh r7, [r0, #6]",
+      "window": [
+        "20ae adds r2, #0xc",
+        "20b0 cbnz r4, #0x800485c",
+        "20b2 ldr r4, [r2]",
+        "20b4 bics r4, r1",
+        "20b6 str r4, [r2]",
+        "20b8 ldrh r4, [r0, #2]",
+        "20ba ldrh r7, [r0, #6]",
+        "20bc orr.w r4, r4, r7, lsl #16"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8384,
+      "kind": "read",
+      "instruction": "ldrb r7, [r0, #0xa]",
+      "window": [
+        "20b4 bics r4, r1",
+        "20b6 str r4, [r2]",
+        "20b8 ldrh r4, [r0, #2]",
+        "20ba ldrh r7, [r0, #6]",
+        "20bc orr.w r4, r4, r7, lsl #16",
+        "20c0 ldrb r7, [r0, #0xa]",
+        "20c2 add.w r7, r3, r7, lsl #3"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8390,
+      "kind": "write",
+      "instruction": "str.w r4, [r7, #0x640]",
+      "window": [
+        "20ba ldrh r7, [r0, #6]",
+        "20bc orr.w r4, r4, r7, lsl #16",
+        "20c0 ldrb r7, [r0, #0xa]",
+        "20c2 add.w r7, r3, r7, lsl #3",
+        "20c6 str.w r4, [r7, #0x640]",
+        "20ca ldrh r4, [r0]"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8394,
+      "kind": "read",
+      "instruction": "ldrh r4, [r0]",
+      "window": [
+        "20c0 ldrb r7, [r0, #0xa]",
+        "20c2 add.w r7, r3, r7, lsl #3",
+        "20c6 str.w r4, [r7, #0x640]",
+        "20ca ldrh r4, [r0]",
+        "20cc ldrh r7, [r0, #4]",
+        "20ce orr.w r4, r4, r7, lsl #16"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8396,
+      "kind": "read",
+      "instruction": "ldrh r7, [r0, #4]",
+      "window": [
+        "20c0 ldrb r7, [r0, #0xa]",
+        "20c2 add.w r7, r3, r7, lsl #3",
+        "20c6 str.w r4, [r7, #0x640]",
+        "20ca ldrh r4, [r0]",
+        "20cc ldrh r7, [r0, #4]",
+        "20ce orr.w r4, r4, r7, lsl #16"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8402,
+      "kind": "read",
+      "instruction": "ldrb r7, [r0, #0xa]",
+      "window": [
+        "20c6 str.w r4, [r7, #0x640]",
+        "20ca ldrh r4, [r0]",
+        "20cc ldrh r7, [r0, #4]",
+        "20ce orr.w r4, r4, r7, lsl #16",
+        "20d2 ldrb r7, [r0, #0xa]",
+        "20d4 add.w r7, r3, r7, lsl #3"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8408,
+      "kind": "write",
+      "instruction": "str.w r4, [r7, #0x644]",
+      "window": [
+        "20cc ldrh r7, [r0, #4]",
+        "20ce orr.w r4, r4, r7, lsl #16",
+        "20d2 ldrb r7, [r0, #0xa]",
+        "20d4 add.w r7, r3, r7, lsl #3",
+        "20d8 str.w r4, [r7, #0x644]",
+        "20dc ldrb r4, [r0, #0xc]"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8412,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, #0xc]",
+      "window": [
+        "20d2 ldrb r7, [r0, #0xa]",
+        "20d4 add.w r7, r3, r7, lsl #3",
+        "20d8 str.w r4, [r7, #0x644]",
+        "20dc ldrb r4, [r0, #0xc]",
+        "20de cmp r4, #1",
+        "20e0 bne #0x8004888"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8424,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, #0xa]",
+      "window": [
+        "20dc ldrb r4, [r0, #0xc]",
+        "20de cmp r4, #1",
+        "20e0 bne #0x8004888",
+        "20e2 ldr r4, [r2]",
+        "20e4 orrs r4, r1",
+        "20e6 str r4, [r2]",
+        "20e8 ldrb r4, [r0, #0xa]",
+        "20ea ldr r2, [r0]",
+        "20ec add.w r4, r3, r4, lsl #3"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8426,
+      "kind": "read",
+      "instruction": "ldr r2, [r0]",
+      "window": [
+        "20de cmp r4, #1",
+        "20e0 bne #0x8004888",
+        "20e2 ldr r4, [r2]",
+        "20e4 orrs r4, r1",
+        "20e6 str r4, [r2]",
+        "20e8 ldrb r4, [r0, #0xa]",
+        "20ea ldr r2, [r0]",
+        "20ec add.w r4, r3, r4, lsl #3"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8436,
+      "kind": "write",
+      "instruction": "str.w r2, [r4, #0x640]",
+      "window": [
+        "20e8 ldrb r4, [r0, #0xa]",
+        "20ea ldr r2, [r0]",
+        "20ec add.w r4, r3, r4, lsl #3",
+        "20f0 ror.w r2, r2, #0x10",
+        "20f4 str.w r2, [r4, #0x640]",
+        "20f8 ldrb r4, [r0, #0xa]"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8440,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, #0xa]",
+      "window": [
+        "20ec add.w r4, r3, r4, lsl #3",
+        "20f0 ror.w r2, r2, #0x10",
+        "20f4 str.w r2, [r4, #0x640]",
+        "20f8 ldrb r4, [r0, #0xa]",
+        "20fa ldr r2, [r0, #4]",
+        "20fc add.w r3, r3, r4, lsl #3"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8442,
+      "kind": "read",
+      "instruction": "ldr r2, [r0, #4]",
+      "window": [
+        "20f0 ror.w r2, r2, #0x10",
+        "20f4 str.w r2, [r4, #0x640]",
+        "20f8 ldrb r4, [r0, #0xa]",
+        "20fa ldr r2, [r0, #4]",
+        "20fc add.w r3, r3, r4, lsl #3"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8452,
+      "kind": "write",
+      "instruction": "str.w r2, [r3, #0x644]",
+      "window": [
+        "20f8 ldrb r4, [r0, #0xa]",
+        "20fa ldr r2, [r0, #4]",
+        "20fc add.w r3, r3, r4, lsl #3",
+        "2100 ror.w r2, r2, #0x10",
+        "2104 str.w r2, [r3, #0x644]",
+        "2108 ldr r2, [pc, #0x44]"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8458,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #0xb]",
+      "window": [
+        "2100 ror.w r2, r2, #0x10",
+        "2104 str.w r2, [r3, #0x644]",
+        "2108 ldr r2, [pc, #0x44]",
+        "210a ldrb r3, [r0, #0xb]",
+        "210c adds r2, r2, #4",
+        "210e cmp r3, #0"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8474,
+      "kind": "read",
+      "instruction": "ldrh r3, [r0, #8]",
+      "window": [
+        "210e cmp r3, #0",
+        "2110 ldr r3, [r2]",
+        "2112 beq #0x80048a2",
+        "2114 orrs r3, r1",
+        "2116 str r3, [r2]",
+        "2118 ldr r2, [pc, #0x34]",
+        "211a ldrh r3, [r0, #8]",
+        "211c adds r2, #0x14",
+        "211e cbz r3, #0x80048a6"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8492,
+      "kind": "read",
+      "instruction": "ldrh r3, [r0, #8]",
+      "window": [
+        "2120 b #0x80048ac",
+        "2122 bics r3, r1",
+        "2124 b #0x8004896",
+        "2126 ldr r3, [r2]",
+        "2128 bics r3, r1",
+        "212a str r3, [r2]",
+        "212c ldrh r3, [r0, #8]",
+        "212e cmp r3, #1",
+        "2130 bne #0x80048b8"
+      ]
+    },
+    {
+      "seed": 8332,
+      "offset": 8504,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #0xd]",
+      "window": [
+        "212c ldrh r3, [r0, #8]",
+        "212e cmp r3, #1",
+        "2130 bne #0x80048b8",
+        "2132 ldr r3, [r2]",
+        "2134 orrs r3, r1",
+        "2136 str r3, [r2]",
+        "2138 ldrb r0, [r0, #0xd]",
+        "213a cmp r0, #1",
+        "213c bne #0x80048c4"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8538,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #6]",
+      "window": [
+        "2158 movs r1, #0",
+        "215a strb r1, [r0, #6]",
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8540,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #7]",
+      "window": [
+        "2158 movs r1, #0",
+        "215a strb r1, [r0, #6]",
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]",
+        "2160 strb r1, [r0, #9]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8542,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #8]",
+      "window": [
+        "2158 movs r1, #0",
+        "215a strb r1, [r0, #6]",
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]",
+        "2160 strb r1, [r0, #9]",
+        "2162 strb r1, [r0, #0xa]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8544,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #9]",
+      "window": [
+        "2158 movs r1, #0",
+        "215a strb r1, [r0, #6]",
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]",
+        "2160 strb r1, [r0, #9]",
+        "2162 strb r1, [r0, #0xa]",
+        "2164 strb r1, [r0, #0xb]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8546,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #0xa]",
+      "window": [
+        "2158 movs r1, #0",
+        "215a strb r1, [r0, #6]",
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]",
+        "2160 strb r1, [r0, #9]",
+        "2162 strb r1, [r0, #0xa]",
+        "2164 strb r1, [r0, #0xb]",
+        "2166 strb r1, [r0, #2]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8548,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #0xb]",
+      "window": [
+        "2158 movs r1, #0",
+        "215a strb r1, [r0, #6]",
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]",
+        "2160 strb r1, [r0, #9]",
+        "2162 strb r1, [r0, #0xa]",
+        "2164 strb r1, [r0, #0xb]",
+        "2166 strb r1, [r0, #2]",
+        "2168 strb r1, [r0, #3]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8550,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #2]",
+      "window": [
+        "215a strb r1, [r0, #6]",
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]",
+        "2160 strb r1, [r0, #9]",
+        "2162 strb r1, [r0, #0xa]",
+        "2164 strb r1, [r0, #0xb]",
+        "2166 strb r1, [r0, #2]",
+        "2168 strb r1, [r0, #3]",
+        "216a movs r1, #3"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8552,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #3]",
+      "window": [
+        "215c strb r1, [r0, #7]",
+        "215e strb r1, [r0, #8]",
+        "2160 strb r1, [r0, #9]",
+        "2162 strb r1, [r0, #0xa]",
+        "2164 strb r1, [r0, #0xb]",
+        "2166 strb r1, [r0, #2]",
+        "2168 strb r1, [r0, #3]",
+        "216a movs r1, #3",
+        "216c strb r1, [r0, #4]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8556,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #4]",
+      "window": [
+        "2160 strb r1, [r0, #9]",
+        "2162 strb r1, [r0, #0xa]",
+        "2164 strb r1, [r0, #0xb]",
+        "2166 strb r1, [r0, #2]",
+        "2168 strb r1, [r0, #3]",
+        "216a movs r1, #3",
+        "216c strb r1, [r0, #4]",
+        "216e movs r1, #2",
+        "2170 strb r1, [r0, #5]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8560,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #5]",
+      "window": [
+        "2164 strb r1, [r0, #0xb]",
+        "2166 strb r1, [r0, #2]",
+        "2168 strb r1, [r0, #3]",
+        "216a movs r1, #3",
+        "216c strb r1, [r0, #4]",
+        "216e movs r1, #2",
+        "2170 strb r1, [r0, #5]",
+        "2172 movs r1, #1",
+        "2174 strh r1, [r0]"
+      ]
+    },
+    {
+      "seed": 8536,
+      "offset": 8564,
+      "kind": "write",
+      "instruction": "strh r1, [r0]",
+      "window": [
+        "2168 strb r1, [r0, #3]",
+        "216a movs r1, #3",
+        "216c strb r1, [r0, #4]",
+        "216e movs r1, #2",
+        "2170 strb r1, [r0, #5]",
+        "2172 movs r1, #1",
+        "2174 strh r1, [r0]",
+        "2176 bx lr",
+        "2178 push {r4, lr}"
+      ]
+    },
+    {
+      "seed": 9388,
+      "offset": 9392,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #3]",
+      "window": [
+        "24a4 strb r0, [r3, #0xb]",
+        "24a6 uxtb r2, r2",
+        "24a8 b #0x8004c1c",
+        "24aa pop {r4, pc}",
+        "24ac push {r4, lr}",
+        "24ae ldr r1, [pc, #0x6c]",
+        "24b0 ldrb r2, [r0, #3]",
+        "24b2 add.w r3, r1, #0x36"
+      ]
+    },
+    {
+      "seed": 9388,
+      "offset": 9400,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #4]",
+      "window": [
+        "24ac push {r4, lr}",
+        "24ae ldr r1, [pc, #0x6c]",
+        "24b0 ldrb r2, [r0, #3]",
+        "24b2 add.w r3, r1, #0x36",
+        "24b6 ldrb r4, [r1]",
+        "24b8 ldrb r1, [r0, #4]",
+        "24ba ldrb r0, [r0, #5]",
+        "24bc cmp r4, #1"
+      ]
+    },
+    {
+      "seed": 9388,
+      "offset": 9402,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #5]",
+      "window": [
+        "24ae ldr r1, [pc, #0x6c]",
+        "24b0 ldrb r2, [r0, #3]",
+        "24b2 add.w r3, r1, #0x36",
+        "24b6 ldrb r4, [r1]",
+        "24b8 ldrb r1, [r0, #4]",
+        "24ba ldrb r0, [r0, #5]",
+        "24bc cmp r4, #1",
+        "24be beq #0x8004c5c"
+      ]
+    },
+    {
+      "seed": 9504,
+      "offset": 9510,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0]",
+      "window": [
+        "251a pop {r4, pc}",
+        "2520 ldr r2, [pc, #0x20]",
+        "2522 movs r1, #1",
+        "2524 strb r1, [r2, #0x10]",
+        "2526 ldrb r0, [r0]",
+        "2528 and r1, r0, #0xf0"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9550,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "254c push {r4, r5, r6, r7, lr}",
+        "254e ldrb r1, [r0]",
+        "2550 ldr r2, [pc, #0x1b0]",
+        "2552 lsls r5, r1, #0x19"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9588,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0]",
+      "window": [
+        "2568 bic r3, r3, #0x80",
+        "256c strb r3, [r2, #1]",
+        "256e orr r3, r4, #0x20",
+        "2572 strb r3, [r1]",
+        "2574 ldrb r3, [r0]",
+        "2576 lsls r3, r3, #0x1b",
+        "2578 ldrb r3, [r2, #1]"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9624,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0]",
+      "window": [
+        "258e strb r3, [r2, #1]",
+        "2590 ldrb r3, [r1]",
+        "2592 bic r3, r3, #8",
+        "2596 strb r3, [r1]",
+        "2598 ldrb r3, [r0]",
+        "259a lsls r3, r3, #0x1d",
+        "259c ldrb r3, [r2, #1]"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9668,
+      "kind": "read",
+      "instruction": "ldrb r6, [r0, #3]",
+      "window": [
+        "25ba strb r3, [r1]",
+        "25bc ldr r5, [pc, #0x144]",
+        "25be ldr r3, [pc, #0x144]",
+        "25c0 sub.w r5, r5, #0x48",
+        "25c4 ldrb r6, [r0, #3]",
+        "25c6 ldrb r3, [r3, #2]",
+        "25c8 ldrb r4, [r5, #0xe]"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9696,
+      "kind": "read",
+      "instruction": "ldrb r6, [r0, #3]",
+      "window": [
+        "25d4 ubfx r6, r6, #3, #4",
+        "25d8 add r3, r6",
+        "25da subs r3, r3, #1",
+        "25dc uxtb r3, r3",
+        "25de strb r3, [r2, #2]",
+        "25e0 ldrb r6, [r0, #3]",
+        "25e2 ubfx r6, r6, #3, #4"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9706,
+      "kind": "read",
+      "instruction": "ldrb r6, [r0]",
+      "window": [
+        "25de strb r3, [r2, #2]",
+        "25e0 ldrb r6, [r0, #3]",
+        "25e2 ubfx r6, r6, #3, #4",
+        "25e6 subs r6, r6, #1",
+        "25e8 strb r6, [r1, #2]",
+        "25ea ldrb r6, [r0]",
+        "25ec lsls r6, r6, #0x1e",
+        "25ee bpl #0x8004d90"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9728,
+      "kind": "read",
+      "instruction": "ldrb r7, [r0]",
+      "window": [
+        "25f4 strb r3, [r2, #2]",
+        "25f6 strb r4, [r2]",
+        "25f8 b #0x8004da8",
+        "25fa strb r3, [r2, #2]",
+        "25fc movs r6, #0",
+        "25fe strb r6, [r1, #2]",
+        "2600 ldrb r7, [r0]",
+        "2602 lsls r7, r7, #0x1e",
+        "2604 bmi #0x8004d70"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9750,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #1]",
+      "window": [
+        "260a strb r3, [r2, #2]",
+        "260c strb r6, [r2]",
+        "260e b #0x8004da8",
+        "2610 bic r3, r3, #0x80",
+        "2614 strb r3, [r2, #2]",
+        "2616 ldrb r3, [r0, #1]",
+        "2618 and r4, r3, #0xf"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9768,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #3]",
+      "window": [
+        "261c lsrs r3, r3, #4",
+        "261e add.w r3, r3, r3, lsl #2",
+        "2622 add.w r3, r4, r3, lsl #1",
+        "2626 strb r3, [r2]",
+        "2628 ldrb r3, [r0, #3]",
+        "262a movs r4, #8",
+        "262c and.w r3, r4, r3, lsr #4"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9776,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, #2]",
+      "window": [
+        "2626 strb r3, [r2]",
+        "2628 ldrb r3, [r0, #3]",
+        "262a movs r4, #8",
+        "262c and.w r3, r4, r3, lsr #4",
+        "2630 ldrb r4, [r0, #2]",
+        "2632 and r4, r4, #5"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9880,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #2]",
+      "window": [
+        "268c and r3, r3, #0xa7",
+        "2690 adds r3, #0x40",
+        "2692 strb r3, [r2, #1]",
+        "2694 movs r3, #5",
+        "2696 strb r3, [r1, #1]",
+        "2698 ldrb r3, [r0, #2]",
+        "269a ubfx r3, r3, #3, #3"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9888,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #1]",
+      "window": [
+        "2694 movs r3, #5",
+        "2696 strb r3, [r1, #1]",
+        "2698 ldrb r3, [r0, #2]",
+        "269a ubfx r3, r3, #3, #3",
+        "269e strb r3, [r2, #3]",
+        "26a0 ldrb r2, [r0, #1]",
+        "26a2 and r6, r2, #0xf"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9912,
+      "kind": "read",
+      "instruction": "ldrb r6, [r0, #2]",
+      "window": [
+        "26ac add.w r2, r6, r2, lsl #1",
+        "26b0 cmp r2, #0x3c",
+        "26b2 blo #0x8004e38",
+        "26b4 subs r2, #0x3c",
+        "26b6 b #0x8004e4c",
+        "26b8 ldrb r6, [r0, #2]",
+        "26ba tst.w r6, #0x38"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9936,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #3]",
+      "window": [
+        "26c6 b #0x8004e4c",
+        "26c8 lsls r2, r2, #1",
+        "26ca subs r2, #0x1e",
+        "26cc strb r2, [r1, #3]",
+        "26ce strb r2, [r1, #4]",
+        "26d0 ldrb r1, [r0, #3]",
+        "26d2 tst.w r1, #0x78"
+      ]
+    },
+    {
+      "seed": 9548,
+      "offset": 9944,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "26cc strb r2, [r1, #3]",
+        "26ce strb r2, [r1, #4]",
+        "26d0 ldrb r1, [r0, #3]",
+        "26d2 tst.w r1, #0x78",
+        "26d6 beq #0x8004e74",
+        "26d8 ldrb r0, [r0, #1]",
+        "26da lsls r1, r3, #0x1c",
+        "26dc and r1, r0, #0xf"
+      ]
+    },
+    {
+      "seed": 9992,
+      "offset": 10000,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #2]",
+      "window": [
+        "2708 ldr r1, [pc, #0x1c]",
+        "270a ldrb r1, [r1, #0x1c]",
+        "270c cmp r1, #0",
+        "270e bne #0x8004ea6",
+        "2710 ldrb r0, [r0, #2]",
+        "2712 lsls r1, r0, #0x18",
+        "2714 ldr r0, [pc, #0x14]"
+      ]
+    },
+    {
+      "seed": 10032,
+      "offset": 10044,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #4]",
+      "window": [
+        "2730 ldr r1, [pc, #0x34]",
+        "2732 ldrb r2, [r1, #0x11]",
+        "2734 cbnz r2, #0x8004eba",
+        "2736 movs r2, #1",
+        "2738 strb r2, [r1, #0x11]",
+        "273a ldr r1, [pc, #0x2c]",
+        "273c ldrb r2, [r0, #4]",
+        "273e adds r1, #0x5e",
+        "2740 movs r3, #8"
+      ]
+    },
+    {
+      "seed": 10032,
+      "offset": 10052,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #3]",
+      "window": [
+        "2738 strb r2, [r1, #0x11]",
+        "273a ldr r1, [pc, #0x2c]",
+        "273c ldrb r2, [r0, #4]",
+        "273e adds r1, #0x5e",
+        "2740 movs r3, #8",
+        "2742 strb r2, [r1]",
+        "2744 ldrb r2, [r0, #3]",
+        "2746 strb r2, [r1, #1]",
+        "2748 ldrb r2, [r0, #6]"
+      ]
+    },
+    {
+      "seed": 10032,
+      "offset": 10056,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #6]",
+      "window": [
+        "273c ldrb r2, [r0, #4]",
+        "273e adds r1, #0x5e",
+        "2740 movs r3, #8",
+        "2742 strb r2, [r1]",
+        "2744 ldrb r2, [r0, #3]",
+        "2746 strb r2, [r1, #1]",
+        "2748 ldrb r2, [r0, #6]",
+        "274a add.w r3, r3, r2, lsr #4"
+      ]
+    },
+    {
+      "seed": 10032,
+      "offset": 10072,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #2]",
+      "window": [
+        "274e and r2, r2, #0xf",
+        "2752 strb r3, [r1, #2]",
+        "2754 adds r2, #8",
+        "2756 strb r2, [r1, #3]",
+        "2758 ldrb r2, [r0, #2]",
+        "275a strb r2, [r1, #4]",
+        "275c ldrb r0, [r0]"
+      ]
+    },
+    {
+      "seed": 10032,
+      "offset": 10076,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0]",
+      "window": [
+        "2752 strb r3, [r1, #2]",
+        "2754 adds r2, #8",
+        "2756 strb r2, [r1, #3]",
+        "2758 ldrb r2, [r0, #2]",
+        "275a strb r2, [r1, #4]",
+        "275c ldrb r0, [r0]",
+        "275e and r0, r0, #1"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10092,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "2762 strb r0, [r1, #5]",
+        "2764 bx lr",
+        "276c ldrb r1, [r0]",
+        "276e and r2, r1, #1"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10102,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #1]",
+      "window": [
+        "276c ldrb r1, [r0]",
+        "276e and r2, r1, #1",
+        "2772 ldr r1, [pc, #0x68]",
+        "2774 strb r2, [r1, #0x15]",
+        "2776 ldrb r2, [r0, #1]",
+        "2778 strb r2, [r1, #0x14]",
+        "277a ldrb r3, [r0, #2]"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10106,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #2]",
+      "window": [
+        "276e and r2, r1, #1",
+        "2772 ldr r1, [pc, #0x68]",
+        "2774 strb r2, [r1, #0x15]",
+        "2776 ldrb r2, [r0, #1]",
+        "2778 strb r2, [r1, #0x14]",
+        "277a ldrb r3, [r0, #2]",
+        "277c ldrb r2, [r0, #3]",
+        "277e and r3, r3, #0x3f"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10108,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #3]",
+      "window": [
+        "2772 ldr r1, [pc, #0x68]",
+        "2774 strb r2, [r1, #0x15]",
+        "2776 ldrb r2, [r0, #1]",
+        "2778 strb r2, [r1, #0x14]",
+        "277a ldrb r3, [r0, #2]",
+        "277c ldrb r2, [r0, #3]",
+        "277e and r3, r3, #0x3f"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10120,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #4]",
+      "window": [
+        "277c ldrb r2, [r0, #3]",
+        "277e and r3, r3, #0x3f",
+        "2782 add.w r2, r2, r3, lsl #8",
+        "2786 strh r2, [r1, #0x34]",
+        "2788 ldrb r3, [r0, #4]",
+        "278a ldrb r2, [r0, #5]",
+        "278c and r3, r3, #0x3f"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10122,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #5]",
+      "window": [
+        "277e and r3, r3, #0x3f",
+        "2782 add.w r2, r2, r3, lsl #8",
+        "2786 strh r2, [r1, #0x34]",
+        "2788 ldrb r3, [r0, #4]",
+        "278a ldrb r2, [r0, #5]",
+        "278c and r3, r3, #0x3f"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10134,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #6]",
+      "window": [
+        "278a ldrb r2, [r0, #5]",
+        "278c and r3, r3, #0x3f",
+        "2790 add.w r2, r2, r3, lsl #8",
+        "2794 strh r2, [r1, #0x22]",
+        "2796 ldrb r3, [r0, #6]",
+        "2798 ldrb r2, [r0, #7]",
+        "279a and r3, r3, #7"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10136,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #7]",
+      "window": [
+        "278c and r3, r3, #0x3f",
+        "2790 add.w r2, r2, r3, lsl #8",
+        "2794 strh r2, [r1, #0x22]",
+        "2796 ldrb r3, [r0, #6]",
+        "2798 ldrb r2, [r0, #7]",
+        "279a and r3, r3, #7"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10150,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0]",
+      "window": [
+        "279a and r3, r3, #7",
+        "279e add.w r2, r2, r3, lsl #8",
+        "27a2 strh r2, [r1, #0x24]",
+        "27a4 adds r1, #0x9a",
+        "27a6 ldrb r3, [r0]",
+        "27a8 ldrb r2, [r1]",
+        "27aa and r3, r3, #1"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10166,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #1]",
+      "window": [
+        "27aa and r3, r3, #1",
+        "27ae and r2, r2, #0xfe",
+        "27b2 add r2, r3",
+        "27b4 strb r2, [r1]",
+        "27b6 ldrb r2, [r0, #1]",
+        "27b8 strb r2, [r1, #1]",
+        "27ba ldrb r2, [r0, #2]"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10170,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #2]",
+      "window": [
+        "27ae and r2, r2, #0xfe",
+        "27b2 add r2, r3",
+        "27b4 strb r2, [r1]",
+        "27b6 ldrb r2, [r0, #1]",
+        "27b8 strb r2, [r1, #1]",
+        "27ba ldrb r2, [r0, #2]",
+        "27bc strb r2, [r1, #2]",
+        "27be ldrb r2, [r0, #3]"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10174,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #3]",
+      "window": [
+        "27b2 add r2, r3",
+        "27b4 strb r2, [r1]",
+        "27b6 ldrb r2, [r0, #1]",
+        "27b8 strb r2, [r1, #1]",
+        "27ba ldrb r2, [r0, #2]",
+        "27bc strb r2, [r1, #2]",
+        "27be ldrb r2, [r0, #3]",
+        "27c0 strb r2, [r1, #3]",
+        "27c2 ldrb r2, [r0, #4]"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10178,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #4]",
+      "window": [
+        "27b6 ldrb r2, [r0, #1]",
+        "27b8 strb r2, [r1, #1]",
+        "27ba ldrb r2, [r0, #2]",
+        "27bc strb r2, [r1, #2]",
+        "27be ldrb r2, [r0, #3]",
+        "27c0 strb r2, [r1, #3]",
+        "27c2 ldrb r2, [r0, #4]",
+        "27c4 and r2, r2, #0x1f"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10186,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #5]",
+      "window": [
+        "27be ldrb r2, [r0, #3]",
+        "27c0 strb r2, [r1, #3]",
+        "27c2 ldrb r2, [r0, #4]",
+        "27c4 and r2, r2, #0x1f",
+        "27c8 strb r2, [r1, #4]",
+        "27ca ldrb r2, [r0, #5]",
+        "27cc strb r2, [r1, #5]",
+        "27ce ldrb r2, [r0, #6]"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10190,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #6]",
+      "window": [
+        "27c2 ldrb r2, [r0, #4]",
+        "27c4 and r2, r2, #0x1f",
+        "27c8 strb r2, [r1, #4]",
+        "27ca ldrb r2, [r0, #5]",
+        "27cc strb r2, [r1, #5]",
+        "27ce ldrb r2, [r0, #6]",
+        "27d0 and r2, r2, #7"
+      ]
+    },
+    {
+      "seed": 10092,
+      "offset": 10198,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #7]",
+      "window": [
+        "27ca ldrb r2, [r0, #5]",
+        "27cc strb r2, [r1, #5]",
+        "27ce ldrb r2, [r0, #6]",
+        "27d0 and r2, r2, #7",
+        "27d4 strb r2, [r1, #6]",
+        "27d6 ldrb r0, [r0, #7]",
+        "27d8 strb r0, [r1, #7]",
+        "27da bx lr"
+      ]
+    },
+    {
+      "seed": 10208,
+      "offset": 10214,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #3]",
+      "window": [
+        "27da bx lr",
+        "27e0 ldr r2, [pc, #0x1c]",
+        "27e2 movs r1, #1",
+        "27e4 strb r1, [r2, #0x1b]",
+        "27e6 ldrb r0, [r0, #3]",
+        "27e8 lsls r1, r0, #0x1e",
+        "27ea ldr r0, [pc, #0x18]"
+      ]
+    },
+    {
+      "seed": 10248,
+      "offset": 10256,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "2808 push {r4, lr}",
+        "280a ldr r4, [pc, #0x4c]",
+        "280c movs r1, #1",
+        "280e strb r1, [r4, #0x1c]",
+        "2810 ldrb r1, [r0]",
+        "2812 and r2, r1, #0xf0"
+      ]
+    },
+    {
+      "seed": 10248,
+      "offset": 10276,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #5]",
+      "window": [
+        "281a ldrb r3, [r1]",
+        "281c and r3, r3, #0xf",
+        "2820 add r2, r3",
+        "2822 strb r2, [r1]",
+        "2824 ldrb r1, [r0, #5]",
+        "2826 ldrb r2, [r0, #6]",
+        "2828 lsls r1, r1, #6"
+      ]
+    },
+    {
+      "seed": 10248,
+      "offset": 10278,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #6]",
+      "window": [
+        "281a ldrb r3, [r1]",
+        "281c and r3, r3, #0xf",
+        "2820 add r2, r3",
+        "2822 strb r2, [r1]",
+        "2824 ldrb r1, [r0, #5]",
+        "2826 ldrb r2, [r0, #6]",
+        "2828 lsls r1, r1, #6",
+        "282a add.w r3, r1, r2, lsr #2"
+      ]
+    },
+    {
+      "seed": 10248,
+      "offset": 10304,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #3]",
+      "window": [
+        "2836 add.w r2, r4, #0x19",
+        "283a strb r3, [r4, #0xe]",
+        "283c subs r1, #0x28",
+        "283e strb r1, [r2]",
+        "2840 ldrb r0, [r0, #3]",
+        "2842 lsls r1, r0, #0x1e",
+        "2844 ldr r0, [pc, #0x14]"
+      ]
+    },
+    {
+      "seed": 10336,
+      "offset": 10336,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #4]",
+      "window": [
+        "2854 strb r1, [r0]",
+        "2856 pop {r4, pc}",
+        "2860 ldrb r1, [r0, #4]",
+        "2862 lsls r3, r1, #0x1b",
+        "2864 ldr r1, [pc, #0x84]"
+      ]
+    },
+    {
+      "seed": 10336,
+      "offset": 10358,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #4]",
+      "window": [
+        "286a orr r2, r2, #0x80",
+        "286e b #0x8004ff4",
+        "2870 bic r2, r2, #0x80",
+        "2874 strb r2, [r1]",
+        "2876 ldrb r2, [r0, #4]",
+        "2878 lsls r2, r2, #0x1a",
+        "287a ldrb r2, [r1]"
+      ]
+    },
+    {
+      "seed": 10336,
+      "offset": 10378,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #4]",
+      "window": [
+        "287e orr r2, r2, #0x40",
+        "2882 b #0x8005008",
+        "2884 bic r2, r2, #0x40",
+        "2888 strb r2, [r1]",
+        "288a ldrb r2, [r0, #4]",
+        "288c lsls r2, r2, #0x1d",
+        "288e ldrb r2, [r1]"
+      ]
+    },
+    {
+      "seed": 10336,
+      "offset": 10398,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #4]",
+      "window": [
+        "2892 orr r2, r2, #0x20",
+        "2896 b #0x800501c",
+        "2898 bic r2, r2, #0x20",
+        "289c strb r2, [r1]",
+        "289e ldrb r2, [r0, #4]",
+        "28a0 lsls r2, r2, #0x1c",
+        "28a2 ldrb r2, [r1]"
+      ]
+    },
+    {
+      "seed": 10336,
+      "offset": 10418,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #4]",
+      "window": [
+        "28a6 orr r2, r2, #0x10",
+        "28aa b #0x8005030",
+        "28ac bic r2, r2, #0x10",
+        "28b0 strb r2, [r1]",
+        "28b2 ldrb r2, [r0, #4]",
+        "28b4 lsls r2, r2, #0x1f",
+        "28b6 bne #0x800503e"
+      ]
+    },
+    {
+      "seed": 10336,
+      "offset": 10424,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #5]",
+      "window": [
+        "28ac bic r2, r2, #0x10",
+        "28b0 strb r2, [r1]",
+        "28b2 ldrb r2, [r0, #4]",
+        "28b4 lsls r2, r2, #0x1f",
+        "28b6 bne #0x800503e",
+        "28b8 ldrb r2, [r0, #5]",
+        "28ba lsls r2, r2, #0x18",
+        "28bc bpl #0x8005046"
+      ]
+    },
+    {
+      "seed": 10336,
+      "offset": 10446,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #4]",
+      "window": [
+        "28c4 b #0x800504c",
+        "28c6 ldrb r2, [r1]",
+        "28c8 bic r2, r2, #8",
+        "28cc strb r2, [r1]",
+        "28ce ldrb r0, [r0, #4]",
+        "28d0 lsls r0, r0, #0x1e",
+        "28d2 uxtb r0, r2"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10492,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "28f0 push {r4, r5, r6, lr}",
+        "28f2 ldr r1, [pc, #0xfc]",
+        "28f4 movs r6, #0",
+        "28f6 mov r4, r0",
+        "28f8 strb r6, [r1]",
+        "28fa strb r6, [r1, #1]",
+        "28fc ldrb r0, [r0, #1]",
+        "28fe movs r5, #0xff",
+        "2900 ubfx r0, r0, #5, #2"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10512,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4]",
+      "window": [
+        "2904 strb r0, [r1, #2]",
+        "2906 cbz r0, #0x800508e",
+        "2908 subs r0, r0, #1",
+        "290a strb r0, [r1, #2]",
+        "290c b #0x8005090",
+        "290e strb r5, [r1, #2]",
+        "2910 ldrb r0, [r4]",
+        "2912 ubfx r0, r0, #3, #3"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10530,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4]",
+      "window": [
+        "2916 strb r0, [r1, #3]",
+        "2918 cbz r0, #0x80050a0",
+        "291a subs r0, r0, #1",
+        "291c strb r0, [r1, #3]",
+        "291e b #0x80050a2",
+        "2920 strb r5, [r1, #3]",
+        "2922 ldrb r0, [r4]",
+        "2924 ubfx r0, r0, #3, #3"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10548,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4]",
+      "window": [
+        "2928 strb r0, [r1, #4]",
+        "292a cbz r0, #0x80050b2",
+        "292c subs r0, r0, #1",
+        "292e strb r0, [r1, #4]",
+        "2930 b #0x80050b4",
+        "2932 strb r5, [r1, #4]",
+        "2934 ldrb r0, [r4]",
+        "2936 ands r0, r0, #3"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10610,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4, #2]",
+      "window": [
+        "2966 bl #0x800357c",
+        "296a ldr r1, [pc, #0x84]",
+        "296c subs r1, #0xc",
+        "296e strb r6, [r1]",
+        "2970 strb r6, [r1, #1]",
+        "2972 ldrb r0, [r4, #2]",
+        "2974 ubfx r0, r0, #4, #2"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10628,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4, #1]",
+      "window": [
+        "2978 strb r0, [r1, #2]",
+        "297a cbz r0, #0x8005102",
+        "297c subs r0, r0, #1",
+        "297e strb r0, [r1, #2]",
+        "2980 b #0x8005104",
+        "2982 strb r5, [r1, #2]",
+        "2984 ldrb r0, [r4, #1]",
+        "2986 ubfx r0, r0, #2, #3"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10646,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4, #1]",
+      "window": [
+        "298a strb r0, [r1, #3]",
+        "298c cbz r0, #0x8005114",
+        "298e subs r0, r0, #1",
+        "2990 strb r0, [r1, #3]",
+        "2992 b #0x8005116",
+        "2994 strb r5, [r1, #3]",
+        "2996 ldrb r0, [r4, #1]",
+        "2998 ubfx r0, r0, #2, #3"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10664,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4, #1]",
+      "window": [
+        "299c strb r0, [r1, #4]",
+        "299e cbz r0, #0x8005126",
+        "29a0 subs r0, r0, #1",
+        "29a2 strb r0, [r1, #4]",
+        "29a4 b #0x8005128",
+        "29a6 strb r5, [r1, #4]",
+        "29a8 ldrb r0, [r4, #1]",
+        "29aa ldrb r2, [r4, #2]",
+        "29ac lsls r0, r0, #0x1f"
+      ]
+    },
+    {
+      "seed": 10480,
+      "offset": 10666,
+      "kind": "read",
+      "instruction": "ldrb r2, [r4, #2]",
+      "window": [
+        "299e cbz r0, #0x8005126",
+        "29a0 subs r0, r0, #1",
+        "29a2 strb r0, [r1, #4]",
+        "29a4 b #0x8005128",
+        "29a6 strb r5, [r1, #4]",
+        "29a8 ldrb r0, [r4, #1]",
+        "29aa ldrb r2, [r4, #2]",
+        "29ac lsls r0, r0, #0x1f",
+        "29ae lsrs r0, r0, #0x1e"
+      ]
+    },
+    {
+      "seed": 10740,
+      "offset": 10740,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #6]",
+      "window": [
+        "29e8 b.w #0x800357c",
+        "29ec pop {r4, r5, r6, pc}",
+        "29f4 ldrb r0, [r0, #6]",
+        "29f6 ldr r1, [pc, #0x24]",
+        "29f8 ubfx r0, r0, #1, #2"
+      ]
+    },
+    {
+      "seed": 10784,
+      "offset": 10786,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "2a16 b #0x800518a",
+        "2a18 movs r0, #0x30",
+        "2a1a b #0x800518a",
+        "2a20 ldr r3, [pc, #0x80]",
+        "2a22 ldrb r1, [r0, #1]",
+        "2a24 ldrb r2, [r3]",
+        "2a26 ubfx r1, r1, #4, #2"
+      ]
+    },
+    {
+      "seed": 10784,
+      "offset": 10826,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "2a3e orr r1, r2, #8",
+        "2a42 b #0x80051c8",
+        "2a44 orr r1, r2, #0x10",
+        "2a48 strb r1, [r3]",
+        "2a4a ldrb r1, [r0, #1]",
+        "2a4c ldrb r2, [r3]",
+        "2a4e and r1, r1, #0xc"
+      ]
+    },
+    {
+      "seed": 10784,
+      "offset": 10854,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "2a5a beq #0x80051e6",
+        "2a5c cmp r1, #8",
+        "2a5e bne #0x80051e6",
+        "2a60 orr r1, r2, #4",
+        "2a64 strb r1, [r3]",
+        "2a66 ldrb r1, [r0, #1]",
+        "2a68 ldrb r2, [r0, #2]",
+        "2a6a lsls r1, r1, #0x1e"
+      ]
+    },
+    {
+      "seed": 10784,
+      "offset": 10856,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #2]",
+      "window": [
+        "2a5c cmp r1, #8",
+        "2a5e bne #0x80051e6",
+        "2a60 orr r1, r2, #4",
+        "2a64 strb r1, [r3]",
+        "2a66 ldrb r1, [r0, #1]",
+        "2a68 ldrb r2, [r0, #2]",
+        "2a6a lsls r1, r1, #0x1e",
+        "2a6c lsrs r1, r1, #0x1d"
+      ]
+    },
+    {
+      "seed": 10784,
+      "offset": 10884,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "2a7a strb r2, [r3]",
+        "2a7c cmp r1, #3",
+        "2a7e bhi #0x8005204",
+        "2a80 orrs r2, r1",
+        "2a82 strb r2, [r3]",
+        "2a84 ldrb r0, [r0, #1]",
+        "2a86 ldrb r1, [r3, #1]",
+        "2a88 and r0, r0, #0xc0"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 10924,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "2aa0 bx lr",
+        "2aa8 push {r4, lr}",
+        "2aaa ldr r3, [pc, #0x1a8]",
+        "2aac ldrb r1, [r0, #1]",
+        "2aae ldrb r2, [r3]",
+        "2ab0 ubfx r1, r1, #4, #3"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 10992,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "2ae4 orr r1, r2, #0x80",
+        "2ae8 b #0x800526e",
+        "2aea orr r1, r2, #0xa0",
+        "2aee strb r1, [r3]",
+        "2af0 ldrb r1, [r0, #1]",
+        "2af2 ldrb r2, [r3, #3]",
+        "2af4 and r1, r1, #0xe"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11042,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "2b16 orr r1, r2, #0x20",
+        "2b1a b #0x80052a0",
+        "2b1c orr r1, r2, #0x30",
+        "2b20 strb r1, [r3, #3]",
+        "2b22 ldrb r1, [r0, #1]",
+        "2b24 ldrb r2, [r0, #2]",
+        "2b26 lsls r1, r1, #0x1f"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11044,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #2]",
+      "window": [
+        "2b1a b #0x80052a0",
+        "2b1c orr r1, r2, #0x30",
+        "2b20 strb r1, [r3, #3]",
+        "2b22 ldrb r1, [r0, #1]",
+        "2b24 ldrb r2, [r0, #2]",
+        "2b26 lsls r1, r1, #0x1f",
+        "2b28 lsrs r1, r1, #0x1e"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11084,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #2]",
+      "window": [
+        "2b40 orr r1, r2, #0x40",
+        "2b44 b #0x80052ca",
+        "2b46 orr r1, r2, #0x80",
+        "2b4a strb r1, [r3, #3]",
+        "2b4c ldrb r1, [r0, #2]",
+        "2b4e ldrb r2, [r3, #4]",
+        "2b50 and r1, r1, #0x70"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11144,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #2]",
+      "window": [
+        "2b7c orr r1, r2, #0x60",
+        "2b80 b #0x8005306",
+        "2b82 orr r1, r2, #0x80",
+        "2b86 strb r1, [r3, #4]",
+        "2b88 ldrb r1, [r0, #2]",
+        "2b8a ldrb r2, [r3, #2]",
+        "2b8c and r1, r1, #0xc"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11172,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #2]",
+      "window": [
+        "2b98 beq #0x8005324",
+        "2b9a cmp r1, #8",
+        "2b9c bne #0x8005324",
+        "2b9e orr r1, r2, #0x80",
+        "2ba2 strb r1, [r3, #2]",
+        "2ba4 ldrb r1, [r0, #2]",
+        "2ba6 ldrb r2, [r3, #5]",
+        "2ba8 and r1, r1, #3"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11200,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #3]",
+      "window": [
+        "2bb4 beq #0x8005340",
+        "2bb6 cmp r1, #2",
+        "2bb8 bne #0x8005340",
+        "2bba orr r1, r2, #0x80",
+        "2bbe strb r1, [r3, #5]",
+        "2bc0 ldrb r1, [r0, #3]",
+        "2bc2 ldrb r2, [r3, #4]",
+        "2bc4 lsrs r1, r1, #5"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11228,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #3]",
+      "window": [
+        "2bd0 bhi #0x800535c",
+        "2bd2 movs r4, #0xfc",
+        "2bd4 add.w r1, r4, r1, lsl #2",
+        "2bd8 orrs r2, r1",
+        "2bda strb r2, [r3, #4]",
+        "2bdc ldrb r1, [r0, #3]",
+        "2bde ubfx r2, r1, #3, #2"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11260,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #4]",
+      "window": [
+        "2bf0 bic r1, r1, #1",
+        "2bf4 b #0x800537a",
+        "2bf6 orr r1, r1, #1",
+        "2bfa strb r1, [r3, #7]",
+        "2bfc ldrb r1, [r0, #4]",
+        "2bfe ldrb r2, [r3, #7]",
+        "2c00 ubfx r1, r1, #4, #3"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11290,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #4]",
+      "window": [
+        "2c0e bhi #0x800539a",
+        "2c10 movs r4, #0xf0",
+        "2c12 add.w r1, r4, r1, lsl #4",
+        "2c16 orrs r2, r1",
+        "2c18 strb r2, [r3, #7]",
+        "2c1a ldrb r1, [r0, #4]",
+        "2c1c and r2, r2, #0x7f"
+      ]
+    },
+    {
+      "seed": 10920,
+      "offset": 11316,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #5]",
+      "window": [
+        "2c28 beq #0x80053b4",
+        "2c2a cmp r1, #8",
+        "2c2c bne #0x80053b4",
+        "2c2e orr r1, r2, #0x80",
+        "2c32 strb r1, [r3, #7]",
+        "2c34 ldrb r0, [r0, #5]",
+        "2c36 ldrb r1, [r3, #8]",
+        "2c38 ubfx r0, r0, #3, #3"
+      ]
+    },
+    {
+      "seed": 11352,
+      "offset": 11374,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4]",
+      "window": [
+        "2c64 strb r1, [r0]",
+        "2c66 ldr r0, [pc, #0x78]",
+        "2c68 ldrb r0, [r0]",
+        "2c6a lsls r0, r0, #0x18",
+        "2c6c bmi #0x8005458",
+        "2c6e ldrb r0, [r4]",
+        "2c70 ldr r5, [pc, #0x70]",
+        "2c72 lsls r0, r0, #0x1f"
+      ]
+    },
+    {
+      "seed": 11352,
+      "offset": 11396,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4]",
+      "window": [
+        "2c78 orr r0, r0, #8",
+        "2c7c b #0x8005402",
+        "2c7e bic r0, r0, #8",
+        "2c82 strb r0, [r5]",
+        "2c84 ldrb r0, [r4]",
+        "2c86 lsls r0, r0, #0x1e",
+        "2c88 ldrb r0, [r5]"
+      ]
+    },
+    {
+      "seed": 11352,
+      "offset": 11416,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4]",
+      "window": [
+        "2c8c orr r0, r0, #2",
+        "2c90 b #0x8005416",
+        "2c92 bic r0, r0, #2",
+        "2c96 strb r0, [r5]",
+        "2c98 ldrb r0, [r4]",
+        "2c9a mov.w r1, #0x2000"
+      ]
+    },
+    {
+      "seed": 11352,
+      "offset": 11452,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4]",
+      "window": [
+        "2cb0 bl #0x8003ffc",
+        "2cb4 ldrb r0, [r5]",
+        "2cb6 bic r0, r0, #4",
+        "2cba strb r0, [r5]",
+        "2cbc ldrb r0, [r4]",
+        "2cbe lsls r0, r0, #0x19",
+        "2cc0 ldrb r0, [r5]"
+      ]
+    },
+    {
+      "seed": 11352,
+      "offset": 11472,
+      "kind": "read",
+      "instruction": "ldrb r0, [r4, #1]",
+      "window": [
+        "2cc4 orr r0, r0, #1",
+        "2cc8 b #0x800544e",
+        "2cca bic r0, r0, #1",
+        "2cce strb r0, [r5]",
+        "2cd0 ldrb r0, [r4, #1]",
+        "2cd2 lsls r1, r0, #0x18",
+        "2cd4 bmi #0x8005458"
+      ]
+    },
+    {
+      "seed": 11524,
+      "offset": 11550,
+      "kind": "write",
+      "instruction": "strb r2, [r4, r3]",
+      "window": [
+        "2d12 ldrh r5, [r0, #8]",
+        "2d14 subs r4, r5, r4",
+        "2d16 subs r4, r4, #1",
+        "2d18 cmp r4, r2",
+        "2d1a ble #0x80054c8",
+        "2d1c ldr r4, [r0]",
+        "2d1e strb r2, [r4, r3]",
+        "2d20 b #0x80054ae",
+        "2d22 movs r3, #0"
+      ]
+    },
+    {
+      "seed": 11524,
+      "offset": 11564,
+      "kind": "write",
+      "instruction": "strb r4, [r5, r3]",
+      "window": [
+        "2d20 b #0x80054ae",
+        "2d22 movs r3, #0",
+        "2d24 b #0x80054b8",
+        "2d26 ldr r5, [r0]",
+        "2d28 ldrb r4, [r1], #1",
+        "2d2c strb r4, [r5, r3]",
+        "2d2e adds r3, r3, #1",
+        "2d30 ldrh r4, [r0, #8]"
+      ]
+    },
+    {
+      "seed": 11524,
+      "offset": 11598,
+      "kind": "write",
+      "instruction": "strb r2, [r4, r3]",
+      "window": [
+        "2d42 subs r4, r4, #1",
+        "2d44 cmp r4, r2",
+        "2d46 bgt #0x80054cc",
+        "2d48 movs r0, #0",
+        "2d4a pop {r4, r5, pc}",
+        "2d4c ldr r4, [r0]",
+        "2d4e strb r2, [r4, r3]",
+        "2d50 b #0x80054da",
+        "2d52 ldr r5, [r0]"
+      ]
+    },
+    {
+      "seed": 11524,
+      "offset": 11608,
+      "kind": "write",
+      "instruction": "strb r4, [r5, r3]",
+      "window": [
+        "2d4c ldr r4, [r0]",
+        "2d4e strb r2, [r4, r3]",
+        "2d50 b #0x80054da",
+        "2d52 ldr r5, [r0]",
+        "2d54 ldrb r4, [r1], #1",
+        "2d58 strb r4, [r5, r3]",
+        "2d5a adds r3, r3, #1",
+        "2d5c subs r2, r2, #1"
+      ]
+    },
+    {
+      "seed": 11642,
+      "offset": 11660,
+      "kind": "read",
+      "instruction": "ldrb r3, [r6, r4]",
+      "window": [
+        "2d80 movs r5, #0",
+        "2d82 cmp r3, r4",
+        "2d84 bne #0x800550a",
+        "2d86 mov r0, r5",
+        "2d88 pop {r4, r5, r6, pc}",
+        "2d8a ldr r6, [r0]",
+        "2d8c ldrb r3, [r6, r4]",
+        "2d8e strb r5, [r6, r4]",
+        "2d90 strb r3, [r2]"
+      ]
+    },
+    {
+      "seed": 11642,
+      "offset": 11662,
+      "kind": "write",
+      "instruction": "strb r5, [r6, r4]",
+      "window": [
+        "2d82 cmp r3, r4",
+        "2d84 bne #0x800550a",
+        "2d86 mov r0, r5",
+        "2d88 pop {r4, r5, r6, pc}",
+        "2d8a ldr r6, [r0]",
+        "2d8c ldrb r3, [r6, r4]",
+        "2d8e strb r5, [r6, r4]",
+        "2d90 strb r3, [r2]",
+        "2d92 add.w r4, r4, #1"
+      ]
+    },
+    {
+      "seed": 11642,
+      "offset": 11678,
+      "kind": "read",
+      "instruction": "ldrb r4, [r4, r2]",
+      "window": [
+        "2d92 add.w r4, r4, #1",
+        "2d96 uxth r2, r4",
+        "2d98 bhs #0x800552e",
+        "2d9a b #0x800554a",
+        "2d9c ldr r4, [r0]",
+        "2d9e ldrb r4, [r4, r2]",
+        "2da0 strb r4, [r1], #1"
+      ]
+    },
+    {
+      "seed": 11642,
+      "offset": 11686,
+      "kind": "write",
+      "instruction": "strb r5, [r4, r2]",
+      "window": [
+        "2d9a b #0x800554a",
+        "2d9c ldr r4, [r0]",
+        "2d9e ldrb r4, [r4, r2]",
+        "2da0 strb r4, [r1], #1",
+        "2da4 ldr r4, [r0]",
+        "2da6 strb r5, [r4, r2]",
+        "2da8 add.w r2, r2, #1"
+      ]
+    },
+    {
+      "seed": 11642,
+      "offset": 11708,
+      "kind": "read",
+      "instruction": "ldrb r4, [r4, r2]",
+      "window": [
+        "2db0 uxtb r3, r3",
+        "2db2 bhs #0x800551c",
+        "2db4 b #0x8005556",
+        "2db6 movs r2, #0",
+        "2db8 b #0x8005550",
+        "2dba ldr r4, [r0]",
+        "2dbc ldrb r4, [r4, r2]",
+        "2dbe strb r4, [r1], #1"
+      ]
+    },
+    {
+      "seed": 11642,
+      "offset": 11716,
+      "kind": "write",
+      "instruction": "strb r5, [r4, r2]",
+      "window": [
+        "2db8 b #0x8005550",
+        "2dba ldr r4, [r0]",
+        "2dbc ldrb r4, [r4, r2]",
+        "2dbe strb r4, [r1], #1",
+        "2dc2 ldr r4, [r0]",
+        "2dc4 strb r5, [r4, r2]",
+        "2dc6 adds r2, r2, #1",
+        "2dc8 uxth r2, r2"
+      ]
+    },
+    {
+      "seed": 11788,
+      "offset": 11840,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, r2]",
+      "window": [
+        "2e34 b #0x80055d4",
+        "2e36 cmp r1, #7",
+        "2e38 blo #0x80055be",
+        "2e3a cmp r2, #7",
+        "2e3c bhs #0x80055c6",
+        "2e3e adds r6, r4, r2",
+        "2e40 ldrb r3, [r0, r2]",
+        "2e42 strb r3, [r6, #0xc]",
+        "2e44 b #0x80055d0"
+      ]
+    },
+    {
+      "seed": 11788,
+      "offset": 11852,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, r2]",
+      "window": [
+        "2e40 ldrb r3, [r0, r2]",
+        "2e42 strb r3, [r6, #0xc]",
+        "2e44 b #0x80055d0",
+        "2e46 cmp r2, r1",
+        "2e48 bhs #0x80055d0",
+        "2e4a adds r6, r5, r2",
+        "2e4c ldrb r3, [r0, r2]",
+        "2e4e strb r3, [r6, #5]",
+        "2e50 adds r2, r2, #1"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 11874,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "2e56 blo #0x80055b6",
+        "2e58 pop {r4, r5, r6, pc}",
+        "2e60 push {r4, lr}",
+        "2e62 ldrb r1, [r0]",
+        "2e64 lsls r4, r1, #0x1a",
+        "2e66 ldr r1, [pc, #0x100]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 11910,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "2e7a bic r3, r3, #4",
+        "2e7e strb r3, [r1, #0x12]",
+        "2e80 bic r2, r2, #0x10",
+        "2e84 strb r2, [r1, #0xf]",
+        "2e86 ldrb r2, [r0]",
+        "2e88 lsls r2, r2, #0x19",
+        "2e8a ldrb r2, [r1, #0x12]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 11946,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "2ea0 strb r2, [r1, #0x12]",
+        "2ea2 ldrb r2, [r1, #0xf]",
+        "2ea4 bic r2, r2, #8",
+        "2ea8 strb r2, [r1, #0xf]",
+        "2eaa ldrb r2, [r0]",
+        "2eac lsls r2, r2, #0x18",
+        "2eae ldrb r2, [r1, #0x12]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 11966,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "2eb2 orr r2, r2, #8",
+        "2eb6 b #0x800563c",
+        "2eb8 bic r2, r2, #8",
+        "2ebc strb r2, [r1, #0x12]",
+        "2ebe ldrb r2, [r0]",
+        "2ec0 lsls r3, r2, #0x1f",
+        "2ec2 ldr r2, [pc, #0xa4]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 11988,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "2ec8 orr r2, r2, #0x40",
+        "2ecc b #0x8005652",
+        "2ece bic r2, r2, #0x40",
+        "2ed2 strb r2, [r1, #0xb]",
+        "2ed4 ldrb r2, [r0]",
+        "2ed6 lsls r2, r2, #0x1e",
+        "2ed8 ldrb r2, [r1, #0xb]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 12008,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "2edc orr r2, r2, #0x20",
+        "2ee0 b #0x8005666",
+        "2ee2 bic r2, r2, #0x20",
+        "2ee6 strb r2, [r1, #0xb]",
+        "2ee8 ldrb r2, [r0]",
+        "2eea lsls r2, r2, #0x1d",
+        "2eec ldrb r2, [r1, #0xb]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 12028,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "2ef0 orr r2, r2, #0x10",
+        "2ef4 b #0x800567a",
+        "2ef6 bic r2, r2, #0x10",
+        "2efa strb r2, [r1, #0xb]",
+        "2efc ldrb r2, [r0]",
+        "2efe lsls r2, r2, #0x1c",
+        "2f00 ldrb r2, [r1, #0xb]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 12048,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "2f04 orr r2, r2, #4",
+        "2f08 b #0x800568e",
+        "2f0a bic r2, r2, #4",
+        "2f0e strb r2, [r1, #0xb]",
+        "2f10 ldrb r2, [r0]",
+        "2f12 lsls r2, r2, #0x1b",
+        "2f14 ldrb r2, [r1, #0xb]"
+      ]
+    },
+    {
+      "seed": 11872,
+      "offset": 12070,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "2f1c b #0x80056a2",
+        "2f1e bic r2, r2, #2",
+        "2f22 strb r2, [r1, #0xb]",
+        "2f24 ldr r3, [pc, #0x40]",
+        "2f26 ldrb r0, [r0, #1]",
+        "2f28 sub.w r3, r3, #0xec"
+      ]
+    },
+    {
+      "seed": 12140,
+      "offset": 12194,
+      "kind": "read",
+      "instruction": "ldrb r6, [r6, #-0x1]",
+      "window": [
+        "2f96 cmp r1, #8",
+        "2f98 blo #0x800571e",
+        "2f9a cmp r2, #7",
+        "2f9c bhi #0x800572a",
+        "2f9e adds r6, r0, r2",
+        "2fa0 adds r7, r4, r2",
+        "2fa2 ldrb r6, [r6, #-0x1]",
+        "2fa6 strb r6, [r7, #0xb]"
+      ]
+    },
+    {
+      "seed": 12140,
+      "offset": 12210,
+      "kind": "read",
+      "instruction": "ldrb r6, [r6, #-0x1]",
+      "window": [
+        "2fa6 strb r6, [r7, #0xb]",
+        "2fa8 b #0x8005738",
+        "2faa cmp r2, r1",
+        "2fac bhs #0x8005738",
+        "2fae adds r6, r0, r2",
+        "2fb0 adds r7, r5, r2",
+        "2fb2 ldrb r6, [r6, #-0x1]",
+        "2fb6 strb r6, [r7, #4]"
+      ]
+    },
+    {
+      "seed": 12140,
+      "offset": 12240,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, r2]",
+      "window": [
+        "2fc4 blo #0x8005748",
+        "2fc6 movs r1, #0xc",
+        "2fc8 ldr r6, [pc, #0x20]",
+        "2fca ldr r5, [pc, #0x24]",
+        "2fcc subs r6, #0x56",
+        "2fce b #0x800575e",
+        "2fd0 ldrb r4, [r0, r2]",
+        "2fd2 cbz r4, #0x8005764",
+        "2fd4 strb r4, [r5, r2]"
+      ]
+    },
+    {
+      "seed": 12140,
+      "offset": 12246,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, r2]",
+      "window": [
+        "2fca ldr r5, [pc, #0x24]",
+        "2fcc subs r6, #0x56",
+        "2fce b #0x800575e",
+        "2fd0 ldrb r4, [r0, r2]",
+        "2fd2 cbz r4, #0x8005764",
+        "2fd4 strb r4, [r5, r2]",
+        "2fd6 ldrb r4, [r0, r2]",
+        "2fd8 strb r4, [r6, r2]",
+        "2fda adds r2, r2, #1"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12278,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "2ff4 push {r4, lr}",
+        "2ff6 ldrb r1, [r0]",
+        "2ff8 lsls r4, r1, #0x1a",
+        "2ffa ldr r1, [pc, #0xc0]"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12314,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "300e bic r3, r3, #0x10",
+        "3012 strb r3, [r1, #0xf]",
+        "3014 bic r2, r2, #4",
+        "3018 strb r2, [r1, #0x12]",
+        "301a ldrb r2, [r0]",
+        "301c lsls r2, r2, #0x19",
+        "301e ldrb r2, [r1, #0xf]"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12350,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "3034 strb r2, [r1, #0xf]",
+        "3036 ldrb r2, [r1, #0x12]",
+        "3038 bic r2, r2, #0x10",
+        "303c strb r2, [r1, #0x12]",
+        "303e ldrb r2, [r0]",
+        "3040 lsls r2, r2, #0x18",
+        "3042 ldrb r2, [r1, #0x12]"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12370,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "3046 orr r2, r2, #8",
+        "304a b #0x80057d0",
+        "304c bic r2, r2, #8",
+        "3050 strb r2, [r1, #0x12]",
+        "3052 ldrb r2, [r0]",
+        "3054 lsls r3, r2, #0x1f",
+        "3056 ldr r2, [pc, #0x64]"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12392,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "305c orr r2, r2, #0x40",
+        "3060 b #0x80057e6",
+        "3062 bic r2, r2, #0x40",
+        "3066 strb r2, [r1, #0xb]",
+        "3068 ldrb r2, [r0]",
+        "306a lsls r2, r2, #0x1e",
+        "306c ldrb r2, [r1, #0xb]"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12412,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "3070 orr r2, r2, #0x20",
+        "3074 b #0x80057fa",
+        "3076 bic r2, r2, #0x20",
+        "307a strb r2, [r1, #0xb]",
+        "307c ldrb r2, [r0]",
+        "307e lsls r2, r2, #0x1d",
+        "3080 ldrb r2, [r1, #0xb]"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12432,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0]",
+      "window": [
+        "3084 orr r2, r2, #0x10",
+        "3088 b #0x800580e",
+        "308a bic r2, r2, #0x10",
+        "308e strb r2, [r1, #0xb]",
+        "3090 ldrb r2, [r0]",
+        "3092 lsls r2, r2, #0x1c",
+        "3094 ldrb r2, [r1, #0xb]"
+      ]
+    },
+    {
+      "seed": 12276,
+      "offset": 12452,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0]",
+      "window": [
+        "3098 orr r2, r2, #4",
+        "309c b #0x8005822",
+        "309e bic r2, r2, #4",
+        "30a2 strb r2, [r1, #0xb]",
+        "30a4 ldrb r0, [r0]",
+        "30a6 lsls r0, r0, #0x1b",
+        "30a8 uxtb r0, r2"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 12482,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "30b6 strb r0, [r1, #0xb]",
+        "30b8 pop {r4, pc}",
+        "30c0 push {r4, r5, r6, lr}",
+        "30c2 ldrb r1, [r0]",
+        "30c4 ldr r4, [pc, #0x3d8]",
+        "30c6 movw r3, #0x489"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 12576,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "3114 cmp r1, #0xf",
+        "3116 beq #0x800598a",
+        "3118 cmp r1, #0x10",
+        "311a beq #0x800591c",
+        "311c cmp r1, #0x11",
+        "311e bne #0x800591c",
+        "3120 ldrb r1, [r0, #1]",
+        "3122 mov r0, r4",
+        "3124 cmp r1, #0"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 12618,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "313e bl #0x8002d38",
+        "3142 ldrb r0, [r4, #2]",
+        "3144 bic r0, r0, #3",
+        "3148 b #0x8005a88",
+        "314a ldrb r1, [r0, #1]",
+        "314c ldr r0, [pc, #0x350]",
+        "314e ldrb r0, [r0, #1]"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 12774,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "31da b #0x8005a92",
+        "31dc b #0x8005ac4",
+        "31de b #0x8005b0e",
+        "31e0 b #0x8005b50",
+        "31e2 b #0x8005b8c",
+        "31e4 b #0x8005bb8",
+        "31e6 ldrb r1, [r0, #1]",
+        "31e8 ldr r0, [pc, #0x2b4]",
+        "31ea adds r0, #8"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 12830,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "3212 b #0x8005980",
+        "3214 orr r0, r0, #0x20",
+        "3218 b #0x8005980",
+        "321a strb r0, [r5, #1]",
+        "321c b #0x800593c",
+        "321e ldrb r1, [r0, #1]",
+        "3220 ldr r0, [pc, #0x27c]",
+        "3222 adds r0, #8"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 12882,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #1]",
+      "window": [
+        "3248 b #0x800599a",
+        "324a orr r0, r0, #4",
+        "324e b #0x80059b4",
+        "3250 ldr r1, [pc, #0x24c]",
+        "3252 ldrb r2, [r0, #1]",
+        "3254 adds r1, #8",
+        "3256 cmp r2, #3"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 12976,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "32a4 b #0x80059f2",
+        "32a6 strb r1, [r5, #2]",
+        "32a8 orr r0, r0, #1",
+        "32ac strb r0, [r5, #1]",
+        "32ae b #0x80059fa",
+        "32b0 ldrb r1, [r0, #1]",
+        "32b2 ldr r0, [pc, #0x1ec]",
+        "32b4 adds r0, #8"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13026,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "32d6 bic r0, r0, #0xc0",
+        "32da b #0x800599a",
+        "32dc orr r0, r0, #0x40",
+        "32e0 b #0x8005a46",
+        "32e2 ldrb r1, [r0, #1]",
+        "32e4 ldr r0, [pc, #0x1b8]",
+        "32e6 ldrb r0, [r0, #2]"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13074,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "3308 strb r0, [r4, #2]",
+        "330a b #0x800593c",
+        "330c orr r0, r0, #4",
+        "3310 b #0x8005a76",
+        "3312 ldrb r1, [r0, #1]",
+        "3314 ldr r0, [pc, #0x188]",
+        "3316 adds r0, #0x10"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13124,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #1]",
+      "window": [
+        "3338 bic r0, r0, #3",
+        "333c b #0x800599a",
+        "333e orr r0, r0, #1",
+        "3342 b #0x8005aa8",
+        "3344 ldrb r2, [r0, #1]",
+        "3346 ldr r0, [pc, #0x158]",
+        "3348 ldrb r1, [r0, #1]"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13198,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "3384 strb r1, [r4, #1]",
+        "3386 orr r0, r0, #0x80",
+        "338a strb r0, [r4, #2]",
+        "338c b #0x8005ae6",
+        "338e ldrb r1, [r0, #1]",
+        "3390 ldr r0, [pc, #0x10c]",
+        "3392 ldrb r0, [r0, #1]"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13264,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "33c4 bic r0, r0, #0xe",
+        "33c8 b #0x800593a",
+        "33ca orr r0, r0, #6",
+        "33ce b #0x8005b36",
+        "33d0 ldrb r1, [r0, #1]",
+        "33d2 ldr r0, [pc, #0xcc]",
+        "33d4 adds r0, #0x10"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13324,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "3400 bl #0x8002d38",
+        "3404 ldrb r0, [r5, #1]",
+        "3406 bic r0, r0, #0x30",
+        "340a b #0x800599a",
+        "340c ldrb r1, [r0, #1]",
+        "340e cmp r1, #4",
+        "3410 bhi.w #0x800599c"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13338,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "340e cmp r1, #4",
+        "3410 bhi.w #0x800599c",
+        "3414 bic r1, r2, #0x70",
+        "3418 strb r1, [r4, #2]",
+        "341a ldrb r0, [r0, #1]",
+        "341c movs r2, #0x10",
+        "341e add.w r0, r2, r0, lsl #4"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13368,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "342c bl #0x8002d38",
+        "3430 ldrb r0, [r4, #2]",
+        "3432 bic r0, r0, #0x70",
+        "3436 b #0x8005a88",
+        "3438 ldrb r1, [r0, #1]",
+        "343a ldr r0, [pc, #0x64]",
+        "343c adds r0, #0x10"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13420,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "3462 strb r0, [r5, #4]",
+        "3464 b #0x800593c",
+        "3466 orr r0, r0, #0x10",
+        "346a b #0x8005bce",
+        "346c ldrb r1, [r0, #1]",
+        "346e cmp r1, #4",
+        "3470 bhi #0x8005be4"
+      ]
+    },
+    {
+      "seed": 12480,
+      "offset": 13436,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "3470 bhi #0x8005be4",
+        "3472 ldrb r1, [r4, #3]",
+        "3474 movs r2, #0x20",
+        "3476 bic r1, r1, #0xe0",
+        "347a strb r1, [r4, #3]",
+        "347c ldrb r0, [r0, #1]",
+        "347e add.w r0, r2, r0, lsl #5"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13478,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "349a orr r0, r0, #1",
+        "349e b #0x80058b6",
+        "34a4 push {r4, lr}",
+        "34a6 ldrb r1, [r0]",
+        "34a8 ldr r2, [pc, #0xb0]",
+        "34aa cmp r1, #1"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13516,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "34c0 beq #0x8005c9a",
+        "34c2 cmp r1, #7",
+        "34c4 beq #0x8005cb0",
+        "34c6 cmp r1, #0xb",
+        "34c8 beq #0x8005cba",
+        "34ca b #0x8005cca",
+        "34cc ldrb r0, [r0, #1]",
+        "34ce sub.w r1, r0, #8"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13534,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "34d2 cmp r1, #0x10",
+        "34d4 bhi #0x8005cca",
+        "34d6 and r0, r0, #0x1f",
+        "34da strb r0, [r2, #0xf]",
+        "34dc b #0x8005cca",
+        "34de ldrb r0, [r0, #1]",
+        "34e0 sub.w r1, r0, #8"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13552,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "34e4 cmp r1, #0x10",
+        "34e6 bhi #0x8005cca",
+        "34e8 and r0, r0, #0x1f",
+        "34ec strb r0, [r2, #0xe]",
+        "34ee b #0x8005cca",
+        "34f0 ldrb r1, [r0, #1]",
+        "34f2 ldr r0, [pc, #0x6c]",
+        "34f4 cbz r1, #0x8005c78"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13572,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "34f8 strb r1, [r0, #0x16]",
+        "34fa ldr r0, [pc, #0x64]",
+        "34fc adds r0, #0x16",
+        "34fe bl #0x8005ec4",
+        "3502 b #0x8005cca",
+        "3504 ldrb r0, [r0, #1]",
+        "3506 sub.w r1, r0, #0xa"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13594,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "350e and r1, r3, #0xf",
+        "3512 movs r3, #0x80",
+        "3514 add.w r0, r3, r0, lsl #4",
+        "3518 b #0x8005caa",
+        "351a ldrb r0, [r0, #1]",
+        "351c sub.w r1, r0, #0xa"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13616,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "3524 and r1, r3, #0xf0",
+        "3528 subs r0, #8",
+        "352a orrs r1, r0",
+        "352c strb r1, [r2, #0x11]",
+        "352e b #0x8005cca",
+        "3530 ldrb r0, [r0, #1]",
+        "3532 cmp r0, #0x3f",
+        "3534 bhi #0x8005cca"
+      ]
+    },
+    {
+      "seed": 13476,
+      "offset": 13626,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "352e b #0x8005cca",
+        "3530 ldrb r0, [r0, #1]",
+        "3532 cmp r0, #0x3f",
+        "3534 bhi #0x8005cca",
+        "3536 strb r0, [r2, #0xd]",
+        "3538 b #0x8005cca",
+        "353a ldrb r0, [r0, #1]",
+        "353c lsls r1, r0, #0x1f",
+        "353e ldr r0, [pc, #0x1c]"
+      ]
+    },
+    {
+      "seed": 13668,
+      "offset": 13668,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "3558 b #0x8005cc8",
+        "3564 ldrb r1, [r0]",
+        "3566 ldr r2, [pc, #0x14]",
+        "3568 and r1, r1, #0x7f"
+      ]
+    },
+    {
+      "seed": 13668,
+      "offset": 13682,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #1]",
+      "window": [
+        "3566 ldr r2, [pc, #0x14]",
+        "3568 and r1, r1, #0x7f",
+        "356c cmp r1, #0x18",
+        "356e bhs #0x8005cf2",
+        "3570 strb r1, [r2, #7]",
+        "3572 ldrb r0, [r0, #1]",
+        "3574 cmp r0, #0x3c",
+        "3576 bhs #0x8005cfa"
+      ]
+    },
+    {
+      "seed": 13696,
+      "offset": 13698,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0]",
+      "window": [
+        "3576 bhs #0x8005cfa",
+        "3578 strb r0, [r2, #8]",
+        "357a bx lr",
+        "3580 push {r4, lr}",
+        "3582 ldrb r0, [r0]",
+        "3584 cmp r0, #0x31",
+        "3586 beq #0x8005d18"
+      ]
+    },
+    {
+      "seed": 13740,
+      "offset": 13742,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0]",
+      "window": [
+        "35a2 b.w #0x800357c",
+        "35a6 pop {r4, pc}",
+        "35ac ldr r2, [pc, #0x34]",
+        "35ae ldrb r3, [r0]",
+        "35b0 ldrb r1, [r2]",
+        "35b2 cmp r3, #0xe1"
+      ]
+    },
+    {
+      "seed": 13740,
+      "offset": 13750,
+      "kind": "read",
+      "instruction": "ldrb r3, [r0, #1]",
+      "window": [
+        "35ac ldr r2, [pc, #0x34]",
+        "35ae ldrb r3, [r0]",
+        "35b0 ldrb r1, [r2]",
+        "35b2 cmp r3, #0xe1",
+        "35b4 bne #0x8005d5a",
+        "35b6 ldrb r3, [r0, #1]",
+        "35b8 cmp r3, #0xab",
+        "35ba bne #0x8005d5a"
+      ]
+    },
+    {
+      "seed": 13740,
+      "offset": 13756,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #2]",
+      "window": [
+        "35b0 ldrb r1, [r2]",
+        "35b2 cmp r3, #0xe1",
+        "35b4 bne #0x8005d5a",
+        "35b6 ldrb r3, [r0, #1]",
+        "35b8 cmp r3, #0xab",
+        "35ba bne #0x8005d5a",
+        "35bc ldrb r0, [r0, #2]",
+        "35be cmp r0, #0x77",
+        "35c0 bne #0x8005d5a"
+      ]
+    },
+    {
+      "seed": 13808,
+      "offset": 13808,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "35f0 ldrb r1, [r0]",
+        "35f2 cmp r1, #1",
+        "35f4 beq #0x8005d82"
+      ]
+    },
+    {
+      "seed": 13808,
+      "offset": 13826,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #1]",
+      "window": [
+        "35f6 cmp r1, #6",
+        "35f8 beq #0x8005d9e",
+        "35fa cmp r1, #7",
+        "35fc bne #0x8005da2",
+        "35fe b.w #0x80030f8",
+        "3602 ldrb r1, [r0, #1]",
+        "3604 cmp r1, #0x5e",
+        "3606 bne #0x8005da2"
+      ]
+    },
+    {
+      "seed": 13808,
+      "offset": 13832,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #2]",
+      "window": [
+        "35fc bne #0x8005da2",
+        "35fe b.w #0x80030f8",
+        "3602 ldrb r1, [r0, #1]",
+        "3604 cmp r1, #0x5e",
+        "3606 bne #0x8005da2",
+        "3608 ldrb r1, [r0, #2]",
+        "360a cmp r1, #0x6a",
+        "360c bne #0x8005da2"
+      ]
+    },
+    {
+      "seed": 13808,
+      "offset": 13838,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0, #3]",
+      "window": [
+        "3602 ldrb r1, [r0, #1]",
+        "3604 cmp r1, #0x5e",
+        "3606 bne #0x8005da2",
+        "3608 ldrb r1, [r0, #2]",
+        "360a cmp r1, #0x6a",
+        "360c bne #0x8005da2",
+        "360e ldrb r1, [r0, #3]",
+        "3610 cmp r1, #0xea",
+        "3612 bne #0x8005da2"
+      ]
+    },
+    {
+      "seed": 13808,
+      "offset": 13844,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0, #4]",
+      "window": [
+        "3608 ldrb r1, [r0, #2]",
+        "360a cmp r1, #0x6a",
+        "360c bne #0x8005da2",
+        "360e ldrb r1, [r0, #3]",
+        "3610 cmp r1, #0xea",
+        "3612 bne #0x8005da2",
+        "3614 ldrb r0, [r0, #4]",
+        "3616 cmp r0, #0x87",
+        "3618 bne #0x8005da2"
+      ]
+    },
+    {
+      "seed": 13860,
+      "offset": 13860,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "3618 bne #0x8005da2",
+        "361a b.w #0x80036d8",
+        "361e b.w #0x8003134",
+        "3622 bx lr",
+        "3624 ldrb r1, [r0]",
+        "3626 ldr r0, [pc, #8]",
+        "3628 strb r1, [r0]"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15316,
+      "kind": "read",
+      "instruction": "ldr r5, [r1, #8]",
+      "window": [
+        "3bca b #0x800646e",
+        "3bcc movs r2, #1",
+        "3bce lsls r2, r3",
+        "3bd0 tst r4, r2",
+        "3bd2 beq #0x8006450",
+        "3bd4 ldr r5, [r1, #8]",
+        "3bd6 lsls r4, r3, #1",
+        "3bd8 cmp r5, #2"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15350,
+      "kind": "read",
+      "instruction": "ldr r7, [r1, #0xc]",
+      "window": [
+        "3bea ldr r6, [r0, #0x24]",
+        "3bec lsls r5, r3, #0x1d",
+        "3bee lsrs r5, r5, #0x1b",
+        "3bf0 lsl.w r7, ip, r5",
+        "3bf4 bics r6, r7",
+        "3bf6 ldr r7, [r1, #0xc]",
+        "3bf8 lsls r7, r5",
+        "3bfa orrs r7, r6"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15372,
+      "kind": "read",
+      "instruction": "ldr r7, [r1, #0xc]",
+      "window": [
+        "3c00 ldr r6, [r0, #0x20]",
+        "3c02 lsls r5, r3, #0x1d",
+        "3c04 lsrs r5, r5, #0x1b",
+        "3c06 lsl.w r7, ip, r5",
+        "3c0a bics r6, r7",
+        "3c0c ldr r7, [r1, #0xc]",
+        "3c0e lsls r7, r5",
+        "3c10 orrs r7, r6"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15382,
+      "kind": "read",
+      "instruction": "ldrb r5, [r1, #8]",
+      "window": [
+        "3c0a bics r6, r7",
+        "3c0c ldr r7, [r1, #0xc]",
+        "3c0e lsls r7, r5",
+        "3c10 orrs r7, r6",
+        "3c12 str r7, [r0, #0x20]",
+        "3c14 ldr r7, [r0]",
+        "3c16 ldrb r5, [r1, #8]",
+        "3c18 and r6, r5, #0xf"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15402,
+      "kind": "read",
+      "instruction": "ldrb r6, [r1, #4]",
+      "window": [
+        "3c20 bics r7, r5",
+        "3c22 lsls r6, r4",
+        "3c24 orrs r6, r7",
+        "3c26 str r6, [r0]",
+        "3c28 ldr r7, [r0, #0xc]",
+        "3c2a ldrb r6, [r1, #4]",
+        "3c2c bics r7, r5",
+        "3c2e and r6, r6, #3"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15416,
+      "kind": "read",
+      "instruction": "ldr r6, [r1, #8]",
+      "window": [
+        "3c2c bics r7, r5",
+        "3c2e and r6, r6, #3",
+        "3c32 lsls r6, r4",
+        "3c34 orrs r6, r7",
+        "3c36 str r6, [r0, #0xc]",
+        "3c38 ldr r6, [r1, #8]",
+        "3c3a lsls r7, r6, #0x1e",
+        "3c3c beq #0x80063d2"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15428,
+      "kind": "read",
+      "instruction": "ldrb r6, [r1, #2]",
+      "window": [
+        "3c38 ldr r6, [r1, #8]",
+        "3c3a lsls r7, r6, #0x1e",
+        "3c3c beq #0x80063d2",
+        "3c3e cmp r6, #3",
+        "3c40 beq #0x80063d2",
+        "3c42 ldr r7, [r0, #0x2c]",
+        "3c44 ldrb r6, [r1, #2]",
+        "3c46 bics r7, r5",
+        "3c48 and r6, r6, #3"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15444,
+      "kind": "read",
+      "instruction": "ldrb r5, [r1, #3]",
+      "window": [
+        "3c48 and r6, r6, #3",
+        "3c4c lsls r6, r4",
+        "3c4e orrs r6, r7",
+        "3c50 str r6, [r0, #0x2c]",
+        "3c52 ldr r4, [r0, #8]",
+        "3c54 ldrb r5, [r1, #3]",
+        "3c56 bics r4, r2",
+        "3c58 and r5, r5, #1"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15458,
+      "kind": "read",
+      "instruction": "ldrb r4, [r1, #4]",
+      "window": [
+        "3c56 bics r4, r2",
+        "3c58 and r5, r5, #1",
+        "3c5c lsls r5, r3",
+        "3c5e orrs r5, r4",
+        "3c60 str r5, [r0, #8]",
+        "3c62 ldrb r4, [r1, #4]",
+        "3c64 cmp r4, #2",
+        "3c66 beq #0x80063ee"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15484,
+      "kind": "read",
+      "instruction": "ldr r4, [r1, #8]",
+      "window": [
+        "3c70 orrs r4, r2",
+        "3c72 str r4, [r0, #0x28]",
+        "3c74 b #0x80063fc",
+        "3c76 ldr r4, [r0, #0x18]",
+        "3c78 orrs r4, r2",
+        "3c7a str r4, [r0, #0x18]",
+        "3c7c ldr r4, [r1, #8]",
+        "3c7e cmp r4, #1",
+        "3c80 beq #0x800640e"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15516,
+      "kind": "read",
+      "instruction": "ldr r5, [r1, #8]",
+      "window": [
+        "3c90 ubfx r4, r4, #4, #1",
+        "3c94 bics r5, r2",
+        "3c96 lsls r4, r3",
+        "3c98 orrs r4, r5",
+        "3c9a str r4, [r0, #4]",
+        "3c9c ldr r5, [r1, #8]",
+        "3c9e lsls r4, r5, #3",
+        "3ca0 bpl #0x800646c"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15544,
+      "kind": "read",
+      "instruction": "ldr r6, [r1, #8]",
+      "window": [
+        "3cac bpl #0x8006430",
+        "3cae orrs r4, r2",
+        "3cb0 str r4, [r6]",
+        "3cb2 ldr.w r4, [sl]",
+        "3cb6 mov r5, sl",
+        "3cb8 ldr r6, [r1, #8]",
+        "3cba bics r4, r2",
+        "3cbc lsls r6, r6, #0xe"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15564,
+      "kind": "read",
+      "instruction": "ldr r6, [r1, #8]",
+      "window": [
+        "3cc0 orrs r4, r2",
+        "3cc2 str r4, [r5]",
+        "3cc4 ldr.w r4, [fp]",
+        "3cc8 mov r5, fp",
+        "3cca bics r4, r2",
+        "3ccc ldr r6, [r1, #8]",
+        "3cce b #0x8006452",
+        "3cd0 b #0x800646c"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15584,
+      "kind": "read",
+      "instruction": "ldr r6, [r1, #8]",
+      "window": [
+        "3cd4 bpl #0x8006458",
+        "3cd6 orrs r4, r2",
+        "3cd8 str r4, [r5]",
+        "3cda ldr.w r4, [lr]",
+        "3cde mov r5, lr",
+        "3ce0 ldr r6, [r1, #8]",
+        "3ce2 bics r4, r2",
+        "3ce4 lsls r6, r6, #0xa"
+      ]
+    },
+    {
+      "seed": 15276,
+      "offset": 15598,
+      "kind": "read",
+      "instruction": "ldrh r4, [r1]",
+      "window": [
+        "3ce2 bics r4, r2",
+        "3ce4 lsls r6, r6, #0xa",
+        "3ce6 bpl #0x800646a",
+        "3ce8 orrs r4, r2",
+        "3cea str r4, [r5]",
+        "3cec adds r3, r3, #1",
+        "3cee ldrh r4, [r1]",
+        "3cf0 lsrs.w r2, r4, r3"
+      ]
+    },
+    {
+      "seed": 15616,
+      "offset": 15620,
+      "kind": "write",
+      "instruction": "strh r1, [r0]",
+      "window": [
+        "3cf8 pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}",
+        "3d00 movw r1, #0xffff",
+        "3d04 strh r1, [r0]",
+        "3d06 movs r1, #0",
+        "3d08 strb r1, [r0, #3]"
+      ]
+    },
+    {
+      "seed": 15616,
+      "offset": 15624,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #3]",
+      "window": [
+        "3d00 movw r1, #0xffff",
+        "3d04 strh r1, [r0]",
+        "3d06 movs r1, #0",
+        "3d08 strb r1, [r0, #3]",
+        "3d0a movs r2, #0xf",
+        "3d0c strd r1, r2, [r0, #8]"
+      ]
+    },
+    {
+      "seed": 15616,
+      "offset": 15628,
+      "kind": "write",
+      "instruction": "strd r1, r2, [r0, #8]",
+      "window": [
+        "3d00 movw r1, #0xffff",
+        "3d04 strh r1, [r0]",
+        "3d06 movs r1, #0",
+        "3d08 strb r1, [r0, #3]",
+        "3d0a movs r2, #0xf",
+        "3d0c strd r1, r2, [r0, #8]",
+        "3d10 strb r1, [r0, #4]"
+      ]
+    },
+    {
+      "seed": 15616,
+      "offset": 15632,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #4]",
+      "window": [
+        "3d04 strh r1, [r0]",
+        "3d06 movs r1, #0",
+        "3d08 strb r1, [r0, #3]",
+        "3d0a movs r2, #0xf",
+        "3d0c strd r1, r2, [r0, #8]",
+        "3d10 strb r1, [r0, #4]",
+        "3d12 strb r1, [r0, #2]",
+        "3d14 bx lr"
+      ]
+    },
+    {
+      "seed": 15616,
+      "offset": 15634,
+      "kind": "write",
+      "instruction": "strb r1, [r0, #2]",
+      "window": [
+        "3d06 movs r1, #0",
+        "3d08 strb r1, [r0, #3]",
+        "3d0a movs r2, #0xf",
+        "3d0c strd r1, r2, [r0, #8]",
+        "3d10 strb r1, [r0, #4]",
+        "3d12 strb r1, [r0, #2]",
+        "3d14 bx lr",
+        "3d16 str r1, [r0, #0x18]"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17072,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #3]",
+      "window": [
+        "42a8 b #0x8006a28",
+        "42aa bx lr",
+        "42ac push {r4, r5, lr}",
+        "42ae movs r3, #0xf",
+        "42b0 ldrb r2, [r0, #3]",
+        "42b2 ldrb r1, [r0]",
+        "42b4 movs r5, #1"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17074,
+      "kind": "read",
+      "instruction": "ldrb r1, [r0]",
+      "window": [
+        "42a8 b #0x8006a28",
+        "42aa bx lr",
+        "42ac push {r4, r5, lr}",
+        "42ae movs r3, #0xf",
+        "42b0 ldrb r2, [r0, #3]",
+        "42b2 ldrb r1, [r0]",
+        "42b4 movs r5, #1",
+        "42b6 cbz r2, #0x8006a76"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17104,
+      "kind": "read",
+      "instruction": "ldrb r2, [r0, #1]",
+      "window": [
+        "42c4 rsb.w r2, r2, #0x700",
+        "42c8 lsrs r2, r2, #8",
+        "42ca rsb.w r4, r2, #4",
+        "42ce lsrs r3, r2",
+        "42d0 ldrb r2, [r0, #1]",
+        "42d2 lsls r2, r4",
+        "42d4 ldrb r4, [r0, #2]"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17108,
+      "kind": "read",
+      "instruction": "ldrb r4, [r0, #2]",
+      "window": [
+        "42c8 lsrs r2, r2, #8",
+        "42ca rsb.w r4, r2, #4",
+        "42ce lsrs r3, r2",
+        "42d0 ldrb r2, [r0, #1]",
+        "42d2 lsls r2, r4",
+        "42d4 ldrb r4, [r0, #2]",
+        "42d6 ands r4, r3",
+        "42d8 orrs r4, r2"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17116,
+      "kind": "write",
+      "instruction": "strb.w r2, [r1, #0x400]",
+      "window": [
+        "42d0 ldrb r2, [r0, #1]",
+        "42d2 lsls r2, r4",
+        "42d4 ldrb r4, [r0, #2]",
+        "42d6 ands r4, r3",
+        "42d8 orrs r4, r2",
+        "42da lsls r2, r4, #4",
+        "42dc strb.w r2, [r1, #0x400]",
+        "42e0 ldrb r0, [r0]"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17120,
+      "kind": "read",
+      "instruction": "ldrb r0, [r0]",
+      "window": [
+        "42d4 ldrb r4, [r0, #2]",
+        "42d6 ands r4, r3",
+        "42d8 orrs r4, r2",
+        "42da lsls r2, r4, #4",
+        "42dc strb.w r2, [r1, #0x400]",
+        "42e0 ldrb r0, [r0]",
+        "42e2 and r1, r0, #0x1f"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17136,
+      "kind": "write",
+      "instruction": "str.w r5, [r0, #0x100]",
+      "window": [
+        "42e6 lsls r5, r1",
+        "42e8 lsrs r0, r0, #5",
+        "42ea lsls r0, r0, #2",
+        "42ec add.w r0, r0, #-0x1fff2000",
+        "42f0 str.w r5, [r0, #0x100]",
+        "42f4 pop {r4, r5, pc}"
+      ]
+    },
+    {
+      "seed": 17068,
+      "offset": 17156,
+      "kind": "write",
+      "instruction": "str.w r5, [r0, #0x180]",
+      "window": [
+        "42fa lsls r5, r0",
+        "42fc lsrs r0, r1, #5",
+        "42fe lsls r0, r0, #2",
+        "4300 add.w r0, r0, #-0x1fff2000",
+        "4304 str.w r5, [r0, #0x180]",
+        "4308 pop {r4, r5, pc}"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17622,
+      "kind": "read",
+      "instruction": "ldr.w r2, [r5, r4, lsl #2]",
+      "window": [
+        "44ca cmp r2, #4",
+        "44cc beq #0x8006c5c",
+        "44ce cmp r2, #8",
+        "44d0 beq #0x8006c62",
+        "44d2 cmp r2, #0xc",
+        "44d4 beq #0x8006c66",
+        "44d6 ldr.w r2, [r5, r4, lsl #2]",
+        "44da b #0x8006c5e"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17630,
+      "kind": "write",
+      "instruction": "str r2, [r0]",
+      "window": [
+        "44d2 cmp r2, #0xc",
+        "44d4 beq #0x8006c66",
+        "44d6 ldr.w r2, [r5, r4, lsl #2]",
+        "44da b #0x8006c5e",
+        "44dc ldr r2, [pc, #0x78]",
+        "44de str r2, [r0]",
+        "44e0 b #0x8006c68",
+        "44e2 ldr r2, [pc, #0x78]"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17638,
+      "kind": "write",
+      "instruction": "str r1, [r0]",
+      "window": [
+        "44da b #0x8006c5e",
+        "44dc ldr r2, [pc, #0x78]",
+        "44de str r2, [r0]",
+        "44e0 b #0x8006c68",
+        "44e2 ldr r2, [pc, #0x78]",
+        "44e4 b #0x8006c5e",
+        "44e6 str r1, [r0]",
+        "44e8 ldr r2, [r3, #4]",
+        "44ea movs r4, #0xf"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17652,
+      "kind": "read",
+      "instruction": "ldrb r5, [r4, r2]",
+      "window": [
+        "44e8 ldr r2, [r3, #4]",
+        "44ea movs r4, #0xf",
+        "44ec and.w r2, r4, r2, lsr #4",
+        "44f0 ldr r4, [pc, #0x6c]",
+        "44f2 subs r4, #0x40",
+        "44f4 ldrb r5, [r4, r2]",
+        "44f6 ldr r2, [r0]",
+        "44f8 lsrs r2, r5"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17654,
+      "kind": "read",
+      "instruction": "ldr r2, [r0]",
+      "window": [
+        "44ea movs r4, #0xf",
+        "44ec and.w r2, r4, r2, lsr #4",
+        "44f0 ldr r4, [pc, #0x6c]",
+        "44f2 subs r4, #0x40",
+        "44f4 ldrb r5, [r4, r2]",
+        "44f6 ldr r2, [r0]",
+        "44f8 lsrs r2, r5",
+        "44fa str r2, [r0, #4]"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17658,
+      "kind": "write",
+      "instruction": "str r2, [r0, #4]",
+      "window": [
+        "44f0 ldr r4, [pc, #0x6c]",
+        "44f2 subs r4, #0x40",
+        "44f4 ldrb r5, [r4, r2]",
+        "44f6 ldr r2, [r0]",
+        "44f8 lsrs r2, r5",
+        "44fa str r2, [r0, #4]",
+        "44fc ldr r5, [r3, #4]",
+        "44fe movs r6, #7"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17668,
+      "kind": "read",
+      "instruction": "ldrb r5, [r4, r5]",
+      "window": [
+        "44f8 lsrs r2, r5",
+        "44fa str r2, [r0, #4]",
+        "44fc ldr r5, [r3, #4]",
+        "44fe movs r6, #7",
+        "4500 and.w r5, r6, r5, lsr #8",
+        "4504 ldrb r5, [r4, r5]",
+        "4506 lsr.w r5, r2, r5"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17674,
+      "kind": "write",
+      "instruction": "str r5, [r0, #8]",
+      "window": [
+        "44fe movs r6, #7",
+        "4500 and.w r5, r6, r5, lsr #8",
+        "4504 ldrb r5, [r4, r5]",
+        "4506 lsr.w r5, r2, r5",
+        "450a str r5, [r0, #8]",
+        "450c ldr r5, [r3, #4]",
+        "450e and.w r5, r6, r5, lsr #11"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17682,
+      "kind": "read",
+      "instruction": "ldrb r4, [r4, r5]",
+      "window": [
+        "4506 lsr.w r5, r2, r5",
+        "450a str r5, [r0, #8]",
+        "450c ldr r5, [r3, #4]",
+        "450e and.w r5, r6, r5, lsr #11",
+        "4512 ldrb r4, [r4, r5]",
+        "4514 lsr.w r4, r2, r4"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17688,
+      "kind": "write",
+      "instruction": "str r4, [r0, #0xc]",
+      "window": [
+        "450c ldr r5, [r3, #4]",
+        "450e and.w r5, r6, r5, lsr #11",
+        "4512 ldrb r4, [r4, r5]",
+        "4514 lsr.w r4, r2, r4",
+        "4518 str r4, [r0, #0xc]",
+        "451a ldr r4, [r3, #0x2c]",
+        "451c ldr r5, [pc, #0x40]"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17700,
+      "kind": "read",
+      "instruction": "ldrb r4, [r5, r4]",
+      "window": [
+        "4518 str r4, [r0, #0xc]",
+        "451a ldr r4, [r3, #0x2c]",
+        "451c ldr r5, [pc, #0x40]",
+        "451e and r4, r4, #0xf",
+        "4522 subs r5, #0x30",
+        "4524 ldrb r4, [r5, r4]",
+        "4526 udiv r2, r2, r4"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17706,
+      "kind": "write",
+      "instruction": "str r2, [r0, #0x14]",
+      "window": [
+        "451e and r4, r4, #0xf",
+        "4522 subs r5, #0x30",
+        "4524 ldrb r4, [r5, r4]",
+        "4526 udiv r2, r2, r4",
+        "452a str r2, [r0, #0x14]",
+        "452c ldr r2, [r3, #0x2c]",
+        "452e movs r3, #0x1f"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17724,
+      "kind": "read",
+      "instruction": "ldrh.w r2, [r3, r2, lsl #1]",
+      "window": [
+        "4530 and.w r2, r3, r2, lsr #4",
+        "4534 and r2, r2, #0xf",
+        "4538 add.w r3, r5, #0x10",
+        "453c ldrh.w r2, [r3, r2, lsl #1]",
+        "4540 udiv r1, r1, r2"
+      ]
+    },
+    {
+      "seed": 17524,
+      "offset": 17732,
+      "kind": "write",
+      "instruction": "str r1, [r0, #0x10]",
+      "window": [
+        "4538 add.w r3, r5, #0x10",
+        "453c ldrh.w r2, [r3, r2, lsl #1]",
+        "4540 udiv r1, r1, r2",
+        "4544 str r1, [r0, #0x10]",
+        "4546 pop {r4, r5, r6, pc}"
+      ]
+    },
+    {
+      "seed": 17764,
+      "offset": 18228,
+      "kind": "read",
+      "instruction": "ldr r5, [r2]",
+      "window": [
+        "4728 movw r3, #0xffff",
+        "472c ldr r4, [r2]",
+        "472e cbz r4, #0x8006f02",
+        "4730 ldr r4, [r2], #0xc",
+        "4734 ldr r5, [r2]",
+        "4736 add r4, r5",
+        "4738 cmp.w r0, r4, lsr #1"
+      ]
+    },
+    {
+      "seed": 17764,
+      "offset": 18238,
+      "kind": "read",
+      "instruction": "ldr r0, [r2, #-0xc]",
+      "window": [
+        "4734 ldr r5, [r2]",
+        "4736 add r4, r5",
+        "4738 cmp.w r0, r4, lsr #1",
+        "473c blo #0x8006eac",
+        "473e ldr r0, [r2, #-0xc]",
+        "4742 mov.w r2, #0x1000"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17916,
+      "kind": "read",
+      "instruction": "ldrh r4, [r1, #2]",
+      "window": [
+        "45f0 ldrh r0, [r0, #0xc]",
+        "45f2 bx lr",
+        "45f4 strh r1, [r0, #0xc]",
+        "45f6 bx lr",
+        "45f8 push {r4, r5, lr}",
+        "45fa ldrh r2, [r0]",
+        "45fc ldrh r4, [r1, #2]",
+        "45fe and r3, r2, #0x3040"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17922,
+      "kind": "read",
+      "instruction": "ldrh r2, [r1]",
+      "window": [
+        "45f6 bx lr",
+        "45f8 push {r4, r5, lr}",
+        "45fa ldrh r2, [r0]",
+        "45fc ldrh r4, [r1, #2]",
+        "45fe and r3, r2, #0x3040",
+        "4602 ldrh r2, [r1]",
+        "4604 ldrh r5, [r1, #6]",
+        "4606 orrs r2, r4"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17924,
+      "kind": "read",
+      "instruction": "ldrh r5, [r1, #6]",
+      "window": [
+        "45f8 push {r4, r5, lr}",
+        "45fa ldrh r2, [r0]",
+        "45fc ldrh r4, [r1, #2]",
+        "45fe and r3, r2, #0x3040",
+        "4602 ldrh r2, [r1]",
+        "4604 ldrh r5, [r1, #6]",
+        "4606 orrs r2, r4",
+        "4608 ldrh r4, [r1, #4]"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17928,
+      "kind": "read",
+      "instruction": "ldrh r4, [r1, #4]",
+      "window": [
+        "45fc ldrh r4, [r1, #2]",
+        "45fe and r3, r2, #0x3040",
+        "4602 ldrh r2, [r1]",
+        "4604 ldrh r5, [r1, #6]",
+        "4606 orrs r2, r4",
+        "4608 ldrh r4, [r1, #4]",
+        "460a orrs r4, r5",
+        "460c orrs r2, r4"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17934,
+      "kind": "read",
+      "instruction": "ldrh r4, [r1, #8]",
+      "window": [
+        "4602 ldrh r2, [r1]",
+        "4604 ldrh r5, [r1, #6]",
+        "4606 orrs r2, r4",
+        "4608 ldrh r4, [r1, #4]",
+        "460a orrs r4, r5",
+        "460c orrs r2, r4",
+        "460e ldrh r4, [r1, #8]",
+        "4610 orrs r2, r4",
+        "4612 ldrh r4, [r1, #0xa]"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17938,
+      "kind": "read",
+      "instruction": "ldrh r4, [r1, #0xa]",
+      "window": [
+        "4606 orrs r2, r4",
+        "4608 ldrh r4, [r1, #4]",
+        "460a orrs r4, r5",
+        "460c orrs r2, r4",
+        "460e ldrh r4, [r1, #8]",
+        "4610 orrs r2, r4",
+        "4612 ldrh r4, [r1, #0xa]",
+        "4614 orrs r2, r4",
+        "4616 ldrh r4, [r1, #0xc]"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17942,
+      "kind": "read",
+      "instruction": "ldrh r4, [r1, #0xc]",
+      "window": [
+        "460a orrs r4, r5",
+        "460c orrs r2, r4",
+        "460e ldrh r4, [r1, #8]",
+        "4610 orrs r2, r4",
+        "4612 ldrh r4, [r1, #0xa]",
+        "4614 orrs r2, r4",
+        "4616 ldrh r4, [r1, #0xc]",
+        "4618 orrs r2, r4",
+        "461a ldrh r4, [r1, #0xe]"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17946,
+      "kind": "read",
+      "instruction": "ldrh r4, [r1, #0xe]",
+      "window": [
+        "460e ldrh r4, [r1, #8]",
+        "4610 orrs r2, r4",
+        "4612 ldrh r4, [r1, #0xa]",
+        "4614 orrs r2, r4",
+        "4616 ldrh r4, [r1, #0xc]",
+        "4618 orrs r2, r4",
+        "461a ldrh r4, [r1, #0xe]",
+        "461c orrs r2, r4",
+        "461e orrs r2, r3"
+      ]
+    },
+    {
+      "seed": 17912,
+      "offset": 17962,
+      "kind": "read",
+      "instruction": "ldrh r1, [r1, #0x10]",
+      "window": [
+        "461e orrs r2, r3",
+        "4620 strh r2, [r0]",
+        "4622 ldrh r2, [r0, #0x1c]",
+        "4624 bic r2, r2, #0x800",
+        "4628 strh r2, [r0, #0x1c]",
+        "462a ldrh r1, [r1, #0x10]",
+        "462c strh r1, [r0, #0x10]",
+        "462e pop {r4, r5, pc}"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19260,
+      "kind": "read",
+      "instruction": "ldrh r2, [r1, #2]",
+      "window": [
+        "4b30 cmp r0, sb",
+        "4b32 beq #0x80072b8",
+        "4b34 cmp r0, ip",
+        "4b36 bne #0x80072c2",
+        "4b38 bic r8, r2, #0x70",
+        "4b3c ldrh r2, [r1, #2]",
+        "4b3e orr.w r2, r2, r8"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19286,
+      "kind": "read",
+      "instruction": "ldrh r2, [r1, #6]",
+      "window": [
+        "4b4a ldr.w r8, [pc, #0x100]",
+        "4b4e cmp r0, r8",
+        "4b50 beq #0x80072dc",
+        "4b52 bic r8, r2, #0x300",
+        "4b56 ldrh r2, [r1, #6]",
+        "4b58 orr.w r2, r2, r8"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19294,
+      "kind": "read",
+      "instruction": "ldrh r2, [r1, #4]",
+      "window": [
+        "4b52 bic r8, r2, #0x300",
+        "4b56 ldrh r2, [r1, #6]",
+        "4b58 orr.w r2, r2, r8",
+        "4b5c str r2, [r0]",
+        "4b5e ldrh r2, [r1, #4]",
+        "4b60 strh r2, [r0, #0x2c]",
+        "4b62 ldrh r2, [r1]"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19298,
+      "kind": "read",
+      "instruction": "ldrh r2, [r1]",
+      "window": [
+        "4b56 ldrh r2, [r1, #6]",
+        "4b58 orr.w r2, r2, r8",
+        "4b5c str r2, [r0]",
+        "4b5e ldrh r2, [r1, #4]",
+        "4b60 strh r2, [r0, #0x2c]",
+        "4b62 ldrh r2, [r1]",
+        "4b64 strh r2, [r0, #0x28]",
+        "4b66 cmp r0, r7"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19310,
+      "kind": "read",
+      "instruction": "ldrb r2, [r1, #8]",
+      "window": [
+        "4b62 ldrh r2, [r1]",
+        "4b64 strh r2, [r0, #0x28]",
+        "4b66 cmp r0, r7",
+        "4b68 beq #0x80072ee",
+        "4b6a cmp r0, r4",
+        "4b6c bne #0x80072f2",
+        "4b6e ldrb r2, [r1, #8]",
+        "4b70 strh r2, [r0, #0x30]",
+        "4b72 movs r2, #1"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19348,
+      "kind": "read",
+      "instruction": "ldrb.w r8, [r1, #9]",
+      "window": [
+        "4b88 cmp r0, r3",
+        "4b8a beq #0x8007314",
+        "4b8c cmp r0, sb",
+        "4b8e beq #0x8007314",
+        "4b90 cmp r0, ip",
+        "4b92 bne #0x8007328",
+        "4b94 ldrb.w r8, [r1, #9]",
+        "4b98 cmp.w r8, #0"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19372,
+      "kind": "read",
+      "instruction": "ldrb.w r8, [r1, #0xa]",
+      "window": [
+        "4ba2 b #0x8007328",
+        "4ba4 bic r2, r2, #0x800",
+        "4ba8 cmp r0, ip",
+        "4baa bne #0x8007368",
+        "4bac ldrb.w r8, [r1, #0xa]",
+        "4bb0 cmp.w r8, #0"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19392,
+      "kind": "read",
+      "instruction": "ldrb.w r8, [r1, #0xb]",
+      "window": [
+        "4bb4 beq #0x800733c",
+        "4bb6 orr r2, r2, #0x1000",
+        "4bba b #0x8007340",
+        "4bbc bic r2, r2, #0x1000",
+        "4bc0 ldrb.w r8, [r1, #0xb]",
+        "4bc4 cmp.w r8, #0"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19412,
+      "kind": "read",
+      "instruction": "ldrb.w r8, [r1, #0xc]",
+      "window": [
+        "4bc8 beq #0x8007350",
+        "4bca orr r2, r2, #0x2000",
+        "4bce b #0x8007354",
+        "4bd0 bic r2, r2, #0x2000",
+        "4bd4 ldrb.w r8, [r1, #0xc]",
+        "4bd8 cmp.w r8, #0"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19456,
+      "kind": "read",
+      "instruction": "ldrb r4, [r1, #0xd]",
+      "window": [
+        "4bf4 cmp r0, r6",
+        "4bf6 beq #0x8007380",
+        "4bf8 cmp r0, r3",
+        "4bfa beq #0x8007380",
+        "4bfc cmp r0, ip",
+        "4bfe bne #0x800738e",
+        "4c00 ldrb r4, [r1, #0xd]",
+        "4c02 cbz r4, #0x800738a",
+        "4c04 orr r2, r2, #0x8000"
+      ]
+    },
+    {
+      "seed": 19204,
+      "offset": 19482,
+      "kind": "read",
+      "instruction": "ldrb r1, [r1, #0xe]",
+      "window": [
+        "4c0e str r2, [r0]",
+        "4c10 ldr r2, [r0, #4]",
+        "4c12 cmp r0, r5",
+        "4c14 beq #0x800739a",
+        "4c16 cmp r0, r3",
+        "4c18 bne #0x80073a8",
+        "4c1a ldrb r1, [r1, #0xe]",
+        "4c1c cbz r1, #0x80073a4",
+        "4c1e orr r2, r2, #0x100"
+      ]
+    },
+    {
+      "seed": 19740,
+      "offset": 19756,
+      "kind": "read",
+      "instruction": "ldrh r1, [r5, #6]",
+      "window": [
+        "4d20 ldrh r0, [r0, #0x10]",
+        "4d22 sub sp, #0x1c",
+        "4d24 mov r5, r1",
+        "4d26 movw r1, #0xcfff",
+        "4d2a ands r0, r1",
+        "4d2c ldrh r1, [r5, #6]",
+        "4d2e orrs r1, r0",
+        "4d30 strh r1, [r4, #0x10]"
+      ]
+    },
+    {
+      "seed": 19740,
+      "offset": 19770,
+      "kind": "read",
+      "instruction": "ldrh r0, [r5, #4]",
+      "window": [
+        "4d2e orrs r1, r0",
+        "4d30 strh r1, [r4, #0x10]",
+        "4d32 ldrh r1, [r4, #0xc]",
+        "4d34 movw r0, #0xe9f3",
+        "4d38 ands r1, r0",
+        "4d3a ldrh r0, [r5, #4]",
+        "4d3c ldrh r2, [r5, #8]",
+        "4d3e orrs r0, r2"
+      ]
+    },
+    {
+      "seed": 19740,
+      "offset": 19772,
+      "kind": "read",
+      "instruction": "ldrh r2, [r5, #8]",
+      "window": [
+        "4d30 strh r1, [r4, #0x10]",
+        "4d32 ldrh r1, [r4, #0xc]",
+        "4d34 movw r0, #0xe9f3",
+        "4d38 ands r1, r0",
+        "4d3a ldrh r0, [r5, #4]",
+        "4d3c ldrh r2, [r5, #8]",
+        "4d3e orrs r0, r2",
+        "4d40 ldrh r2, [r5, #0xa]"
+      ]
+    },
+    {
+      "seed": 19740,
+      "offset": 19776,
+      "kind": "read",
+      "instruction": "ldrh r2, [r5, #0xa]",
+      "window": [
+        "4d34 movw r0, #0xe9f3",
+        "4d38 ands r1, r0",
+        "4d3a ldrh r0, [r5, #4]",
+        "4d3c ldrh r2, [r5, #8]",
+        "4d3e orrs r0, r2",
+        "4d40 ldrh r2, [r5, #0xa]",
+        "4d42 orrs r2, r1",
+        "4d44 orrs r0, r2"
+      ]
+    },
+    {
+      "seed": 19740,
+      "offset": 19792,
+      "kind": "read",
+      "instruction": "ldrh r1, [r5, #0xc]",
+      "window": [
+        "4d44 orrs r0, r2",
+        "4d46 strh r0, [r4, #0xc]",
+        "4d48 ldrh r0, [r4, #0x14]",
+        "4d4a movw r1, #0xfcff",
+        "4d4e ands r0, r1",
+        "4d50 ldrh r1, [r5, #0xc]",
+        "4d52 orrs r1, r0",
+        "4d54 strh r1, [r4, #0x14]"
+      ]
+    },
+    {
+      "seed": 19740,
+      "offset": 19838,
+      "kind": "read",
+      "instruction": "ldr r1, [r5]",
+      "window": [
+        "4d72 ldr r0, [sp, #8]",
+        "4d74 movs r2, #0x64",
+        "4d76 add.w r1, r0, r0, lsl #3",
+        "4d7a add.w r0, r1, r0, lsl #4",
+        "4d7e ldr r1, [r5]",
+        "4d80 mvn r5, #0x18"
+      ]
+    },
+    {
+      "seed": 19916,
+      "offset": 19920,
+      "kind": "write",
+      "instruction": "str r1, [r0]",
+      "window": [
+        "4dc4 ubfx r1, r1, #0, #9",
+        "4dc8 strh r1, [r0, #4]",
+        "4dca bx lr",
+        "4dcc mov.w r1, #0x2580",
+        "4dd0 str r1, [r0]",
+        "4dd2 movs r1, #0",
+        "4dd4 strh r1, [r0, #4]"
+      ]
+    },
+    {
+      "seed": 19916,
+      "offset": 19924,
+      "kind": "write",
+      "instruction": "strh r1, [r0, #4]",
+      "window": [
+        "4dc8 strh r1, [r0, #4]",
+        "4dca bx lr",
+        "4dcc mov.w r1, #0x2580",
+        "4dd0 str r1, [r0]",
+        "4dd2 movs r1, #0",
+        "4dd4 strh r1, [r0, #4]",
+        "4dd6 strh r1, [r0, #6]",
+        "4dd8 strh r1, [r0, #8]"
+      ]
+    },
+    {
+      "seed": 19916,
+      "offset": 19926,
+      "kind": "write",
+      "instruction": "strh r1, [r0, #6]",
+      "window": [
+        "4dca bx lr",
+        "4dcc mov.w r1, #0x2580",
+        "4dd0 str r1, [r0]",
+        "4dd2 movs r1, #0",
+        "4dd4 strh r1, [r0, #4]",
+        "4dd6 strh r1, [r0, #6]",
+        "4dd8 strh r1, [r0, #8]",
+        "4dda movs r2, #0xc"
+      ]
+    },
+    {
+      "seed": 19916,
+      "offset": 19928,
+      "kind": "write",
+      "instruction": "strh r1, [r0, #8]",
+      "window": [
+        "4dcc mov.w r1, #0x2580",
+        "4dd0 str r1, [r0]",
+        "4dd2 movs r1, #0",
+        "4dd4 strh r1, [r0, #4]",
+        "4dd6 strh r1, [r0, #6]",
+        "4dd8 strh r1, [r0, #8]",
+        "4dda movs r2, #0xc",
+        "4ddc strh r2, [r0, #0xa]"
+      ]
+    },
+    {
+      "seed": 19916,
+      "offset": 19932,
+      "kind": "write",
+      "instruction": "strh r2, [r0, #0xa]",
+      "window": [
+        "4dd0 str r1, [r0]",
+        "4dd2 movs r1, #0",
+        "4dd4 strh r1, [r0, #4]",
+        "4dd6 strh r1, [r0, #6]",
+        "4dd8 strh r1, [r0, #8]",
+        "4dda movs r2, #0xc",
+        "4ddc strh r2, [r0, #0xa]",
+        "4dde strh r1, [r0, #0xc]",
+        "4de0 bx lr"
+      ]
+    },
+    {
+      "seed": 19916,
+      "offset": 19934,
+      "kind": "write",
+      "instruction": "strh r1, [r0, #0xc]",
+      "window": [
+        "4dd2 movs r1, #0",
+        "4dd4 strh r1, [r0, #4]",
+        "4dd6 strh r1, [r0, #6]",
+        "4dd8 strh r1, [r0, #8]",
+        "4dda movs r2, #0xc",
+        "4ddc strh r2, [r0, #0xa]",
+        "4dde strh r1, [r0, #0xc]",
+        "4de0 bx lr",
+        "4de2 b #0x8007562"
+      ]
+    }
+  ],
+  "indirect": [
+    {
+      "offset": 466,
+      "instruction": "bx r0",
+      "reviewed_edges": [
+        {
+          "from": 466,
+          "to": 21308,
+          "kind": "reviewed-bx-literal"
+        }
+      ],
+      "owners": [
+        464
+      ]
+    },
+    {
+      "offset": 478,
+      "instruction": "blx r0",
+      "reviewed_edges": [
+        {
+          "from": 478,
+          "to": 18468,
+          "kind": "reviewed-blx-literal"
+        }
+      ],
+      "owners": [
+        476
+      ]
+    },
+    {
+      "offset": 482,
+      "instruction": "bx r0",
+      "reviewed_edges": [
+        {
+          "from": 482,
+          "to": 456,
+          "kind": "reviewed-bx-literal"
+        }
+      ],
+      "owners": [
+        476
+      ]
+    },
+    {
+      "offset": 628,
+      "instruction": "blx r3",
+      "reviewed_edges": [
+        {
+          "from": 628,
+          "to": 648,
+          "kind": "reviewed-scatter-call"
+        },
+        {
+          "from": 628,
+          "to": 20096,
+          "kind": "reviewed-scatter-call"
+        }
+      ],
+      "owners": [
+        612
+      ]
+    },
+    {
+      "offset": 1352,
+      "instruction": "bx r2",
+      "reviewed_edges": [],
+      "owners": [
+        1324
+      ]
+    },
+    {
+      "offset": 3300,
+      "instruction": "bx r2",
+      "reviewed_edges": [],
+      "owners": [
+        3536
+      ]
+    },
+    {
+      "offset": 3344,
+      "instruction": "tbb [pc, r0]",
+      "reviewed_edges": [
+        {
+          "from": 3344,
+          "to": 3484,
+          "kind": "reviewed-tbb"
+        },
+        {
+          "from": 3344,
+          "to": 3362,
+          "kind": "reviewed-tbb"
+        },
+        {
+          "from": 3344,
+          "to": 3376,
+          "kind": "reviewed-tbb"
+        },
+        {
+          "from": 3344,
+          "to": 3394,
+          "kind": "reviewed-tbb"
+        },
+        {
+          "from": 3344,
+          "to": 3410,
+          "kind": "reviewed-tbb"
+        },
+        {
+          "from": 3344,
+          "to": 3452,
+          "kind": "reviewed-tbb"
+        }
+      ],
+      "owners": [
+        3312
+      ]
+    },
+    {
+      "offset": 15800,
+      "instruction": "bx r2",
+      "reviewed_edges": [],
+      "owners": [
+        15716
+      ]
+    },
+    {
+      "offset": 17246,
+      "instruction": "blx r0",
+      "reviewed_edges": [],
+      "owners": [
+        4124
+      ]
+    }
+  ],
+  "gaps": [
+    "COVERAGE_GAP 0x1e4 0x1f2 fee7fee7fee7fee7fee7fee7fee7",
+    "COVERAGE_GAP 0x1f4 0x1f6 fee7",
+    "COVERAGE_GAP 0x236 0x248 10b513460a4604461946fff7f0ff204610bd",
+    "COVERAGE_GAP 0x262 0x264 0000",
+    "COVERAGE_GAP 0x2e6 0x2e8 0000",
+    "COVERAGE_GAP 0x320 0x324 00080240",
+    "COVERAGE_GAP 0x458 0x464 60080240fffef0fffdf7f1ff",
+    "COVERAGE_GAP 0x4ae 0x4b4 000000080240",
+    "COVERAGE_GAP 0x4ce 0x4d0 0000",
+    "COVERAGE_GAP 0x524 0x52c 00080140000c0140",
+    "COVERAGE_GAP 0x55c 0x560 74050020",
+    "COVERAGE_GAP 0x5ae 0x5b8 000010080020eb000020",
+    "COVERAGE_GAP 0x62c 0x638 1c080020280c002000640040",
+    "COVERAGE_GAP 0x648 0x64c 00640040",
+    "COVERAGE_GAP 0x85e 0x874 000000080140006400400087010028080020280a0020",
+    "COVERAGE_GAP 0x8ac 0x8b0 27000020",
+    "COVERAGE_GAP 0x928 0x930 000c014000100140",
+    "COVERAGE_GAP 0x964 0x968 000c0140",
+    "COVERAGE_GAP 0x972 0x978 0000000c0140",
+    "COVERAGE_GAP 0x9ac 0x9b4 347b000814000020",
+    "COVERAGE_GAP 0xa2a 0xa30 000000100008",
+    "COVERAGE_GAP 0xab0 0xab4 00080040",
+    "COVERAGE_GAP 0xac4 0xac8 00080040",
+    "COVERAGE_GAP 0xade 0xae4 000004050020",
+    "COVERAGE_GAP 0xb88 0xb94 4d00002000380140700c0020",
+    "COVERAGE_GAP 0xbca 0xbd4 0000fc0c002000380140",
+    "COVERAGE_GAP 0xca0 0xcb0 0008014000380140080e002008100020",
+    "COVERAGE_GAP 0xce6 0xcf0 00000c05002004050020",
+    "COVERAGE_GAP 0xdc0 0xdd0 4d000020c80d00200a05002008050020",
+    "COVERAGE_GAP 0xdf8 0xdfc f00c0020",
+    "COVERAGE_GAP 0xed4 0xee0 04050020480d0020b6030020",
+    "COVERAGE_GAP 0xf20 0xf24 480d0020",
+    "COVERAGE_GAP 0xf2c 0xf30 06050020",
+    "COVERAGE_GAP 0xf96 0xfa4 000000f8010808ed00e00400fa05",
+    "COVERAGE_GAP 0xfe8 0xff4 042c0040e0000020002004e0",
+    "COVERAGE_GAP 0x1016 0x101c 0000ec000020",
+    "COVERAGE_GAP 0x104a 0x1050 0000ec000020",
+    "COVERAGE_GAP 0x1056 0x105c 0000ec000020",
+    "COVERAGE_GAP 0x10c8 0x10d4 ec000020b4030020f0040020",
+    "COVERAGE_GAP 0x1106 0x1110 0000ec000020ec030020",
+    "COVERAGE_GAP 0x1112 0x1114 0000",
+    "COVERAGE_GAP 0x1122 0x1128 0000ec000020",
+    "COVERAGE_GAP 0x112a 0x112c 0000",
+    "COVERAGE_GAP 0x11a4 0x11ac 000c014000080140",
+    "COVERAGE_GAP 0x1240 0x1248 b403002030110020",
+    "COVERAGE_GAP 0x127a 0x127c 0000",
+    "COVERAGE_GAP 0x12a6 0x12ac 0000cc030020",
+    "COVERAGE_GAP 0x1380 0x1390 b403002000100140561100203c7b0008",
+    "COVERAGE_GAP 0x1510 0x1518 fc03002056110020",
+    "COVERAGE_GAP 0x156c 0x1570 56110020",
+    "COVERAGE_GAP 0x16b0 0x16b8 561100206c040020",
+    "COVERAGE_GAP 0x1762 0x176c 0000b403002048110020",
+    "COVERAGE_GAP 0x1816 0x1820 0000b403002048110020",
+    "COVERAGE_GAP 0x1850 0x1858 140600208c070020",
+    "COVERAGE_GAP 0x1bf6 0x1c00 000056110020b4030020",
+    "COVERAGE_GAP 0x1c72 0x1c7c 0000b403002056110020",
+    "COVERAGE_GAP 0x1cee 0x1cf8 0000b403002056110020",
+    "COVERAGE_GAP 0x1d70 0x1d80 080000203a1100205611002048110020",
+    "COVERAGE_GAP 0x1dd8 0x1ddc 04060020",
+    "COVERAGE_GAP 0x1e02 0x1e08 000074060020",
+    "COVERAGE_GAP 0x1e5c 0x1e60 fc030020",
+    "COVERAGE_GAP 0x1ed4 0x1ed8 01010100",
+    "COVERAGE_GAP 0x1f8e 0x1f94 000001010100",
+    "COVERAGE_GAP 0x214e 0x2158 00000066004000600040",
+    "COVERAGE_GAP 0x21c4 0x21d4 00640040500c002010080020e8000020",
+    "COVERAGE_GAP 0x2262 0x2264 0000",
+    "COVERAGE_GAP 0x2312 0x2324 000000640040280000200ced00e00400fa05",
+    "COVERAGE_GAP 0x2420 0x2434 030000040003000800010008000003100001fff7",
+    "COVERAGE_GAP 0x2466 0x246c 00001c080020",
+    "COVERAGE_GAP 0x251c 0x2520 b4030020",
+    "COVERAGE_GAP 0x2542 0x254c 0000b4030020ed000020",
+    "COVERAGE_GAP 0x26fe 0x2708 000064110020fc030020",
+    "COVERAGE_GAP 0x2728 0x2730 b4030020eb000020",
+    "COVERAGE_GAP 0x2766 0x276c 0000b4030020",
+    "COVERAGE_GAP 0x27dc 0x27e0 b4030020",
+    "COVERAGE_GAP 0x27fe 0x2808 0000b4030020ed000020",
+    "COVERAGE_GAP 0x2858 0x2860 b4030020eb000020",
+    "COVERAGE_GAP 0x28ea 0x28f0 00004e040020",
+    "COVERAGE_GAP 0x29ee 0x29f4 00002a040020",
+    "COVERAGE_GAP 0x2a1c 0x2a20 cb030020",
+    "COVERAGE_GAP 0x2aa2 0x2aa8 000030110020",
+    "COVERAGE_GAP 0x2c54 0x2c58 30110020",
+    "COVERAGE_GAP 0x2cda 0x2cec 000004040020ec000020eb00002000100140",
+    "COVERAGE_GAP 0x2dea 0x2df4 0000387b0008f0000020",
+    "COVERAGE_GAP 0x2e06 0x2e0c 0000002004e0",
+    "COVERAGE_GAP 0x2e5a 0x2e60 0000b4040020",
+    "COVERAGE_GAP 0x2f68 0x2f6c a0040020",
+    "COVERAGE_GAP 0x2fea 0x2ff4 0000b40400203a110020",
+    "COVERAGE_GAP 0x30ba 0x30c0 0000a0040020",
+    "COVERAGE_GAP 0x34a0 0x34a4 36040020",
+    "COVERAGE_GAP 0x355a 0x3564 0000f0040020b4030020",
+    "COVERAGE_GAP 0x357c 0x3580 b4030020",
+    "COVERAGE_GAP 0x35a8 0x35ac 18040020",
+    "COVERAGE_GAP 0x35e2 0x35f0 0000040400202f000020ec000020",
+    "COVERAGE_GAP 0x3630 0x3634 b4030020",
+    "COVERAGE_GAP 0x36ba 0x36c0 000014040140",
+    "COVERAGE_GAP 0x36dc 0x36e0 00040140",
+    "COVERAGE_GAP 0x3730 0x3734 70110020",
+    "COVERAGE_GAP 0x373e 0x3744 000075110020",
+    "COVERAGE_GAP 0x379c 0x37a4 7011002000f00108",
+    "COVERAGE_GAP 0x3836 0x3840 0000c0ef010870110020",
+    "COVERAGE_GAP 0x3896 0x3898 0000",
+    "COVERAGE_GAP 0x38a2 0x38a8 000000200240",
+    "COVERAGE_GAP 0x38e2 0x38e8 000000100240",
+    "COVERAGE_GAP 0x398a 0x39a0 0000a500f0ff2301674500200240ab89efcd00f8ff1f",
+    "COVERAGE_GAP 0x39de 0x39e4 000000200240",
+    "COVERAGE_GAP 0x39f2 0x39f8 000000200240",
+    "COVERAGE_GAP 0x3a06 0x3a0c 000000200240",
+    "COVERAGE_GAP 0x3a42 0x3a48 000000200240",
+    "COVERAGE_GAP 0x3a54 0x3a58 00200240",
+    "COVERAGE_GAP 0x3a98 0x3a9c 00200240",
+    "COVERAGE_GAP 0x3b32 0x3b44 00000020024023016745ab89efcd00f8ff1f",
+    "COVERAGE_GAP 0x3b50 0x3b5c 2301674500200240ab89efcd",
+    "COVERAGE_GAP 0x3baa 0x3bac 0000",
+    "COVERAGE_GAP 0x3cfc 0x3d00 00040140",
+    "COVERAGE_GAP 0x3d52 0x3d60 00000028000808ed00e000f80108",
+    "COVERAGE_GAP 0x3d62 0x3d64 0000",
+    "COVERAGE_GAP 0x3dd0 0x3df4 080100205001002098010020e00100204c02002094020020dc020020240300206c030020",
+    "COVERAGE_GAP 0x3ebc 0x3ec0 60000020",
+    "COVERAGE_GAP 0x3f36 0x3f3c 000060000020",
+    "COVERAGE_GAP 0x3faa 0x3fb8 0000000802402c000020640c0020",
+    "COVERAGE_GAP 0x40a4 0x40a8 60000020",
+    "COVERAGE_GAP 0x4168 0x4170 0008014000300140",
+    "COVERAGE_GAP 0x41a0 0x41a4 00300140",
+    "COVERAGE_GAP 0x42a2 0x42a8 000000080140",
+    "COVERAGE_GAP 0x430a 0x4310 00000ced00e0",
+    "COVERAGE_GAP 0x431a 0x4324 00000000fa050ced00e0",
+    "COVERAGE_GAP 0x4378 0x437c f0000020",
+    "COVERAGE_GAP 0x43a0 0x43a4 d1030020",
+    "COVERAGE_GAP 0x43b4 0x43b8 00100240",
+    "COVERAGE_GAP 0x43c6 0x43cc 000000100240",
+    "COVERAGE_GAP 0x43e2 0x43e8 000000100240",
+    "COVERAGE_GAP 0x43f8 0x43fc 00100240",
+    "COVERAGE_GAP 0x440e 0x4414 000000100240",
+    "COVERAGE_GAP 0x4426 0x442c 000000100240",
+    "COVERAGE_GAP 0x443e 0x4444 000000100240",
+    "COVERAGE_GAP 0x4456 0x445c 000000100240",
+    "COVERAGE_GAP 0x446e 0x4474 000000100240",
+    "COVERAGE_GAP 0x4548 0x4564 0010024000003c08001bb70000127a000024f40000366e01187b0008",
+    "COVERAGE_GAP 0x45b4 0x45bc 0008024008110020",
+    "COVERAGE_GAP 0x4632 0x4634 0000",
+    "COVERAGE_GAP 0x46d0 0x46e4 0010024000200240ffffc0f700093d0000000020",
+    "COVERAGE_GAP 0x4790 0x47b4 080100205001002098010020e00100204c02002094020020dc020020240300206c030020",
+    "COVERAGE_GAP 0x481a 0x4820 0000d1030020",
+    "COVERAGE_GAP 0x4822 0x4824 0000",
+    "COVERAGE_GAP 0x48a6 0x48c4 000088ed00e00010024000c0fff8fffff6feffff00070080bf0400200240",
+    "COVERAGE_GAP 0x48c6 0x48c8 0000",
+    "COVERAGE_GAP 0x49a6 0x49b8 000000080040eb000020f8000020ea000020",
+    "COVERAGE_GAP 0x49e2 0x49e4 0000",
+    "COVERAGE_GAP 0x4aa4 0x4ac4 002c01400004004000080040000c0040001000400014004000340140003c0040",
+    "COVERAGE_GAP 0x4c2e 0x4c50 0000002c0140000c00400034014000040040003c0040000800400010004000140040",
+    "COVERAGE_GAP 0x4c84 0x4c88 00380140",
+    "COVERAGE_GAP 0x4d1a 0x4d1c 0000",
+    "COVERAGE_GAP 0x4dae 0x4dbc 0000003801400050014000540140",
+    "COVERAGE_GAP 0x4dec 0x4df0 082c0040",
+    "COVERAGE_GAP 0x4e12 0x4e18 0000002c0040",
+    "COVERAGE_GAP 0x4e26 0x4e30 0000002c004004000020",
+    "COVERAGE_GAP 0x4e3a 0x4e40 0000002c0040",
+    "COVERAGE_GAP 0x4e4e 0x4e54 0000042c0040",
+    "COVERAGE_GAP 0x4e6a 0x4e80 0000042c004002e008c8121f08c1002afad170477047",
+    "COVERAGE_GAP 0x4e8e 0x4e90 0000",
+    "COVERAGE_GAP 0x4ed2 0x4edc 0000b4030020b4040020",
+    "COVERAGE_GAP 0x4fac 0x4fb0 eb000020",
+    "COVERAGE_GAP 0x4fd8 0x4fe4 eb000020000c01404c000020",
+    "COVERAGE_GAP 0x5002 0x5004 0000",
+    "COVERAGE_GAP 0x5030 0x5038 ca03002028000020",
+    "COVERAGE_GAP 0x50e0 0x50ec eb000020000c014000100140",
+    "COVERAGE_GAP 0x52a2 0x52bc 00002f000020eb000020000c014000080140640c002004040020",
+    "COVERAGE_GAP 0x52f6 0x52fc 000000100240",
+    "COVERAGE_GAP 0x5336 0x533c 00004d000020"
+  ]
+}

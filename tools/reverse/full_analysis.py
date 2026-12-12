@@ -411,3 +411,60 @@ for a,b in [(0x0f58,0x0fa4),(0x36e0,0x3840),(0x3d1c,0x3d64),(0x4fe4,0x5038),(0x0
     print("STORAGE_REVIEW",hex(a),hex(b))
     for o in sorted(k for k in decoded if a<=k<b):
         print(f"{o:04x} {decoded[o]}")
+
+# Consolidated residual audit: exact byte coverage, per-entry graph,
+# unresolved memory operands, indirect transfers and full startup excerpts.
+covered=set()
+owners=collections.defaultdict(set)
+functions=[]
+for entry in sorted(seeds):
+    local,links,stops=local_walk(entry)
+    for o in local:
+        owners[o].add(entry)
+        covered.update(range(o,o+ins(o).size))
+    functions.append(dict(entry=entry,instructions=len(local),links=sorted(links),stops=sorted(stops),unknown=[list(x) for x in sorted(unknown-resolved_sites) if x[0]==entry]))
+gaps=[]
+for o in range(0x1c8,0x5358):
+    if not valid(o) or o in covered: continue
+    if gaps and gaps[-1][1]==o: gaps[-1][1]=o+1
+    else: gaps.append([o,o+1])
+indirect=[]
+for o in sorted(decoded):
+    x=ins(o)
+    name=x.mnemonic.split(".")[0]
+    if name in ("bx","blx","tbb","tbh") and not (name=="bx" and x.op_str=="lr") and not (name=="blx" and x.operands[0].type==ARM_OP_IMM):
+        indirect.append(dict(offset=o,instruction=decoded[o],reviewed_edges=edges[o],owners=sorted(owners[o])))
+residual=[]
+for seed,o,k in sorted(unknown-resolved_sites):
+    x=ins(o)
+    residual.append(dict(seed=seed,offset=o,kind=k,instruction=decoded[o],window=[f"{p:04x} {decoded[p]}" for p in sorted(decoded) if o-12<=p<=o+4]))
+# Expose IT coverage separately; standalone disassembly loses IT state.
+it_blocks=[]
+for o in sorted(decoded):
+    x=ins(o)
+    if not x.mnemonic.startswith("it") or x.size!=2: continue
+    mask=image[o]&15
+    if not mask: continue
+    count=4-((mask&-mask).bit_length()-1)
+    p=o+2; slots=[]
+    for _ in range(count):
+        y=ins(p)
+        if not y: break
+        slots.append(p);p+=y.size
+    it_blocks.append(dict(offset=o,slots=slots,instruction=decoded[o]))
+metrics=dict(candidate_bytes=len(covered),uncovered_valid_bytes=sum(b-a for a,b in gaps),entry_count=len(functions),indirect_sites=len(indirect),unknown_only_sites=len(residual),it_blocks=len(it_blocks),shared_starts=sum(len(v)>1 for v in owners.values()))
+print("FINAL_AUDIT",json.dumps(metrics))
+for r in indirect: print("INDIRECT_RESIDUAL",json.dumps(r,separators=(",",":")))
+for r in residual: print("MEMORY_RESIDUAL",json.dumps(r,separators=(",",":")))
+for r in it_blocks: print("IT_BLOCK",json.dumps(r,separators=(",",":")))
+for a,b in gaps: print("COVERAGE_GAP",hex(a),hex(b),image[a:b].hex()[:128])
+(out/"residual-audit.json").write_text(json.dumps(dict(metrics=metrics,functions=functions,gaps=gaps,indirect=indirect,memory=residual,it_blocks=it_blocks),indent=2))
+# Exact decoded-start listings grouped by remaining subsystem, with literal values.
+for a,b in [(0x1c8,0x500),(0x560,0x978),(0xac8,0xc40),(0xcf0,0xdfc),(0x0f58,0x0fa4),(0x1ddc,0x245c),(0x2cd8,0x2e0c),(0x34a4,0x3634),(0x3d64,0x40a8),(0x41a4,0x439c),(0x4634,0x4824),(0x4fb0,0x4fe4),(0x52fc,0x5358)]:
+    print("FINAL_REVIEW",hex(a),hex(b))
+    for o in sorted(k for k in decoded if a<=k<b):
+        ls=[f'{r["value"]:08x}' for r in literals if r["offset"]==o]
+        print(f"{o:04x} {decoded[o]}"+(" ; literal="+",".join(ls) if ls else ""))
+assert len(residual)==len(unknown-resolved_sites)
+assert len(protocol)==27 and len(tx_sites)==39
+assert all(a<b for a,b in gaps)

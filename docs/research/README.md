@@ -166,3 +166,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Read-only full backup validation](recovery/N12_BACKUP_VALIDATION.md)
 
 - [IAP application boundary](recovery/N12_IAP_BOUNDARY.md)
+
+- [Original UPG metadata regression](recovery/N12_UPG_METADATA.md)

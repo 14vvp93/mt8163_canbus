@@ -147,3 +147,5 @@ node tools/reverse/test_inventory.mjs
 node tools/reverse/test_verify_backup.mjs
 
 node tools/reverse/test_iap_boundary.mjs
+
+node tools/reverse/test_upg_metadata.mjs

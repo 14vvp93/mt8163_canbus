@@ -1,0 +1,18 @@
+# Foreground recovery and bounded delivery
+
+Baseline 451b2f3; offline #82 (48956062078) and #83 (48956074982) successful. New n12_recovery.h composes the optional qualified key model with bounded stock UART transport. It is an offline/injected-bus model, not a board startup or actual vehicle runtime.
+
+## Contract
+One foreground owner, caller masks CAN and UART IRQs across each _locked operation, restores previous mask state, and supplies consistent modulo-32-bit timestamps. No waiting in ISR or unbounded draining. CAN consumption is at most one record per call; caller owns scheduling. RX stock FD requests are parsed only, never dispatched. This composition fixes the selected UART framing to mode2/flag0 for TX and FD for RX, independent of native COBS protocol; no physical host contract verification.
+
+Startup is faulted/unqualified. Explicit rearm requires valid nonzero max_wait <= half timestamp range, caller-confirmed host/link boundary, empty TX ring, and fresh qualified A1 seed. If key sources are enabled, enqueue neutral UART12 before qualification. Empty queue alone is not proof of wire completion (last byte may still be shifting); the caller must confirm transport completion or externally reset both endpoints. Neutral key is a proposed policy, not stock startup evidence. Rearm discards prior CAN and RX records under IRQ lock. No automatic requalification or inferred recovery handshake.
+
+## Backpressure and loss
+A model-generated UART batch either publishes atomically or is retained as the only pending batch. No further CAN or ADC input or periodic model event is applied while it is blocked. Poll pending before accepting a new event; expiry at elapsed >= max_wait takes priority over retry even if capacity has become available. Caller selects max_wait; no inferred physical timeout. Coalesced LCD/SPI events are not replayed; suppress same-event candidate if UART batch pending. This is not atomic physical delivery across buses, nor replay of every periodic event.
+
+CAN overflow counter change, malformed queued record, stale (> existing 2000 tick age policy) or out-of-order capture, missing qualified base, explicit host loss, or TX timeout latches fault, invalidates all dependent model/ADC/LCD state, preserves user text and allowed-source mask, flushes queued CAN and discards pending UART batch. CAN overflow takes priority over pending delivery. Already published TX bytes remain intact; cannot revoke or truncate potentially partially transmitted frames. No new normal output while faulted. A fresh rearm is required; this deliberately sacrifices availability rather than deliver known stale key transitions. UART RX error/overflow alone resets receive parser and reports GAP without invalidating CAN; caller must promote actual host/link loss to explicit LINK fault. Hardware CAN FIFO overrun accounting, per-source acquisition freshness, transport-completion confirmation and board fault detection remain outside this model. No CAN TX or SPI physical action.
+
+## Tests
+New sequential UBSan regression covers startup fence, whole pending batch ownership, blocked input, successful retry, timeout precedence, CAN overflow while pending, retained published bytes, RX-only gap vs link loss, fresh rearm, timestamp wrap and reorder, stale capture and missing base. Freestanding Cortex-M4 compile added. CI pending. No claim of concurrent IRQ validation or physical delivery.
+
+Next: candidate hardware status/overrun semantics, explicit startup/stop/restart state machine with injected register and IRQ mocks, then recovery/loader evidence. Do not flash until silicon, pin routing, bootloader and recovery are qualified. No Android changes or archive modifications.

@@ -143,3 +143,5 @@ javac --release 17 -Xlint:all -Werror -d "$work/java" android/core/src/n12/host/
 java -ea -cp "$work/java" n12.host.KeyControllerTest
 
 node tools/reverse/test_inventory.mjs
+
+node tools/reverse/test_verify_backup.mjs

@@ -162,3 +162,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Bounded foreground scheduler](recovery/N12_FOREGROUND_SCHEDULER.md)
 
 - [N12 recovery decision matrix](recovery/N12_RECOVERY_DECISION.md)
+
+- [Read-only full backup validation](recovery/N12_BACKUP_VALIDATION.md)

@@ -29,7 +29,7 @@ int main(void){
  N12CoreOps o={{&m,rd,wr},&m,qualified,yes,yes};
  N12IrqOps irq={&m,mask,clear,priority,unmask};
  N12LcdFrames base={0};uint8_t aux[3]={0};
- N12SchedulerInput in={&base,aux,0,4095,4095,3,0,0};
+ N12SchedulerInput in={&base,aux,0,4095,4095,3,0,0,0};
  N12SchedulerOutput out;
  n12_life_init(&l);n12_sched_init(&s);m.board=1;
  assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
@@ -68,5 +68,17 @@ int main(void){
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(l.state==N12_LIFE_FAULT&&!l.recovery.pending.count);
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);assert(!s.armed);
+ /* Synthetic held key: source silence must invalidate pending output. */
+ assert(n12_life_stop_locked(&l,&r));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ m.uart[0]=0xc0;assert(n12_life_finish_locked(&l,&r,&o.bus,&irq));
+ assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
+ assert(n12_life_sync_locked(&l,&r,&o.bus,1,0));
+ in.base_tick=0;in.key_timeout=20;
+ l.recovery.model.keys.held[0]=0x30;l.recovery.key_seen=1;l.recovery.key_tick[0]=0;
+ atomic_store(&r.tick,20);in.base_tick=20;
+ l.recovery.pending.count=1;
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(l.state==N12_LIFE_FAULT&&!l.recovery.pending.count&&!l.recovery.model.keys.held[0]);
  puts("Scheduler: bounded CAN/UART, coalescing, ordering and combined loss passed");
 }

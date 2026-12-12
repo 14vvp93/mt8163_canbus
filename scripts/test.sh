@@ -156,3 +156,5 @@ node tools/reverse/test_iap_version.mjs
 printf '#include "n12_scheduler.h"\nN12Runtime budget_runtime;\nN12Lifecycle budget_lifecycle;\nN12Scheduler budget_scheduler;\nN12SchedulerInput budget_input;\nN12SchedulerOutput budget_output;\n' > "$work/n12_budget.c"
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I"$root/firmware/arm_probe" -c "$work/n12_budget.c" -o "$work/n12_budget.o"
 size "$work/n12_budget.o" "$work/n12_scheduler_arm.o"
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -fstack-usage -I"$root/firmware/arm_probe" -c "$work/n12_scheduler_arm.c" -o "$work/n12_scheduler_stack.o"
+cat "$work/n12_scheduler_stack.su"

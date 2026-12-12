@@ -142,3 +142,5 @@ Offline #96 passed. [Original UPG metadata regression](research/recovery/N12_UPG
 Offline #97 passed. [IAP version metadata reader](research/recovery/N12_IAP_VERSION_METADATA.md) confirms memory read helper and bounded length format, adds future backup metadata report and synthetic length tests. Actual loader version/compatibility remain unknown; CI pending.
 
 Offline #98 passed. [Scheduler session and freshness audit](research/recovery/N12_SCHEDULER_FRESHNESS.md) adds session generation, timestamp guards, restart/stale input tests and target ABI object size reporting. CI pending; no measured resource savings or physical verification.
+
+Offline #99 passed; Cortex-M4 static BSS 1216 B and scheduler text 9198 B. [Resource baseline and key silence](research/recovery/N12_RESOURCE_KEY_SILENCE.md) adds optional source timeout, retained batch invalidation and stack reporting; new CI pending.

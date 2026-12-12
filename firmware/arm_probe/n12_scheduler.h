@@ -17,6 +17,7 @@ typedef struct {
  uint16_t adc4,adc10;
  uint8_t adc_mask;
  uint32_t base_tick,adc_tick;
+ uint32_t key_timeout;
 } N12SchedulerInput;
 typedef struct {
  N12LcdOutput lcd;
@@ -50,6 +51,15 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  /* Coalesce missed periods, even under backpressure; no replay burst. */
  if(e10)s->last10=now;
  if(e50)s->last50=now;
+ /* Optional explicitly configured source-silence policy. A held key
+  * with expired evidence faults before retry, rather than publishing a
+  * potentially stale press. Zero disables until cadence is qualified. */
+ if(in&&in->key_timeout&&in->key_timeout<=UINT32_MAX/2u){
+  for(unsigned i=0;i<3;i++)if(l->recovery.model.keys.held[i]&&
+    (!(l->recovery.key_seen&(1u<<i))||(uint32_t)(now-l->recovery.key_tick[i])>=in->key_timeout)){
+   n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;
+  }
+ }
  /* Invalid base must win over retrying an older pending batch. */
  if(!in||!in->base||(uint32_t)(now-in->base_tick)>N12_LCD_MAX_AGE){n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;}
  if(!n12_sched_ready(l,r,b,now))return;

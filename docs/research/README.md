@@ -172,3 +172,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [IAP version metadata reader](recovery/N12_IAP_VERSION_METADATA.md)
 
 - [Scheduler session and freshness audit](recovery/N12_SCHEDULER_FRESHNESS.md)
+
+- [Resource baseline and key silence](recovery/N12_RESOURCE_KEY_SILENCE.md)

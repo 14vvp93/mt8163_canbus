@@ -11,9 +11,9 @@ typedef struct {
  N12QualifiedKeys model;
  N12StockTransport rx;
  N12StockBatch pending;
- uint32_t pending_since,max_wait,last_can;
+ uint32_t pending_since,max_wait,last_can,key_tick[3];
  unsigned can_dropped;
- uint8_t fault,last_valid;
+ uint8_t fault,last_valid,key_seen;
 } N12Recovery;
 static inline void n12_rec_flush_can_locked(N12Runtime *r){
  atomic_store_explicit(&r->can.tail,atomic_load_explicit(&r->can.head,memory_order_acquire),memory_order_release);
@@ -29,7 +29,7 @@ static inline void n12_rec_init_locked(N12Recovery *s,N12Runtime *r,uint8_t sour
 static inline void n12_rec_fault_locked(N12Recovery *s,N12Runtime *r,unsigned reason){
  N12StockBatch discard;
  n12_qkeys_loss(&s->model,&discard);
- s->pending=(N12StockBatch){0};s->last_valid=0;
+ s->pending.count=0;s->pending.can3f0=0;s->last_valid=0;s->key_seen=0;
  s->fault|=(uint8_t)reason;
  n12_rec_flush_can_locked(r);
  s->can_dropped=atomic_load_explicit(&r->can_dropped,memory_order_relaxed);
@@ -48,7 +48,7 @@ static inline int n12_rec_rearm_locked(N12Recovery *s,N12Runtime *r,const N12Bus
  n12_rec_flush_can_locked(r);
  n12_stock_transport_gap_locked(&s->rx,r);
  s->can_dropped=atomic_load_explicit(&r->can_dropped,memory_order_relaxed);
- s->last_valid=0;s->fault=0;
+ s->last_valid=0;s->key_seen=0;s->fault=0;
  n12_qkeys_qualify(&s->model,a1);return 1;
 }
 /* Check discontinuity before retrying any pending batch. */
@@ -61,7 +61,7 @@ static inline int n12_rec_service_locked(N12Recovery *s,N12Runtime *r,const N12B
   n12_rec_fault_locked(s,r,N12_REC_TX);return N12_REC_BLOCKED;
  }
  if(!n12_stock_batch_enqueue_locked(r,bus,2,0,&s->pending))return N12_REC_PENDING;
- s->pending=(N12StockBatch){0};return N12_REC_READY;
+ s->pending.count=0;s->pending.can3f0=0;return N12_REC_READY;
 }
 /* All model-generated messages have valid length. Only one retained batch;
  * caller does not apply another event while pending is blocked. */
@@ -83,13 +83,15 @@ static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
  }
  s->last_can=v.tick;s->last_valid=1;
  N12StockBatch b;
- n12_qkeys_rx(&s->model,(uint16_t)id,v.bytes+11,v.bytes[10],v.tick,now,&b);
+ unsigned flags=n12_qkeys_rx(&s->model,(uint16_t)id,v.bytes+11,v.bytes[10],v.tick,now,&b);
+ if(id==0x470&&(flags&N12_STOCK_ACCEPTED)){s->key_tick[0]=v.tick;s->key_seen|=1u;}
  n12_rec_submit_locked(s,r,bus,&b,now);return 1;
 }
 static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,unsigned selector,uint16_t sample,uint32_t now){
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
  N12StockBatch b;
  n12_qkeys_sample(&s->model,selector,sample,&b);
+ if(selector==4||selector==10){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}
  n12_rec_submit_locked(s,r,bus,&b,now);return 1;
 }
 /* Candidate CAN/SPI output only; no transmission. Suppress candidates when

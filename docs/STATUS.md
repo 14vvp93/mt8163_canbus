@@ -126,3 +126,5 @@ Offline #82/#83 passed. [Foreground recovery](research/recovery/N12_FOREGROUND_R
 Offline baseline 0818605 passed both runs. [Candidate FIFO loss and UART completion](research/recovery/N12_FIFO_UART_COMPLETION.md): observed FIFO overrun episodes now feed existing recovery counter; independent TX ring + TC helper and mock tests. New CI pending; lifecycle and actual silicon qualification remain open.
 
 Offline #90 passed. [Qualified lifecycle candidate](research/recovery/N12_LIFECYCLE.md) adds startup/sync/run/fault/drain/stop composition, explicit reset boundary and ten mock restart cycles. Pending CI; no physical deployment.
+
+Offline #91 passed. [Lifecycle event gates and drain diagnostics](research/recovery/N12_LIFECYCLE_EVENTS.md): guarded CAN/ADC/LCD/UART paths, immediate fault propagation, diagnostic drain timeout and expanded restart tests. New CI pending.

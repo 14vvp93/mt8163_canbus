@@ -33,22 +33,40 @@ int main(void){
  assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1)&&s.state==N12_LIFE_FAULT);
  assert(!n12_life_reset_confirmed(&s,0)&&n12_life_reset_confirmed(&s,1));
  m.board=1;
+ N12StockRequest request;N12LcdOutput out;
  for(unsigned i=0;i<10;i++){
   assert(n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1)&&s.state==N12_LIFE_SYNC);
   assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1));
+  assert(!n12_life_can_locked(&s,&r,&o.bus,0));
+  assert(!n12_life_adc_locked(&s,&r,&o.bus,4,0,0));
+  assert(!n12_life_event_locked(&s,&r,&o.bus,0,0,0,1,1,7,&out));
+  assert(n12_life_rx_locked(&s,&r,&o.bus,0,1,&request)==N12_RX_MORE);
   m.uart[0]=0x80;assert(!n12_life_sync_locked(&s,&r,&o.bus,1,0));
   m.uart[0]=0xc0;assert(!n12_life_sync_locked(&s,&r,&o.bus,0,0));
   assert(n12_life_sync_locked(&s,&r,&o.bus,1,0)&&s.state==N12_LIFE_RUN);
   assert(n12_life_service_locked(&s,&r,&o.bus,0)==N12_REC_READY);
-  atomic_fetch_add(&r.can_dropped,1);
-  assert(n12_life_service_locked(&s,&r,&o.bus,1)==N12_REC_BLOCKED&&s.state==N12_LIFE_FAULT);
+  if(i%3==0){
+   atomic_fetch_add(&r.can_dropped,1);
+   assert(!n12_life_can_locked(&s,&r,&o.bus,1)&&s.state==N12_LIFE_FAULT);
+  }else if(i%3==1){
+   atomic_fetch_add(&r.uart_errors,1);
+   assert(n12_life_rx_locked(&s,&r,&o.bus,1,1,&request)==N12_RX_GAP&&s.state==N12_LIFE_FAULT);
+  }else{
+   assert(!n12_life_event_locked(&s,&r,&o.bus,0,0,1,1,1,7,&out)&&s.state==N12_LIFE_FAULT);
+  }
+  assert(!n12_life_adc_locked(&s,&r,&o.bus,4,0,1));
+  atomic_store(&r.tick,UINT32_MAX-9u);
   assert(!n12_life_reset_confirmed(&s,1));
   assert(n12_life_stop_locked(&s,&r)&&s.state==N12_LIFE_DRAIN);
   assert(!n12_life_finish_locked(&s,&r,&o.bus,&irq));
+  assert(n12_life_drain_locked(&s,&r,&o.bus)==N12_DRAIN_WAIT);
+  atomic_store(&r.tick,10);
+  assert(n12_life_drain_locked(&s,&r,&o.bus)==N12_DRAIN_EXPIRED);
+  assert(!n12_life_can_locked(&s,&r,&o.bus,10));
   uint8_t c;unsigned n=0;while(N12ByteQueue_pop(&r.tx,&c))n++;
   assert(n==5);
   m.uart[0]=0x80;assert(!n12_life_finish_locked(&s,&r,&o.bus,&irq));
-  m.uart[0]=0xc0;assert(n12_life_finish_locked(&s,&r,&o.bus,&irq)&&s.state==N12_LIFE_STOPPED);
+  m.uart[0]=0xc0;assert(n12_life_drain_locked(&s,&r,&o.bus)==N12_DRAIN_IDLE);assert(n12_life_finish_locked(&s,&r,&o.bus,&irq)&&s.state==N12_LIFE_STOPPED);
   assert(!s.prepared&&!m.uart[3]&&!m.tim[0]);
  }
  assert(m.masked==60&&m.unmasked==30);

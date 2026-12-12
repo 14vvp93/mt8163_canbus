@@ -156,3 +156,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Candidate FIFO loss and UART completion](recovery/N12_FIFO_UART_COMPLETION.md)
 
 - [Qualified lifecycle candidate](recovery/N12_LIFECYCLE.md)
+
+- [Lifecycle event gates and drain diagnostics](recovery/N12_LIFECYCLE_EVENTS.md)

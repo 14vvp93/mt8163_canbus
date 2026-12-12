@@ -10,6 +10,7 @@ typedef struct {
  N12LifeState state;
  N12InitResult startup;
  uint8_t prepared;
+ uint32_t drain_since;
 } N12Lifecycle;
 static inline void n12_life_init(N12Lifecycle *s){*s=(N12Lifecycle){0};}
 /* Restart only after previous peripheral ownership ended and explicit host
@@ -33,11 +34,40 @@ static inline int n12_life_service_locked(N12Lifecycle *s,N12Runtime *r,const N1
  if(result==N12_REC_BLOCKED)s->state=N12_LIFE_FAULT;
  return result;
 }
+/* All public lifecycle event paths enforce state before touching the model.
+ * Recovery operations may discover a new fault during the event itself. */
+static inline void n12_life_after(N12Lifecycle *s){
+ if(s->recovery.fault)s->state=N12_LIFE_FAULT;
+}
+static inline int n12_life_can_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,uint32_t now){
+ if(s->state!=N12_LIFE_RUN)return 0;
+ int result=n12_rec_can_locked(&s->recovery,r,b,now);
+ n12_life_after(s);return result;
+}
+static inline int n12_life_adc_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,unsigned selector,uint16_t sample,uint32_t now){
+ if(s->state!=N12_LIFE_RUN)return 0;
+ int result=n12_rec_adc_locked(&s->recovery,r,b,selector,sample,now);
+ n12_life_after(s);return result;
+}
+static inline unsigned n12_life_event_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12LcdOutput *out){
+ if(s->state!=N12_LIFE_RUN)return 0;
+ unsigned result=n12_rec_event_locked(&s->recovery,r,b,base,aux,now,e10,e50,events,out);
+ n12_life_after(s);return result;
+}
+/* RX is parsed only, never dispatched. Treat a known UART discontinuity
+ * as a link fault in this stricter lifecycle policy. */
+static inline int n12_life_rx_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,uint32_t now,unsigned budget,N12StockRequest *out){
+ if(n12_life_service_locked(s,r,b,now)!=N12_REC_READY)return N12_RX_MORE;
+ int result=n12_rec_rx_locked(&s->recovery,r,budget,out);
+ if(result==N12_RX_GAP){n12_rec_fault_locked(&s->recovery,r,N12_REC_LINK);n12_life_after(s);}
+ return result;
+}
 /* Stop applying model events immediately, but allow published UART bytes
  * to drain via ISR. No new normal output, no truncation, no busy wait. */
 static inline int n12_life_stop_locked(N12Lifecycle *s,N12Runtime *r){
  if(!s->prepared||s->state==N12_LIFE_DRAIN)return 0;
  n12_rec_fault_locked(&s->recovery,r,N12_REC_LINK);
+ s->drain_since=atomic_load_explicit(&r->tick,memory_order_relaxed);
  s->state=N12_LIFE_DRAIN;return 1;
 }
 static inline int n12_life_finish_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,const N12IrqOps *irq){
@@ -46,6 +76,15 @@ static inline int n12_life_finish_locked(N12Lifecycle *s,N12Runtime *r,const N12
  n12_rec_flush_can_locked(r);
  n12_stock_transport_gap_locked(&s->recovery.rx,r);
  s->prepared=0;s->state=N12_LIFE_STOPPED;return 1;
+}
+/* Timeout is diagnostic only. Continue allowing UART drain; never reset
+ * a potentially partial frame. Deadline uses the runtime tick domain. */
+enum {N12_DRAIN_INACTIVE,N12_DRAIN_WAIT,N12_DRAIN_IDLE,N12_DRAIN_EXPIRED};
+static inline int n12_life_drain_locked(const N12Lifecycle *s,const N12Runtime *r,const N12Bus *b){
+ if(s->state!=N12_LIFE_DRAIN)return N12_DRAIN_INACTIVE;
+ if(n12_uart_idle_locked(r,b))return N12_DRAIN_IDLE;
+ uint32_t now=atomic_load_explicit(&r->tick,memory_order_relaxed);
+ return (uint32_t)(now-s->drain_since)>=s->recovery.max_wait?N12_DRAIN_EXPIRED:N12_DRAIN_WAIT;
 }
 /* Failed partial startup: only an externally verified peripheral reset
  * and host boundary may clear the fault. No guessed cleanup MMIO. */

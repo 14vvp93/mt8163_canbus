@@ -7,13 +7,13 @@ int main(void){
  n12_stock_service_init(&s);
  assert(s.uart_mode==2&&s.state.selector086==0);
  n12_stock_service_event(&s,7,&b);assert(!b.count&&!b.can3f0);
- assert(n12_stock_service_rx(&s,0x445,d,3)==7&&b.count==2);
+ assert(n12_stock_service_rx(&s,0x445,d,3,&b)==7&&b.count==2);
  assert(b.messages[0].type==0x33&&b.messages[1].type==0x32);
  const uint8_t gold[]={0xfc,9,0x33,0,0,255,255,255,255,0x38};
  assert(n12_stock_service_encode(&s,&b.messages[0],wire,sizeof wire)==sizeof gold);
  assert(!memcmp(wire,gold,sizeof gold));
- assert(n12_stock_service_rx(&s,0x445,d,3)==1&&!b.count);
- d[6]=2;assert(n12_stock_service_rx(&s,0x470,d,7)==33&&b.count==1);
+ assert(n12_stock_service_rx(&s,0x445,d,3,&b)==1&&!b.count);
+ d[6]=2;assert(n12_stock_service_rx(&s,0x470,d,7,&b)==33&&b.count==1);
  assert(b.messages[0].type==0x12&&b.messages[0].data[0]==0x30);
  n12_stock_service_init(&s);s.gate2=1;s.gate16=1;
  s.state.uart40[0]=0x80;s.state.fields[9]=0x42;s.record29[1]=7;

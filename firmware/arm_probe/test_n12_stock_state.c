@@ -39,9 +39,31 @@ int main(void){
  d[6]=2;s.key470=0;
  assert(n12_stock_observe(&s,0x470,d,7)==33&&s.key470==0x30);
  assert(n12_stock_observe(&s,0x470,d,7)==1);
+ for(unsigned raw=0;raw<65536;raw++){
+  uint8_t v[6]={0,0,0,(uint8_t)(raw>>12),(uint8_t)(raw>>4),(uint8_t)(raw<<4)};
+  s.selector086=0;
+  assert(n12_stock_observe(&s,0x086,v,6)==1);
+  assert(s.raw086==raw&&s.scaled086==(uint16_t)(7744-10*(int)raw));
+  s.selector086=1;s.scaled086=0xabcd;
+  assert(n12_stock_observe(&s,0x086,v,6)==1);
+  unsigned x=raw&32767u;
+  assert(s.raw086==(x>8192?x-8192:x));
+  assert(s.scaled086==(x>8192?x-8192:0xabcdu));
+ }
+ const uint8_t climate[]={0x54,0x22,1,0x20};
+ s.climate_a[1]=0;s.climate_a[2]=0x70;s.climate_b[0]=0x97;
+ assert(n12_stock_observe(&s,0x2a0,climate,4)==1);
+ assert(s.climate_a[0]==22&&s.climate_a[1]==0x8d&&s.climate_a[2]==0x73);
+ assert(s.climate_b[0]==0xdf&&s.climate_b[1]==1&&s.climate_b[2]==3);
+ assert(s.climate_b[3]==14&&s.climate_b[4]==14&&s.climate_raw==44);
+ const uint8_t amb[]={2,0x65,0x38,0};
+ s.raw433_c2=125;
+ assert(n12_stock_observe(&s,0x2a0,amb,4)==1);
+ assert(s.climate_a[0]==125&&s.climate_a[2]==0xf0&&s.climate_a[3]==7);
+ assert(s.climate_b[1]==1&&s.climate_b[2]==0&&s.climate_b[3]==5&&s.climate_raw==254);
  N12StockState previous;memcpy(&previous,&s,sizeof s);
- const uint16_t ids[]={0x285,0x39e,0x401,0x433,0x400,0x3f3,0x43e,0x445,0x482,0x48b,0x470,0x79d};
- const unsigned mins[]={1,3,4,7,8,7,6,3,3,6,7,2};
+ const uint16_t ids[]={0x086,0x2a0,0x285,0x39e,0x401,0x433,0x400,0x3f3,0x43e,0x445,0x482,0x48b,0x470,0x79d};
+ const unsigned mins[]={6,4,1,3,4,7,8,7,6,3,3,6,7,2};
  for(unsigned i=0;i<sizeof ids/sizeof ids[0];i++){
   for(unsigned n=0;n<mins[i];n++)assert(!n12_stock_observe(&s,ids[i],d,n));
   assert(!n12_stock_observe(&s,ids[i],d,9));
@@ -50,6 +72,6 @@ int main(void){
  assert(!memcmp(&previous,&s,sizeof s));
  assert(n12_stock_observe(&s,0x7ff,d,0)==1);
  assert(!memcmp(&previous,&s,sizeof s));
- puts("Stock state: 393216 status/gate cases plus trip, ambient, key and bounds");
+ puts("Stock state: 393216 status/gate cases, 131072 numeric cases, climate golden records and bounds");
  return 0;
 }

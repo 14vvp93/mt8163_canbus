@@ -1,7 +1,7 @@
 #ifndef N12_STOCK_STATE_H
 #define N12_STOCK_STATE_H
 #include "n12_stock_can.h"
-#include "n12_display.h"
+#include "n12_lcd.h"
 #include "n12_stock_keys.h"
 /* Logical state, not a packed image of original RAM.
  * Caller owns initialization, freshness, scheduling and output delivery.
@@ -14,6 +14,8 @@ typedef struct {
  uint8_t fields[10],key470,seen79d;
  uint8_t trip_unit,trip_byte;
  uint16_t trip_e8,trip_d6,trip_d8;
+ uint8_t selector086,climate_a[4],climate_b[5],climate_raw;
+ uint16_t raw086,scaled086;
  N12Stock445 records445;
 } N12StockState;
 enum {N12_STOCK_ACCEPTED=1,N12_STOCK_UART33=2,N12_STOCK_UART32=4,
@@ -21,6 +23,43 @@ enum {N12_STOCK_ACCEPTED=1,N12_STOCK_UART33=2,N12_STOCK_UART32=4,
 static inline unsigned n12_stock_observe(N12StockState *s,uint16_t id,const uint8_t *d,unsigned n){
  if(!s||!d||n>8)return 0;
  switch(id){
+ case 0x086:{
+  if(n<6)return 0;
+  unsigned raw=((unsigned)d[3]<<12)|((unsigned)d[4]<<4)|(d[5]>>4);
+  if(s->selector086==1){
+   raw&=0x7fffu;
+   if(raw>0x2000u){raw-=0x2000u;s->scaled086=(uint16_t)raw;}
+  }else{
+   raw&=0xffffu;
+   s->scaled086=(uint16_t)(7744u-10u*raw);
+  }
+  s->raw086=(uint16_t)raw;
+  break;
+ }
+ case 0x2a0:{
+  if(n<4)return 0;
+  unsigned fan=(d[3]>>3)&15u,t=10u*(d[1]>>4)+(d[1]&15u);
+  unsigned airflow=((d[2]&5u)<<4)|((d[3]>>4)&8u);
+  s->climate_a[1]=n12_climate_a1(s->climate_a[1],d);
+  s->climate_b[0]=n12_stock_mask(s->climate_b[0],0x68u,
+   ((d[0]&64u)?0u:32u)|((d[0]&16u)?8u:0u)|((d[0]&4u)?64u:0u));
+  s->climate_a[2]=n12_stock_mask(s->climate_a[2],0x8fu,
+   (fan?fan-1u:0u)|((d[0]&2u)?128u:0u));
+  s->climate_a[0]=(d[0]&2u)?s->raw433_c2:fan?(uint8_t)t:0;
+  s->climate_b[2]=(uint8_t)(fan?fan-1u:0u);
+  switch(airflow){
+  case 0x10:s->climate_b[1]=1;break;
+  case 0x18:s->climate_b[1]=2;break;
+  case 0x08:s->climate_b[1]=3;break;
+  case 0x48:s->climate_b[1]=4;break;
+  case 0x40:s->climate_b[1]=5;break;
+  default:break;
+  }
+  s->climate_a[3]=(d[2]>>3)&7u;
+  s->climate_b[3]=s->climate_b[4]=(uint8_t)(t>=60?t-60u:(d[2]&56u)?2u*t+227u:2u*t-30u);
+  s->climate_raw=n12_setpoint_renderer_arg(d);
+  break;
+ }
  case 0x285:
   if(n<1)return 0;
   s->seen285=1;

@@ -94,3 +94,5 @@ Full #13 and regression #38 passed. 1208 of1448 gap bytes literal-referenced; 24
 Full #14 and regression #39 passed. Reviewed final 240 gap bytes (190 zero-fill candidates,16 self-loops,34 coherent instructions). Archived exact residual spans, serial IRQ and timing evidence. Byte classification is not semantic closure. Next focus semantic parity and bounded tests; no runtime changes.
 
 Offline #40 passed. Added isolated bounded stock UART TX framing model and explicit complete-frame validator, six golden frames and 62464 combination cases, ARM compile. Native COBS path unchanged. Pending regression; no device TX.
+
+Offline #41 passed. Implemented isolated stock CAN445/3F3/482/48B byte transforms, 393216 field cases and golden records, ARM compile. Presence flags and scheduler not integrated. Pending regression; no device TX.

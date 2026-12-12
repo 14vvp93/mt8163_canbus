@@ -150,3 +150,5 @@ Offline #100 passed: BSS 1232 B, scheduler text 9382 B, stock batch enqueue stat
 Offline #101 passed: BSS 1232 B, scheduler text 9398 B, UART batch static stack frame 56 B (previously 144 B). [CAN ring copy reduction](research/recovery/N12_CAN_RING_COPY.md) adds direct slot publication and borrowed consumer with 131072 decoding cases and fault flush test. New CI pending; target savings and latency not yet measured.
 
 Offline #102 passed: BSS 1232 B, scheduler text 9006 B, step frame 176 B (previously 256 B). [LCD snapshot output storage](research/recovery/N12_LCD_SNAPSHOT_STORAGE.md) introduces direct output helper, retains legacy API and adds 6656 equivalence cases. New CI pending.
+
+Offline #103 passed: BSS 1232 B, scheduler text 8982 B, event static frame 232 B (previously 288 B). [Recovery batch storage reuse](research/recovery/N12_RECOVERY_BATCH_STORAGE.md) generates directly into existing retained storage, adds seven-message backpressure regression. New CI pending.

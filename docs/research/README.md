@@ -180,3 +180,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [CAN ring copy reduction](recovery/N12_CAN_RING_COPY.md)
 
 - [LCD snapshot output storage](recovery/N12_LCD_SNAPSHOT_STORAGE.md)
+
+- [Recovery batch storage reuse](recovery/N12_RECOVERY_BATCH_STORAGE.md)

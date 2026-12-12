@@ -27,8 +27,8 @@ static inline void n12_rec_init_locked(N12Recovery *s,N12Runtime *r,uint8_t sour
  s->max_wait=max_wait;s->fault=N12_REC_START;
 }
 static inline void n12_rec_fault_locked(N12Recovery *s,N12Runtime *r,unsigned reason){
- N12StockBatch discard;
- n12_qkeys_loss(&s->model,&discard);
+ /* Fault discards any retained batch; reuse its storage for model reset. */
+ n12_qkeys_loss(&s->model,&s->pending);
  s->pending.count=0;s->pending.can3f0=0;s->last_valid=0;s->key_seen=0;
  s->fault|=(uint8_t)reason;
  n12_rec_flush_can_locked(r);
@@ -63,12 +63,21 @@ static inline int n12_rec_service_locked(N12Recovery *s,N12Runtime *r,const N12B
  if(!n12_stock_batch_enqueue_locked(r,bus,2,0,&s->pending))return N12_REC_PENDING;
  s->pending.count=0;s->pending.can3f0=0;return N12_REC_READY;
 }
-/* All model-generated messages have valid length. Only one retained batch;
- * caller does not apply another event while pending is blocked. */
-static inline void n12_rec_submit_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,const N12StockBatch *b,uint32_t now){
- if(b->count&&!n12_stock_batch_enqueue_locked(r,bus,2,0,b)){
-  s->pending=*b;s->pending_since=now;
+/* Generate into retained storage only after service returned READY.
+ * No new event may overwrite a blocked batch. On successful publication,
+ * invalidate its count; on backpressure retain the exact bytes and time. */
+static inline void n12_rec_publish_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,uint32_t now){
+ if(!s->pending.count){s->pending.can3f0=0;return;}
+ if(!n12_stock_batch_enqueue_locked(r,bus,2,0,&s->pending)){
+  s->pending_since=now;return;
  }
+ s->pending.count=0;s->pending.can3f0=0;
+}
+/* Compatibility for external offline callers of the original submit helper. */
+static inline void n12_rec_submit_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,const N12StockBatch *b,uint32_t now){
+ if(s->pending.count||s->fault||!b->count)return;
+ s->pending=*b;
+ n12_rec_publish_locked(s,r,bus,now);
 }
 /* Consume at most one CAN record. Return 1 if consumed, 0 otherwise. */
 static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,uint32_t now){
@@ -82,27 +91,24 @@ static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
   n12_rec_fault_locked(s,r,N12_REC_CAN);return 1;
  }
  s->last_can=v->tick;s->last_valid=1;
- N12StockBatch b;
- unsigned flags=n12_qkeys_rx(&s->model,(uint16_t)id,v->bytes+11,v->bytes[10],v->tick,now,&b);
+ unsigned flags=n12_qkeys_rx(&s->model,(uint16_t)id,v->bytes+11,v->bytes[10],v->tick,now,&s->pending);
  if(id==0x470&&(flags&N12_STOCK_ACCEPTED)){s->key_tick[0]=v->tick;s->key_seen|=1u;}
  n12_can_consume(&r->can);
- n12_rec_submit_locked(s,r,bus,&b,now);return 1;
+ n12_rec_publish_locked(s,r,bus,now);return 1;
 }
 static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,unsigned selector,uint16_t sample,uint32_t now){
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
- N12StockBatch b;
- n12_qkeys_sample(&s->model,selector,sample,&b);
+ n12_qkeys_sample(&s->model,selector,sample,&s->pending);
  if(selector==4||selector==10){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}
- n12_rec_submit_locked(s,r,bus,&b,now);return 1;
+ n12_rec_publish_locked(s,r,bus,now);return 1;
 }
 /* Candidate CAN/SPI output only; no transmission. Suppress candidates when
  * their coupled UART batch is retained. Coalesced events are not replayed. */
 static inline unsigned n12_rec_event_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12LcdOutput *out){
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
  if(!base){n12_rec_fault_locked(s,r,N12_REC_CAN);return 0;}
- N12StockBatch b;
- unsigned mask=n12_qkeys_event(&s->model,base,aux,now,e10,e50,events,&b,out);
- n12_rec_submit_locked(s,r,bus,&b,now);
+ unsigned mask=n12_qkeys_event(&s->model,base,aux,now,e10,e50,events,&s->pending,out);
+ n12_rec_publish_locked(s,r,bus,now);
  return s->pending.count?0:mask;
 }
 /* RX discontinuity is reported independently; caller decides if actual

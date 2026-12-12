@@ -77,5 +77,34 @@ int main(void){
  can(&r,0x401,9,0,3002);can(&r,0x401,4,0,3002);
  assert(n12_rec_can_locked(&s,&r,&bus,3002)&&s.fault==N12_REC_CAN);
  assert(!n12_can_peek(&r.can));
+ /* Full seven-message event fits retained storage; retry must not
+  * regenerate the model or overwrite any payload on a blocked call. */
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ N12StockService *st=&s.model.core.stock;
+ st->gate2=1;st->refresh_count=5;st->state.uart31[0]=1;
+ st->state.uart40[0]=2;st->state.fields[0]=3;st->record29[0]=4;
+ fill(&r);
+ assert(!n12_rec_event_locked(&s,&r,&bus,&base,0,3003,1,0,7,&out));
+ assert(s.pending.count==7&&s.pending_since==3003);
+ N12StockBatch retained=s.pending;
+ assert(!n12_rec_adc_locked(&s,&r,&bus,4,2176,3004));
+ assert(!n12_rec_event_locked(&s,&r,&bus,&base,0,3004,1,1,7,&out));
+ assert(s.pending.count==7&&s.pending_since==3003);
+ for(unsigned i=0;i<7;i++){
+  assert(s.pending.messages[i].type==retained.messages[i].type);
+  assert(s.pending.messages[i].length==retained.messages[i].length);
+  for(unsigned j=0;j<retained.messages[i].length;j++)
+   assert(s.pending.messages[i].data[j]==retained.messages[i].data[j]);
+ }
+ drain(&r,127);
+ assert(n12_rec_service_locked(&s,&r,&bus,3005)==N12_REC_READY&&!s.pending.count);
+ for(unsigned i=0;i<7;i++){
+  uint8_t expected[14],byte;
+  N12StockMessage *msg=&retained.messages[i];
+  unsigned n=n12_stock_uart_encode(2,0,msg->type,msg->data,msg->length,expected,sizeof expected);
+  assert(n);
+  for(unsigned j=0;j<n;j++)assert(N12ByteQueue_pop(&r.tx,&byte)&&byte==expected[j]);
+ }
+ uint8_t byte;assert(!N12ByteQueue_pop(&r.tx,&byte));
  puts("Recovery: backpressure, timeout, overflow, RX gap, timestamp wrap, rearm passed");
 }

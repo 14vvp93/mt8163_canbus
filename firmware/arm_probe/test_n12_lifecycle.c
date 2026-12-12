@@ -1,7 +1,7 @@
 #include "n12_lifecycle.h"
 #include <assert.h>
 #include <stdio.h>
-typedef struct {uint32_t can[160],uart[8],tim[16];unsigned masked,unmasked;int board;} Mock;
+typedef struct {uint32_t can[160],uart[8],tim[16];unsigned masked,unmasked;int board,fail_timer;} Mock;
 static uint32_t rd(void *p,uintptr_t a){
  Mock *m=p;
  if(a>=N12_CAN_BASE&&a<N12_CAN_BASE+sizeof m->can)return m->can[(a-N12_CAN_BASE)/4];
@@ -15,7 +15,9 @@ static void wr(void *p,uintptr_t a,uint32_t v){
   m->can[(a-N12_CAN_BASE)/4]=v;
   if(a==N12_CAN_BASE)m->can[1]=v&1u;
  }else if(a>=N12_UART_BASE&&a<N12_UART_BASE+sizeof m->uart)m->uart[(a-N12_UART_BASE)/4]=v;
- else if(a>=N12_TIM_BASE&&a<N12_TIM_BASE+sizeof m->tim)m->tim[(a-N12_TIM_BASE)/4]=v;
+ else if(a>=N12_TIM_BASE&&a<N12_TIM_BASE+sizeof m->tim){
+  if(!(m->fail_timer&&a==N12_TIM_BASE&&v))m->tim[(a-N12_TIM_BASE)/4]=v;
+ }
  else assert(0);
 }
 static int qualified(void *p){return ((Mock*)p)->board;}
@@ -32,7 +34,15 @@ int main(void){
  assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,0));
  assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1)&&s.state==N12_LIFE_FAULT);
  assert(!n12_life_reset_confirmed(&s,0)&&n12_life_reset_confirmed(&s,1));
- m.board=1;
+ m.board=1;m.fail_timer=1;
+ assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1));
+ assert(s.state==N12_LIFE_FAULT&&s.startup==N12_INIT_ACTIVATE&&!s.prepared);
+ assert(m.masked==3&&!m.unmasked);
+ assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1));
+ assert(!n12_life_stop_locked(&s,&r));
+ assert(!n12_life_reset_confirmed(&s,0));
+ assert(n12_life_reset_confirmed(&s,1));
+ m.fail_timer=0;m.masked=0;
  N12StockRequest request;N12LcdOutput out;
  for(unsigned i=0;i<10;i++){
   assert(n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1)&&s.state==N12_LIFE_SYNC);

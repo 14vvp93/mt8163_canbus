@@ -5,7 +5,7 @@
 #include "n12_app.h"
 #include "bk_integrated.c"
 static void observe_bk(void *p,const uint8_t *r,unsigned n,uint32_t tick){bk_observe(p,r,n,tick);}
-typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;uintptr_t ignore;} Mock;
+typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;uintptr_t ignore,ignore_enable;} Mock;
 static uint32_t *reg(Mock*m,uintptr_t a){
  if(a>=N12_CAN_BASE&&a<=N12_CAN_BASE+0x244)return &m->can[(a-N12_CAN_BASE)/4];
  if(a>=N12_UART_BASE&&a<=N12_UART_BASE+0x14)return &m->uart[(a-N12_UART_BASE)/4];
@@ -14,7 +14,7 @@ static uint32_t *reg(Mock*m,uintptr_t a){
 }
 static uint32_t rd(void*p,uintptr_t a){return *reg(p,a);}
 static void wr(void*p,uintptr_t a,uint32_t v){
- Mock*m=p;assert(m->board&&m->isolate&&m->clock);m->writes++;if(a==m->ignore)return;*reg(m,a)=v;
+ Mock*m=p;assert(m->board&&m->isolate&&m->clock);m->writes++;if(a==m->ignore||(a==m->ignore_enable&&v))return;*reg(m,a)=v;
  if(a==N12_CAN_BASE&&!m->stuck)m->can[1]=v&3u;
 }
 static int board(void*p){return ((Mock*)p)->board;}
@@ -67,6 +67,13 @@ int main(void){
   assert(m.uart[3]==0&&m.tim[0]==0&&m.can[5]==0);
  }
  m.ignore=0;
+ const uintptr_t enables[]={N12_CAN_BASE+0x14,N12_UART_BASE+0xc,N12_TIM_BASE+0xc,N12_TIM_BASE};
+ for(unsigned i=0;i<sizeof enables/sizeof enables[0];i++){
+  q.n=0;m.ignore_enable=enables[i];
+  assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_ACTIVATE);
+  assert(q.n==9&&m.can[5]==0&&m.uart[3]==0&&m.tim[3]==0&&m.tim[0]==0);
+ }
+ q.n=0;m.ignore_enable=0;
  assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_OK&&q.n==12);
  assert(m.can[5]==2&&m.uart[3]==0x202c&&m.tim[0]==1);
  q.n=0;n12_core_stop(&o.bus,&irq);

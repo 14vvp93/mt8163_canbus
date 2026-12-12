@@ -158,3 +158,5 @@ Offline #104 passed: BSS 1232 B, scheduler text 9690 B, step 104 B, ADC 56 B, LC
 Offline #105 passed. [Scheduler bounded deferral](research/recovery/N12_SCHEDULER_DEFERRAL.md) allows parse-only RX under TX backpressure, per-channel ADC tick dedup and optional fail-closed deferral deadline. CI pending; no measured physical cadence or deployment.
 
 Offline #106 passed. [Bench readiness checkpoint](research/recovery/N12_BENCH_READINESS.md) cross-checks candidate clocks/peripherals/IRQ and adds stable register readback rejection before activation, with lost-write mocks. New CI pending; exact MCU, electrical and recovery gates remain open.
+
+Offline #107 passed. [Startup activation fault audit](research/recovery/N12_STARTUP_ACTIVATION.md) checks source enable readback before IRQ unmask, adds distinct activation error and fault/reset tests, defines bench evidence record. New CI pending; no physical measurements.

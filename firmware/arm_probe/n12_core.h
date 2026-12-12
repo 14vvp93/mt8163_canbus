@@ -40,6 +40,14 @@ static inline void n12_core_enable_sources(const N12Bus *b){
  b->write(b->ctx,N12_TIM_BASE+0xc,1);
  b->write(b->ctx,N12_TIM_BASE,1);
 }
+/* Read back stable source enables before NVIC unmask. No status/data
+ * reads that would acknowledge a peripheral event. */
+static inline int n12_core_sources_ready(const N12Bus *b){
+ return (b->read(b->ctx,N12_CAN_BASE+0x14)&2u)!=0&&
+  b->read(b->ctx,N12_UART_BASE+0xc)==0x202cu&&
+  b->read(b->ctx,N12_TIM_BASE+0xc)==1u&&
+  b->read(b->ctx,N12_TIM_BASE)==1u;
+}
 static inline void n12_core_disable_sources(const N12Bus *b){
  n12_reg_bits(b,N12_CAN_BASE+0x14,1u<<1,0);
  b->write(b->ctx,N12_UART_BASE+0xc,0);
@@ -95,6 +103,12 @@ static inline N12InitResult n12_core_start(N12Runtime *s,N12CoreOps *o,const N12
  if(result!=N12_INIT_OK)return result;
  n12_core_irq_prepare(irq);
  n12_core_enable_sources(&o->bus);
+ if(!n12_core_sources_ready(&o->bus)){
+  /* Keep all candidate IRQs masked. Best-effort disable only the
+   * sources owned by this startup; reset qualification is required. */
+  n12_core_disable_sources(&o->bus);
+  return N12_INIT_ACTIVATE;
+ }
  n12_core_irq_enable(irq);
  return N12_INIT_OK;
 }

@@ -16,7 +16,7 @@ typedef struct {
 } N12InitOps;
 typedef enum {N12_INIT_OK,N12_INIT_INVALID,N12_INIT_BOARD,
  N12_INIT_ISOLATION,N12_INIT_CLOCK,N12_INIT_ENTER,
- N12_INIT_CONFIG,N12_INIT_EXIT} N12InitResult;
+ N12_INIT_CONFIG,N12_INIT_EXIT,N12_INIT_ACTIVATE} N12InitResult;
 
 static inline int n12_wait_ack(const N12InitOps *o,int expected,unsigned budget){
  for(unsigned i=0;i<budget;i++)

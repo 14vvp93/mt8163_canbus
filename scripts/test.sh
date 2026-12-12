@@ -41,6 +41,10 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_stock_state.
 "$work/n12_stock_state_test"
 printf '#include "n12_stock_state.h"\nunsigned observe(N12StockState *s,uint16_t id,const uint8_t *d,unsigned n){return n12_stock_observe(s,id,d,n);}\n' > "$work/n12_stock_state_arm.c"
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_stock_state_arm.c" -o "$work/n12_stock_state_arm.o"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_stock_service.c -o "$work/n12_stock_service_test"
+"$work/n12_stock_service_test"
+printf '#include "n12_stock_service.h"\nvoid service(N12StockService *s,unsigned e,N12StockBatch *b){n12_stock_service_event(s,e,b);}\nunsigned rx(N12StockService *s,uint16_t i,const uint8_t *d,unsigned n,N12StockBatch *b){return n12_stock_service_rx(s,i,d,n,b);}\n' > "$work/n12_stock_service_arm.c"
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_stock_service_arm.c" -o "$work/n12_stock_service_arm.o"
 printf '#include "n12_app.h"\nN12InitResult prepare(N12Runtime *s,N12CoreOps *o){return n12_core_prepare(s,o,100);}\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\nunsigned app_step(N12App *a,N12Runtime *s,const N12Bus *b,const N12Critical *c){return n12_app_step(a,s,b,c);}\n' > $work/n12_arm.c
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_arm.c -o $work/n12_arm.o
 printf '#include "n12_info.h"\nint info(N12Info *p,uint32_t t,int g){return n12_info_step(p,t,g);}\n' > $work/n12_info_arm.c

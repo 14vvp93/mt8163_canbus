@@ -100,3 +100,5 @@ Offline #41 passed. Implemented isolated stock CAN445/3F3/482/48B byte transform
 Offline #42 passed. Added logical stock state observer for 13 CAN IDs including shared 2000044E record, status gates and raw trip/ambient fields; 086/2A0 and scheduling remain separate. Pending CI, no device TX.
 
 Offline #43 passed. Added 086 and 2A0 logical transforms; all 15 stock CAN IDs represented. New regression pending. Physical units, cold state and scheduler integration remain open.
+
+Offline #44 passed. Added pre-startup state seed and event-driven stock service candidate, ordered bounded UART messages and CAN3F0 request flag. Pending CI; timing/gate parity and LCD integration remain open. No device TX.

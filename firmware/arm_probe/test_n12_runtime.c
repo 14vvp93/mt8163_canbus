@@ -19,7 +19,10 @@ static uint32_t rd(void *p,uintptr_t a){
 static void wr(void *p,uintptr_t a,uint32_t v){
  Mock *m=p;
  switch(a){
- case N12_CAN_BASE+0xc:assert(v==32);m->releases++;m->fifo--;break;
+ case N12_CAN_BASE+0xc:
+  if(v==16){assert(m->fifo&16u);m->fifo&=~16u;}
+  else {assert(v==32&&(m->fifo&3u));m->releases++;m->fifo--;}
+  break;
  case N12_UART_BASE+4:m->tx=v;m->writes++;break;
  case N12_TIM_BASE+0x10:assert(v==0xfffffffeu);m->ts&=v;break;
  default:assert(0);
@@ -61,6 +64,18 @@ int main(void){
  assert(n12_uart_enqueue_locked(&s,44,&m,tx_irq));assert(m.tx_irq);
  m.us=0;n12_uart_irq_step(&s,&b,tx_irq);assert(m.tx_irq);
  m.us=0x80;n12_uart_irq_step(&s,&b,tx_irq);assert(!m.tx_irq&&m.tx==44);
+ /* Hardware loss is counted even with an empty FIFO; FULL alone is not loss. */
+ unsigned dropped=atomic_load(&s.can_dropped);
+ m.fifo=16;assert(!n12_can_step(&s,&b)&&s.can_dropped==dropped+1);
+ assert(!n12_can_step(&s,&b)&&s.can_dropped==dropped+1);
+ m.fifo=8|16|1;assert(n12_can_step(&s,&b)&&s.can_dropped==dropped+2);
+ assert(N12CanQueue_pop(&s.can,&v)&&m.fifo==8);
+ assert(!n12_can_step(&s,&b)&&s.can_dropped==dropped+2);
+ m.us=0x80;assert(!n12_uart_idle_locked(&s,&b));
+ m.us=0xc0;assert(n12_uart_idle_locked(&s,&b));
+ assert(N12ByteQueue_push(&s.tx,45));assert(!n12_uart_idle_locked(&s,&b));
+ n12_uart_step(&s,&b);m.us=0x80;assert(!n12_uart_idle_locked(&s,&b));
+ m.us=0xc0;assert(n12_uart_idle_locked(&s,&b));
  printf("1000 queue stress cycles passed; runtime RAM %zu bytes\n",sizeof s);
  return 0;
 }

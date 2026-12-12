@@ -44,7 +44,13 @@ static inline void n12_runtime_init(N12Runtime *s){
 /* One FIFO0 entry per call; no unbounded ISR loops. */
 static inline int n12_can_step(N12Runtime *s,const N12Bus *b){
  uintptr_t a=N12_CAN_BASE;
- if(!(b->read(b->ctx,a+0x0c)&3u))return 0;
+ uint32_t fifo=b->read(b->ctx,a+0x0c);
+ /* Candidate bxCAN W1C overrun flag; count observed loss episodes, not frames. */
+ if(fifo&16u){
+  atomic_fetch_add_explicit(&s->can_dropped,1,memory_order_relaxed);
+  b->write(b->ctx,a+0x0c,16u);
+ }
+ if(!(fifo&3u))return 0;
  uint32_t id=b->read(b->ctx,a+0x1b0),dlc=b->read(b->ctx,a+0x1b4);
  uint32_t lo=b->read(b->ctx,a+0x1b8),hi=b->read(b->ctx,a+0x1bc);
  N12Sample v={0};v.tick=atomic_load_explicit(&s->tick,memory_order_relaxed);
@@ -62,6 +68,13 @@ static inline void n12_uart_step(N12Runtime *s,const N12Bus *b){
   if(n12_uart_rx(st,d,&c)&&!N12ByteQueue_push(&s->rx,c))atomic_fetch_add_explicit(&s->uart_dropped,1,memory_order_relaxed);
  }
  if(n12_uart_tx_ready(st)&&N12ByteQueue_pop(&s->tx,&c))b->write(b->ctx,a+4,c);
+}
+/* An empty software queue is insufficient: the shift register must
+ * also report transmission complete. Caller masks UART IRQ and owns TX. */
+static inline int n12_uart_idle_locked(const N12Runtime *s,const N12Bus *b){
+ if(atomic_load_explicit(&s->tx.head,memory_order_acquire)!=
+    atomic_load_explicit(&s->tx.tail,memory_order_relaxed))return 0;
+ return !!(b->read(b->ctx,N12_UART_BASE)&0x40u);
 }
 /* TX IRQ ownership: foreground enqueue and IRQ enable must execute
  * under the same platform critical section (UART IRQ masked).

@@ -88,3 +88,5 @@ Full #10 and regression #35 passed. [Persistent storage journal](research/recove
 Full #11 and regression #36 passed. Consolidated residual audit added: per-entry graph, candidate byte coverage, indirect transfers, unknown memory, IT blocks, remaining subsystem listings. Pending CI. Loader remains absent.
 
 Full #12 and regression #37 passed. 93.01% candidate byte coverage; archived residual evidence and RX/ADC semantic review. Added literal gap and RAM indirect route cross-checks, pending CI. No runtime changes.
+
+Full #13 and regression #38 passed. 1208 of1448 gap bytes literal-referenced; 240 remain. RAM dispatch cross-check passed. Serial service retry logic documented; residual span and serial caller audit pending CI.

@@ -492,3 +492,34 @@ assert routes[-2]["targets"]==[0x47b4]
 assert routes[-1]["targets"]==[0x437c]
 for r in routes: print("RAM_INDIRECT_ROUTE",json.dumps(r,separators=(",",":")))
 (out/"residual-classification.json").write_text(json.dumps(dict(literal_gap_bytes=sorted(literal_gap),other_gap_bytes=sorted(remaining),ram_indirect_routes=routes),indent=2))
+
+# Exhaustive remaining-byte inventory, without treating padding as executable.
+remaining_runs=[]
+for p in sorted(remaining):
+    if remaining_runs and remaining_runs[-1][1]==p: remaining_runs[-1][1]=p+1
+    else: remaining_runs.append([p,p+1])
+rows=[]
+for a,b in remaining_runs:
+    raw=image[a:b]
+    label="zero_fill" if not any(raw) else "self_loop_candidate" if len(raw)%2==0 and raw==b"\xfe\xe7"*(len(raw)//2) else "review"
+    row=dict(start=a,end=b,bytes=raw.hex(),classification=label)
+    rows.append(row)
+    print("REMAINING_BYTES",json.dumps(row,separators=(",",":")))
+assert sum(r["end"]-r["start"] for r in rows)==len(remaining)
+(out/"remaining-bytes.json").write_text(json.dumps(rows,indent=2))
+# Recover cold serial queue descriptor values and all initialization callers.
+serial_targets={0x2cf8:"queue_init",0x0bd4:"uart_init",0x0ac8:"uart_service",0x0cf0:"receive_byte",0x0cb0:"dispatch",0x0b94:"mode2_transmit",0x0ae4:"mode1_transmit"}
+serial_calls=[]
+for o in sorted(decoded):
+    x=ins(o)
+    if x.mnemonic.split(".")[0] not in ("b","bl") or not x.operands or x.operands[0].type!=ARM_OP_IMM: continue
+    t=off(x.operands[0].imm)
+    if t in serial_targets:
+        row=dict(offset=o,target=t,label=serial_targets[t],contexts=[c for c in report["calls"] if c["offset"]==o])
+        serial_calls.append(row)
+        print("SERIAL_CALL",json.dumps(row,separators=(",",":")))
+(out/"serial-service-audit.json").write_text(json.dumps(serial_calls,indent=2))
+for a,b in [(0x0ac8,0x0cf0),(0x0cf0,0x0dfc),(0x4c50,0x4c88),(0x52fc,0x5336),(0x236,0x248),(0x4e70,0x4e80)]:
+    print("SERIAL_REVIEW",hex(a),hex(b))
+    for x in md.disasm(image[a:b],base+a):
+        print(f"{x.address-base:04x} {x.mnemonic} {x.op_str}")

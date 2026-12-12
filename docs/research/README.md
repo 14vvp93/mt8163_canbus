@@ -178,3 +178,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [UART batch staging audit](recovery/N12_UART_BATCH_STACK.md)
 
 - [CAN ring copy reduction](recovery/N12_CAN_RING_COPY.md)
+
+- [LCD snapshot output storage](recovery/N12_LCD_SNAPSHOT_STORAGE.md)

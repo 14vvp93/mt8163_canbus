@@ -82,5 +82,21 @@ int main(void){
  assert(n12_lcd_service_event(&s,&base,aux,10,1,1,0,1,1,&out)==3&&out.layers==3&&(out.can_data[4]&8));
  assert(!n12_lcd_service_event(&s,&base,aux,11,1,0,0,0,0,&out)&&!s.lcd.info.duration);
  assert(!n12_lcd_service_event(&s,&base,aux,2000,1,1,0,0,0,&out)&&!s.input.climate_seen);
+ /* Direct output and legacy value API agree, including mutable INFO
+  * state, wraparound and all text lengths. Base remains immutable. */
+ for(unsigned len=0;len<=12;len++)for(unsigned flags=0;flags<256;flags++)
+ for(unsigned gate=0;gate<2;gate++){
+  N12Lcd a={0},c;
+  N12LcdFrames original=base,actual,expected;
+  assert(n12_lcd_text(&a,(const uint8_t*)"MAZDA 3 TEST",len));
+  n12_lcd_control(&a,(uint8_t)flags,flags&1u);
+  assert(n12_info_start(&a.info,UINT32_MAX-20,0,1));
+  c=a;
+  expected=n12_lcd_snapshot(&a,&base,10,(int)gate);
+  n12_lcd_snapshot_into(&c,&base,&actual,10,(int)gate);
+  assert(!memcmp(&actual,&expected,sizeof actual));
+  assert(a.info.duration==c.info.duration);
+  assert(!memcmp(&base,&original,sizeof base));
+ }
  printf("LCD service: 110000 tick cases, %u CAN and %u SPI candidates, qualification and loss passed; state %zu bytes\n",can_count,spi_count,sizeof s);
 }

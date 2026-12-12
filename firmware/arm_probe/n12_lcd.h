@@ -19,11 +19,17 @@ static inline void n12_lcd_control(N12Lcd *s,uint8_t flags,int valid){
  s->flags=flags;s->flags_valid=valid!=0;
 }
 static inline void n12_lcd_clear(N12Lcd *s){s->enabled=0;s->flags_valid=0;n12_info_cancel(&s->info);}
+/* Compose directly into caller-owned storage. The value-returning API
+ * remains available for existing offline callers. */
+static inline void n12_lcd_snapshot_into(N12Lcd *s,const N12LcdFrames *base,N12LcdFrames *out,uint32_t now,int gate){
+ *out=*base;
+ if(s->enabled)n12_display_text(out->first,out->second,out->spi,s->text,s->length);
+ if(s->flags_valid)n12_display_control(out->control,s->flags);
+ out->control[4]=n12_info_byte(&s->info,out->control[4],now,gate);
+}
 static inline N12LcdFrames n12_lcd_snapshot(N12Lcd *s,const N12LcdFrames *base,uint32_t now,int gate){
- N12LcdFrames out=*base;
- if(s->enabled)n12_display_text(out.first,out.second,out.spi,s->text,s->length);
- if(s->flags_valid)n12_display_control(out.control,s->flags);
- out.control[4]=n12_info_byte(&s->info,out.control[4],now,gate);
+ N12LcdFrames out;
+ n12_lcd_snapshot_into(s,base,&out,now,gate);
  return out;
 }
 /* Stock 26d0..26fa: exact byte arithmetic, including invalid BCD encodings.

@@ -53,7 +53,7 @@ static inline int n12_lcd_compose(N12Lcd *lcd,N12LcdInput *s,const N12LcdFrames 
  }
  if(!base||!out||base==out||!layers)return 0;
  n12_lcd_input_expire(s,now);
- *out=n12_lcd_snapshot(lcd,base,now,info_gate);
+ n12_lcd_snapshot_into(lcd,base,out,now,info_gate);
  if(s->climate_seen){
   if(s->a1_valid){
    unsigned n=(s->climate[3]>>3)&15u;

@@ -73,18 +73,19 @@ static inline void n12_rec_submit_locked(N12Recovery *s,N12Runtime *r,const N12B
 /* Consume at most one CAN record. Return 1 if consumed, 0 otherwise. */
 static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,uint32_t now){
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
- N12Sample v;
- if(!N12CanQueue_pop(&r->can,&v))return 0;
- unsigned id=v.bytes[0]|((unsigned)v.bytes[1]<<8);
- if(id>0x7ff||v.bytes[2]||v.bytes[3]||v.bytes[8]||v.bytes[9]||v.bytes[10]>8||
-    (uint32_t)(now-v.tick)>N12_LCD_MAX_AGE||
-    (s->last_valid&&(uint32_t)(v.tick-s->last_can)>UINT32_MAX/2u)){
+ const N12Sample *v=n12_can_peek(&r->can);
+ if(!v)return 0;
+ unsigned id=v->bytes[0]|((unsigned)v->bytes[1]<<8);
+ if(id>0x7ff||v->bytes[2]||v->bytes[3]||v->bytes[8]||v->bytes[9]||v->bytes[10]>8||
+    (uint32_t)(now-v->tick)>N12_LCD_MAX_AGE||
+    (s->last_valid&&(uint32_t)(v->tick-s->last_can)>UINT32_MAX/2u)){
   n12_rec_fault_locked(s,r,N12_REC_CAN);return 1;
  }
- s->last_can=v.tick;s->last_valid=1;
+ s->last_can=v->tick;s->last_valid=1;
  N12StockBatch b;
- unsigned flags=n12_qkeys_rx(&s->model,(uint16_t)id,v.bytes+11,v.bytes[10],v.tick,now,&b);
- if(id==0x470&&(flags&N12_STOCK_ACCEPTED)){s->key_tick[0]=v.tick;s->key_seen|=1u;}
+ unsigned flags=n12_qkeys_rx(&s->model,(uint16_t)id,v->bytes+11,v->bytes[10],v->tick,now,&b);
+ if(id==0x470&&(flags&N12_STOCK_ACCEPTED)){s->key_tick[0]=v->tick;s->key_seen|=1u;}
+ n12_can_consume(&r->can);
  n12_rec_submit_locked(s,r,bus,&b,now);return 1;
 }
 static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,unsigned selector,uint16_t sample,uint32_t now){

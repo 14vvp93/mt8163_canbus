@@ -146,3 +146,5 @@ Offline #98 passed. [Scheduler session and freshness audit](research/recovery/N1
 Offline #99 passed; Cortex-M4 static BSS 1216 B and scheduler text 9198 B. [Resource baseline and key silence](research/recovery/N12_RESOURCE_KEY_SILENCE.md) adds optional source timeout, retained batch invalidation and stack reporting; new CI pending.
 
 Offline #100 passed: BSS 1232 B, scheduler text 9382 B, stock batch enqueue static frame 144 B. [UART batch staging audit](research/recovery/N12_UART_BATCH_STACK.md) reduces temporary array 98 to 14 bytes, retains atomic batch publication, adds 65536 ring cases. New CI pending; measured stack savings not yet confirmed.
+
+Offline #101 passed: BSS 1232 B, scheduler text 9398 B, UART batch static stack frame 56 B (previously 144 B). [CAN ring copy reduction](research/recovery/N12_CAN_RING_COPY.md) adds direct slot publication and borrowed consumer with 131072 decoding cases and fault flush test. New CI pending; target savings and latency not yet measured.

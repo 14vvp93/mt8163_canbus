@@ -22,6 +22,18 @@ static inline int name##_pop(name *q,T *v){ \
 N12_QUEUE(N12CanQueue,N12Sample,16)
 N12_QUEUE(N12ByteQueue,uint8_t,128)
 #undef N12_QUEUE
+/* Borrowed CAN record: only the single consumer may release it.
+ * Producer cannot reuse the slot until tail is published. Do not retain
+ * the pointer after release, queue flush, or runtime reset. */
+static inline const N12Sample *n12_can_peek(const N12CanQueue *q){
+ unsigned t=atomic_load_explicit(&q->tail,memory_order_relaxed);
+ if(t==atomic_load_explicit(&q->head,memory_order_acquire))return 0;
+ return &q->data[t];
+}
+static inline void n12_can_consume(N12CanQueue *q){
+ unsigned t=atomic_load_explicit(&q->tail,memory_order_relaxed);
+ atomic_store_explicit(&q->tail,(t+1u)&15u,memory_order_release);
+}
 
 /* Injected register access enables mock tests. No startup or IRQ enabling. */
 typedef struct {
@@ -53,8 +65,20 @@ static inline int n12_can_step(N12Runtime *s,const N12Bus *b){
  if(!(fifo&3u))return 0;
  uint32_t id=b->read(b->ctx,a+0x1b0),dlc=b->read(b->ctx,a+0x1b4);
  uint32_t lo=b->read(b->ctx,a+0x1b8),hi=b->read(b->ctx,a+0x1bc);
- N12Sample v={0};v.tick=atomic_load_explicit(&s->tick,memory_order_relaxed);
- if(n12_can_record(id,dlc,lo,hi,v.bytes)&&!N12CanQueue_push(&s->can,v))atomic_fetch_add_explicit(&s->can_dropped,1,memory_order_relaxed);
+ /* Preserve invalid-frame semantics: rejected frames do not count as
+  * software overflow, even when the ring is full. */
+ if(!(id&6u)&&(dlc&15u)<=8u){
+  N12CanQueue *q=&s->can;
+  unsigned head=atomic_load_explicit(&q->head,memory_order_relaxed),next=(head+1u)&15u;
+  if(next==atomic_load_explicit(&q->tail,memory_order_acquire))
+   atomic_fetch_add_explicit(&s->can_dropped,1,memory_order_relaxed);
+  else{
+   N12Sample *v=&q->data[head];
+   v->tick=atomic_load_explicit(&s->tick,memory_order_relaxed);
+   n12_can_record(id,dlc,lo,hi,v->bytes);
+   atomic_store_explicit(&q->head,next,memory_order_release);
+  }
+ }
  b->write(b->ctx,a+0x0c,1u<<5); /* release FIFO0; no read-modify-write */
  return 1;
 }

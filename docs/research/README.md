@@ -176,3 +176,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Resource baseline and key silence](recovery/N12_RESOURCE_KEY_SILENCE.md)
 
 - [UART batch staging audit](recovery/N12_UART_BATCH_STACK.md)
+
+- [CAN ring copy reduction](recovery/N12_CAN_RING_COPY.md)

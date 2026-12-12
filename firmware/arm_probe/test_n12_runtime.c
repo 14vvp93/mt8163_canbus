@@ -76,6 +76,31 @@ int main(void){
  assert(N12ByteQueue_push(&s.tx,45));assert(!n12_uart_idle_locked(&s,&b));
  n12_uart_step(&s,&b);m.us=0x80;assert(!n12_uart_idle_locked(&s,&b));
  m.us=0xc0;assert(n12_uart_idle_locked(&s,&b));
+ /* Compare direct slot publication against the pure record adapter across
+  * every standard ID, DLC nibble, and standard/extended/RTR flag pair. */
+ for(unsigned id=0;id<2048;id++)for(unsigned dlc=0;dlc<16;dlc++)for(unsigned flags=0;flags<4;flags++){
+  m.id=(id<<21)|(flags<<1);m.dlc=dlc|0x5a00u;m.lo=0x12345678;m.hi=0x90abcdef;m.fifo=1;
+  uint8_t expected[20];int valid=n12_can_record(m.id,m.dlc,m.lo,m.hi,expected);
+  assert(n12_can_step(&s,&b));
+  const N12Sample *p=n12_can_peek(&s.can);
+  assert(!!p==valid);
+  if(p){
+   for(unsigned j=0;j<20;j++)assert(p->bytes[j]==expected[j]);
+   assert(p->tick==atomic_load(&s.tick));
+   n12_can_consume(&s.can);
+  }
+ }
+ /* A borrowed slot cannot be overwritten while producer fills the ring. */
+ m.id=0x401u<<21;m.dlc=8;m.lo=0x12345678;m.fifo=1;
+ assert(n12_can_step(&s,&b));
+ const N12Sample *p=n12_can_peek(&s.can);assert(p&&p->bytes[11]==0x78);
+ for(unsigned i=0;i<14;i++){m.lo=i;m.fifo=1;assert(n12_can_step(&s,&b));}
+ dropped=atomic_load(&s.can_dropped);
+ m.id|=4;m.fifo=1;assert(n12_can_step(&s,&b)&&s.can_dropped==dropped);
+ m.id&=~4u;m.fifo=1;assert(n12_can_step(&s,&b)&&s.can_dropped==dropped+1);
+ assert(p->bytes[11]==0x78);n12_can_consume(&s.can);
+ for(unsigned i=0;i<14;i++)assert(N12CanQueue_pop(&s.can,&v)&&v.bytes[11]==i);
+ assert(!n12_can_peek(&s.can));
  printf("1000 queue stress cycles passed; runtime RAM %zu bytes\n",sizeof s);
  return 0;
 }

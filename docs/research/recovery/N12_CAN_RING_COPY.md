@@ -1,0 +1,7 @@
+# CAN ring copy reduction and stress audit
+
+Baseline 61964cf, offline #101 (48965176179) passed. Compiler Cortex-M4 BSS 1232 B, scheduler text 9398 B; stock batch enqueue static frame 56 B versus 144 B in #100 (88 B reduction, 61.1%). Step 256 B and event 288 B unchanged. These are individual compiler-reported frames, not total stack depth or measured WCET.
+
+CAN producer now builds record directly in its unpublished free ring slot, publishes head once. Invalid IDE/RTR/DLC frames remain excluded even when full; FIFO release and overrun accounting unchanged. Recovery consumer borrows the oldest slot and releases only after processing; fault path flushes and does not advance tail again. Existing copying pop remains for legacy consumers. No borrowed pointer may survive consume/flush/reset; SPSC ownership and existing IRQ masking contract unchanged. Removed two source-level 24-byte record temporaries/copies; compiler size/stack gains pending measurement.
+
+Tests compare direct producer with pure decoder across 131072 ID/DLC/flag combinations; verify timestamp, complete byte record, full-ring invalid rejection and borrowed-slot protection, ordered drain, and recovery flush on invalid record. Existing 1000 queue stress rounds and UART exhaustive tests retained. No physical CAN/SPI transmission, flashing or deployment. CI pending. Next: inspect compiler measurements, audit duplicate validation and event scratch frames; physical latency still requires bench instrumentation.

@@ -72,5 +72,10 @@ int main(void){
  assert(n12_rec_can_locked(&s,&r,&bus,3000)&&s.fault==N12_REC_CAN);
  assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
  assert(!n12_rec_event_locked(&s,&r,&bus,0,0,3001,1,0,7,&out)&&s.fault==N12_REC_CAN);
+ /* Borrowed invalid record triggers a full flush, not a second consume. */
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ can(&r,0x401,9,0,3002);can(&r,0x401,4,0,3002);
+ assert(n12_rec_can_locked(&s,&r,&bus,3002)&&s.fault==N12_REC_CAN);
+ assert(!n12_can_peek(&r.can));
  puts("Recovery: backpressure, timeout, overflow, RX gap, timestamp wrap, rearm passed");
 }

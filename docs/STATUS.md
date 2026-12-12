@@ -134,3 +134,5 @@ Offline #92 passed. [Bounded foreground scheduler](research/recovery/N12_FOREGRO
 Offline #93 passed. [Recovery decision matrix](research/recovery/N12_RECOVERY_DECISION.md) consolidates four conditional MCU candidates, exact application/journal boundaries, and independent recovery routes. No new hardware identification or deployable firmware. Next offline backup validation; physical access remains blocking.
 
 Offline #94 passed. [Read-only full backup validation](research/recovery/N12_BACKUP_VALIDATION.md) adds exact reference and repeated-read comparison, region hashes and structural journal inspection. Synthetic tests only; CI pending. Real backup and recovery remain unverified.
+
+Offline #95 passed. [IAP application boundary](research/recovery/N12_IAP_BOUNDARY.md) independently rechecks marker/vector literals, reset callers and startup comparison; SHA-gated evidence regression added. Loader absent; CI pending.

@@ -145,3 +145,5 @@ java -ea -cp "$work/java" n12.host.KeyControllerTest
 node tools/reverse/test_inventory.mjs
 
 node tools/reverse/test_verify_backup.mjs
+
+node tools/reverse/test_iap_boundary.mjs

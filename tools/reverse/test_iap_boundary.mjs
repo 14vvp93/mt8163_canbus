@@ -1,0 +1,10 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {fromLog,word} from "./recover.mjs";
+import {decodeImage} from "./whole_image_codec.mjs";
+import {inventoryOriginal} from "./inventory_image.mjs";
+const raw=fromLog(readFileSync(new URL("./evidence/n12-original-dump.txt",import.meta.url),"utf8"));
+const inv=inventoryOriginal(raw),image=decodeImage(raw);
+for(const [offset,value] of [[0xf98,0x0801f800],[0xf9c,0xe000ed08],[0xfa0,0x05fa0004],[0x38e4,0x40021000],[0x3d54,0x08002800],[0x3d58,0xe000ed08],[0x3d5c,0x0801f800],[0x3b50,0x45670123],[0x3b54,0x40022000],[0x3b58,0xcdef89ab],[0x53b4,0x87]])assert.equal(word(image,offset),value);
+for(const [from,to,kind] of [[0x361a,0xf58,"b.w"],[0x5332,0xf58,"b.w"],[0x4ff2,0x3d1c,"bl"],[0xf58,0x38a8,"bl"]])assert(inv.edges.some(e=>e.from===from&&e.to===to&&e.kind===kind),`Missing edge ${from.toString(16)}`);
+console.log("Original IAP boundary: SHA, literals and application call sites verified");

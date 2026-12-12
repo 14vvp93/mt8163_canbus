@@ -1,0 +1,5 @@
+# Bounded stock UART framing model
+
+Baseline offline #40 (48943936379) passed; full #14 (48935544162) passed. Implementation follows DFC..F1C as reviewed in N12_TX_SEMANTICS_RUN9.md. Separate pure C header, no hardware transmission or integration into native COBS path.
+
+Mode1 2E/type/length/data/complemented sum. Mode2 normal FC for nine listed types when flag clear, FD for others; flag set forces regular FD. Flag clear type28 special FD/data/sum. Complete-frame validator requires explicit mode, flag and type because special FD is ambiguous. Bounded payload <=60, output <=64; zero length permitted in model, not evidence stock uses it. No input/output overlap supported. Reject bad arguments before writing. Test six manually calculated vectors and 62464 mode/flag/type/length combinations, checksum corruption, short output rejection, canary and Cortex-M4 compilation. This is semantic model testing, not stock differential execution. No streaming RX, physical routing or loader compatibility claims. New regression pending.

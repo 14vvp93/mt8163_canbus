@@ -29,6 +29,10 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_lcd_service.
 "$work/n12_lcd_service_test"
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_ambient_signed.c -o "$work/n12_ambient_signed_test"
 "$work/n12_ambient_signed_test"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_stock_uart.c -o "$work/n12_stock_uart_test"
+"$work/n12_stock_uart_test"
+printf '#include "n12_stock_uart.h"\nunsigned encode(uint8_t m,uint8_t f,uint8_t t,const uint8_t *d,unsigned n,uint8_t *o,unsigned c){return n12_stock_uart_encode(m,f,t,d,n,o,c);}\n' > "$work/n12_stock_uart_arm.c"
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c "$work/n12_stock_uart_arm.c" -o "$work/n12_stock_uart_arm.o"
 printf '#include "n12_app.h"\nN12InitResult prepare(N12Runtime *s,N12CoreOps *o){return n12_core_prepare(s,o,100);}\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\nunsigned app_step(N12App *a,N12Runtime *s,const N12Bus *b,const N12Critical *c){return n12_app_step(a,s,b,c);}\n' > $work/n12_arm.c
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c $work/n12_arm.c -o $work/n12_arm.o
 printf '#include "n12_info.h"\nint info(N12Info *p,uint32_t t,int g){return n12_info_step(p,t,g);}\n' > $work/n12_info_arm.c

@@ -106,3 +106,5 @@ Offline #44 passed. Added pre-startup state seed and event-driven stock service 
 Offline #45 failed compiling test_n12_stock_service.c: three calls omitted the N12StockBatch output argument. Fixed all three call sites; no assertions removed, runtime unchanged. Require successful regression before next integration.
 
 Offline #46 job succeeded, resolving #45. Added qualified foreground adapter model integrating CAN/UART and LCD plus explicit ADC callback routing. No hardware transmission; gate freshness and ADC acquisition remain open. Pending regression.
+
+Offline #47 passed. Added [ADC classifier and four-phase callback model](research/recovery/N12_ADC_KEYS_MODEL.md) for active selectors 4 and 10; exhaustive 8192 sample classifications, exact tick transitions, repeat/release and route tests plus ARM compile configured. Scanner remains isolated pending dual-channel callback/gate audit and acquisition qualification. New regression pending; no hardware TX.

@@ -190,3 +190,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Bench readiness checkpoint](recovery/N12_BENCH_READINESS.md)
 
 - [Startup activation fault audit](recovery/N12_STARTUP_ACTIVATION.md)
+
+- [Source shutdown readback](recovery/N12_SHUTDOWN_READBACK.md)

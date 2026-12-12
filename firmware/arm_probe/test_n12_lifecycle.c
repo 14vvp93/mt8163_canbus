@@ -1,7 +1,7 @@
 #include "n12_lifecycle.h"
 #include <assert.h>
 #include <stdio.h>
-typedef struct {uint32_t can[160],uart[8],tim[16];unsigned masked,unmasked;int board,fail_timer;} Mock;
+typedef struct {uint32_t can[160],uart[8],tim[16];unsigned masked,unmasked;int board,fail_timer;unsigned stuck_stop;} Mock;
 static uint32_t rd(void *p,uintptr_t a){
  Mock *m=p;
  if(a>=N12_CAN_BASE&&a<N12_CAN_BASE+sizeof m->can)return m->can[(a-N12_CAN_BASE)/4];
@@ -11,6 +11,10 @@ static uint32_t rd(void *p,uintptr_t a){
 }
 static void wr(void *p,uintptr_t a,uint32_t v){
  Mock *m=p;
+ if((m->stuck_stop&1u)&&a==N12_CAN_BASE+0x14&&!(v&2u))return;
+ if((m->stuck_stop&2u)&&a==N12_UART_BASE+0xc&&!v)return;
+ if((m->stuck_stop&4u)&&a==N12_TIM_BASE+0xc&&!v)return;
+ if((m->stuck_stop&8u)&&a==N12_TIM_BASE&&!v)return;
  if(a>=N12_CAN_BASE&&a<N12_CAN_BASE+sizeof m->can){
   m->can[(a-N12_CAN_BASE)/4]=v;
   if(a==N12_CAN_BASE)m->can[1]=v&1u;
@@ -80,5 +84,24 @@ int main(void){
   assert(!s.prepared&&!m.uart[3]&&!m.tim[0]);
  }
  assert(m.masked==60&&m.unmasked==30);
+ /* Every nonempty combination of stuck source controls is detected.
+  * External mock reset is required before the next session. */
+ for(unsigned faults=1;faults<16;faults++){
+  assert(n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1));
+  m.uart[0]=0xc0;assert(n12_life_sync_locked(&s,&r,&o.bus,1,0));
+  assert(n12_life_stop_locked(&s,&r));
+  uint8_t c;while(N12ByteQueue_pop(&r.tx,&c)){}
+  unsigned enabled=m.unmasked;
+  m.stuck_stop=faults;
+  assert(!n12_life_finish_locked(&s,&r,&o.bus,&irq));
+  assert(s.state==N12_LIFE_FAULT&&!s.prepared&&s.stop_faults==faults);
+  assert(!n12_life_start_locked(&s,&r,&o,&irq,4,7,20,1));
+  assert(!n12_life_stop_locked(&s,&r));
+  assert(!n12_life_finish_locked(&s,&r,&o.bus,&irq));
+  assert(!n12_life_reset_confirmed(&s,0)&&m.unmasked==enabled);
+  /* Model external reset, not an actual peripheral write procedure. */
+  m.stuck_stop=0;m.can[5]=0;m.uart[3]=0;m.tim[3]=0;m.tim[0]=0;
+  assert(n12_life_reset_confirmed(&s,1)&&!s.stop_faults);
+ }
  puts("Lifecycle: qualification, fault, UART drain and 10 restart cycles passed");
 }

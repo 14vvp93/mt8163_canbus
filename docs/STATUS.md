@@ -160,3 +160,5 @@ Offline #105 passed. [Scheduler bounded deferral](research/recovery/N12_SCHEDULE
 Offline #106 passed. [Bench readiness checkpoint](research/recovery/N12_BENCH_READINESS.md) cross-checks candidate clocks/peripherals/IRQ and adds stable register readback rejection before activation, with lost-write mocks. New CI pending; exact MCU, electrical and recovery gates remain open.
 
 Offline #107 passed. [Startup activation fault audit](research/recovery/N12_STARTUP_ACTIVATION.md) checks source enable readback before IRQ unmask, adds distinct activation error and fault/reset tests, defines bench evidence record. New CI pending; no physical measurements.
+
+Offline #108 passed. [Source shutdown readback](research/recovery/N12_SHUTDOWN_READBACK.md) adds per-control disable diagnostics, reset-only recovery after failed stop and all 15 combined stuck-control mock scenarios. CI pending; bench admission checklist remains unfulfilled.

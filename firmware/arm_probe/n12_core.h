@@ -54,6 +54,17 @@ static inline void n12_core_disable_sources(const N12Bus *b){
  b->write(b->ctx,N12_TIM_BASE+0xc,0);
  b->write(b->ctx,N12_TIM_BASE,0);
 }
+/* Only verify owned control fields. This does not establish physical
+ * isolation, NVIC state or that the CAN controller itself is stopped. */
+enum {N12_STOP_CAN_IRQ=1,N12_STOP_UART=2,N12_STOP_TIM_IRQ=4,N12_STOP_TIM_RUN=8};
+static inline unsigned n12_core_stop_faults(const N12Bus *b){
+ unsigned faults=0;
+ if(b->read(b->ctx,N12_CAN_BASE+0x14)&2u)faults|=N12_STOP_CAN_IRQ;
+ if(b->read(b->ctx,N12_UART_BASE+0xc))faults|=N12_STOP_UART;
+ if(b->read(b->ctx,N12_TIM_BASE+0xc))faults|=N12_STOP_TIM_IRQ;
+ if(b->read(b->ctx,N12_TIM_BASE))faults|=N12_STOP_TIM_RUN;
+ return faults;
+}
 static inline int n12_core_enqueue_locked(N12Runtime *s,const N12Bus *b,uint8_t c){
  if(!N12ByteQueue_push(&s->tx,c))return 0;
  n12_reg_uart_txe(b,1);

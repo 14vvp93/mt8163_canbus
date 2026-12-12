@@ -9,7 +9,7 @@ typedef struct {
  N12Recovery recovery;
  N12LifeState state;
  N12InitResult startup;
- uint8_t prepared;
+ uint8_t prepared,stop_faults;
  uint32_t drain_since,session;
 } N12Lifecycle;
 static inline void n12_life_init(N12Lifecycle *s){*s=(N12Lifecycle){0};}
@@ -73,6 +73,13 @@ static inline int n12_life_stop_locked(N12Lifecycle *s,N12Runtime *r){
 static inline int n12_life_finish_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,const N12IrqOps *irq){
  if(s->state!=N12_LIFE_DRAIN||!n12_irq_valid(irq)||!n12_uart_idle_locked(r,b))return 0;
  n12_core_stop(b,irq);
+ s->stop_faults=(uint8_t)n12_core_stop_faults(b);
+ /* IRQ mask callbacks have no readback contract. Even on a failed
+  * disable, never resume model processing or attempt UART drain again.
+  * External reset/isolation qualification is mandatory. */
+ if(s->stop_faults){
+  s->prepared=0;s->state=N12_LIFE_FAULT;return 0;
+ }
  n12_rec_flush_can_locked(r);
  n12_stock_transport_gap_locked(&s->recovery.rx,r);
  s->prepared=0;s->state=N12_LIFE_STOPPED;return 1;
@@ -86,7 +93,7 @@ static inline int n12_life_drain_locked(const N12Lifecycle *s,const N12Runtime *
  uint32_t now=atomic_load_explicit(&r->tick,memory_order_relaxed);
  return (uint32_t)(now-s->drain_since)>=s->recovery.max_wait?N12_DRAIN_EXPIRED:N12_DRAIN_WAIT;
 }
-/* Failed partial startup: only an externally verified peripheral reset
+/* Failed partial startup or stop: only an externally verified peripheral reset
  * and host boundary may clear the fault. No guessed cleanup MMIO. */
 static inline int n12_life_reset_confirmed(N12Lifecycle *s,int confirmed){
  if(s->state!=N12_LIFE_FAULT||s->prepared||!confirmed)return 0;

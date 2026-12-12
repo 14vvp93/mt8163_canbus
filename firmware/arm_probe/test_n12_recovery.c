@@ -1,0 +1,76 @@
+#include "n12_recovery.h"
+#include <assert.h>
+#include <stdio.h>
+typedef struct {uint32_t ctrl;unsigned writes;} Mock;
+static uint32_t rd(void *p,uintptr_t a){assert(a==N12_UART_BASE+0xc);return ((Mock*)p)->ctrl;}
+static void wr(void *p,uintptr_t a,uint32_t v){assert(a==N12_UART_BASE+0xc);Mock *m=p;m->ctrl=v;m->writes++;}
+static void can(N12Runtime *r,unsigned id,unsigned n,unsigned key,uint32_t tick){
+ N12Sample v={0};v.bytes[0]=(uint8_t)id;v.bytes[1]=(uint8_t)(id>>8);v.bytes[10]=(uint8_t)n;v.bytes[17]=(uint8_t)key;v.tick=tick;
+ assert(N12CanQueue_push(&r->can,v));
+}
+static void fill(N12Runtime *r){for(unsigned i=0;i<127;i++)assert(N12ByteQueue_push(&r->tx,0x55));}
+static void drain(N12Runtime *r,unsigned n){uint8_t c;for(unsigned i=0;i<n;i++)assert(N12ByteQueue_pop(&r->tx,&c)&&c==0x55);}
+static void key(N12Runtime *r,unsigned raw){
+ uint8_t wire[5],c;for(unsigned i=0;i<5;i++)assert(N12ByteQueue_pop(&r->tx,&wire[i]));
+ assert(n12_stock_uart_validate(2,0,0x12,wire,5)&&wire[3]==raw);
+ assert(!N12ByteQueue_pop(&r->tx,&c));
+}
+int main(void){
+ N12Runtime r;N12Recovery s;Mock m={0};N12Bus bus={&m,rd,wr};
+ N12LcdFrames base={0};N12LcdOutput out;
+ n12_runtime_init(&r);n12_rec_init_locked(&s,&r,7,20);
+ assert(s.fault==N12_REC_START&&!s.model.core.qualified);
+ assert(!n12_rec_rearm_locked(&s,&r,&bus,0,0));
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ assert(n12_lcd_text(&s.model.core.display.lcd,(const uint8_t*)"MAZDA",5));
+ fill(&r);can(&r,0x470,8,4,100);
+ assert(n12_rec_can_locked(&s,&r,&bus,100)&&s.pending.count==1&&s.model.keys.active==0x31);
+ unsigned writes=m.writes;
+ can(&r,0x470,8,0,101);
+ assert(!n12_rec_can_locked(&s,&r,&bus,101)&&s.pending.count==1&&m.writes==writes);
+ assert(!n12_rec_adc_locked(&s,&r,&bus,4,2176,101));
+ assert(!n12_rec_event_locked(&s,&r,&bus,&base,0,101,1,0,7,&out));
+ drain(&r,127);
+ assert(n12_rec_service_locked(&s,&r,&bus,102)==N12_REC_READY&&!s.pending.count);key(&r,0x31);
+ assert(n12_rec_can_locked(&s,&r,&bus,102));key(&r,0);
+ /* Timeout wins over newly available TX capacity. */
+ fill(&r);can(&r,0x470,8,4,110);
+ assert(n12_rec_can_locked(&s,&r,&bus,110)&&s.pending.count);
+ drain(&r,127);
+ assert(n12_rec_service_locked(&s,&r,&bus,130)==N12_REC_BLOCKED);
+ assert(s.fault==N12_REC_TX&&!s.pending.count&&!s.model.keys.active&&!s.model.core.qualified);
+ assert(s.model.core.display.lcd.enabled);
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ /* Queue overflow invalidates pending and all receive history. */
+ fill(&r);can(&r,0x470,8,4,140);
+ assert(n12_rec_can_locked(&s,&r,&bus,140)&&s.pending.count);
+ for(unsigned i=0;i<15;i++)can(&r,0x401,4,0,141);
+ N12Sample v={0};assert(!N12CanQueue_push(&r.can,v));atomic_fetch_add(&r.can_dropped,1);
+ assert(n12_rec_service_locked(&s,&r,&bus,142)==N12_REC_BLOCKED);
+ assert(s.fault==N12_REC_CAN&&!s.pending.count&&!s.model.core.qualified&&!N12CanQueue_pop(&r.can,&v));
+ assert(!n12_rec_rearm_locked(&s,&r,&bus,1,0)); /* published bytes retained */
+ drain(&r,127);
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ /* RX-only discontinuity does not erase CAN acquisition qualification. */
+ N12StockRequest request;
+ assert(N12ByteQueue_push(&r.rx,0xfd));
+ assert(n12_rec_rx_locked(&s,&r,1,&request)==N12_RX_MORE);
+ atomic_fetch_add(&r.uart_errors,1);
+ assert(n12_rec_rx_locked(&s,&r,8,&request)==N12_RX_GAP);
+ assert(!s.fault&&s.model.core.qualified);
+ n12_rec_fault_locked(&s,&r,N12_REC_LINK);
+ assert(s.fault==N12_REC_LINK&&!s.model.core.qualified);
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ /* Timestamp wrap is allowed, reordered or stale record is a fault. */
+ can(&r,0x401,4,0,UINT32_MAX);
+ assert(n12_rec_can_locked(&s,&r,&bus,0)&&!s.fault);
+ can(&r,0x401,4,0,0);assert(n12_rec_can_locked(&s,&r,&bus,0)&&!s.fault);
+ can(&r,0x401,4,0,UINT32_MAX);
+ assert(n12_rec_can_locked(&s,&r,&bus,1)&&s.fault==N12_REC_CAN);
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ can(&r,0x401,4,0,1);
+ assert(n12_rec_can_locked(&s,&r,&bus,3000)&&s.fault==N12_REC_CAN);
+ assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));key(&r,0);
+ assert(!n12_rec_event_locked(&s,&r,&bus,0,0,3001,1,0,7,&out)&&s.fault==N12_REC_CAN);
+ puts("Recovery: backpressure, timeout, overflow, RX gap, timestamp wrap, rearm passed");
+}

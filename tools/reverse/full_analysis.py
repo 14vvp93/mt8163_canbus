@@ -384,3 +384,30 @@ for r in vectors: print("VECTOR",json.dumps(r,separators=(",",":")))
 for a,b in [(0x4824,0x4e80),(0x4fe4,0x51b0),(0x3634,0x3d64),(0x40a8,0x41a4),(0x439c,0x4680),(0x0cf0,0x0dfc),(0x0978,0x0ac8)]:
     print("HARDWARE_REVIEW",hex(a),hex(b))
     for o in sorted(k for k in decoded if a<=k<b): print(f"{o:04x} {decoded[o]}")
+
+# Persistent storage audit. Only read original bytes; never access a device.
+storage_literals=[]
+for r in literals:
+    if 0x0801e000<=r["value"]<0x08020000:
+        storage_literals.append(r)
+        print("STORAGE_LITERAL",json.dumps(r,separators=(",",":")))
+storage_targets={0x36f8:"load_or_init",0x3744:"save_if_changed",0x37a4:"erase_range",0x37dc:"scan_records",0x3840:"read_words",0x3856:"write_words",0x39a0:"erase_page",0x3a58:"write_word",0x3d1c:"startup_service",0x0f58:"reset_service"}
+storage_calls=[]
+for o in sorted(decoded):
+    x=ins(o)
+    if not x.operands or x.operands[0].type!=ARM_OP_IMM or x.mnemonic.split(".")[0] not in ("b","bl"): continue
+    t=off(x.operands[0].imm)
+    if t in storage_targets:
+        row=dict(offset=o,target=t,label=storage_targets[t],contexts=[c for c in report["calls"] if c["offset"]==o])
+        storage_calls.append(row)
+        print("STORAGE_CALL",json.dumps(row,separators=(",",":")))
+assert word(image,0x37a0)==0x0801f000
+assert word(image,0x3838)==0x0801efc0
+assert word(image,0x3d5c)==word(image,0xf98)==0x0801f800
+assert word(image,0x3730)==word(image,0x379c)==0x20001170
+assert word(image,0xfa0)==0x05fa0004
+(out/"storage-audit.json").write_text(json.dumps(dict(literals=storage_literals,calls=storage_calls),indent=2))
+for a,b in [(0x0f58,0x0fa4),(0x36e0,0x3840),(0x3d1c,0x3d64),(0x4fe4,0x5038),(0x0978,0x0a30)]:
+    print("STORAGE_REVIEW",hex(a),hex(b))
+    for o in sorted(k for k in decoded if a<=k<b):
+        print(f"{o:04x} {decoded[o]}")

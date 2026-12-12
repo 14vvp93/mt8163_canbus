@@ -82,3 +82,5 @@ Regression #32 passed. Added [TX audit package](research/recovery/N12_TX_AUDIT_P
 Full #8 failed on missing 4804 UART call; regression #33 passed. Corrected direct branch destination recovery for additional callback seeds, retained original assertion and added 4816/47C2 RAM checks. Pending both workflows. No runtime changes.
 
 Full #9 and regression #34 passed. Archived 39 TX sites and reviewed UART modes. Hardware inventory/vector package added, pending CI. No runtime changes.
+
+Full #10 and regression #35 passed. [Persistent storage journal](research/recovery/N12_STORAGE_JOURNAL.md): 64 slots, 64-byte stride, 52 programmed bytes, additive sum; service address 0801F800 overlaps journal. Added storage evidence audit, pending CI. No hardware operations.

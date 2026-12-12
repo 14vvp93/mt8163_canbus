@@ -170,3 +170,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Original UPG metadata regression](recovery/N12_UPG_METADATA.md)
 
 - [IAP version metadata reader](recovery/N12_IAP_VERSION_METADATA.md)
+
+- [Scheduler session and freshness audit](recovery/N12_SCHEDULER_FRESHNESS.md)

@@ -140,3 +140,5 @@ Offline #95 passed. [IAP application boundary](research/recovery/N12_IAP_BOUNDAR
 Offline #96 passed. [Original UPG metadata regression](research/recovery/N12_UPG_METADATA.md) adds SHA-gated actual Mazda header/identity checks and independent length/sum mask enumeration; historical VW/Toyota comparisons reviewed, no new binaries. Unknown tag semantics unresolved; CI pending.
 
 Offline #97 passed. [IAP version metadata reader](research/recovery/N12_IAP_VERSION_METADATA.md) confirms memory read helper and bounded length format, adds future backup metadata report and synthetic length tests. Actual loader version/compatibility remain unknown; CI pending.
+
+Offline #98 passed. [Scheduler session and freshness audit](research/recovery/N12_SCHEDULER_FRESHNESS.md) adds session generation, timestamp guards, restart/stale input tests and target ABI object size reporting. CI pending; no measured resource savings or physical verification.

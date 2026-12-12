@@ -7,7 +7,7 @@
  * their cadence is not inferred here. */
 enum {N12_SCHED_CAN_BUDGET=4,N12_SCHED_UART_BUDGET=16};
 typedef struct {
- uint32_t last10,last50;
+ uint32_t last10,last50,session,last_step;
  uint8_t armed;
 } N12Scheduler;
 typedef struct {
@@ -16,6 +16,7 @@ typedef struct {
  unsigned events;
  uint16_t adc4,adc10;
  uint8_t adc_mask;
+ uint32_t base_tick,adc_tick;
 } N12SchedulerInput;
 typedef struct {
  N12LcdOutput lcd;
@@ -38,13 +39,20 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  *out=(N12SchedulerOutput){0};
  if(l->state!=N12_LIFE_RUN){s->armed=0;return;}
  uint32_t now=atomic_load_explicit(&r->tick,memory_order_relaxed);
- if(!s->armed){s->last10=s->last50=now;s->armed=1;}
+ if(!s->armed||s->session!=l->session){
+  s->last10=s->last50=s->last_step=now;s->session=l->session;s->armed=1;
+ }
+ if((uint32_t)(now-s->last_step)>UINT32_MAX/2u){
+  n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;
+ }
+ s->last_step=now;
  int e10=(uint32_t)(now-s->last10)>=10u,e50=(uint32_t)(now-s->last50)>=50u;
  /* Coalesce missed periods, even under backpressure; no replay burst. */
  if(e10)s->last10=now;
  if(e50)s->last50=now;
+ /* Invalid base must win over retrying an older pending batch. */
+ if(!in||!in->base||(uint32_t)(now-in->base_tick)>N12_LCD_MAX_AGE){n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;}
  if(!n12_sched_ready(l,r,b,now))return;
- if(!in||!in->base){n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;}
  for(unsigned i=0;i<N12_SCHED_CAN_BUDGET;i++){
   if(!n12_life_can_locked(l,r,b,now))break;
   out->can_count++;
@@ -55,11 +63,14 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  out->rx_result=n12_life_rx_locked(l,r,b,now,N12_SCHED_UART_BUDGET,&out->request);
  if(l->state!=N12_LIFE_RUN)return;
  if(atomic_load_explicit(&r->can.head,memory_order_acquire)!=atomic_load_explicit(&r->can.tail,memory_order_relaxed))return;
- if(in->adc_mask&1u){
+ /* Accept only samples acquired in the current tick; caller must not
+  * resubmit a sample as a new acquisition. Stale samples are skipped. */
+ unsigned adc_mask=in->adc_tick==now?in->adc_mask:0;
+ if(adc_mask&1u){
   out->adc_count+=(unsigned)n12_life_adc_locked(l,r,b,4,in->adc4,now);
   if(l->state!=N12_LIFE_RUN||l->recovery.pending.count)return;
  }
- if(in->adc_mask&2u){
+ if(adc_mask&2u){
   out->adc_count+=(unsigned)n12_life_adc_locked(l,r,b,10,in->adc10,now);
   if(l->state!=N12_LIFE_RUN||l->recovery.pending.count)return;
  }

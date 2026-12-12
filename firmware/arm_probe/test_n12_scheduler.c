@@ -29,7 +29,7 @@ int main(void){
  N12CoreOps o={{&m,rd,wr},&m,qualified,yes,yes};
  N12IrqOps irq={&m,mask,clear,priority,unmask};
  N12LcdFrames base={0};uint8_t aux[3]={0};
- N12SchedulerInput in={&base,aux,0,4095,4095,3};
+ N12SchedulerInput in={&base,aux,0,4095,4095,3,0,0};
  N12SchedulerOutput out;
  n12_life_init(&l);n12_sched_init(&s);m.board=1;
  assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
@@ -43,9 +43,9 @@ int main(void){
  assert(out.can_count==4&&!out.adc_count&&atomic_load(&r.rx.tail)==16);
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(out.can_count==2&&out.adc_count==2&&atomic_load(&r.rx.tail)==20);
- atomic_store(&r.tick,100);
+ atomic_store(&r.tick,100);in.base_tick=100;
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
- assert(s.last10==100&&s.last50==100);
+ assert(s.last10==100&&s.last50==100&&!out.adc_count);
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(!out.lcd_mask);
  /* Both discontinuities must win over any pending retry. */
@@ -54,6 +54,19 @@ int main(void){
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(l.state==N12_LIFE_FAULT&&(l.recovery.fault&(N12_REC_CAN|N12_REC_LINK))==(N12_REC_CAN|N12_REC_LINK));
  assert(!l.recovery.pending.count&&!out.can_count&&!out.adc_count&&!out.lcd_mask);
+ /* Stop/restart without an intervening scheduler call: new session resets phase. */
+ assert(n12_life_stop_locked(&l,&r));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ m.uart[0]=0xc0;assert(n12_life_finish_locked(&l,&r,&o.bus,&irq));
+ assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
+ assert(n12_life_sync_locked(&l,&r,&o.bus,1,0));
+ in.base_tick=0;in.adc_tick=0;
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(s.last10==0&&s.last50==0&&s.session==l.session);
+ atomic_store(&r.tick,N12_LCD_MAX_AGE+1u);
+ l.recovery.pending.count=1;
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(l.state==N12_LIFE_FAULT&&!l.recovery.pending.count);
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);assert(!s.armed);
  puts("Scheduler: bounded CAN/UART, coalescing, ordering and combined loss passed");
 }

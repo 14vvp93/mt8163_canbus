@@ -10,7 +10,7 @@ typedef struct {
  N12LifeState state;
  N12InitResult startup;
  uint8_t prepared;
- uint32_t drain_since;
+ uint32_t drain_since,session;
 } N12Lifecycle;
 static inline void n12_life_init(N12Lifecycle *s){*s=(N12Lifecycle){0};}
 /* Restart only after previous peripheral ownership ended and explicit host
@@ -26,7 +26,7 @@ static inline int n12_life_start_locked(N12Lifecycle *s,N12Runtime *r,N12CoreOps
 static inline int n12_life_sync_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,int boundary,uint8_t a1){
  if(s->state!=N12_LIFE_SYNC||!boundary||!n12_uart_idle_locked(r,b))return 0;
  if(!n12_rec_rearm_locked(&s->recovery,r,b,1,a1))return 0;
- s->state=N12_LIFE_RUN;return 1;
+ s->session++;s->state=N12_LIFE_RUN;return 1;
 }
 static inline int n12_life_service_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,uint32_t now){
  if(s->state!=N12_LIFE_RUN)return N12_REC_BLOCKED;
@@ -90,6 +90,7 @@ static inline int n12_life_drain_locked(const N12Lifecycle *s,const N12Runtime *
  * and host boundary may clear the fault. No guessed cleanup MMIO. */
 static inline int n12_life_reset_confirmed(N12Lifecycle *s,int confirmed){
  if(s->state!=N12_LIFE_FAULT||s->prepared||!confirmed)return 0;
- n12_life_init(s);return 1;
+ uint32_t session=s->session;
+ n12_life_init(s);s->session=session;return 1;
 }
 #endif

@@ -1,0 +1,7 @@
+# IAP version metadata reader
+
+Baseline 2eaceb8, offline #97 passed. Re-decoded actual archived Mazda application and reviewed bytes at 09B4..0A2F and 45BC..45CD. Literal at A2C is 08001000. Candidate inventory confirms calls 09C8/09DE -> 45BC and 0A20 -> DFC. Helper 45BC saves address in R4, invokes two other helpers around LDR R4,[R4], returns word in R0. This establishes actual memory word read, superseding prior candidate classification; side effects of surrounding helpers are not assumed.
+
+09B4 reads the first word, takes low byte as length, clamps to 31, reads successive words beginning at the same address, extracts little-endian bytes, copies length bytes beginning at offset +1, prefixes selector 86h and appends zero; output length is length+2. The version field lies outside the supplied application. Actual installed bytes and encoding beyond host ISO-8859-1 interpretation are unknown. No inference that version metadata determines acceptance, authentication, rollback or tag meaning.
+
+Added read-only inspectIapVersion for future full dump and integrated report into backup validator. Tests verify SHA-gated original literal/helper bytes and call edges, all 256 declared lengths with synthetic dump, invalid dump length and blank flag. No request generation, serial access or flash writes. New CI pending. Further loader semantics require loader bytes; next useful offline work is scheduler integration review or passive capture planning, not repeated metadata speculation.

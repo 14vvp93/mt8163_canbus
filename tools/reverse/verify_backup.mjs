@@ -1,6 +1,7 @@
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {pathToFileURL} from "node:url";
+import {inspectIapVersion} from "./iap_version.mjs";
 import {decodeImage} from "./whole_image_codec.mjs";
 const hash=b=>createHash("sha256").update(b).digest("hex");
 const ORIGINAL="263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074";
@@ -26,7 +27,7 @@ export function inspectBackup(a,b,reference){
  const identical=a.equals(b),applicationMatch=a.subarray(APP,END).equals(reference);
  const report=regions.map(([name,start,end])=>({name,start:"0x"+(0x08000000+start).toString(16),endExclusive:"0x"+(0x08000000+end).toString(16),bytes:end-start,sha256:hash(a.subarray(start,end)),identical:a.subarray(start,end).equals(b.subarray(start,end)),blank:blank(a.subarray(start,end))}));
  const pre=report[0];
- return {identical,applicationMatch,sha256:[hash(a),hash(b)],regions:report,journal:inspectJournal(a.subarray(JOURNAL)),candidate:identical&&applicationMatch&&!pre.blank,restorationVerified:false,limitations:["Read independence and physical address mapping require external provenance","Nonblank pre-application bytes do not establish bootloader validity","Journal checksum is structural only","No restoration or write authorization"]};
+ return {identical,applicationMatch,sha256:[hash(a),hash(b)],regions:report,journal:inspectJournal(a.subarray(JOURNAL)),iapVersion:inspectIapVersion(a),candidate:identical&&applicationMatch&&!pre.blank,restorationVerified:false,limitations:["Read independence and physical address mapping require external provenance","Nonblank pre-application bytes do not establish bootloader validity","Journal checksum is structural only","No restoration or write authorization"]};
 }
 export function verifyBackup(a,b,upg){
  if(hash(upg)!==ORIGINAL)throw Error("Original UPG SHA256 mismatch");

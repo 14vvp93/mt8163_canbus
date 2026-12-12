@@ -130,3 +130,5 @@ Offline #90 passed. [Qualified lifecycle candidate](research/recovery/N12_LIFECY
 Offline #91 passed. [Lifecycle event gates and drain diagnostics](research/recovery/N12_LIFECYCLE_EVENTS.md): guarded CAN/ADC/LCD/UART paths, immediate fault propagation, diagnostic drain timeout and expanded restart tests. New CI pending.
 
 Offline #92 passed. [Bounded foreground scheduler](research/recovery/N12_FOREGROUND_SCHEDULER.md): bounded CAN/UART work, coalesced LCD events, combined loss preflight, caller-qualified ADC and stock flags. New CI pending; physical workload and recovery gates unresolved.
+
+Offline #93 passed. [Recovery decision matrix](research/recovery/N12_RECOVERY_DECISION.md) consolidates four conditional MCU candidates, exact application/journal boundaries, and independent recovery routes. No new hardware identification or deployable firmware. Next offline backup validation; physical access remains blocking.

@@ -128,3 +128,5 @@ Offline baseline 0818605 passed both runs. [Candidate FIFO loss and UART complet
 Offline #90 passed. [Qualified lifecycle candidate](research/recovery/N12_LIFECYCLE.md) adds startup/sync/run/fault/drain/stop composition, explicit reset boundary and ten mock restart cycles. Pending CI; no physical deployment.
 
 Offline #91 passed. [Lifecycle event gates and drain diagnostics](research/recovery/N12_LIFECYCLE_EVENTS.md): guarded CAN/ADC/LCD/UART paths, immediate fault propagation, diagnostic drain timeout and expanded restart tests. New CI pending.
+
+Offline #92 passed. [Bounded foreground scheduler](research/recovery/N12_FOREGROUND_SCHEDULER.md): bounded CAN/UART work, coalesced LCD events, combined loss preflight, caller-qualified ADC and stock flags. New CI pending; physical workload and recovery gates unresolved.

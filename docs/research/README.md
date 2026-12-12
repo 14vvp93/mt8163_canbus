@@ -158,3 +158,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Qualified lifecycle candidate](recovery/N12_LIFECYCLE.md)
 
 - [Lifecycle event gates and drain diagnostics](recovery/N12_LIFECYCLE_EVENTS.md)
+
+- [Bounded foreground scheduler](recovery/N12_FOREGROUND_SCHEDULER.md)

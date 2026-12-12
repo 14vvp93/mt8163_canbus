@@ -1,0 +1,59 @@
+#include "n12_scheduler.h"
+#include <assert.h>
+#include <stdio.h>
+typedef struct {uint32_t can[160],uart[8],tim[16];unsigned masked,unmasked;int board;} Mock;
+static uint32_t rd(void *p,uintptr_t a){
+ Mock *m=p;
+ if(a>=N12_CAN_BASE&&a<N12_CAN_BASE+sizeof m->can)return m->can[(a-N12_CAN_BASE)/4];
+ if(a>=N12_UART_BASE&&a<N12_UART_BASE+sizeof m->uart)return m->uart[(a-N12_UART_BASE)/4];
+ if(a>=N12_TIM_BASE&&a<N12_TIM_BASE+sizeof m->tim)return m->tim[(a-N12_TIM_BASE)/4];
+ assert(0);return 0;
+}
+static void wr(void *p,uintptr_t a,uint32_t v){
+ Mock *m=p;
+ if(a>=N12_CAN_BASE&&a<N12_CAN_BASE+sizeof m->can){
+  m->can[(a-N12_CAN_BASE)/4]=v;
+  if(a==N12_CAN_BASE)m->can[1]=v&1u;
+ }else if(a>=N12_UART_BASE&&a<N12_UART_BASE+sizeof m->uart)m->uart[(a-N12_UART_BASE)/4]=v;
+ else if(a>=N12_TIM_BASE&&a<N12_TIM_BASE+sizeof m->tim)m->tim[(a-N12_TIM_BASE)/4]=v;
+ else assert(0);
+}
+static int qualified(void *p){return ((Mock*)p)->board;}
+static int yes(void *p){(void)p;return 1;}
+static void mask(void *p,unsigned n){(void)n;((Mock*)p)->masked++;}
+static void unmask(void *p,unsigned n){(void)n;((Mock*)p)->unmasked++;}
+static void clear(void *p,unsigned n){(void)p;(void)n;}
+static void priority(void *p,unsigned n,unsigned v){(void)p;(void)n;(void)v;}
+int main(void){
+ Mock m={0};N12Lifecycle l;N12Runtime r;N12Scheduler s;
+ N12CoreOps o={{&m,rd,wr},&m,qualified,yes,yes};
+ N12IrqOps irq={&m,mask,clear,priority,unmask};
+ N12LcdFrames base={0};uint8_t aux[3]={0};
+ N12SchedulerInput in={&base,aux,0,4095,4095,3};
+ N12SchedulerOutput out;
+ n12_life_init(&l);n12_sched_init(&s);m.board=1;
+ assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);assert(!s.armed&&!out.can_count);
+ m.uart[0]=0xc0;assert(n12_life_sync_locked(&l,&r,&o.bus,1,0));
+ uint8_t c;while(N12ByteQueue_pop(&r.tx,&c)){}
+ N12Sample v={0};v.bytes[0]=1;v.bytes[1]=4;v.bytes[10]=4;
+ for(unsigned i=0;i<6;i++)assert(N12CanQueue_push(&r.can,v));
+ for(unsigned i=0;i<20;i++)assert(N12ByteQueue_push(&r.rx,0));
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(out.can_count==4&&!out.adc_count&&atomic_load(&r.rx.tail)==16);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(out.can_count==2&&out.adc_count==2&&atomic_load(&r.rx.tail)==20);
+ atomic_store(&r.tick,100);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(s.last10==100&&s.last50==100);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(!out.lcd_mask);
+ /* Both discontinuities must win over any pending retry. */
+ l.recovery.pending.count=1;l.recovery.pending_since=100;
+ atomic_fetch_add(&r.can_dropped,1);atomic_fetch_add(&r.uart_errors,1);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(l.state==N12_LIFE_FAULT&&(l.recovery.fault&(N12_REC_CAN|N12_REC_LINK))==(N12_REC_CAN|N12_REC_LINK));
+ assert(!l.recovery.pending.count&&!out.can_count&&!out.adc_count&&!out.lcd_mask);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);assert(!s.armed);
+ puts("Scheduler: bounded CAN/UART, coalescing, ordering and combined loss passed");
+}

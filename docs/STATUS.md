@@ -144,3 +144,5 @@ Offline #97 passed. [IAP version metadata reader](research/recovery/N12_IAP_VERS
 Offline #98 passed. [Scheduler session and freshness audit](research/recovery/N12_SCHEDULER_FRESHNESS.md) adds session generation, timestamp guards, restart/stale input tests and target ABI object size reporting. CI pending; no measured resource savings or physical verification.
 
 Offline #99 passed; Cortex-M4 static BSS 1216 B and scheduler text 9198 B. [Resource baseline and key silence](research/recovery/N12_RESOURCE_KEY_SILENCE.md) adds optional source timeout, retained batch invalidation and stack reporting; new CI pending.
+
+Offline #100 passed: BSS 1232 B, scheduler text 9382 B, stock batch enqueue static frame 144 B. [UART batch staging audit](research/recovery/N12_UART_BATCH_STACK.md) reduces temporary array 98 to 14 bytes, retains atomic batch publication, adds 65536 ring cases. New CI pending; measured stack savings not yet confirmed.

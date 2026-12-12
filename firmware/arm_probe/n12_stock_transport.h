@@ -59,14 +59,26 @@ static inline int n12_stock_transport_poll_locked(N12StockTransport *s,N12Runtim
  * A failure leaves queue and TXE untouched. Caller owns retry/drop policy. */
 static inline int n12_stock_batch_enqueue_locked(N12Runtime *r,const N12Bus *bus,uint8_t mode,uint8_t flag,const N12StockBatch *b){
  if(!r||!bus||!bus->read||!bus->write||!b||!b->count||b->count>7)return 0;
- uint8_t wire[7u*14u];unsigned used=0;
+ if(mode!=1&&mode!=2)return 0;
+ unsigned used=0;
  for(unsigned i=0;i<b->count;i++){
   const N12StockMessage *m=&b->messages[i];
   if(m->length>sizeof m->data)return 0;
-  unsigned n=n12_stock_uart_encode(mode,flag,m->type,m->data,m->length,wire+used,sizeof wire-used);
-  if(!n)return 0;
-  used+=n;
+  used+=m->length+((mode==2&&!flag&&m->type==0x28)?2u:4u);
  }
- return n12_core_enqueue_frame_locked(r,bus,wire,used);
+ N12ByteQueue *q=&r->tx;
+ unsigned head=atomic_load_explicit(&q->head,memory_order_relaxed);
+ unsigned tail=atomic_load_explicit(&q->tail,memory_order_acquire);
+ if(used>((tail-head-1u)&127u))return 0;
+ /* Preflight complete: one small frame at a time, unpublished ring slots.
+  * The producer owns free slots; the single release store commits all. */
+ uint8_t wire[14];unsigned pos=head;
+ for(unsigned i=0;i<b->count;i++){
+  const N12StockMessage *m=&b->messages[i];
+  unsigned n=n12_stock_uart_encode(mode,flag,m->type,m->data,m->length,wire,sizeof wire);
+  for(unsigned j=0;j<n;j++)q->data[(pos++)&127u]=wire[j];
+ }
+ atomic_store_explicit(&q->head,pos&127u,memory_order_release);
+ n12_reg_uart_txe(bus,1);return 1;
 }
 #endif

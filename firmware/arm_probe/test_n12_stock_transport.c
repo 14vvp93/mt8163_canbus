@@ -76,5 +76,31 @@ int main(void){
   assert(n12_stock_uart_validate(1,0,0x40,wire,14));
  }
  assert(!N12ByteQueue_pop(&r.tx,&c));
+ /* Exhaust ring positions and occupancy for all framing profiles.
+  * Compare each successful batch against the unchanged encoder. */
+ for(unsigned mode=1;mode<=2;mode++)for(unsigned flag=0;flag<2;flag++)
+ for(unsigned start=0;start<128;start++)for(unsigned fill=0;fill<128;fill++){
+  n12_runtime_init(&r);
+  atomic_store(&r.tx.head,start);atomic_store(&r.tx.tail,start);
+  for(unsigned i=0;i<fill;i++)assert(N12ByteQueue_push(&r.tx,(uint8_t)i));
+  batch=(N12StockBatch){0};
+  n12_stock_message(&batch,0x28,data,10);
+  n12_stock_message(&batch,0x12,&press,1);
+  n12_stock_message(&batch,0x69,data,0);
+  uint8_t expected[42];unsigned used=0;
+  for(unsigned i=0;i<batch.count;i++){
+   N12StockMessage *msg=&batch.messages[i];
+   unsigned k=n12_stock_uart_encode((uint8_t)mode,(uint8_t)flag,msg->type,msg->data,msg->length,expected+used,sizeof expected-used);
+   assert(k);used+=k;
+  }
+  unsigned writes=m.writes;head=atomic_load(&r.tx.head);
+  int ok=n12_stock_batch_enqueue_locked(&r,&bus,(uint8_t)mode,(uint8_t)flag,&batch);
+  assert(ok==(used<=127-fill));
+  assert(m.writes==writes+(unsigned)ok);
+  if(!ok)assert(atomic_load(&r.tx.head)==head);
+  for(unsigned i=0;i<fill;i++)assert(N12ByteQueue_pop(&r.tx,&c)&&c==(uint8_t)i);
+  if(ok)for(unsigned i=0;i<used;i++)assert(N12ByteQueue_pop(&r.tx,&c)&&c==expected[i]);
+  assert(!N12ByteQueue_pop(&r.tx,&c));
+ }
  puts("Stock transport: 15360 FD frames, bounds, gap recovery, atomic batches passed");
 }

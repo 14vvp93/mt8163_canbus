@@ -174,3 +174,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Scheduler session and freshness audit](recovery/N12_SCHEDULER_FRESHNESS.md)
 
 - [Resource baseline and key silence](recovery/N12_RESOURCE_KEY_SILENCE.md)
+
+- [UART batch staging audit](recovery/N12_UART_BATCH_STACK.md)

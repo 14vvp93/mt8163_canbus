@@ -1,0 +1,55 @@
+#include "n12_stock_state.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+int main(void){
+ N12StockState s={0};uint8_t d[8]={0};
+ for(unsigned x=0;x<256;x++)for(unsigned p=0;p<256;p++){
+  d[0]=(uint8_t)x;s.status_ed=(uint8_t)p;
+  assert(n12_stock_observe(&s,0x285,d,1)==1);
+  assert(s.status_ed==((p&127u)|(x>=64?128u:0u))&&s.seen285);
+  d[3]=(uint8_t)x;s.status_ed=(uint8_t)p;
+  assert(n12_stock_observe(&s,0x401,d,4)==1);
+  assert(s.status_ed==((p&191u)|((x/2)%2?64u:0u))&&s.seen401);
+  d[2]=(uint8_t)x;s.status_eb=(uint8_t)p;s.seen433=0;
+  assert(n12_stock_observe(&s,0x39e,d,3)==1);
+  assert(s.status_eb==((p&251u)|(x>=128?4u:0u)));
+  s.seen433=1;s.status_eb=(uint8_t)p;
+  assert(n12_stock_observe(&s,0x39e,d,3)==1&&s.status_eb==p);
+  d[0]=(uint8_t)x;s.status_eb=(uint8_t)p;s.mode_ec=0;
+  assert(n12_stock_observe(&s,0x79d,d,2)==(1u|((x&4u)?8u:16u)));
+  assert(s.status_eb==((p&240u)|((x%2)*8u)|(x&6u)|((x/64)%2)));
+  s.mode_ec=128;s.status_eb=(uint8_t)p;
+  assert(n12_stock_observe(&s,0x79d,d,2)==1&&s.status_eb==p);
+ }
+ const uint8_t trip[]={0x81,0x34,0xff,0x12,0xe7,0x56,0xfa,0xbc};
+ s.uart40[0]=0xf0;
+ assert(n12_stock_observe(&s,0x400,trip,8)==1);
+ assert(s.trip_unit==1&&s.trip_byte==0x34&&s.trip_e8==0x3f12&&s.trip_d6==0x2756&&s.trip_d8==0x2bc);
+ const uint8_t expected[]={0xf1,0x34,0xff,0x12,7,0x56,2,0xbc};
+ assert(!memcmp(s.uart40,expected,8));
+ const uint8_t ambient[]={0xa0,0,0,2,0,3,0x80,0};
+ assert(n12_stock_observe(&s,0x433,ambient,7)==1);
+ assert(s.uart40[0]==0xa1&&s.raw433_c2==8&&s.raw433_cd==216&&s.seen433);
+ assert(s.status_eb&4);
+ memset(d,0,sizeof d);d[4]=0x3f;d[5]=0x80;s.uart40[0]=3;
+ assert(n12_stock_observe(&s,0x43e,d,6)==1&&s.stage40==255&&s.uart40[0]==255);
+ assert(n12_stock_observe(&s,0x445,d,3)==7);
+ assert(n12_stock_observe(&s,0x445,d,3)==1);
+ d[6]=2;s.key470=0;
+ assert(n12_stock_observe(&s,0x470,d,7)==33&&s.key470==0x30);
+ assert(n12_stock_observe(&s,0x470,d,7)==1);
+ N12StockState previous;memcpy(&previous,&s,sizeof s);
+ const uint16_t ids[]={0x285,0x39e,0x401,0x433,0x400,0x3f3,0x43e,0x445,0x482,0x48b,0x470,0x79d};
+ const unsigned mins[]={1,3,4,7,8,7,6,3,3,6,7,2};
+ for(unsigned i=0;i<sizeof ids/sizeof ids[0];i++){
+  for(unsigned n=0;n<mins[i];n++)assert(!n12_stock_observe(&s,ids[i],d,n));
+  assert(!n12_stock_observe(&s,ids[i],d,9));
+ }
+ assert(!n12_stock_observe(&s,0x201,d,8));
+ assert(!memcmp(&previous,&s,sizeof s));
+ assert(n12_stock_observe(&s,0x7ff,d,0)==1);
+ assert(!memcmp(&previous,&s,sizeof s));
+ puts("Stock state: 393216 status/gate cases plus trip, ambient, key and bounds");
+ return 0;
+}

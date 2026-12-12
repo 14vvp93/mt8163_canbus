@@ -104,3 +104,5 @@ Offline #43 passed. Added 086 and 2A0 logical transforms; all 15 stock CAN IDs r
 Offline #44 passed. Added pre-startup state seed and event-driven stock service candidate, ordered bounded UART messages and CAN3F0 request flag. Pending CI; timing/gate parity and LCD integration remain open. No device TX.
 
 Offline #45 failed compiling test_n12_stock_service.c: three calls omitted the N12StockBatch output argument. Fixed all three call sites; no assertions removed, runtime unchanged. Require successful regression before next integration.
+
+Offline #46 job succeeded, resolving #45. Added qualified foreground adapter model integrating CAN/UART and LCD plus explicit ADC callback routing. No hardware transmission; gate freshness and ADC acquisition remain open. Pending regression.

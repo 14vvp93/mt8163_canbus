@@ -26,13 +26,18 @@ typedef struct {
  int rx_result;
 } N12SchedulerOutput;
 static inline void n12_sched_init(N12Scheduler *s){*s=(N12Scheduler){0};}
-static inline int n12_sched_ready(N12Lifecycle *l,N12Runtime *r,const N12Bus *b,uint32_t now){
- if(l->state!=N12_LIFE_RUN)return 0;
- /* Detect both loss domains before any pending batch is retried. */
+/* Collect simultaneous discontinuities before any operation can reset
+ * the recorded counters. Caller owns the same critical section. */
+static inline unsigned n12_sched_loss(const N12Lifecycle *l,const N12Runtime *r){
  unsigned fault=0;
  if(l->recovery.can_dropped!=atomic_load_explicit(&r->can_dropped,memory_order_relaxed))fault|=N12_REC_CAN;
  if(l->recovery.rx.errors!=atomic_load_explicit(&r->uart_errors,memory_order_relaxed)||
     l->recovery.rx.dropped!=atomic_load_explicit(&r->uart_dropped,memory_order_relaxed))fault|=N12_REC_LINK;
+ return fault;
+}
+static inline int n12_sched_ready(N12Lifecycle *l,N12Runtime *r,const N12Bus *b,uint32_t now){
+ if(l->state!=N12_LIFE_RUN)return 0;
+ unsigned fault=n12_sched_loss(l,r);
  if(fault){n12_rec_fault_locked(&l->recovery,r,fault);n12_life_after(l);return 0;}
  return n12_life_service_locked(l,r,b,now)==N12_REC_READY;
 }
@@ -43,9 +48,8 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  if(!s->armed||s->session!=l->session){
   s->last10=s->last50=s->last_step=now;s->session=l->session;s->armed=1;
  }
- if((uint32_t)(now-s->last_step)>UINT32_MAX/2u){
-  n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;
- }
+ unsigned fault=n12_sched_loss(l,r);
+ if((uint32_t)(now-s->last_step)>UINT32_MAX/2u)fault|=N12_REC_CAN;
  s->last_step=now;
  int e10=(uint32_t)(now-s->last10)>=10u,e50=(uint32_t)(now-s->last50)>=50u;
  /* Coalesce missed periods, even under backpressure; no replay burst. */
@@ -57,12 +61,14 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  if(in&&in->key_timeout&&in->key_timeout<=UINT32_MAX/2u){
   for(unsigned i=0;i<3;i++)if(l->recovery.model.keys.held[i]&&
     (!(l->recovery.key_seen&(1u<<i))||(uint32_t)(now-l->recovery.key_tick[i])>=in->key_timeout)){
-   n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;
+   fault|=N12_REC_CAN;
   }
  }
  /* Invalid base must win over retrying an older pending batch. */
- if(!in||!in->base||(uint32_t)(now-in->base_tick)>N12_LCD_MAX_AGE){n12_rec_fault_locked(&l->recovery,r,N12_REC_CAN);n12_life_after(l);return;}
- if(!n12_sched_ready(l,r,b,now))return;
+ if(!in||!in->base||(uint32_t)(now-in->base_tick)>N12_LCD_MAX_AGE)fault|=N12_REC_CAN;
+ if(in&&in->key_timeout>UINT32_MAX/2u)fault|=N12_REC_CAN;
+ if(fault){n12_rec_fault_locked(&l->recovery,r,fault);n12_life_after(l);return;}
+ if(n12_life_service_locked(l,r,b,now)!=N12_REC_READY)return;
  for(unsigned i=0;i<N12_SCHED_CAN_BUDGET;i++){
   if(!n12_life_can_locked(l,r,b,now))break;
   out->can_count++;

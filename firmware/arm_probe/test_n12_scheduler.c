@@ -80,5 +80,33 @@ int main(void){
  l.recovery.pending.count=1;
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(l.state==N12_LIFE_FAULT&&!l.recovery.pending.count&&!l.recovery.model.keys.held[0]);
+ /* Exercise bounded steady-state delivery with wrap, full RX bursts
+  * and mixed foreground inputs; no actual peripheral traffic. */
+ assert(n12_life_stop_locked(&l,&r));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ m.uart[0]=0xc0;assert(n12_life_finish_locked(&l,&r,&o.bus,&irq));
+ assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
+ assert(n12_life_sync_locked(&l,&r,&o.bus,1,0));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ in.key_timeout=0;in.adc_mask=3;
+ for(unsigned i=0;i<10000;i++){
+  uint32_t now=UINT32_MAX-5000u+i;
+  atomic_store(&r.tick,now);in.base_tick=now;in.adc_tick=now;
+  v.tick=now;
+  for(unsigned j=0;j<4;j++)assert(N12CanQueue_push(&r.can,v));
+  for(unsigned j=0;j<16;j++)assert(N12ByteQueue_push(&r.rx,0));
+  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+  assert(l.state==N12_LIFE_RUN&&out.can_count==4&&out.adc_count==2);
+  assert(!n12_can_peek(&r.can)&&out.rx_result==N12_RX_MORE);
+  assert(atomic_load(&r.rx.head)==atomic_load(&r.rx.tail));
+  while(N12ByteQueue_pop(&r.tx,&c)){}
+ }
+ /* Simultaneous stale base and UART loss retain both diagnostics. */
+ in.base_tick-=N12_LCD_MAX_AGE+1u;
+ atomic_fetch_add(&r.uart_errors,1);
+ l.recovery.pending.count=1;
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(l.state==N12_LIFE_FAULT&&(l.recovery.fault&(N12_REC_CAN|N12_REC_LINK))==(N12_REC_CAN|N12_REC_LINK));
+ assert(!l.recovery.pending.count);
  puts("Scheduler: bounded CAN/UART, coalescing, ordering and combined loss passed");
 }

@@ -1,0 +1,7 @@
+# Optimized core audit: preflight and load
+
+Baseline f434c75, offline #104 (48986520792) passed. Cortex-M4 BSS 1232 B; scheduler text 9690 B (+708 from #103); step frame 104 B, ADC 56 B, LCD event 152 B, RX 40 B, service 48 B, batch enqueue 56 B, qualified RX 56 B, publish 16 B, stock445 28 B. Individual compiler frames cannot be added indiscriminately to infer maximum stack; call graph, external callbacks and interrupt nesting remain unmeasured.
+
+Found a diagnostic ordering flaw: stale base, backward tick or key timeout could fault before observing UART loss and lose simultaneous fault information. Collect CAN/UART counter changes and input/time faults in one preflight, then invalidate once before any retained retry. Reject out-of-contract timeout > half range rather than silently disabling it. Preserve standalone ready helper. No change to processing budgets, wire format or output scheduling policy.
+
+Added deterministic 10000-step synthetic load (40000 CAN records, 160000 UART bytes, 20000 ADC samples), modulo time wrap, queue drain and combined stale base/UART fault regression. Each iteration uses injected bus and drains TX, not a physical throughput benchmark. Existing backpressure tests cover blocked TX separately. Known open issues: sustained CAN backlog can defer ADC/LCD indefinitely; pending TX can block RX service; ADC sample uniqueness relies on acquisition owner; no hardware WCET or stack high-water; exact MCU and recovery unverified. These are explicit deployment blockers. No hardware operations, no Android changes. CI pending.

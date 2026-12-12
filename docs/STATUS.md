@@ -152,3 +152,5 @@ Offline #101 passed: BSS 1232 B, scheduler text 9398 B, UART batch static stack 
 Offline #102 passed: BSS 1232 B, scheduler text 9006 B, step frame 176 B (previously 256 B). [LCD snapshot output storage](research/recovery/N12_LCD_SNAPSHOT_STORAGE.md) introduces direct output helper, retains legacy API and adds 6656 equivalence cases. New CI pending.
 
 Offline #103 passed: BSS 1232 B, scheduler text 8982 B, event static frame 232 B (previously 288 B). [Recovery batch storage reuse](research/recovery/N12_RECOVERY_BATCH_STORAGE.md) generates directly into existing retained storage, adds seven-message backpressure regression. New CI pending.
+
+Offline #104 passed: BSS 1232 B, scheduler text 9690 B, step 104 B, ADC 56 B, LCD event 152 B. [Optimized core audit](research/recovery/N12_CORE_LOAD_AUDIT.md) consolidates simultaneous preflight faults, rejects invalid timeout and adds 10000-step synthetic load regression. CI pending; physical timing/recovery remain open.

@@ -57,7 +57,7 @@ static inline unsigned n12_life_event_locked(N12Lifecycle *s,N12Runtime *r,const
 /* RX is parsed only, never dispatched. Treat a known UART discontinuity
  * as a link fault in this stricter lifecycle policy. */
 static inline int n12_life_rx_locked(N12Lifecycle *s,N12Runtime *r,const N12Bus *b,uint32_t now,unsigned budget,N12StockRequest *out){
- if(n12_life_service_locked(s,r,b,now)!=N12_REC_READY)return N12_RX_MORE;
+ if(n12_life_service_locked(s,r,b,now)==N12_REC_BLOCKED)return N12_RX_MORE;
  int result=n12_rec_rx_locked(&s->recovery,r,budget,out);
  if(result==N12_RX_GAP){n12_rec_fault_locked(&s->recovery,r,N12_REC_LINK);n12_life_after(s);}
  return result;

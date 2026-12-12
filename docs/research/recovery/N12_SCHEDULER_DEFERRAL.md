@@ -1,0 +1,5 @@
+# Scheduler bounded deferral and independent RX
+
+Baseline 2057c56; offline #105 (48988097896) passed. Preserve ordered CAN model processing and no command dispatch. RX parsing may proceed while a retained TX batch is blocked, after lifecycle service verifies no fatal loss/timeout. Scheduler calls bounded RX even when CAN creates a retained batch. At most one ADC sample per channel per runtime tick; reset dedup state on new session. Same-tick different channels remain allowed. Caller still owns acquisition authenticity.
+
+Optional event_timeout (runtime ticks, zero disables) bounds continuous deferral of ADC/LCD work by CAN backlog or pending UART output. Expiry faults closed before retry, never reorders events or fabricates an LCD frame. This is a proposed policy, not a guaranteed delivery deadline; no calibrated default. Existing key_timeout and TX deadline still apply. Coalesced missed periods remain dropped. Tests add duplicate ADC submission, complete RX frame under full TX, and sustained CAN backlog deadline. Existing 10000-step load and fault tests retained. No hardware operations. CI pending; physical timing and recovery qualification remain open.

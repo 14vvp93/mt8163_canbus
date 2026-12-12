@@ -8,7 +8,8 @@
 enum {N12_SCHED_CAN_BUDGET=4,N12_SCHED_UART_BUDGET=16};
 typedef struct {
  uint32_t last10,last50,session,last_step;
- uint8_t armed;
+ uint32_t adc_tick,wait_since;
+ uint8_t armed,adc_done,waiting;
 } N12Scheduler;
 typedef struct {
  const N12LcdFrames *base;
@@ -18,6 +19,7 @@ typedef struct {
  uint8_t adc_mask;
  uint32_t base_tick,adc_tick;
  uint32_t key_timeout;
+ uint32_t event_timeout; /* zero disables starvation fault */
 } N12SchedulerInput;
 typedef struct {
  N12LcdOutput lcd;
@@ -46,7 +48,7 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  if(l->state!=N12_LIFE_RUN){s->armed=0;return;}
  uint32_t now=atomic_load_explicit(&r->tick,memory_order_relaxed);
  if(!s->armed||s->session!=l->session){
-  s->last10=s->last50=s->last_step=now;s->session=l->session;s->armed=1;
+  s->last10=s->last50=s->last_step=now;s->session=l->session;s->armed=1;s->adc_done=0;s->waiting=0;
  }
  unsigned fault=n12_sched_loss(l,r);
  if((uint32_t)(now-s->last_step)>UINT32_MAX/2u)fault|=N12_REC_CAN;
@@ -66,30 +68,51 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  }
  /* Invalid base must win over retrying an older pending batch. */
  if(!in||!in->base||(uint32_t)(now-in->base_tick)>N12_LCD_MAX_AGE)fault|=N12_REC_CAN;
- if(in&&in->key_timeout>UINT32_MAX/2u)fault|=N12_REC_CAN;
+ if(in&&(in->key_timeout>UINT32_MAX/2u||in->event_timeout>UINT32_MAX/2u))fault|=N12_REC_CAN;
+ if(in&&in->event_timeout&&s->waiting&&
+    (uint32_t)(now-s->wait_since)>=in->event_timeout)fault|=N12_REC_CAN;
  if(fault){n12_rec_fault_locked(&l->recovery,r,fault);n12_life_after(l);return;}
- if(n12_life_service_locked(l,r,b,now)!=N12_REC_READY)return;
- for(unsigned i=0;i<N12_SCHED_CAN_BUDGET;i++){
-  if(!n12_life_can_locked(l,r,b,now))break;
-  out->can_count++;
-  if(l->state!=N12_LIFE_RUN||l->recovery.pending.count)return;
+ int ready=n12_life_service_locked(l,r,b,now);
+ if(ready==N12_REC_BLOCKED)return;
+ if(ready==N12_REC_READY){
+  for(unsigned i=0;i<N12_SCHED_CAN_BUDGET;i++){
+   if(!n12_life_can_locked(l,r,b,now))break;
+   out->can_count++;
+   if(l->state!=N12_LIFE_RUN)return;
+   if(l->recovery.pending.count)break;
+  }
  }
- /* Do not apply ADC or periodic output ahead of older queued CAN.
-  * Still parse bounded UART input to avoid RX starvation under CAN load. */
+ /* Parsing has no model side effects and can proceed while TX is blocked.
+  * No command dispatch. Preserve chronological CAN/model ordering. */
  out->rx_result=n12_life_rx_locked(l,r,b,now,N12_SCHED_UART_BUDGET,&out->request);
  if(l->state!=N12_LIFE_RUN)return;
- if(atomic_load_explicit(&r->can.head,memory_order_acquire)!=atomic_load_explicit(&r->can.tail,memory_order_relaxed))return;
- /* Accept only samples acquired in the current tick; caller must not
-  * resubmit a sample as a new acquisition. Stale samples are skipped. */
- unsigned adc_mask=in->adc_tick==now?in->adc_mask:0;
+ if(l->recovery.pending.count||n12_can_peek(&r->can)){
+  if(!s->waiting){s->waiting=1;s->wait_since=now;}
+  return;
+ }
+ /* At most one acquisition per channel per tick, including repeated
+  * foreground calls. Different channels may arrive in separate calls. */
+ if(s->adc_tick!=now){s->adc_tick=now;s->adc_done=0;}
+ unsigned adc_mask=in->adc_tick==now?(in->adc_mask&~s->adc_done):0;
  if(adc_mask&1u){
-  out->adc_count+=(unsigned)n12_life_adc_locked(l,r,b,4,in->adc4,now);
-  if(l->state!=N12_LIFE_RUN||l->recovery.pending.count)return;
+  unsigned consumed=(unsigned)n12_life_adc_locked(l,r,b,4,in->adc4,now);
+  out->adc_count+=consumed;
+  if(consumed)s->adc_done|=1u;
+  if(l->state!=N12_LIFE_RUN||l->recovery.pending.count){
+   if(!s->waiting){s->waiting=1;s->wait_since=now;}
+   return;
+  }
  }
  if(adc_mask&2u){
-  out->adc_count+=(unsigned)n12_life_adc_locked(l,r,b,10,in->adc10,now);
-  if(l->state!=N12_LIFE_RUN||l->recovery.pending.count)return;
+  unsigned consumed=(unsigned)n12_life_adc_locked(l,r,b,10,in->adc10,now);
+  out->adc_count+=consumed;
+  if(consumed)s->adc_done|=2u;
+  if(l->state!=N12_LIFE_RUN||l->recovery.pending.count){
+   if(!s->waiting){s->waiting=1;s->wait_since=now;}
+   return;
+  }
  }
+ s->waiting=0;
  out->lcd_mask=n12_life_event_locked(l,r,b,in->base,in->aux,now,e10,e50,in->events,&out->lcd);
 }
 #endif

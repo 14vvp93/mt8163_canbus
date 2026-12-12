@@ -184,3 +184,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Recovery batch storage reuse](recovery/N12_RECOVERY_BATCH_STORAGE.md)
 
 - [Optimized core audit](recovery/N12_CORE_LOAD_AUDIT.md)
+
+- [Scheduler bounded deferral](recovery/N12_SCHEDULER_DEFERRAL.md)

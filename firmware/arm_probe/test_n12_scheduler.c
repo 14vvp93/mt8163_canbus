@@ -29,7 +29,7 @@ int main(void){
  N12CoreOps o={{&m,rd,wr},&m,qualified,yes,yes};
  N12IrqOps irq={&m,mask,clear,priority,unmask};
  N12LcdFrames base={0};uint8_t aux[3]={0};
- N12SchedulerInput in={&base,aux,0,4095,4095,3,0,0,0};
+ N12SchedulerInput in={&base,aux,0,4095,4095,3,0,0,0,0};
  N12SchedulerOutput out;
  n12_life_init(&l);n12_sched_init(&s);m.board=1;
  assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
@@ -43,6 +43,8 @@ int main(void){
  assert(out.can_count==4&&!out.adc_count&&atomic_load(&r.rx.tail)==16);
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(out.can_count==2&&out.adc_count==2&&atomic_load(&r.rx.tail)==20);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(!out.adc_count);
  atomic_store(&r.tick,100);in.base_tick=100;
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(s.last10==100&&s.last50==100&&!out.adc_count);
@@ -108,5 +110,33 @@ int main(void){
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(l.state==N12_LIFE_FAULT&&(l.recovery.fault&(N12_REC_CAN|N12_REC_LINK))==(N12_REC_CAN|N12_REC_LINK));
  assert(!l.recovery.pending.count);
+ /* TX backpressure must not prevent parsing a complete RX request. */
+ assert(n12_life_stop_locked(&l,&r));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ m.uart[0]=0xc0;assert(n12_life_finish_locked(&l,&r,&o.bus,&irq));
+ assert(n12_life_start_locked(&l,&r,&o,&irq,4,7,20,1));
+ assert(n12_life_sync_locked(&l,&r,&o.bus,1,0));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ in.base_tick=0;in.adc_tick=0;in.event_timeout=5;
+ for(unsigned j=0;j<127;j++)assert(N12ByteQueue_push(&r.tx,0));
+ uint8_t raw=0x31;
+ n12_stock_message(&l.recovery.pending,0x12,&raw,1);
+ l.recovery.pending_since=0;
+ uint8_t wire[5];assert(n12_stock_uart_encode(2,1,0x85,&raw,1,wire,5)==5);
+ for(unsigned j=0;j<5;j++)assert(N12ByteQueue_push(&r.rx,wire[j]));
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(out.rx_result==N12_RX_FRAME&&out.request.type==0x85&&out.request.data[0]==raw);
+ assert(l.recovery.pending.count==1&&!out.adc_count&&s.waiting);
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ /* Sustained CAN backlog: bounded fail-closed deadline, not reordering. */
+ for(unsigned i=1;i<=5;i++){
+  atomic_store(&r.tick,i);in.base_tick=i;in.adc_tick=i;v.tick=i;
+  while(!N12CanQueue_push(&r.can,v))break;
+  if(i==1)for(unsigned j=0;j<10;j++)assert(N12CanQueue_push(&r.can,v));
+  else if(i<5)for(unsigned j=0;j<3;j++)assert(N12CanQueue_push(&r.can,v));
+  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+  if(i<5)assert(l.state==N12_LIFE_RUN&&!out.adc_count&&s.waiting);
+ }
+ assert(l.state==N12_LIFE_FAULT&&!l.recovery.pending.count&&!n12_can_peek(&r.can));
  puts("Scheduler: bounded CAN/UART, coalescing, ordering and combined loss passed");
 }

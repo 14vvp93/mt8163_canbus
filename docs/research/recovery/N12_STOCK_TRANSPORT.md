@@ -1,0 +1,17 @@
+# Bounded stock UART transport
+
+Baseline 4447d26; offline #75 (48955766892) and #76 (48955781925) succeeded. Existing runtime has CAN RX SPSC queue 16 slots (15 usable), UART RX/TX 128 bytes each (127 usable), atomic frame publish and UART IRQ critical section contract. Existing native COBS/CRC session remains unchanged and separate from stock framing. No hardware startup or physical TX changes.
+
+## RX
+New n12_stock_transport.h implements only the recovered FD LEN CMD DATA SUM receive form, without invoking commands, raw service recognizer or automatic profile detection. LEN 4..63 corresponds to payload 1..60; total <=64. Zero payload is intentionally rejected because the original state5/6 boundary does not establish support. Checksum covers length, command, payload. Invalid length/checksum returns BAD and resets parser, discards offending byte; next candidate starts at subsequent FD. FD in payload is ordinary data. No claim of exact malformed-stream parity. No inter-byte timestamps; caller must explicitly signal known time gaps. Valid payload can contain arbitrary bytes; command-level length/authorization checks remain mandatory before dispatch.
+
+Runtime adds uart_errors (status low four error bits observed per service invocation) separately from uart_dropped (software queue overflow). It is not a count of unique physical errors. No change to existing native diagnostic wire ABI. Stock RX poll requires UART IRQ masked; on changed drop/error counters it discards buffered bytes and partial parser, reports GAP. Cannot reconstruct position of a gap in byte-only queue. Explicit gap API same semantics. Initialize transport at empty queue/startup or flush under the same critical section. Counter rollover comparison detects ordinary wrap but cannot detect a full 2^32 cycle between polls. Caller owns reset/critical section; no automatic timeout or recovery of a command already delivered.
+
+## TX
+Existing n12_core_enqueue_frame_locked atomically publishes one byte span. New batch helper validates every stock message (up to seven, each <=10 payload bytes) and encodes into <=98 stack bytes, then publishes the entire span with one release store and TXE enable under UART IRQ mask. Insufficient space or invalid batch leaves queue and TXE unchanged. No partial key handoff (release then press) due to local queue capacity. Does not guarantee serial completion, nor roll back model state on rejection. Caller must own retention/drop/resync strategy; no blind retry of stale key events. No CAN TX: can3f0 candidate ignored by UART helper. Physical CAN/SPI candidates still offline.
+
+## Verification
+New test covers 60 lengths x 256 command values = 15360 valid FD frames, all 196 invalid length bytes, checksum rejection, overflow/error gap reset, explicit flush, wrapped queue, atomic two-frame handoff, maximum batch, invalid trailing message. Sequential host UBSan and freestanding Cortex-M4 compile added. New CI pending. Existing runtime and native host tests retained.
+
+## Next
+Bounded foreground delivery and recovery contract: pending whole batch ownership, backpressure and key-loss resync, CAN software overflow invalidation, separate UART link faults vs CAN acquisition faults. Then candidate passive hardware startup and recovery qualification. Actual MCU, physical pins, clock/reset and loader acceptance remain blockers for flashable release. No hardware I/O, Android changes or modifications to archive.

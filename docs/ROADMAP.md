@@ -10,3 +10,7 @@
 6. Only after separate user authorization and successful recovery qualification: bench validation, passive vehicle capture, calibrated decoding, hardware-in-loop checks.
 
 See the imported original recovery gate in the research index. Physical hardware access remains the blocking prerequisite for deployment. Preserve evidence and report verified vs candidate interpretations.
+
+## Offline consolidation checkpoint
+
+See [N12 offline consolidation](research/recovery/N12_OFFLINE_CONSOLIDATION.md). Pause speculative micro-optimization; prioritize evidence-backed Mazda functionality and passive capture decoding. Hardware identity, backup/recovery and timing remain hard deployment gates. Android stays deferred.

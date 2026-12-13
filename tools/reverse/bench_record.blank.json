@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "identity",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "electrical",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "isolation",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "backup",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "restoration",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "clock",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "can",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "uart",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "timer",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "irq",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "adc_spi",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "id": "stack_latency",
+      "verdict": "NOT_TESTED"
+    }
+  ]
+}

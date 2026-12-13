@@ -158,3 +158,5 @@ clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os
 size "$work/n12_budget.o" "$work/n12_scheduler_arm.o"
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -fstack-usage -I"$root/firmware/arm_probe" -c "$work/n12_scheduler_arm.c" -o "$work/n12_scheduler_stack.o"
 cat "$work/n12_scheduler_stack.su"
+
+node tools/reverse/test_audit_bench.mjs

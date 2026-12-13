@@ -208,3 +208,5 @@ INFO deadline CI passed (49111751772/49111751880). [Full scheduler INFO coexiste
 Full scheduler INFO CI passed (49111889342/49111889266). [INFO outcome accounting](research/display/N12_BK_INFO_OUTCOMES.md) adds session counters and distinct expiration/cancellation semantics; CI pending.
 
 INFO outcomes CI passed (49112020640/49112020621). [PREV/RESET stock evidence](research/display/N12_BK_PREV_RESET_EVIDENCE.md) pins UART06 opcodes and narrow mode-store scan; physical PREV/reset unresolved; CI pending.
+
+Stock INFO evidence offline 49112265363 passed; public replay not triggered. [Long INFO pulse model](research/display/N12_BK_RESET_MODEL.md) adds isolated long timing option and additional stock store provenance; RESET dispatch remains disabled; CI pending.

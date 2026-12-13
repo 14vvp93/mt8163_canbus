@@ -222,3 +222,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Offline firmware gesture recognizer](display/N12_BK_FIRMWARE_GESTURES.md)
 
 - [Gesture shadow integration](display/N12_BK_GESTURE_SHADOW.md)
+
+- [Exclusive gesture ownership](display/N12_BK_GESTURE_EXCLUSIVE.md)

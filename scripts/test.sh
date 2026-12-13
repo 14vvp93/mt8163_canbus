@@ -169,3 +169,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_gesture_shadow.c -o "$work/n12_gesture_shadow"
 "$work/n12_gesture_shadow"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_gesture_exclusive.c -o "$work/n12_gesture_exclusive"
+"$work/n12_gesture_exclusive"

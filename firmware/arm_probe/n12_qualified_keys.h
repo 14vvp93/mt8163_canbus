@@ -14,6 +14,7 @@ typedef struct {
  N12Gesture gesture;
  uint32_t gesture_hold,gesture_idle;
  N12GestureAction gesture_action;
+ uint8_t gesture_exclusive;
 } N12QualifiedKeys;
 static inline void n12_qkeys_emit(N12StockBatch *b,N12KeyChanges c){
  for(unsigned i=0;i<c.count;i++)n12_stock_message(b,0x12,&c.raw[i],1);
@@ -22,7 +23,7 @@ static inline void n12_qkeys_init(N12QualifiedKeys *s,uint8_t sources){
  n12_adapter_init(&s->core);
  n12_adc_keys_init(&s->samples);
  n12_key_policy_init(&s->keys,sources);
- s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};
+ s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;
 }
 static inline void n12_qkeys_qualify(N12QualifiedKeys *s,uint8_t a1){
  if(!s->core.qualified)n12_adapter_qualify(&s->core,a1);
@@ -31,10 +32,17 @@ static inline void n12_qkeys_qualify(N12QualifiedKeys *s,uint8_t a1){
  * Configure only with neutral ADC4; explicit opt-in each session.
  * Latest action is a one-entry diagnostic mailbox, not a command queue. */
 static inline int n12_qkeys_gesture_config(N12QualifiedKeys *s,uint32_t hold,uint32_t idle){
- if(!s||!s->core.qualified||!(s->keys.enabled&2u)||s->keys.held[1]||
+ if(!s||s->gesture_exclusive||!s->core.qualified||!(s->keys.enabled&2u)||s->keys.held[1]||
     !hold||!idle||hold>UINT32_MAX/2u||idle>UINT32_MAX/2u)return 0;
  n12_gesture_cancel(&s->gesture);
  s->gesture_hold=hold;s->gesture_idle=idle;s->gesture_action=(N12GestureAction){0};return 1;
+}
+/* Only explicit candidate ownership, after 433 has closed native MODE
+ * routing. Require sole ADC4 source to avoid overlapping UART levels. */
+static inline int n12_qkeys_gesture_exclusive(N12QualifiedKeys *s,uint32_t hold,uint32_t idle){
+ if(!s||s->keys.enabled!=2u||s->keys.active||!s->core.stock.state.seen433||
+    !n12_adapter_host_gate(&s->core)||!n12_qkeys_gesture_config(s,hold,idle))return 0;
+ s->gesture_exclusive=1;return 1;
 }
 static inline void n12_qkeys_gesture_cancel(N12QualifiedKeys *s){
  n12_gesture_cancel(&s->gesture);s->gesture_action=(N12GestureAction){0};
@@ -55,7 +63,7 @@ static inline void n12_qkeys_loss(N12QualifiedKeys *s,N12StockBatch *b){
  n12_qkeys_emit(b,n12_key_policy_loss(&s->keys));
  n12_adc_keys_init(&s->samples);
  n12_adapter_loss(&s->core);
- n12_qkeys_gesture_cancel(s);s->gesture_hold=s->gesture_idle=0;
+ n12_qkeys_gesture_cancel(s);s->gesture_hold=s->gesture_idle=0;s->gesture_exclusive=0;
 }
 static inline int n12_qkeys_sync(N12QualifiedKeys *s,N12StockBatch *b){
  if(!s->core.qualified)return 0;
@@ -87,14 +95,20 @@ static inline void n12_qkeys_sample(N12QualifiedKeys *s,unsigned selector,uint16
  unsigned source=selector==4?N12_KEY_SRC_ADC4:selector==10?N12_KEY_SRC_ADC10:3;
  if(source>2||!(s->keys.enabled&(1u<<source)))return;
  N12AdcEvent e=n12_adc_keys_step(&s->samples,selector,sample);
- if(e.valid)n12_qkeys_emit(b,n12_key_policy_set(&s->keys,source,e.marker?e.raw:0));
+ if(e.valid){
+  uint8_t raw=e.marker?e.raw:0;
+  if(s->gesture_exclusive&&source==N12_KEY_SRC_ADC4){
+   /* Track physical level for freshness checks, not UART ownership. */
+   s->keys.held[1]=raw;
+  }else n12_qkeys_emit(b,n12_key_policy_set(&s->keys,source,raw));
+ }
 }
 static inline void n12_qkeys_source_loss(N12QualifiedKeys *s,unsigned source,N12StockBatch *b){
  if(!s||!b)return;
  b->count=0;b->can3f0=0;
  if(!n12_qkeys_sync(s,b)||source>2)return;
  N12AdcState idle={{N12_ADC_IDLE,0},0,0};
- if(source==N12_KEY_SRC_ADC4){s->samples.channel4=idle;n12_qkeys_gesture_cancel(s);}
+ if(source==N12_KEY_SRC_ADC4){s->samples.channel4=idle;n12_qkeys_gesture_cancel(s);if(s->gesture_exclusive){s->keys.held[1]=0;return;}}
  if(source==N12_KEY_SRC_ADC10)s->samples.channel10=idle;
  n12_qkeys_emit(b,n12_key_policy_set(&s->keys,source,0));
 }

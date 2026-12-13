@@ -194,3 +194,5 @@ Public replay 49082916442 passed; offline 49082916408 failed on signedness in th
 Signedness retry passed (49083151081/49083151080). [Offline firmware gesture recognizer](research/display/N12_BK_FIRMWARE_GESTURES.md) adds isolated abstract MODE/PREV/NEXT actions, timing and cancellation tests. Runtime integration deferred; CI pending.
 
 Gesture recognizer offline and public replay passed (49083632027/49083632034). [Gesture shadow integration](research/display/N12_BK_GESTURE_SHADOW.md) observes qualified ADC4 without changing key delivery or executing requests; CI pending.
+
+Gesture shadow offline and public replay passed (49090084092/49090084072). [Exclusive gesture ownership](research/display/N12_BK_GESTURE_EXCLUSIVE.md) adds opt-in sole ADC4 routing with atomic media pairs and abstract INFO actions; CI pending.

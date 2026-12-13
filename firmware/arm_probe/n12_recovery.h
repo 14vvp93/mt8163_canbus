@@ -105,7 +105,17 @@ static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
 static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,unsigned selector,uint16_t sample,uint32_t now){
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
  n12_qkeys_sample(&s->model,selector,sample,&s->pending);
- if(selector==4&&sample<=4095u)n12_qkeys_gesture_tick(&s->model,now);
+ if(selector==4&&sample<=4095u){
+  n12_qkeys_gesture_tick(&s->model,now);
+  if(s->model.gesture_exclusive){
+   N12GestureAction a=n12_qkeys_gesture_take(&s->model);
+   if(a.action==N12_G_MEDIA){
+    uint8_t zero=0;
+    n12_stock_message(&s->pending,0x12,&a.raw,1);
+    n12_stock_message(&s->pending,0x12,&zero,1);
+   }else if(a.action)s->model.gesture_action=a;
+  }
+ }
  if(selector==4||selector==10){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}
  n12_rec_publish_locked(s,r,bus,now);return 1;
 }

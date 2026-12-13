@@ -190,3 +190,5 @@ Offline #120 and public replay #2 passed. [Short 401 receive semantics](research
 Short 401 offline and public replay passed (49082286906/49082286917). [Distinct INFO gates](research/display/N12_BK_INFO_GATES.md) adds opt-in independent timed host gate and overlap tests. CI pending; physical INFO unverified.
 
 Public replay 49082916442 passed; offline 49082916408 failed on signedness in the new adapter test (-Werror=sign-compare). Correct expected boolean type to int; no runtime changes. Retry pending.
+
+Signedness retry passed (49083151081/49083151080). [Offline firmware gesture recognizer](research/display/N12_BK_FIRMWARE_GESTURES.md) adds isolated abstract MODE/PREV/NEXT actions, timing and cancellation tests. Runtime integration deferred; CI pending.

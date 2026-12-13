@@ -163,3 +163,6 @@ node tools/reverse/test_audit_bench.mjs
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_mixed_replay.c -o "$work/n12_mixed_replay"
 "$work/n12_mixed_replay"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_gesture.c -o "$work/n12_gesture"
+"$work/n12_gesture"

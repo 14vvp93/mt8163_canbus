@@ -1,0 +1,28 @@
+#include "n12_gesture.h"
+#include <assert.h>
+#include <stdio.h>
+static unsigned step(N12Gesture *s,unsigned raw,uint32_t t,int gate){
+ return n12_gesture_step(s,(uint8_t)raw,t,gate,1000,5000).action;
+}
+int main(void){
+ N12Gesture s={0};
+ for(unsigned age=0;age<2000;age++){
+  s=(N12Gesture){0};assert(!step(&s,0x11,UINT32_MAX-100,1));
+  assert(!step(&s,0x11,UINT32_MAX-100+age,1));
+  assert(step(&s,0,UINT32_MAX-100+age,1)==(age>=1000?N12_G_ENTER:N12_G_MEDIA));
+  assert(s.mode==(age>=1000));
+ }
+ s=(N12Gesture){0};
+ assert(!step(&s,0x11,0,1)&&step(&s,0,1000,1)==N12_G_ENTER);
+ assert(!step(&s,0x12,1100,1)&&step(&s,0,1200,1)==N12_G_PREV);
+ assert(!step(&s,0x13,1300,1)&&step(&s,0,1400,1)==N12_G_NEXT);
+ assert(!step(&s,0x13,1500,1)&&step(&s,0,2500,1)==N12_G_RESET);
+ assert(!step(&s,0x14,2600,1)&&step(&s,0,2700,1)==N12_G_MEDIA);
+ assert(!step(&s,0,7699,1)&&step(&s,0,7700,1)==N12_G_EXIT);
+ assert(!step(&s,0x11,8000,1)&&!step(&s,0x11,9000,0));
+ assert(!step(&s,0x11,9100,1)&&!step(&s,0,9200,1));
+ assert(!step(&s,0x11,9300,1)&&step(&s,0,10300,1)==N12_G_ENTER);
+ assert(!step(&s,0x12,10400,1)&&!step(&s,0x13,10500,1)&&!s.mode);
+ assert(!step(&s,0,10600,1));
+ puts("Gesture: 2000 hold boundaries, wrap, mode, actions, timeout and loss passed");
+}

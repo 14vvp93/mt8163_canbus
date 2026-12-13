@@ -206,3 +206,5 @@ Integrated INFO CI passed (49105069531/49105069532). [INFO candidate deadline](r
 INFO deadline CI passed (49111751772/49111751880). [Full scheduler INFO coexistence](research/display/N12_BK_SCHEDULER_INFO.md) adds lifecycle scheduler regression with climate/door and backlog fault; CI pending.
 
 Full scheduler INFO CI passed (49111889342/49111889266). [INFO outcome accounting](research/display/N12_BK_INFO_OUTCOMES.md) adds session counters and distinct expiration/cancellation semantics; CI pending.
+
+INFO outcomes CI passed (49112020640/49112020621). [PREV/RESET stock evidence](research/display/N12_BK_PREV_RESET_EVIDENCE.md) pins UART06 opcodes and narrow mode-store scan; physical PREV/reset unresolved; CI pending.

@@ -234,3 +234,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Full scheduler INFO coexistence](display/N12_BK_SCHEDULER_INFO.md)
 
 - [INFO candidate outcome accounting](display/N12_BK_INFO_OUTCOMES.md)
+
+- [PREV/RESET stock evidence boundary](display/N12_BK_PREV_RESET_EVIDENCE.md)

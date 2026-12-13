@@ -1,0 +1,21 @@
+name: Public BK capture replay
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bk-replay.yml'
+      - 'tools/reverse/prepare_bk_replay.py'
+      - 'firmware/arm_probe/**'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fLsS --retry 1 --connect-timeout 15 --max-time 45 https://she-devel.com/Mazda3_raw_CAN_monitor.txt -o /tmp/bk.txt
+          python3 tools/reverse/prepare_bk_replay.py /tmp/bk.txt /tmp/bk-replay.txt
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_public_replay.c -o /tmp/bk-replay
+          /tmp/bk-replay < /tmp/bk-replay.txt

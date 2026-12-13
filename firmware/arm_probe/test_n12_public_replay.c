@@ -1,0 +1,53 @@
+#include "n12_recovery.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+typedef struct {uint32_t ctrl;} Mock;
+static uint32_t rd(void *p,uintptr_t a){assert(a==N12_UART_BASE+0xc);return ((Mock*)p)->ctrl;}
+static void wr(void *p,uintptr_t a,uint32_t v){assert(a==N12_UART_BASE+0xc);((Mock*)p)->ctrl=v;}
+static unsigned compare(N12Runtime *r,const N12StockBatch *b){
+ unsigned total=0;uint8_t c;
+ for(unsigned j=0;j<b->count;j++){
+  const N12StockMessage *m=&b->messages[j];uint8_t wire[14];
+  unsigned n=n12_stock_uart_encode(2,0,m->type,m->data,m->length,wire,sizeof wire);
+  assert(n);
+  for(unsigned k=0;k<n;k++){assert(N12ByteQueue_pop(&r->tx,&c)&&c==wire[k]);total++;}
+ }
+ assert(!N12ByteQueue_pop(&r->tx,&c));return total;
+}
+int main(void){
+ N12Runtime r;N12Recovery s;N12QualifiedKeys reference;Mock m={0};N12Bus bus={&m,rd,wr};
+ N12StockBatch expected={0};N12LcdFrames base={0};N12LcdOutput a={0},b={0};
+ const uint8_t aux[]={12,6,2};
+ unsigned session,id,dlc,previous=0,count=0,sessions=0,total=0,motion=0,trip=0,ambient=0;
+ unsigned minrpm=65535,maxrpm=0;
+ while(scanf("%u%x%u",&session,&id,&dlc)==3){
+  assert(session&&id<=0x7ff&&dlc<=8);
+  if(session!=previous){
+   n12_runtime_init(&r);n12_rec_init_locked(&s,&r,0,20);
+   assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));
+   n12_qkeys_init(&reference,0);n12_qkeys_qualify(&reference,0);
+   previous=session;sessions++;
+  }
+  N12Sample v={0};v.tick=count++;v.bytes[0]=(uint8_t)id;v.bytes[1]=(uint8_t)(id>>8);v.bytes[10]=(uint8_t)dlc;
+  for(unsigned k=0;k<dlc;k++){unsigned x;assert(scanf("%x",&x)==1&&x<=255);v.bytes[11+k]=(uint8_t)x;}
+  n12_qkeys_rx(&reference,(uint16_t)id,v.bytes+11,dlc,v.tick,v.tick,&expected);
+  assert(N12CanQueue_push(&r.can,v)&&n12_rec_can_locked(&s,&r,&bus,v.tick)&&!s.fault);
+  total+=compare(&r,&expected);
+  unsigned mask=n12_qkeys_event(&reference,&base,aux,v.tick,1,1,7,&expected,&a);
+  unsigned actual=n12_rec_event_locked(&s,&r,&bus,&base,aux,v.tick,1,1,7,&b);
+  assert(mask==actual);
+  if(mask&1)assert(a.can_id==b.can_id&&!memcmp(a.can_data,b.can_data,8));
+  if(mask&2)assert(a.spi.length==b.spi.length&&!memcmp(a.spi.wire,b.spi.wire,a.spi.length));
+  total+=compare(&r,&expected);
+  if(id==0x201){BkFields f;assert(bk_read_motion(&s.vehicle,v.tick,0,&f)&&!f.speed_centi_kmh);
+   if(f.rpm_raw<minrpm)minrpm=f.rpm_raw;
+   if(f.rpm_raw>maxrpm)maxrpm=f.rpm_raw;
+   motion++;}
+  if(id==0x400){BkTrip t;assert(bk_read_trip(&s.vehicle,v.tick,0,&t)&&t.speed==34&&t.available==2&&t.average==121);trip++;}
+  if(id==0x433){BkAmbient a1;assert(bk_read_ambient(&s.vehicle,v.tick,0,&a1)&&a1.candidate_c==0);ambient++;}
+ }
+ assert(feof(stdin)&&count==14292&&sessions==7&&motion==1086&&trip==1085&&ambient==1084);
+ assert(minrpm==636&&maxrpm==1946);
+ printf("Public MS replay: %u frames, %u sessions, %u matching UART bytes, RPM raw %u..%u\n",count,sessions,total,minrpm,maxrpm);
+}

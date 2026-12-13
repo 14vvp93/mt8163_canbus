@@ -210,3 +210,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [BK typed snapshot](can/N12_BK_TYPED_SNAPSHOT.md)
 
 - [Mixed BK replay](can/N12_BK_MIXED_REPLAY.md)
+
+- [SHA-pinned public BK replay](can/N12_BK_PUBLIC_REPLAY.md)

@@ -232,3 +232,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [INFO candidate deadline and natural LCD cycle](display/N12_BK_INFO_DEADLINE.md)
 
 - [Full scheduler INFO coexistence](display/N12_BK_SCHEDULER_INFO.md)
+
+- [INFO candidate outcome accounting](display/N12_BK_INFO_OUTCOMES.md)

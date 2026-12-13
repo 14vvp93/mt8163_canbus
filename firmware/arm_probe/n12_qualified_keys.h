@@ -25,7 +25,7 @@ static inline void n12_qkeys_init(N12QualifiedKeys *s,uint8_t sources){
  n12_adapter_init(&s->core);
  n12_adc_keys_init(&s->samples);
  n12_key_policy_init(&s->keys,sources);
- s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;n12_pulse_cancel(&s->pulse);
+ s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;n12_pulse_reset(&s->pulse);
 }
 static inline void n12_qkeys_qualify(N12QualifiedKeys *s,uint8_t a1){
  if(!s->core.qualified)n12_adapter_qualify(&s->core,a1);

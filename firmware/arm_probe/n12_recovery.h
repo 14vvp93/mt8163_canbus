@@ -62,6 +62,7 @@ static inline int n12_rec_service_locked(N12Recovery *s,N12Runtime *r,const N12B
  /* Check INFO deadline even with a retained UART batch or CAN backlog.
   * No candidate may be acknowledged after its allowed interval. */
  if(s->model.pulse_enabled&&n12_pulse_overdue(&s->model.pulse,now)){
+  n12_pulse_expire(&s->model.pulse);
   n12_rec_fault_locked(s,r,N12_REC_INFO);return N12_REC_BLOCKED;
  }
  if(!s->pending.count)return N12_REC_READY;

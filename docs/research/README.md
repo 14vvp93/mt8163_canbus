@@ -216,3 +216,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Public BK replay coverage](can/N12_BK_REPLAY_COVERAGE.md)
 
 - [Short 401 stock receive semantics](can/N12_BK_SHORT_401.md)
+
+- [Distinct INFO gates](display/N12_BK_INFO_GATES.md)

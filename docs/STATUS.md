@@ -186,3 +186,5 @@ Offline #118 passed. [SHA-pinned public BK replay](research/can/N12_BK_PUBLIC_RE
 Offline #119 and public replay #1 passed: 14292 MS frames, 7 sessions, 29088 identical UART bytes, no candidate mismatch. [Replay coverage boundary](research/can/N12_BK_REPLAY_COVERAGE.md) adds per-source assertions and highlights 3535 short 401 frames; new CI pending.
 
 Offline #120 and public replay #2 passed. [Short 401 receive semantics](research/can/N12_BK_SHORT_401.md) corrects DLC1..8 presence and zero-fill status, adds 524288 cases. New CI pending; no physical INFO fix demonstrated.
+
+Short 401 offline and public replay passed (49082286906/49082286917). [Distinct INFO gates](research/display/N12_BK_INFO_GATES.md) adds opt-in independent timed host gate and overlap tests. CI pending; physical INFO unverified.

@@ -34,6 +34,34 @@ int main(void){
  assert(n12_adapter_adc(&s,0x11,1,&b)==N12_KEY_INFO);
  s.stock.state.mode_ec=128;
  assert(!n12_adapter_event(&s,&base,aux,8,1,1,7,&b,&o)&&!s.adc_owned&&!b.count);
+ /* Host gate differs from ADC gate only by explicit opt-in.
+  * 433 remains fully processed, including door and ambient state. */
+ for(unsigned f=0;f<2;f++)for(unsigned g=0;g<2;g++)for(unsigned policy=0;policy<2;policy++){
+  n12_adapter_init(&s);n12_adapter_qualify(&s,0);
+  uint8_t amb[8]={0x80,0,0,0,0,0,240,0};
+  if(f)assert(n12_adapter_rx(&s,0x401,gate,1,10,10,&b)==1);
+  if(g)assert(n12_adapter_rx(&s,0x433,amb,8,10,10,&b)==1);
+  assert(n12_adapter_host_info_policy(&s,policy));
+  unsigned allowed=f&&(!g||policy);
+  assert(n12_adapter_host_info_start(&s,11,0)==allowed);
+  assert(n12_adapter_adc(&s,0x11,1,&b)==(f&&!g?N12_KEY_INFO:N12_KEY_UART));
+  if(allowed)assert(!n12_adapter_host_info_policy(&s,!policy));
+  s.display.can.phase=7;
+  assert(n12_adapter_event(&s,&base,aux,12,1,0,0,&b,&o)==1);
+  assert(!!(o.can_data[4]&8)==(allowed||(f&&!g)));
+  if(g)assert(s.stock.state.seen433&&s.stock.state.raw433_c2==100&&s.stock.state.uart40[0]==128);
+  n12_adapter_loss(&s);assert(!s.host_info_independent&&!s.display.lcd.info.duration);
+ }
+ /* A released ADC MODE must not suppress an active host pulse. */
+ n12_adapter_init(&s);n12_adapter_qualify(&s,0);
+ assert(n12_adapter_rx(&s,0x401,gate,1,20,20,&b)==1);
+ assert(n12_adapter_adc(&s,0x11,1,&b)==N12_KEY_INFO);
+ assert(n12_adapter_adc(&s,0x11,0,&b)==N12_KEY_INFO);
+ assert(n12_adapter_host_info_start(&s,21,0));
+ s.display.can.phase=7;
+ assert(n12_adapter_event(&s,&base,aux,22,1,0,0,&b,&o)==1&&(o.can_data[4]&8));
+ s.display.can.phase=7;
+ assert(n12_adapter_event(&s,&base,aux,221,1,0,0,&b,&o)==1&&!(o.can_data[4]&8));
  puts("Adapter model: qualified CAN, LCD, ADC routing, loss and inhibit passed");
  return 0;
 }

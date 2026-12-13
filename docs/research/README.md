@@ -228,3 +228,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [INFO pulse delivery boundary](display/N12_BK_INFO_PULSE.md)
 
 - [Integrated INFO candidate regression](display/N12_BK_INFO_INTEGRATION.md)
+
+- [INFO candidate deadline and natural LCD cycle](display/N12_BK_INFO_DEADLINE.md)

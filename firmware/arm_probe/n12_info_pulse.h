@@ -5,6 +5,14 @@
  * model output, NOT physical CAN delivery. No command queue or retries. */
 enum {N12_PULSE_IDLE,N12_PULSE_WAIT_HIGH,N12_PULSE_HIGH,N12_PULSE_WAIT_LOW,N12_PULSE_GAP};
 typedef struct {uint32_t since;uint8_t phase;} N12InfoPulse;
+enum {N12_PULSE_START_LIMIT=400,N12_PULSE_RELEASE_LIMIT=400};
+/* Candidate-only deadlines. WAIT_LOW retains the first high timestamp.
+ * Timeout cannot guarantee delivery of a physical neutral frame. */
+static inline int n12_pulse_overdue(const N12InfoPulse *p,uint32_t now){
+ uint32_t age=now-p->since;
+ return (p->phase==N12_PULSE_WAIT_HIGH&&age>=N12_PULSE_START_LIMIT)||
+ ((p->phase==N12_PULSE_HIGH||p->phase==N12_PULSE_WAIT_LOW)&&age>=N12_PULSE_RELEASE_LIMIT);
+}
 static inline void n12_pulse_cancel(N12InfoPulse *p){*p=(N12InfoPulse){0};}
 static inline int n12_pulse_request(N12InfoPulse *p,uint32_t now){
  if(p->phase!=N12_PULSE_IDLE)return 0;

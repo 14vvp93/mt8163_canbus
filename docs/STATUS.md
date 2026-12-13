@@ -200,3 +200,5 @@ Gesture shadow offline and public replay passed (49090084092/49090084072). [Excl
 Exclusive gesture CI passed (49099106924/49099106868). [INFO pulse delivery boundary](research/display/N12_BK_INFO_PULSE.md) adds explicit NEXT-only candidate pulse with acknowledged model output and neutral gap; CI pending.
 
 INFO pulse CI passed (49099296043/49099296060). [Integrated INFO candidate regression](research/display/N12_BK_INFO_INTEGRATION.md) adds 100 recovery ADC/output/backpressure/fault cases; CI pending.
+
+Integrated INFO CI passed (49105069531/49105069532). [INFO candidate deadline](research/display/N12_BK_INFO_DEADLINE.md) adds distinct recovery fault and natural LCD phase/wrap regression; CI pending.

@@ -6,7 +6,7 @@
 /* Offline/injected-bus only. All _locked calls share one foreground owner
  * with CAN and UART producer/consumer IRQs masked; no ISR waits.
  * Caller supplies monotonic modulo-32-bit time and qualified ADC/base. */
-enum {N12_REC_START=1,N12_REC_CAN=2,N12_REC_TX=4,N12_REC_LINK=8};
+enum {N12_REC_START=1,N12_REC_CAN=2,N12_REC_TX=4,N12_REC_LINK=8,N12_REC_INFO=16};
 enum {N12_REC_BLOCKED=0,N12_REC_READY=1,N12_REC_PENDING=2};
 typedef struct {
  N12QualifiedKeys model;
@@ -59,6 +59,11 @@ static inline int n12_rec_service_locked(N12Recovery *s,N12Runtime *r,const N12B
  if(s->can_dropped!=atomic_load_explicit(&r->can_dropped,memory_order_relaxed))
   n12_rec_fault_locked(s,r,N12_REC_CAN);
  if(s->fault)return N12_REC_BLOCKED;
+ /* Check INFO deadline even with a retained UART batch or CAN backlog.
+  * No candidate may be acknowledged after its allowed interval. */
+ if(s->model.pulse_enabled&&n12_pulse_overdue(&s->model.pulse,now)){
+  n12_rec_fault_locked(s,r,N12_REC_INFO);return N12_REC_BLOCKED;
+ }
  if(!s->pending.count)return N12_REC_READY;
  if((uint32_t)(now-s->pending_since)>=s->max_wait){
   n12_rec_fault_locked(s,r,N12_REC_TX);return N12_REC_BLOCKED;

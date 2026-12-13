@@ -192,3 +192,5 @@ Short 401 offline and public replay passed (49082286906/49082286917). [Distinct 
 Public replay 49082916442 passed; offline 49082916408 failed on signedness in the new adapter test (-Werror=sign-compare). Correct expected boolean type to int; no runtime changes. Retry pending.
 
 Signedness retry passed (49083151081/49083151080). [Offline firmware gesture recognizer](research/display/N12_BK_FIRMWARE_GESTURES.md) adds isolated abstract MODE/PREV/NEXT actions, timing and cancellation tests. Runtime integration deferred; CI pending.
+
+Gesture recognizer offline and public replay passed (49083632027/49083632034). [Gesture shadow integration](research/display/N12_BK_GESTURE_SHADOW.md) observes qualified ADC4 without changing key delivery or executing requests; CI pending.

@@ -97,6 +97,7 @@ static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
  /* Observe the same validated record before releasing the ring slot. */
  bk_observe(&s->vehicle,v->bytes,20,v->tick);
  unsigned flags=n12_qkeys_rx(&s->model,(uint16_t)id,v->bytes+11,v->bytes[10],v->tick,now,&s->pending);
+ if(s->model.gesture_hold&&!n12_adapter_host_gate(&s->model.core))n12_qkeys_gesture_cancel(&s->model);
  if(id==0x470&&(flags&N12_STOCK_ACCEPTED)){s->key_tick[0]=v->tick;s->key_seen|=1u;}
  n12_can_consume(&r->can);
  n12_rec_publish_locked(s,r,bus,now);return 1;
@@ -104,6 +105,7 @@ static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
 static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,unsigned selector,uint16_t sample,uint32_t now){
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
  n12_qkeys_sample(&s->model,selector,sample,&s->pending);
+ if(selector==4&&sample<=4095u)n12_qkeys_gesture_tick(&s->model,now);
  if(selector==4||selector==10){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}
  n12_rec_publish_locked(s,r,bus,now);return 1;
 }
@@ -112,6 +114,8 @@ static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
 static inline unsigned n12_rec_event_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12LcdOutput *out){
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
  if(!base){n12_rec_fault_locked(s,r,N12_REC_CAN);return 0;}
+ /* Timeout only while neutral; never synthesize a release from silence. */
+ if(!s->model.keys.held[1])n12_qkeys_gesture_tick(&s->model,now);
  unsigned mask=n12_qkeys_event(&s->model,base,aux,now,e10,e50,events,&s->pending,out);
  n12_rec_publish_locked(s,r,bus,now);
  return s->pending.count?0:mask;

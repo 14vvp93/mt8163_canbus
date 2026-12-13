@@ -113,6 +113,9 @@ static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
     uint8_t zero=0;
     n12_stock_message(&s->pending,0x12,&a.raw,1);
     n12_stock_message(&s->pending,0x12,&zero,1);
+   }else if(a.action==N12_G_NEXT&&s->model.pulse_enabled){
+    (void)n12_pulse_level(&s->model.pulse,now);
+    (void)n12_pulse_request(&s->model.pulse,now); /* busy requests discarded */
    }else if(a.action)s->model.gesture_action=a;
   }
  }
@@ -128,7 +131,16 @@ static inline unsigned n12_rec_event_locked(N12Recovery *s,N12Runtime *r,const N
  if(!s->model.keys.held[1])n12_qkeys_gesture_tick(&s->model,now);
  unsigned mask=n12_qkeys_event(&s->model,base,aux,now,e10,e50,events,&s->pending,out);
  n12_rec_publish_locked(s,r,bus,now);
- return s->pending.count?0:mask;
+ if(s->pending.count)return 0;
+ if(s->model.pulse_enabled){
+  if(!n12_adapter_host_gate(&s->model.core))n12_pulse_cancel(&s->model.pulse);
+  else if((mask&N12_LCD_EMIT_CAN)&&out->can_id==0x28f){
+   int high=n12_pulse_level(&s->model.pulse,now);
+   out->can_data[4]=n12_stock_mask(out->can_data[4],8u,high?8u:0u);
+   n12_pulse_ack(&s->model.pulse,now,high);
+  }
+ }
+ return mask;
 }
 /* RX discontinuity is reported independently; caller decides if actual
  * host/link loss occurred and invokes fault(N12_REC_LINK) if so. */

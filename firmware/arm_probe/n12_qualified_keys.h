@@ -4,6 +4,7 @@
 #include "n12_adc_keys.h"
 #include "n12_key_policy.h"
 #include "n12_gesture.h"
+#include "n12_info_pulse.h"
 /* Optional level-only composition. Legacy adapter and stock key mux unchanged.
  * One foreground owner; caller supplies ordered, qualified inputs and handles
  * batch delivery. Do not mix legacy ADC API with this composition. */
@@ -14,7 +15,8 @@ typedef struct {
  N12Gesture gesture;
  uint32_t gesture_hold,gesture_idle;
  N12GestureAction gesture_action;
- uint8_t gesture_exclusive;
+ uint8_t gesture_exclusive,pulse_enabled;
+ N12InfoPulse pulse;
 } N12QualifiedKeys;
 static inline void n12_qkeys_emit(N12StockBatch *b,N12KeyChanges c){
  for(unsigned i=0;i<c.count;i++)n12_stock_message(b,0x12,&c.raw[i],1);
@@ -23,7 +25,7 @@ static inline void n12_qkeys_init(N12QualifiedKeys *s,uint8_t sources){
  n12_adapter_init(&s->core);
  n12_adc_keys_init(&s->samples);
  n12_key_policy_init(&s->keys,sources);
- s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;
+ s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;n12_pulse_cancel(&s->pulse);
 }
 static inline void n12_qkeys_qualify(N12QualifiedKeys *s,uint8_t a1){
  if(!s->core.qualified)n12_adapter_qualify(&s->core,a1);
@@ -44,8 +46,14 @@ static inline int n12_qkeys_gesture_exclusive(N12QualifiedKeys *s,uint32_t hold,
     !n12_adapter_host_gate(&s->core)||!n12_qkeys_gesture_config(s,hold,idle))return 0;
  s->gesture_exclusive=1;return 1;
 }
+/* Explicit second opt-in; only NEXT is mapped to an offline pulse. */
+static inline int n12_qkeys_pulse_enable(N12QualifiedKeys *s){
+ if(!s||!s->gesture_exclusive||s->keys.held[1]||!n12_adapter_host_gate(&s->core)||
+    s->core.display.lcd.info.duration||s->pulse.phase)return 0;
+ s->pulse_enabled=1;return 1;
+}
 static inline void n12_qkeys_gesture_cancel(N12QualifiedKeys *s){
- n12_gesture_cancel(&s->gesture);s->gesture_action=(N12GestureAction){0};
+ n12_gesture_cancel(&s->gesture);s->gesture_action=(N12GestureAction){0};n12_pulse_cancel(&s->pulse);
 }
 static inline void n12_qkeys_gesture_tick(N12QualifiedKeys *s,uint32_t now){
  if(!s->gesture_hold)return;
@@ -63,7 +71,7 @@ static inline void n12_qkeys_loss(N12QualifiedKeys *s,N12StockBatch *b){
  n12_qkeys_emit(b,n12_key_policy_loss(&s->keys));
  n12_adc_keys_init(&s->samples);
  n12_adapter_loss(&s->core);
- n12_qkeys_gesture_cancel(s);s->gesture_hold=s->gesture_idle=0;s->gesture_exclusive=0;
+ n12_qkeys_gesture_cancel(s);s->gesture_hold=s->gesture_idle=0;s->gesture_exclusive=0;s->pulse_enabled=0;
 }
 static inline int n12_qkeys_sync(N12QualifiedKeys *s,N12StockBatch *b){
  if(!s->core.qualified)return 0;

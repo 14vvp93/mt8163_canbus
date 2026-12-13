@@ -224,3 +224,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Gesture shadow integration](display/N12_BK_GESTURE_SHADOW.md)
 
 - [Exclusive gesture ownership](display/N12_BK_GESTURE_EXCLUSIVE.md)
+
+- [INFO pulse delivery boundary](display/N12_BK_INFO_PULSE.md)

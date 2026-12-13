@@ -1,0 +1,7 @@
+# BK LCD text ownership and restoration
+
+Baseline e8b69a2, offline #114 (49071630726) passed. Reviewed n12_display, n12_lcd, n12_lcd_input, n12_lcd_service and n12_info. Existing ASCII overlay owns CAN 290/291 payload bytes1..7 and SPI text bytes0..11; headers, SPI trailing bytes, 292, temperature segments and indicators are independent. Control flags and INFO share 28F byte4 bit3; existing qualified INFO ownership intentionally clears that bit outside a pulse when gate is open. No change to that policy, no claim of simultaneous independent physical ownership of this bit.
+
+Gap: n12_lcd_clear disables text, control flags and INFO together. Add text-only disable operation preserving control/INFO and climate history. Enabled empty string deliberately blanks text; disabled text restores caller's current qualified base, not an old saved snapshot. Existing full clear remains unchanged. No new UART command or host integration.
+
+Regression 13 lengths x 256 base patterns = 3328 cases checks exact padding, untouched layers, current-base restoration, active INFO and control retention, with fresh climate. Existing scheduler 110000 tick regression retained. Actual character ROM, physical display layout, signed ambient, INFO gate and real output delivery remain unverified. No hardware operation, Android edits or new capture. CI pending. Next: review functional evidence gaps and integrate passive observer only after establishing a consistent loss/freshness contract.

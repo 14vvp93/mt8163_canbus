@@ -202,3 +202,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [BK ambient and climate read boundary](display/N12_BK_AMBIENT_READ.md)
 
 - [BK steering key routing regression](recovery/N12_BK_KEY_ROUTING_REGRESSION.md)
+
+- [BK LCD text ownership](display/N12_BK_LCD_TEXT_OWNERSHIP.md)

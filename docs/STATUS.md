@@ -172,3 +172,5 @@ Offline #111 passed. [BK door source arbitration](research/can/N12_BK_DOOR_ARBIT
 Offline #112 passed. [BK ambient and climate read boundary](research/display/N12_BK_AMBIENT_READ.md) adds independent fresh ambient candidate, raw half-step helper and 65536 source pair tests. Physical calibration unresolved; CI pending.
 
 Offline #113 passed. [BK steering key routing regression](research/recovery/N12_BK_KEY_ROUTING_REGRESSION.md) adds six selector4 keys under both gates, held-repeat and release/loss checks. Physical source and INFO/reset behavior unresolved; CI pending.
+
+Offline #114 passed. [BK LCD text ownership](research/display/N12_BK_LCD_TEXT_OWNERSHIP.md) adds text-only disable and 3328 layer isolation/restoration cases; shared INFO/control bit policy unchanged. CI pending; physical output unverified.

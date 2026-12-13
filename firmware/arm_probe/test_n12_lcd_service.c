@@ -98,5 +98,37 @@ int main(void){
   assert(a.info.duration==c.info.duration);
   assert(!memcmp(&base,&original,sizeof base));
  }
+ /* Text-only disable restores the latest base, not the base present
+  * when text was enabled. Climate/control/INFO layers stay independent. */
+ for(unsigned len=0;len<=12;len++)for(unsigned pattern=0;pattern<256;pattern++){
+  N12LcdService z={0};N12LcdFrames fresh,plain,custom,restored;
+  memset(&fresh,(int)pattern,sizeof fresh);
+  n12_lcd_input_seed(&z.input,0x22);
+  uint8_t d[4]={0x54,0x22,1,0x20};
+  assert(n12_lcd_input_observe(&z.input,0x2a0,d,4,100,100));
+  n12_lcd_control(&z.lcd,0x40,1);
+  assert(n12_info_start(&z.lcd.info,100,0,1));
+  unsigned layers;
+  assert(n12_lcd_compose(&z.lcd,&z.input,&fresh,&plain,101,1,1,&layers)&&layers==3);
+  assert(n12_lcd_text(&z.lcd,(const uint8_t*)"MAZDA 3 TEST",len));
+  assert(n12_lcd_compose(&z.lcd,&z.input,&fresh,&custom,101,1,1,&layers)&&layers==3);
+  assert(!memcmp(custom.control,plain.control,8)&&!memcmp(custom.extra,plain.extra,8));
+  assert(!memcmp(custom.segments,plain.segments,14)&&!memcmp(custom.indicators,plain.indicators,14));
+  assert(custom.first[0]==plain.first[0]&&custom.second[0]==plain.second[0]);
+  assert(!memcmp(custom.spi+12,plain.spi+12,2));
+  for(unsigned j=0;j<14;j++){
+   uint8_t expected=j<len?(uint8_t)"MAZDA 3 TEST"[j]:32;
+   assert((j<7?custom.first[j+1]:custom.second[j-6])==expected);
+   if(j<12)assert(custom.spi[j]==expected);
+  }
+  fresh.first[1]^=0xff;fresh.second[1]^=0xff;fresh.spi[0]^=0xff;
+  n12_lcd_text_disable(&z.lcd);
+  assert(!z.lcd.enabled&&z.lcd.flags_valid&&z.lcd.info.duration);
+  assert(n12_lcd_compose(&z.lcd,&z.input,&fresh,&restored,102,1,1,&layers)&&layers==3);
+  assert(!memcmp(restored.first,fresh.first,8)&&!memcmp(restored.second,fresh.second,8));
+  assert(!memcmp(restored.spi,fresh.spi,14));
+  assert(!memcmp(restored.control,plain.control,8)&&!memcmp(restored.indicators,plain.indicators,14));
+  assert(!memcmp(restored.segments,plain.segments,14));
+ }
  printf("LCD service: 110000 tick cases, %u CAN and %u SPI candidates, qualification and loss passed; state %zu bytes\n",can_count,spi_count,sizeof s);
 }

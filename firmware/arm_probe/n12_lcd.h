@@ -18,6 +18,9 @@ static inline int n12_lcd_text(N12Lcd *s,const uint8_t *text,unsigned n){
 static inline void n12_lcd_control(N12Lcd *s,uint8_t flags,int valid){
  s->flags=flags;s->flags_valid=valid!=0;
 }
+/* Disable text only; retain independent control and INFO state.
+ * Empty enabled text is intentionally blank, not a restore request. */
+static inline void n12_lcd_text_disable(N12Lcd *s){s->enabled=0;}
 static inline void n12_lcd_clear(N12Lcd *s){s->enabled=0;s->flags_valid=0;n12_info_cancel(&s->info);}
 /* Compose directly into caller-owned storage. The value-returning API
  * remains available for existing offline callers. */

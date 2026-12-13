@@ -42,7 +42,7 @@ int main(void){
   if(f)assert(n12_adapter_rx(&s,0x401,gate,1,10,10,&b)==1);
   if(g)assert(n12_adapter_rx(&s,0x433,amb,8,10,10,&b)==1);
   assert(n12_adapter_host_info_policy(&s,policy));
-  unsigned allowed=f&&(!g||policy);
+  int allowed=f&&(!g||policy);
   assert(n12_adapter_host_info_start(&s,11,0)==allowed);
   assert(n12_adapter_adc(&s,0x11,1,&b)==(f&&!g?N12_KEY_INFO:N12_KEY_UART));
   if(allowed)assert(!n12_adapter_host_info_policy(&s,!policy));

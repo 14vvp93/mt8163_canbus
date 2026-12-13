@@ -1,0 +1,7 @@
+# BK typed snapshot boundary
+
+Baseline c783880, offline #116 (49073783091) passed. Actual ARM object log: BSS 1344 B (+100 vs #109), scheduler text 10114 B (+612), step frame 120 B (+8), bk_observe frame 16 B. Separate objects, not total firmware or maximum stack.
+
+Add read-only BkSnapshot with per-source freshness mask (201/420/265/433/285/400/460/2A0/295), typed motion/status/trip/climate/ambient and raw high door nibble, 460/295 payloads. No physical door identity, restraint or clutch interpretation inferred. Stale fields zeroed; consumers MUST use mask, trip availability and setpoint validity. Caller supplies limits <= half-range. Invalid arguments leave output unchanged. Lifecycle wrapper rejects non-RUN, known CAN drop and recovery fault before reading; uses current runtime tick, no UART enqueue or retry. Pending TX alone does not prevent a snapshot. It does not preflight UART loss; caller must run normal lifecycle scheduler for link-fault detection. No claim of atomicity outside masked single foreground owner. Modulo timestamps require regular observation/reset; no full-wrap age guarantee. No new UART format, Android change or physical I/O.
+
+Regression all 512 freshness masks, wrap, invalid limit, reset and lifecycle fault/drop gating. CI pending. Next assess the existing native and stock transport contracts and read-only replay with real archived capture, without assigning speculative commands.

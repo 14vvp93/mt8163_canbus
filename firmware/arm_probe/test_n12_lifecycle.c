@@ -59,8 +59,14 @@ int main(void){
   m.uart[0]=0xc0;assert(!n12_life_sync_locked(&s,&r,&o.bus,0,0));
   assert(n12_life_sync_locked(&s,&r,&o.bus,1,0)&&s.state==N12_LIFE_RUN);
   assert(n12_life_service_locked(&s,&r,&o.bus,0)==N12_REC_READY);
+  uint32_t limits[9]={10,10,10,10,10,10,10,10,10};BkSnapshot snap;
+  N12Sample v={0};v.bytes[0]=1;v.bytes[1]=2;v.bytes[10]=8;v.bytes[11]=5;
+  assert(N12CanQueue_push(&r.can,v));
+  assert(n12_life_can_locked(&s,&r,&o.bus,0));
+  assert(n12_life_vehicle_locked(&s,&r,limits,&snap)&&snap.fresh==1&&snap.fields.rpm_raw==1280);
   if(i%3==0){
    atomic_fetch_add(&r.can_dropped,1);
+   assert(!n12_life_vehicle_locked(&s,&r,limits,&snap));
    assert(!n12_life_can_locked(&s,&r,&o.bus,1)&&s.state==N12_LIFE_FAULT);
   }else if(i%3==1){
    atomic_fetch_add(&r.uart_errors,1);
@@ -68,6 +74,7 @@ int main(void){
   }else{
    assert(!n12_life_event_locked(&s,&r,&o.bus,0,0,1,1,1,7,&out)&&s.state==N12_LIFE_FAULT);
   }
+  assert(!n12_life_vehicle_locked(&s,&r,limits,&snap));
   assert(!n12_life_adc_locked(&s,&r,&o.bus,4,0,1));
   atomic_store(&r.tick,UINT32_MAX-9u);
   assert(!n12_life_reset_confirmed(&s,1));

@@ -64,5 +64,27 @@ int main(void){
  C(bk_setpoint_half_raw(cl)==44);
  cl[2]=8;C(bk_setpoint_half_raw(cl)==45);
  bk_reset(&s);C(!bk_read_ambient(&s,10,100,&a));
+ /* All freshness masks, including wrap and independently stale groups. */
+ const uint16_t ids[]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
+ const uint8_t dlcs[]={8,8,2,8,3,8,8,4,7};
+ uint32_t limits[9];BkSnapshot snap;
+ for(unsigned j=0;j<9;j++){
+  uint8_t q[20]={0};q[0]=(uint8_t)ids[j];q[1]=(uint8_t)(ids[j]>>8);q[10]=dlcs[j];
+  for(unsigned k=0;k<dlcs[j];k++)q[11+k]=0x55;
+  C(bk_observe(&s,q,20,UINT32_MAX-9));
+ }
+ for(unsigned mask=0;mask<512;mask++){
+  for(unsigned j=0;j<9;j++)limits[j]=(mask&(1u<<j))?10:9;
+  C(bk_snapshot(&s,0,limits,&snap));
+  C(snap.fresh==mask&&snap.fields.valid==mask);
+  C(snap.fields.rpm_raw==((mask&1)?0x5555:0));
+  C(snap.door_raw==((mask&8)?0x50:0));
+  C(snap.trip.speed==((mask&32)?0x55:0));
+  C(snap.restraint_raw[7]==((mask&64)?0x55:0));
+  C(snap.climate.flags==((mask&128)?0x55:0));
+  C(snap.ac_raw[6]==((mask&256)?0x55:0));
+ }
+ limits[0]=UINT32_MAX;C(!bk_snapshot(&s,0,limits,&snap)&&snap.fresh==511);
+ limits[0]=10;bk_reset(&s);C(bk_snapshot(&s,0,limits,&snap)&&!snap.fresh);
  printf("checks=%u integrated_state_bytes=%zu\n",checks,sizeof s);
 }

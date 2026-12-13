@@ -50,4 +50,31 @@ BK_INTEGRATED_API int bk_read_ambient(const BkState *s,uint32_t now,uint32_t lim
     *out=bk_ambient(s->raw.data+18);return 1;
 }
 
+/* Snapshot validity is per source, not physical calibration.
+ * Slots: 201,420,265,433,285,400,460,2A0,295 in that order.
+ * Invalid/stale groups are zeroed, never silently reused. */
+typedef struct {
+    BkFields fields;
+    BkTrip trip;
+    BkClimate climate;
+    BkAmbient ambient;
+    uint8_t door_raw,restraint_raw[8],ac_raw[7];
+    uint16_t fresh;
+} BkSnapshot;
+static inline int bk_snapshot(const BkState *s,uint32_t now,const uint32_t limits[9],BkSnapshot *out){
+    if(!s||!limits||!out)return 0;
+    for(unsigned j=0;j<9;j++)if(limits[j]>UINT32_MAX/2u)return 0;
+    *out=(BkSnapshot){0};
+    CompactProbe p=s->raw;
+    p.valid=0;
+    for(unsigned j=0;j<9;j++)if((s->raw.valid&(1u<<j))&&bk_fresh(&s->age,j,now,limits[j]))p.valid|=(uint16_t)(1u<<j);
+    out->fresh=p.valid;
+    compact_decode(&p,&out->fields);
+    if(p.valid&8u){out->door_raw=p.data[18]&0xf0u;out->ambient=bk_ambient(p.data+18);}
+    if(p.valid&32u)out->trip=bk_trip(p.data+29);
+    if(p.valid&64u)for(unsigned j=0;j<8;j++)out->restraint_raw[j]=p.data[37+j];
+    if(p.valid&128u)out->climate=bk_climate(p.data+45);
+    if(p.valid&256u)for(unsigned j=0;j<7;j++)out->ac_raw[j]=p.data[49+j];
+    return 1;
+}
 #endif

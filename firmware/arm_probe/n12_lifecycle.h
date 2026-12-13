@@ -34,6 +34,13 @@ static inline int n12_life_service_locked(N12Lifecycle *s,N12Runtime *r,const N1
  if(result==N12_REC_BLOCKED)s->state=N12_LIFE_FAULT;
  return result;
 }
+/* Read-only snapshot; do not retry TX or expose known discontinuities.
+ * Caller masks IRQs, uses runtime time and consumes fresh mask. */
+static inline int n12_life_vehicle_locked(const N12Lifecycle *s,const N12Runtime *r,const uint32_t limits[9],BkSnapshot *out){
+ if(!s||!r||s->state!=N12_LIFE_RUN||s->recovery.fault||
+    s->recovery.can_dropped!=atomic_load_explicit(&r->can_dropped,memory_order_relaxed))return 0;
+ return bk_snapshot(&s->recovery.vehicle,atomic_load_explicit(&r->tick,memory_order_relaxed),limits,out);
+}
 /* All public lifecycle event paths enforce state before touching the model.
  * Recovery operations may discover a new fault during the event itself. */
 static inline void n12_life_after(N12Lifecycle *s){

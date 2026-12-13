@@ -206,3 +206,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [BK LCD text ownership](display/N12_BK_LCD_TEXT_OWNERSHIP.md)
 
 - [Passive BK observer integration](can/N12_BK_RECOVERY_OBSERVER.md)
+
+- [BK typed snapshot](can/N12_BK_TYPED_SNAPSHOT.md)

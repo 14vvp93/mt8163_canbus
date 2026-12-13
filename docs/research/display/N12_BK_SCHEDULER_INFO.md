@@ -1,0 +1,3 @@
+# Full scheduler INFO coexistence
+
+Baseline 25f5fc1; offline 49111751772 and public replay 49111751880 passed. Add lifecycle startup and injected main scheduler test with nominal tick increments, ADC4 MODE and NEXT, periodic 433 and 2A0, natural CAN and SPI phase progression. Assert no UART media command, two high candidates, low after 200 ticks, other LCD candidates, retained door and climate state and typed vehicle snapshot. Second scenario keeps CAN backlog above bounded service budget after NEXT and expects INFO deadline fault before any high candidate. No runtime behavior changes. Synthetic timing and mocked registers only, no physical acknowledgement. Command outcome status counters deferred to next batch; PREV/RESET still abstract. New CI pending.

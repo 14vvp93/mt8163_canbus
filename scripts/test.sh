@@ -181,3 +181,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_info_deadline.c -o "$work/n12_info_deadline"
 "$work/n12_info_deadline"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_scheduler_info.c -o "$work/n12_scheduler_info"
+"$work/n12_scheduler_info"

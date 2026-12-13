@@ -202,3 +202,5 @@ Exclusive gesture CI passed (49099106924/49099106868). [INFO pulse delivery boun
 INFO pulse CI passed (49099296043/49099296060). [Integrated INFO candidate regression](research/display/N12_BK_INFO_INTEGRATION.md) adds 100 recovery ADC/output/backpressure/fault cases; CI pending.
 
 Integrated INFO CI passed (49105069531/49105069532). [INFO candidate deadline](research/display/N12_BK_INFO_DEADLINE.md) adds distinct recovery fault and natural LCD phase/wrap regression; CI pending.
+
+INFO deadline CI passed (49111751772/49111751880). [Full scheduler INFO coexistence](research/display/N12_BK_SCHEDULER_INFO.md) adds lifecycle scheduler regression with climate/door and backlog fault; CI pending.

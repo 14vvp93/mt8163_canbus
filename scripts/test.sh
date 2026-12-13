@@ -175,3 +175,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_info_pulse.c -o "$work/n12_info_pulse"
 "$work/n12_info_pulse"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_info_integration.c -o "$work/n12_info_integration"
+"$work/n12_info_integration"

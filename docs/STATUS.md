@@ -198,3 +198,5 @@ Gesture recognizer offline and public replay passed (49083632027/49083632034). [
 Gesture shadow offline and public replay passed (49090084092/49090084072). [Exclusive gesture ownership](research/display/N12_BK_GESTURE_EXCLUSIVE.md) adds opt-in sole ADC4 routing with atomic media pairs and abstract INFO actions; CI pending.
 
 Exclusive gesture CI passed (49099106924/49099106868). [INFO pulse delivery boundary](research/display/N12_BK_INFO_PULSE.md) adds explicit NEXT-only candidate pulse with acknowledged model output and neutral gap; CI pending.
+
+INFO pulse CI passed (49099296043/49099296060). [Integrated INFO candidate regression](research/display/N12_BK_INFO_INTEGRATION.md) adds 100 recovery ADC/output/backpressure/fault cases; CI pending.

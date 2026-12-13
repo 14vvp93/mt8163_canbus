@@ -33,4 +33,20 @@ static inline BkClimate bk_climate(const uint8_t *d) {
     c.setpoint_valid=n&&!c.ambient_selected&&(d[1]>>4)<=9&&(d[1]&15)<=9;
     return c;
 }
+/* Raw ambient arithmetic from 433, physical scale not calibrated.
+ * Do not use the wrapped SPI renderer argument as a signed temperature. */
+typedef struct {uint8_t c2,cd,renderer;int16_t candidate_c;} BkAmbient;
+static inline BkAmbient bk_ambient(const uint8_t *d){
+    unsigned x=(d[5]&3u)*64u,y=d[6]>>2;
+    BkAmbient a;
+    a.c2=(uint8_t)(x+y+40u);
+    a.cd=(uint8_t)(x+2u*y-40u);
+    a.renderer=(uint8_t)(2u*a.c2-200u);
+    a.candidate_c=(int16_t)a.c2-100;
+    return a;
+}
+/* Exact half-step field, independent of physical unit interpretation. */
+static inline unsigned bk_setpoint_half_raw(const uint8_t *d){
+    return 2u*(10u*(d[1]>>4)+(d[1]&15u))+((d[2]&0x38u)!=0);
+}
 #endif

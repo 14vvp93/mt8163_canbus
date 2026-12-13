@@ -198,3 +198,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [BK motion evidence and freshness](can/N12_BK_MOTION_FRESHNESS.md)
 
 - [BK door source arbitration](can/N12_BK_DOOR_ARBITRATION.md)
+
+- [BK ambient and climate read boundary](display/N12_BK_AMBIENT_READ.md)

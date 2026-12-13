@@ -1,0 +1,7 @@
+# BK ambient and climate read boundary
+
+Baseline 8e2a710, offline #112 (49071171827) passed. Reviewed N12_AMBIENT_SIGNED, N12_CLIMATE_SOURCE, N12_HVAC_INDICATORS and RAISE_CAN_2A0_CLIMATE_FULL. No new physical capture. 433 B5 low2 and B6 upper6 produce C2=(64*x+y+40) modulo256 (x=B5&3, y=B6>>2); CD=(64*x+2*y-40) modulo256 is dependent, not another sensor. Candidate signed Celsius C2-100 is separate from stock SPI argument (2*C2-200) modulo256. At candidate -1 and zero the argument collides with FE and 00 special cases. Default LCD positive-only policy unchanged.
+
+2A0 B0 bit1 selects AMB; B0 bits6,4,2 map to A1 bits7,2,0, not independently calibrated A/C or recirculation names. Fan field max(0,((B3>>3)&15)-1), airflow codes 10/18/08/48/40 (hex) map to stock logical codes 1..5. Half-step setpoint raw is 2*BCD(B1)+(B2&38 hex!=0); power-off sentinel and AMB selection remain separate. Physical units, airflow labels and flags need capture validation.
+
+Add independent fresh ambient read to isolated BK observer, preserving raw bytes and candidate signed value, rejecting stale/malformed input without changing output. Add half-step raw helper; no new physical units assumed. Tests cover 65536 byte pairs, wrap freshness, malformed DLC, -1/0 collisions, setpoint 22/22.5 raw examples. No new hardware integration, transmission, Android changes or new capture. CI pending. Next: steering keys source and INFO gate audit.

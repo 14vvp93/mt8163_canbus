@@ -38,5 +38,31 @@ int main(void){
  }
  m[10]=7;C(!bk_observe(&s,m,20,65536));C(!bk_read_motion(&s,65536,0,&motion));
  bk_reset(&s);C(!bk_read_motion(&s,65536,100,&motion));
+ /* Independent ambient freshness and raw byte arithmetic. */
+ BkAmbient a;
+ C(!bk_read_ambient(&s,0,20,&a));
+ uint8_t amb[20]={0x33,4};amb[10]=8;
+ for(unsigned x=0;x<256;x++)for(unsigned y=0;y<256;y++){
+  amb[16]=(uint8_t)x;amb[17]=(uint8_t)y;
+  C(bk_observe(&s,amb,20,100));
+  C(bk_read_ambient(&s,100,0,&a));
+  C(a.c2==(uint8_t)(64*x+y/4+40));
+  C(a.cd==(uint8_t)(64*x+2*(y/4)-40));
+  C(a.candidate_c==(int)a.c2-100);
+  C(a.renderer==(uint8_t)(2*(int)a.c2-200));
+ }
+ amb[16]=0;amb[17]=236;
+ C(bk_observe(&s,amb,20,UINT32_MAX-10));
+ C(bk_read_ambient(&s,9,20,&a)&&a.candidate_c==-1&&a.renderer==254);
+ C(!bk_read_ambient(&s,10,20,&a)&&a.candidate_c==-1);
+ amb[10]=7;C(!bk_observe(&s,amb,20,10));
+ C(!bk_read_ambient(&s,10,20,&a));
+ amb[10]=8;amb[17]=240;
+ C(bk_observe(&s,amb,20,10));
+ C(bk_read_ambient(&s,10,0,&a)&&a.candidate_c==0&&a.renderer==0);
+ uint8_t cl[4]={0,0x22,0,24};
+ C(bk_setpoint_half_raw(cl)==44);
+ cl[2]=8;C(bk_setpoint_half_raw(cl)==45);
+ bk_reset(&s);C(!bk_read_ambient(&s,10,100,&a));
  printf("checks=%u integrated_state_bytes=%zu\n",checks,sizeof s);
 }

@@ -168,3 +168,5 @@ Offline #109 passed. [Offline consolidation](research/recovery/N12_OFFLINE_CONSO
 Offline #110 passed. [BK motion evidence](research/can/N12_BK_MOTION_FRESHNESS.md) reviews 201 versus stock 400, adds isolated fresh motion read and exhaustive BE word tests. No new capture or calibrated target speed/RPM; CI pending.
 
 Offline #111 passed. [BK door source arbitration](research/can/N12_BK_DOOR_ARBITRATION.md) documents shared UART40 source ordering and adds 32768 dual-order cases. Trunk/hood physical mapping remains unknown; CI pending.
+
+Offline #112 passed. [BK ambient and climate read boundary](research/display/N12_BK_AMBIENT_READ.md) adds independent fresh ambient candidate, raw half-step helper and 65536 source pair tests. Physical calibration unresolved; CI pending.

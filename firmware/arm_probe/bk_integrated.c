@@ -37,3 +37,10 @@ int bk_read_motion(const BkState *s,uint32_t now,uint32_t limit,BkFields *out){
     compact_decode(&motion,out);
     return 1;
 }
+
+/* Ambient availability is independent of the climate AMB selection.
+ * No stale substitution; no change to LCD rendering policy. */
+int bk_read_ambient(const BkState *s,uint32_t now,uint32_t limit,BkAmbient *out){
+    if(!s||!out||limit>UINT32_MAX/2u||!bk_fresh(&s->age,3,now,limit))return 0;
+    *out=bk_ambient(s->raw.data+18);return 1;
+}

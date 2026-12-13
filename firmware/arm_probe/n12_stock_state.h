@@ -70,9 +70,12 @@ static inline unsigned n12_stock_observe(N12StockState *s,uint16_t id,const uint
   if(!s->seen433)s->status_eb=n12_stock_mask(s->status_eb,4u,(d[2]>>5)&4u);
   break;
  case 0x401:
-  if(n<4)return 0;
+  /* Stock RX consumer zero-fills bytes beyond DLC before dispatch.
+   * Presence is independent of B3; do not read absent payload bytes.
+   * Keep DLC0 rejected as a conservative candidate policy. */
+  if(!n)return 0;
   s->seen401=1;
-  s->status_ed=n12_stock_mask(s->status_ed,64u,(d[3]&2u)<<5);
+  s->status_ed=n12_stock_mask(s->status_ed,64u,n>=4?(d[3]&2u)<<5:0u);
   break;
  case 0x433:
   if(n<7)return 0;

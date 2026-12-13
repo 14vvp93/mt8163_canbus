@@ -63,7 +63,7 @@ int main(void){
  assert(s.climate_b[1]==1&&s.climate_b[2]==0&&s.climate_b[3]==5&&s.climate_raw==254);
  N12StockState previous;memcpy(&previous,&s,sizeof s);
  const uint16_t ids[]={0x086,0x2a0,0x285,0x39e,0x401,0x433,0x400,0x3f3,0x43e,0x445,0x482,0x48b,0x470,0x79d};
- const unsigned mins[]={6,4,1,3,4,7,8,7,6,3,3,6,7,2};
+ const unsigned mins[]={6,4,1,3,1,7,8,7,6,3,3,6,7,2};
  for(unsigned i=0;i<sizeof ids/sizeof ids[0];i++){
   for(unsigned n=0;n<mins[i];n++)assert(!n12_stock_observe(&s,ids[i],d,n));
   assert(!n12_stock_observe(&s,ids[i],d,9));
@@ -89,6 +89,15 @@ int main(void){
   assert(n12_stock_observe(&y,0x400,u,8)==1);
   assert(y.uart40[0]==((a&240u)|extra|1u));
   assert(x.stage40==(high|extra)&&y.stage40==(high|extra));
+ }
+ /* All DLCs and previous status bytes; short records may have only
+  * one allocated byte, so no unconditional B3 access is permitted. */
+ for(unsigned n=1;n<=8;n++)for(unsigned x=0;x<256;x++)for(unsigned p=0;p<256;p++){
+  N12StockState q={0};uint8_t short_payload[3]={255,255,255};
+  uint8_t full[8]={255,255,255,(uint8_t)x};
+  q.status_ed=(uint8_t)p;
+  assert(n12_stock_observe(&q,0x401,n<4?short_payload:full,n)==1);
+  assert(q.seen401&&q.status_ed==((p&191u)|((n>=4&&(x&2u))?64u:0u)));
  }
  puts("Stock state: 393216 status/gate cases, 131072 numeric cases, climate golden records and bounds");
  return 0;

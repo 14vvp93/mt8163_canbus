@@ -43,7 +43,8 @@ int main(void){
   for(unsigned k=0;k<9;k++)if(id==ids[k]){fresh=1u<<k;source_counts[k]++;observed++;}
   if(!fresh)ignored++;
   assert(snap.fresh==fresh&&snap.fields.valid==fresh);
-  if(id==0x401){assert(dlc==1&&!s.model.core.stock.state.seen401);short401++;}
+  if(id==0x401){assert(dlc==1&&s.model.core.stock.state.seen401&&!(s.model.core.stock.state.status_ed&64u));short401++;}
+  assert(s.model.keys.gate==(s.model.core.stock.state.seen401&&!s.model.core.stock.state.seen433));
   if(id==0x420)assert(snap.fields.coolant_candidate_c>=96&&snap.fields.coolant_candidate_c<=101&&snap.fields.fuel_counter==v.bytes[13]);
   if(id==0x265)assert(snap.fields.left==!!(v.bytes[11]&32u)&&!snap.fields.right);
   if(id==0x433)assert(snap.door_raw==(v.bytes[11]&240u)&&!(snap.door_raw&0x70u));

@@ -184,3 +184,5 @@ Offline #117 passed. [Mixed BK replay](research/can/N12_BK_MIXED_REPLAY.md) adds
 Offline #118 passed. [SHA-pinned public BK replay](research/can/N12_BK_PUBLIC_REPLAY.md) adds separate capture workflow, session resets and model equivalence checks; actual download/replay pending CI.
 
 Offline #119 and public replay #1 passed: 14292 MS frames, 7 sessions, 29088 identical UART bytes, no candidate mismatch. [Replay coverage boundary](research/can/N12_BK_REPLAY_COVERAGE.md) adds per-source assertions and highlights 3535 short 401 frames; new CI pending.
+
+Offline #120 and public replay #2 passed. [Short 401 receive semantics](research/can/N12_BK_SHORT_401.md) corrects DLC1..8 presence and zero-fill status, adds 524288 cases. New CI pending; no physical INFO fix demonstrated.

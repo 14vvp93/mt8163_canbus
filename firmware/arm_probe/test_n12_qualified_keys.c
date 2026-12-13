@@ -72,7 +72,7 @@ int main(void){
  const uint16_t samples[]={2176,1470,969,536,225,2752};
  for(unsigned g=0;g<2;g++)for(unsigned k=0;k<6;k++){
   n12_qkeys_init(&s,2);n12_qkeys_qualify(&s,0);
-  if(g)assert(n12_qkeys_rx(&s,0x401,gate,4,0,0,&b)==1);
+  if(g)assert(n12_qkeys_rx(&s,0x401,gate,1,0,0,&b)==1);
   press(&s,4,samples[k],&b);
   unsigned info=g&&k==0;
   expect(&b,info?0:1,0x11+k,0);

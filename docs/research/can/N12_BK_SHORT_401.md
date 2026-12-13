@@ -1,0 +1,7 @@
+# Short 401 stock receive semantics
+
+Baseline 30ceba4, offline #120 (49079698629) and public replay #2 (49079698615) passed. Prior RAISE_CAN_RX_PIPELINE.md documents the original consumer 560..5AD zero-filling payload bytes [DLC,8) before dispatch at 52C. In its archived excerpt, block 580 mask53 contains the DLC load, loop and BL 52C. RAISE_INFO_MODE_CONTROL.md and N12_STOCK_KEY_ROUTE.md establish presence latch CF at handler 27E0 and conditional INFO routing. This pass reuses prior decoded instruction evidence, not a new binary execution.
+
+Correct only 401: accept DLC1..8, set seen401, clear status ED bit6 if B3 absent, otherwise copy B3 bit1. Retain DLC0 rejection as conservative policy (not claimed original behavior). No padded physical measurements; no changes to record DLC, other handlers, UART commands or actual transmission. All 3535 short 401 frames in pinned capture should now set presence; 433 still closes ADC MODE gate and is also present in capture. This is model fidelity correction, not demonstrated BC fix.
+
+Regression 524288 combinations of DLC1..8, B3 value, previous status; short buffer test, existing DLC0/9 rejection, qualified ADC routing tests now use DLC1, public replay expects presence and zero-filled status; retain previous UART byte total expectation. New CI pending. Next quantify gate-open interval per capture session and audit distinct host INFO gate vs ADC MODE gate. Android and physical operations unchanged.

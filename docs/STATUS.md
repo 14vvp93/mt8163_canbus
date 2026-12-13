@@ -164,3 +164,5 @@ Offline #107 passed. [Startup activation fault audit](research/recovery/N12_STAR
 Offline #108 passed. [Source shutdown readback](research/recovery/N12_SHUTDOWN_READBACK.md) adds per-control disable diagnostics, reset-only recovery after failed stop and all 15 combined stuck-control mock scenarios. CI pending; bench admission checklist remains unfulfilled.
 
 Offline #109 passed. [Offline consolidation](research/recovery/N12_OFFLINE_CONSOLIDATION.md): BSS 1244 B, scheduler text 9502 B, step frame 112 B. Bench evidence record validator and blank template added; new CI pending. Resume evidence-backed Mazda functional research rather than speculative micro-optimization.
+
+Offline #110 passed. [BK motion evidence](research/can/N12_BK_MOTION_FRESHNESS.md) reviews 201 versus stock 400, adds isolated fresh motion read and exhaustive BE word tests. No new capture or calibrated target speed/RPM; CI pending.

@@ -26,3 +26,14 @@ int bk_read_climate(const BkState *s,uint32_t now,uint32_t limit,BkClimate *out)
     if(!bk_fresh(&s->age,7,now,limit))return 0;
     *out=bk_climate(s->raw.data+45);return 1;
 }
+
+/* 201 candidate only, separate from 400 trip average speed.
+ * No output mutation on missing/stale input. Caller qualifies MS-CAN and
+ * resets observer on capture loss; physical RPM scale remains unverified. */
+int bk_read_motion(const BkState *s,uint32_t now,uint32_t limit,BkFields *out){
+    if(!s||!out||limit>UINT32_MAX/2u||!bk_fresh(&s->age,0,now,limit))return 0;
+    CompactProbe motion=s->raw;
+    motion.valid=1;
+    compact_decode(&motion,out);
+    return 1;
+}

@@ -18,5 +18,25 @@ int main(void){
  r[12]=0xfa;C(bk_observe(&s,r,20,51));C(bk_read_climate(&s,51,0,&c));C(!c.setpoint_valid);
  for(unsigned a=0;a<256;a++)for(unsigned b=0;b<256;b++)C(bk_fuel_delta(a,b)==(b>=a?b-a:256+b-a));
  bk_reset(&s);C(!bk_read_climate(&s,51,100,&c));
+ /* Candidate 201 motion is independent of 400 trip average speed. */
+ BkFields motion;
+ bk_reset(&s);
+ C(!bk_read_motion(&s,0,20,&motion));
+ uint8_t m[20]={1,2};m[10]=8;
+ m[11]=0x05;m[12]=0x92;m[15]=0x13;m[16]=0x88;m[17]=0x25;
+ C(bk_observe(&s,m,20,UINT32_MAX-10));
+ C(bk_read_motion(&s,9,20,&motion));
+ C(motion.valid==1&&motion.rpm_raw==1426&&motion.speed_centi_kmh==5000&&motion.pedal_raw==0x25);
+ C(!bk_read_motion(&s,10,20,&motion));
+ C(!bk_read_motion(&s,9,UINT32_MAX,&motion));
+ C(motion.rpm_raw==1426&&motion.speed_centi_kmh==5000);
+ for(unsigned raw=0;raw<65536;raw++){
+  m[11]=m[15]=(uint8_t)(raw>>8);m[12]=m[16]=(uint8_t)raw;
+  C(bk_observe(&s,m,20,raw));
+  C(bk_read_motion(&s,raw,0,&motion));
+  C(motion.rpm_raw==raw&&motion.speed_centi_kmh==raw);
+ }
+ m[10]=7;C(!bk_observe(&s,m,20,65536));C(!bk_read_motion(&s,65536,0,&motion));
+ bk_reset(&s);C(!bk_read_motion(&s,65536,100,&motion));
  printf("checks=%u integrated_state_bytes=%zu\n",checks,sizeof s);
 }

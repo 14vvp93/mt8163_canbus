@@ -166,3 +166,5 @@ Offline #108 passed. [Source shutdown readback](research/recovery/N12_SHUTDOWN_R
 Offline #109 passed. [Offline consolidation](research/recovery/N12_OFFLINE_CONSOLIDATION.md): BSS 1244 B, scheduler text 9502 B, step frame 112 B. Bench evidence record validator and blank template added; new CI pending. Resume evidence-backed Mazda functional research rather than speculative micro-optimization.
 
 Offline #110 passed. [BK motion evidence](research/can/N12_BK_MOTION_FRESHNESS.md) reviews 201 versus stock 400, adds isolated fresh motion read and exhaustive BE word tests. No new capture or calibrated target speed/RPM; CI pending.
+
+Offline #111 passed. [BK door source arbitration](research/can/N12_BK_DOOR_ARBITRATION.md) documents shared UART40 source ordering and adds 32768 dual-order cases. Trunk/hood physical mapping remains unknown; CI pending.

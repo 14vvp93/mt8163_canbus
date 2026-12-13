@@ -72,6 +72,24 @@ int main(void){
  assert(!memcmp(&previous,&s,sizeof s));
  assert(n12_stock_observe(&s,0x7ff,d,0)==1);
  assert(!memcmp(&previous,&s,sizeof s));
+ /* Shared UART40 byte: distinguish overwrite from preservation.
+  * 433 owns high nibble, 43E owns bits 2..7, 400 owns bit 0.
+  * Exercise both source orders, including retained extra bits. */
+ for(unsigned a=0;a<256;a++)for(unsigned b=0;b<64;b++)for(unsigned c=0;c<2;c++){
+  N12StockState x={0},y={0};
+  uint8_t p[8]={(uint8_t)a},q[8]={0,0,0,0,(uint8_t)b,(uint8_t)(c*128)},u[8]={1};
+  unsigned extra=((b&1)||c?8u:0u)|((b&2)<<1);
+  unsigned high=((b&16)<<3)|((b&32)<<1)|((b&4)<<3)|((b&8)<<1);
+  assert(n12_stock_observe(&x,0x433,p,8)==1);
+  assert(n12_stock_observe(&x,0x43e,q,6)==1);
+  assert(n12_stock_observe(&x,0x400,u,8)==1);
+  assert(x.uart40[0]==(high|extra|1u));
+  assert(n12_stock_observe(&y,0x43e,q,6)==1);
+  assert(n12_stock_observe(&y,0x433,p,8)==1);
+  assert(n12_stock_observe(&y,0x400,u,8)==1);
+  assert(y.uart40[0]==((a&240u)|extra|1u));
+  assert(x.stage40==(high|extra)&&y.stage40==(high|extra));
+ }
  puts("Stock state: 393216 status/gate cases, 131072 numeric cases, climate golden records and bounds");
  return 0;
 }

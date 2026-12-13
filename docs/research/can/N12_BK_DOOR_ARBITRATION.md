@@ -1,0 +1,7 @@
+# BK door and extra-status source arbitration
+
+Baseline e96bd58, offline #111 (49071041585) passed. Reviewed RAISE_CAN_433_43E_445.md, RAISE_AUTOCAN_REPLACEMENT_AUDIT.md, RAISE_BK_FULL_PUBLIC_CAPTURE_AUDIT.md, stock state model and existing host status43e regression. No new capture or APK disassembly in this pass.
+
+Stock 433 B0 high nibble replaces UART40 B0 bits4..7. Stock 43E B4 bits4,5,2,3 map to bits7,6,5,4; B4 bit0 OR B5 bit7 maps to bit3; B4 bit1 maps to bit2. 400 updates only bit0 in this byte. Therefore last writer wins for high nibble; 433 cannot clear extra bits2/3 left by 43E. Stage40 is only mirrored by 43E. The mixed AutoCAN decoder reportedly exposes four door flags, so omission of extra bits is a plausible host-side limitation, not proof of trunk source. The archived 2005 MS capture contains 1084 frames of 433 and no 43E; only bit7 varies in a door-labelled session without identity. No exact-target trunk or hood mask verified. No invented mapping or new UART command.
+
+Added 32768 input combinations in both source orders to stock state regression, verifying high-nibble overwrite, extra-bit retention, trip unit preservation and stage40 isolation. Existing isolated 43E transform already exhaustively tested; new regression focuses on interaction. No production behavior changes. Next: seek independent BK hatch/trunk evidence, retain raw flags until qualified; then ambient/climate. CI pending.

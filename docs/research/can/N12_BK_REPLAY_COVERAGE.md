@@ -1,0 +1,7 @@
+# Public BK replay result and coverage boundary
+
+Baseline 18272d4. Offline #119 (49079521447) and public replay #1 (49079521493) passed. Actual logs: 14292 frames, 7 sessions, 14 IDs, 29088 matching UART bytes, RPM raw 636..1946. Synthetic mixed test separately matched 97634 UART bytes for 20000 records. BSS 1344 B, scheduler text 10114 B. No output mismatch in the compared software models. Real capture payloads except redacted VIN fragments, ordinal synthetic timestamps, artificial event cadence. No physical latency, calibration or original binary execution claim.
+
+Coverage derived from pinned census: 8701 frames in seven of nine observer sources, 5591 outside observer; 2A0 and 295 absent. 401 contributes 3535 DLC1 frames: modeled stock safe read bound is DLC4, so these are rejected by the stock handler, and no seen401/INFO gate asserted. Do not pad missing bytes or relax this boundary without original semantic evidence. 433 appears with DLC8. This is a coverage gap, not a firmware regression.
+
+Extend replay to assert per-source counts, same-tick freshness mask, session reset, coolant candidate range, raw fuel counter, blinker and door flags, raw 460 and absence of climate setpoint; pin observed UART byte total and report CAN/SPI candidate counts. No production behavior changes. New workflow results pending. Next prioritize 401 short-frame stock semantics and qualification, without inventing bytes; later seek moving/climate capture.

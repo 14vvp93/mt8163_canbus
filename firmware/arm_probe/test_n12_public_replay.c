@@ -20,7 +20,10 @@ int main(void){
  N12StockBatch expected={0};N12LcdFrames base={0};N12LcdOutput a={0},b={0};
  const uint8_t aux[]={12,6,2};
  unsigned session,id,dlc,previous=0,count=0,sessions=0,total=0,motion=0,trip=0,ambient=0;
- unsigned minrpm=65535,maxrpm=0;
+ unsigned minrpm=65535,maxrpm=0,observed=0,ignored=0,short401=0;
+ unsigned source_counts[9]={0},can_count=0,spi_count=0;
+ const uint16_t ids[]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
+ const uint32_t limits[9]={0};
  while(scanf("%u%x%u",&session,&id,&dlc)==3){
   assert(session&&id<=0x7ff&&dlc<=8);
   if(session!=previous){
@@ -28,17 +31,29 @@ int main(void){
    assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));
    n12_qkeys_init(&reference,0);n12_qkeys_qualify(&reference,0);
    previous=session;sessions++;
+   BkSnapshot empty;assert(bk_snapshot(&s.vehicle,count,limits,&empty)&&!empty.fresh);
   }
   N12Sample v={0};v.tick=count++;v.bytes[0]=(uint8_t)id;v.bytes[1]=(uint8_t)(id>>8);v.bytes[10]=(uint8_t)dlc;
   for(unsigned k=0;k<dlc;k++){unsigned x;assert(scanf("%x",&x)==1&&x<=255);v.bytes[11+k]=(uint8_t)x;}
   n12_qkeys_rx(&reference,(uint16_t)id,v.bytes+11,dlc,v.tick,v.tick,&expected);
   assert(N12CanQueue_push(&r.can,v)&&n12_rec_can_locked(&s,&r,&bus,v.tick)&&!s.fault);
   total+=compare(&r,&expected);
+  BkSnapshot snap;assert(bk_snapshot(&s.vehicle,v.tick,limits,&snap));
+  unsigned fresh=0;
+  for(unsigned k=0;k<9;k++)if(id==ids[k]){fresh=1u<<k;source_counts[k]++;observed++;}
+  if(!fresh)ignored++;
+  assert(snap.fresh==fresh&&snap.fields.valid==fresh);
+  if(id==0x401){assert(dlc==1&&!s.model.core.stock.state.seen401);short401++;}
+  if(id==0x420)assert(snap.fields.coolant_candidate_c>=96&&snap.fields.coolant_candidate_c<=101&&snap.fields.fuel_counter==v.bytes[13]);
+  if(id==0x265)assert(snap.fields.left==!!(v.bytes[11]&32u)&&!snap.fields.right);
+  if(id==0x433)assert(snap.door_raw==(v.bytes[11]&240u)&&!(snap.door_raw&0x70u));
+  if(id==0x460)assert(!memcmp(snap.restraint_raw,v.bytes+11,8));
+  assert(!snap.climate.setpoint_valid);
   unsigned mask=n12_qkeys_event(&reference,&base,aux,v.tick,1,1,7,&expected,&a);
   unsigned actual=n12_rec_event_locked(&s,&r,&bus,&base,aux,v.tick,1,1,7,&b);
   assert(mask==actual);
-  if(mask&1)assert(a.can_id==b.can_id&&!memcmp(a.can_data,b.can_data,8));
-  if(mask&2)assert(a.spi.length==b.spi.length&&!memcmp(a.spi.wire,b.spi.wire,a.spi.length));
+  if(mask&1){can_count++;assert(a.can_id==b.can_id&&!memcmp(a.can_data,b.can_data,8));}
+  if(mask&2){spi_count++;assert(a.spi.length==b.spi.length&&!memcmp(a.spi.wire,b.spi.wire,a.spi.length));}
   total+=compare(&r,&expected);
   if(id==0x201){BkFields f;assert(bk_read_motion(&s.vehicle,v.tick,0,&f)&&!f.speed_centi_kmh);
    if(f.rpm_raw<minrpm)minrpm=f.rpm_raw;
@@ -49,5 +64,10 @@ int main(void){
  }
  assert(feof(stdin)&&count==14292&&sessions==7&&motion==1086&&trip==1085&&ambient==1084);
  assert(minrpm==636&&maxrpm==1946);
+ const unsigned expected_counts[]={1086,1086,2186,1084,1087,1085,1087,0,0};
+ for(unsigned k=0;k<9;k++)assert(source_counts[k]==expected_counts[k]);
+ assert(observed==8701&&ignored==5591&&short401==3535);
+ assert(total==29088);
+ printf("Coverage: %u observed, %u outside BK observer, %u short 401, %u CAN and %u SPI candidates\n",observed,ignored,short401,can_count,spi_count);
  printf("Public MS replay: %u frames, %u sessions, %u matching UART bytes, RPM raw %u..%u\n",count,sessions,total,minrpm,maxrpm);
 }

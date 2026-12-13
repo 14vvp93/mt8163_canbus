@@ -178,3 +178,5 @@ Offline #114 passed. [BK LCD text ownership](research/display/N12_BK_LCD_TEXT_OW
 Offline #115 passed. [Passive BK observer integration](research/can/N12_BK_RECOVERY_OBSERVER.md) adds vehicle state to recovery and fault invalidation; no new UART commands. CI pending.
 
 Offline #116 passed: BSS 1344 B, scheduler text 10114 B, step frame 120 B. [BK typed snapshot](research/can/N12_BK_TYPED_SNAPSHOT.md) adds per-source freshness, lifecycle read gate and all 512 mask tests; CI pending.
+
+Offline #117 passed. [Mixed BK replay](research/can/N12_BK_MIXED_REPLAY.md) adds 20000 synthetic ordered frames and stock model UART/CAN/SPI equivalence checks. Actual archived capture replay remains open; CI pending.

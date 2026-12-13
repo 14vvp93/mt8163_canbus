@@ -1,0 +1,5 @@
+# Mixed BK replay and stock output equivalence
+
+Baseline eaeb070, offline #117 (49073912286) passed. Add deterministic synthetic stream of 20000 frames spanning all 14 IDs/DLCs in the archived 2005 MS capture census plus five additional IDs (2A0,43E,445,470,295). Compare integrated recovery UART ring byte-for-byte with the existing qualified stock model encoded by existing stock encoder; compare authorized CAN/SPI candidate bytes at each event. Includes timestamp wrap and all nine BK observer sources. Shared model/encoder reference demonstrates integration equivalence, not independent proof of original firmware or physical UART compatibility. No production behavior changes.
+
+The original public capture SHA256 and census are documented in RAISE_BK_FULL_PUBLIC_CAPTURE_AUDIT.md. This test is NOT replay of the original 14292 MS frames; no original file retrieved in this pass. Its absent timestamps preclude measured cadence/latency. No VIN data copied. Next obtain the pinned source and implement an explicitly offline replay with session resets and synthetic time labelled separately. Android and hardware unchanged. New CI pending.

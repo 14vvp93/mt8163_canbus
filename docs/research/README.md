@@ -208,3 +208,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Passive BK observer integration](can/N12_BK_RECOVERY_OBSERVER.md)
 
 - [BK typed snapshot](can/N12_BK_TYPED_SNAPSHOT.md)
+
+- [Mixed BK replay](can/N12_BK_MIXED_REPLAY.md)

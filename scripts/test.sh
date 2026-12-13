@@ -160,3 +160,6 @@ clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os
 cat "$work/n12_scheduler_stack.su"
 
 node tools/reverse/test_audit_bench.mjs
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_mixed_replay.c -o "$work/n12_mixed_replay"
+"$work/n12_mixed_replay"

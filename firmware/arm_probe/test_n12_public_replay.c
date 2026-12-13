@@ -1,4 +1,5 @@
 #include "n12_recovery.h"
+#include "n12_trip_page.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -21,6 +22,7 @@ int main(void){
  const uint8_t aux[]={12,6,2};
  unsigned session,id,dlc,previous=0,count=0,sessions=0,total=0,motion=0,trip=0,ambient=0;
  unsigned minrpm=65535,maxrpm=0,observed=0,ignored=0,short401=0;
+ N12TripPage page={0};
  unsigned source_counts[9]={0},can_count=0,spi_count=0;
  const uint16_t ids[]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
  const uint32_t limits[9]={0};
@@ -30,7 +32,7 @@ int main(void){
    n12_runtime_init(&r);n12_rec_init_locked(&s,&r,0,20);
    assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));
    n12_qkeys_init(&reference,0);n12_qkeys_qualify(&reference,0);
-   previous=session;sessions++;
+   previous=session;sessions++;n12_page_clear(&page);
    BkSnapshot empty;assert(bk_snapshot(&s.vehicle,count,limits,&empty)&&!empty.fresh);
   }
   N12Sample v={0};v.tick=count++;v.bytes[0]=(uint8_t)id;v.bytes[1]=(uint8_t)(id>>8);v.bytes[10]=(uint8_t)dlc;
@@ -38,6 +40,7 @@ int main(void){
   n12_qkeys_rx(&reference,(uint16_t)id,v.bytes+11,dlc,v.tick,v.tick,&expected);
   assert(N12CanQueue_push(&r.can,v)&&n12_rec_can_locked(&s,&r,&bus,v.tick)&&!s.fault);
   total+=compare(&r,&expected);
+  assert(!n12_page_reset_candidate(&page,v.tick,100,1));
   BkSnapshot snap;assert(bk_snapshot(&s.vehicle,v.tick,limits,&snap));
   unsigned fresh=0;
   for(unsigned k=0;k<9;k++)if(id==ids[k]){fresh=1u<<k;source_counts[k]++;observed++;}

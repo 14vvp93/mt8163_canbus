@@ -210,3 +210,5 @@ Full scheduler INFO CI passed (49111889342/49111889266). [INFO outcome accountin
 INFO outcomes CI passed (49112020640/49112020621). [PREV/RESET stock evidence](research/display/N12_BK_PREV_RESET_EVIDENCE.md) pins UART06 opcodes and narrow mode-store scan; physical PREV/reset unresolved; CI pending.
 
 Stock INFO evidence offline 49112265363 passed; public replay not triggered. [Long INFO pulse model](research/display/N12_BK_RESET_MODEL.md) adds isolated long timing option and additional stock store provenance; RESET dispatch remains disabled; CI pending.
+
+Long pulse CI passed (49112583502/49112583355). [Trip page qualification boundary](research/display/N12_BK_TRIP_PAGE.md) separates externally observed page from CAN400 values and adds isolated reset eligibility tests; CI pending.

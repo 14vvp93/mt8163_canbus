@@ -186,3 +186,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 "$work/n12_scheduler_info"
 
 node tools/reverse/test_info_stock_evidence.mjs
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_trip_page.c -o "$work/n12_trip_page"
+"$work/n12_trip_page"

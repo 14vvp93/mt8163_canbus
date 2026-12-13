@@ -238,3 +238,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [PREV/RESET stock evidence boundary](display/N12_BK_PREV_RESET_EVIDENCE.md)
 
 - [Long INFO pulse model and store provenance](display/N12_BK_RESET_MODEL.md)
+
+- [Trip page qualification boundary](display/N12_BK_TRIP_PAGE.md)

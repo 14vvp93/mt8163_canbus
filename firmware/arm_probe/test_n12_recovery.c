@@ -106,5 +106,26 @@ int main(void){
   for(unsigned j=0;j<n;j++)assert(N12ByteQueue_pop(&r.tx,&byte)&&byte==expected[j]);
  }
  uint8_t byte;assert(!N12ByteQueue_pop(&r.tx,&byte));
+ /* Passive vehicle state shares the recovery qualification boundary. */
+ BkFields motion;BkAmbient ambient;BkClimate climate;
+ assert(!bk_read_motion(&s.vehicle,3005,100,&motion));
+ N12Sample m201={0};m201.bytes[0]=1;m201.bytes[1]=2;m201.bytes[10]=8;
+ m201.bytes[11]=5;m201.bytes[12]=0x92;m201.bytes[15]=0x13;m201.bytes[16]=0x88;
+ m201.tick=3006;
+ assert(N12CanQueue_push(&r.can,m201));
+ unsigned before=m.writes;
+ assert(n12_rec_can_locked(&s,&r,&bus,3010));
+ assert(bk_read_motion(&s.vehicle,3010,4,&motion)&&motion.rpm_raw==1426&&motion.speed_centi_kmh==5000);
+ assert(!bk_read_motion(&s.vehicle,3011,4,&motion));
+ assert(m.writes==before&&!N12ByteQueue_pop(&r.tx,&byte));
+ can(&r,0x433,8,240,3010);assert(n12_rec_can_locked(&s,&r,&bus,3010));
+ assert(bk_read_ambient(&s.vehicle,3010,0,&ambient)&&ambient.candidate_c==0);
+ can(&r,0x2a0,4,0,3010);assert(n12_rec_can_locked(&s,&r,&bus,3010));
+ assert(bk_read_climate(&s.vehicle,3010,0,&climate));
+ atomic_fetch_add(&r.can_dropped,1);
+ assert(n12_rec_service_locked(&s,&r,&bus,3011)==N12_REC_BLOCKED);
+ assert(!bk_read_motion(&s.vehicle,3011,100,&motion));
+ assert(!bk_read_ambient(&s.vehicle,3011,100,&ambient));
+ assert(!bk_read_climate(&s.vehicle,3011,100,&climate));
  puts("Recovery: backpressure, timeout, overflow, RX gap, timestamp wrap, rearm passed");
 }

@@ -1,0 +1,3 @@
+# Passive BK observer in recovery core
+
+Baseline a2fa8c7; offline #115 passed. Move existing compact and integrated observer implementations into guarded shared headers, retaining legacy C wrappers. Add BkState to recovery, observe validated ordered records before slot release; no second consumer and no added UART commands. Capture timestamps retained, fault clears observer; normal recovery init zeros state. Tests exercise 201 without UART writes, motion expiry, 433 and 2A0 reads, loss invalidation. Candidate values remain uncalibrated. No physical operations. New CI pending; object resource cost not yet measured.

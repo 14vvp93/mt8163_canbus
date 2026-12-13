@@ -66,6 +66,32 @@ int main(void){
  press(&s,4,1470,&b);expect(&b,0,0,0);
  assert(n12_qkeys_rx(&s,0x401,gate,4,2,2,&b)==1);
  assert(s.core.stock.state.seen401);
+ /* Each selector4 nominal key, with both INFO gate states.
+  * Level-only policy must emit no duplicate press on marker2 repeat.
+  * An already-routed MODE must not migrate to UART on gate loss. */
+ const uint16_t samples[]={2176,1470,969,536,225,2752};
+ for(unsigned g=0;g<2;g++)for(unsigned k=0;k<6;k++){
+  n12_qkeys_init(&s,2);n12_qkeys_qualify(&s,0);
+  if(g)assert(n12_qkeys_rx(&s,0x401,gate,4,0,0,&b)==1);
+  press(&s,4,samples[k],&b);
+  unsigned info=g&&k==0;
+  expect(&b,info?0:1,0x11+k,0);
+  assert(s.keys.info==info);
+  for(unsigned j=0;j<240;j++){
+   n12_qkeys_sample(&s,4,samples[k],&b);expect(&b,0,0,0);
+  }
+  if(info){
+   assert(n12_qkeys_rx(&s,0x433,gate,8,1,1,&b)==1);
+   expect(&b,0,0,0);assert(!s.keys.info&&!s.keys.active);
+   n12_qkeys_sample(&s,4,samples[k],&b);expect(&b,0,0,0);
+  }
+  n12_qkeys_sample(&s,4,4095,&b);expect(&b,info?0:1,0,0);
+  assert(!s.keys.info&&!s.keys.active&&!s.keys.held[1]);
+  /* Fresh press after release uses the current gate, not prior route. */
+  for(unsigned j=0;j<6;j++)n12_qkeys_sample(&s,4,samples[k],&b);
+  expect(&b,1,0x11+k,0);
+  n12_qkeys_source_loss(&s,N12_KEY_SRC_ADC4,&b);expect(&b,1,0,0);
+ }
  puts("Qualified key composition: explicit sources, overlap, INFO, loss, inhibit passed");
  return 0;
 }

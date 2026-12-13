@@ -170,3 +170,5 @@ Offline #110 passed. [BK motion evidence](research/can/N12_BK_MOTION_FRESHNESS.m
 Offline #111 passed. [BK door source arbitration](research/can/N12_BK_DOOR_ARBITRATION.md) documents shared UART40 source ordering and adds 32768 dual-order cases. Trunk/hood physical mapping remains unknown; CI pending.
 
 Offline #112 passed. [BK ambient and climate read boundary](research/display/N12_BK_AMBIENT_READ.md) adds independent fresh ambient candidate, raw half-step helper and 65536 source pair tests. Physical calibration unresolved; CI pending.
+
+Offline #113 passed. [BK steering key routing regression](research/recovery/N12_BK_KEY_ROUTING_REGRESSION.md) adds six selector4 keys under both gates, held-repeat and release/loss checks. Physical source and INFO/reset behavior unresolved; CI pending.

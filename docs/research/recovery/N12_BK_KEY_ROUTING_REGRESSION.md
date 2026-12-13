@@ -1,0 +1,7 @@
+# BK steering key routing regression
+
+Baseline 8987258, offline #113 (49071413877) passed. Reviewed N12_MAZDA_SWC_SOURCE, N12_STOCK_KEY_ROUTE, N12_ADC_KEY_STATE, N12_KEY_SOURCE_POLICY and N12_CONFIGURABLE_KEYS. No new binary disassembly or physical capture. The initialized stock CAN dispatcher contains only the known 470 key route (00/30/31/08); selector4 analog classifier has raw 11..16, selector10 overlaps telephone/voice. OEM resistive switch evidence supports the analog candidate, but actual harness routing remains unverified.
+
+Stock 47B4 gate CF != 0 and D0 == 0 routes MODE to 28F bit3; 401 sets CF and 433 sets D0. This may explain a route difference, not proof of the user's missing INFO behavior. A known public MS capture includes both IDs (401 DLC1, below the modeled stock handler safe bound4; 433 DLC8). Do not assume the gate opens on that capture or invent a MODE CAN ID.
+
+New integration regression covers all six nominal selector4 levels under both gate states, 240 held conversions each (including marker2), no duplicate UART press, INFO cancellation on 433, balanced release and fresh press/source loss. Existing level-only policy deliberately differs from stock marker delivery; no new gesture logic, no physical output. User's SimpleSoft long MODE/INFO and long NEXT/reset behavior remains a target for future qualified gesture integration, not recovered Raise semantics. No Android changes. CI pending. Next: audit the existing offline gesture controller contract and LCD INFO interaction before any further integration.

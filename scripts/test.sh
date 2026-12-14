@@ -195,3 +195,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_numeric_render.c -o "$work/n12_numeric_render"
 "$work/n12_numeric_render"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_local_lcd.c -o "$work/n12_local_lcd"
+"$work/n12_local_lcd"

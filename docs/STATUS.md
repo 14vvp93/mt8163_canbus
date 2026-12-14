@@ -216,3 +216,5 @@ Long pulse CI passed (49112583502/49112583355). [Trip page qualification boundar
 Trip page CI passed (49158883653/49158883589). [Local LCD numeric source selection](research/display/N12_BK_LOCAL_PAGE.md) adds isolated bidirectional mode selection and raw source/threshold regression; CI pending.
 
 Local page CI passed (49222066759/49222066802). [Stock numeric rendering](research/display/N12_BK_NUMERIC_RENDER.md) adds isolated modes1..4 renderer and ownership/HVAC regression; CI pending.
+
+Numeric rendering CI passed (49225674366/49225674269). [Local numeric LCD composition](research/display/N12_BK_LOCAL_LCD.md) joins qualified snapshot and fresh local numeric data in isolated helper; CI pending.

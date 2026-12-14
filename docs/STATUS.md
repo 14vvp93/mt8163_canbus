@@ -224,3 +224,5 @@ Local numeric composition CI passed (49266218001/49266218010). [Local clock and 
 Local clock CI passed (49351427807/49351427661). [Local LCD scheduler integration](research/display/N12_BK_SCHEDULER_LOCAL.md) adds opt-in exclusive local route and UART85 clock dispatch; CI pending.
 
 Local scheduler CI passed (49356995886/49356995824). [BK raw signal consolidation](research/can/N12_BK_RAW_SIGNALS.md) adds fresh raw field accessor and public counter continuity regression; CI pending.
+
+BK raw signals CI passed (49380848642/49380848594). [Independent body source evidence](research/can/N12_BK_BODY_SOURCES.md) retains separate fresh 433/43E masks and disagreement without modifying stock arbitration; CI pending.

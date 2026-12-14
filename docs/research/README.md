@@ -252,3 +252,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Local LCD scheduler integration](display/N12_BK_SCHEDULER_LOCAL.md)
 
 - [BK raw signal consolidation](can/N12_BK_RAW_SIGNALS.md)
+
+- [Independent body source evidence](can/N12_BK_BODY_SOURCES.md)

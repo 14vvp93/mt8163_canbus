@@ -19,11 +19,10 @@ static inline int n12_clock_render(N12LcdFrames *f,const N12LocalClock *c,uint32
  if(!f||!c||!c->valid||c->hour>=24||c->minute>=60||limit>UINT32_MAX/2u||
     (uint32_t)(now-c->tick)>limit)return 0;
  uint8_t *b=f->indicators;
- b[0]&=(uint8_t)~4u;b[3]&=(uint8_t)~6u;b[4]&=(uint8_t)~31u;
- b[5]&=(uint8_t)~14u;b[12]&=(uint8_t)~24u;
+ n12_numeric_clear(b);
  if(phase>=5)b[3]|=4u;
  uint8_t d[]={c->hour/10,c->hour%10,c->minute/10,c->minute%10};
- for(unsigned j=0;j<4;j++)n12_display_digit(f->segments,b,(N12Digit)j,d[j]);
+ n12_numeric_digits(f,d);
  return 1;
 }
 typedef struct {N12LocalPage page;uint8_t active;} N12LocalControl;

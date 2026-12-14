@@ -44,9 +44,12 @@ static inline int n12_rec_rearm_locked(N12Recovery *s,N12Runtime *r,const N12Bus
  /* Caller confirms host/link boundary and fresh A1, not merely empty ring.
   * Neutral UART level is a proposed resync policy, not stock startup. */
  if(s->model.keys.enabled){
-  N12StockBatch b={0};uint8_t zero=0;
-  n12_stock_message(&b,0x12,&zero,1);
-  if(!n12_stock_batch_enqueue_locked(r,bus,2,0,&b))return 0;
+  uint8_t zero=0;
+  s->pending.count=0;s->pending.can3f0=0;
+  n12_stock_message(&s->pending,0x12,&zero,1);
+  int queued=n12_stock_batch_enqueue_locked(r,bus,2,0,&s->pending);
+  s->pending.count=0;s->pending.can3f0=0;
+  if(!queued)return 0;
  }
  n12_rec_flush_can_locked(r);
  n12_stock_transport_gap_locked(&s->rx,r);
@@ -143,11 +146,7 @@ static inline unsigned n12_rec_event_locked(N12Recovery *s,N12Runtime *r,const N
  if(e50&&s->model.core.local_owner&&s->model.local.active&&n12_adapter_host_gate(&s->model.core)){
   local_base=*base;
   if(!s->model.local.page.mode)numeric=n12_clock_render(&local_base,&s->model.clock,now,60000u,(now/100u)%10u);
-  else{
-   N12LocalNumber n;
-   if(n12_local_number(&s->model.local.page,&s->vehicle,now,N12_LCD_MAX_AGE,&n))
-    numeric=n12_numeric_render(&local_base,n.mode,n.raw,n.unit);
-  }
+  else numeric=n12_local_trip_render(&local_base,&s->model.local.page,&s->vehicle,now,N12_LCD_MAX_AGE);
  }
  unsigned mask=n12_qkeys_event(&s->model,numeric?&local_base:base,aux,now,e10,e50,events,&s->pending,out);
  if(numeric&&(mask&N12_LCD_EMIT_SPI))out->layers|=N12_LCD_LOCAL_NUMERIC;

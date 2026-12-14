@@ -212,3 +212,5 @@ INFO outcomes CI passed (49112020640/49112020621). [PREV/RESET stock evidence](r
 Stock INFO evidence offline 49112265363 passed; public replay not triggered. [Long INFO pulse model](research/display/N12_BK_RESET_MODEL.md) adds isolated long timing option and additional stock store provenance; RESET dispatch remains disabled; CI pending.
 
 Long pulse CI passed (49112583502/49112583355). [Trip page qualification boundary](research/display/N12_BK_TRIP_PAGE.md) separates externally observed page from CAN400 values and adds isolated reset eligibility tests; CI pending.
+
+Trip page CI passed (49158883653/49158883589). [Local LCD numeric source selection](research/display/N12_BK_LOCAL_PAGE.md) adds isolated bidirectional mode selection and raw source/threshold regression; CI pending.

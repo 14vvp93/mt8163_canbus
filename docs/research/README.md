@@ -240,3 +240,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Long INFO pulse model and store provenance](display/N12_BK_RESET_MODEL.md)
 
 - [Trip page qualification boundary](display/N12_BK_TRIP_PAGE.md)
+
+- [Local LCD numeric source selection](display/N12_BK_LOCAL_PAGE.md)

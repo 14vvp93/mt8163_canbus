@@ -189,3 +189,6 @@ node tools/reverse/test_info_stock_evidence.mjs
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_trip_page.c -o "$work/n12_trip_page"
 "$work/n12_trip_page"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_local_page.c -o "$work/n12_local_page"
+"$work/n12_local_page"

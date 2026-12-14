@@ -246,3 +246,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Stock numeric rendering modes 1..4](display/N12_BK_NUMERIC_RENDER.md)
 
 - [Local numeric LCD composition](display/N12_BK_LOCAL_LCD.md)
+
+- [Local clock and gesture route](display/N12_BK_LOCAL_CLOCK.md)

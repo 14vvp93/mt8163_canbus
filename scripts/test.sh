@@ -198,3 +198,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_local_lcd.c -o "$work/n12_local_lcd"
 "$work/n12_local_lcd"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_local_clock.c -o "$work/n12_local_clock"
+"$work/n12_local_clock"

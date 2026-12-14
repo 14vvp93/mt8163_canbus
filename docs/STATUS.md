@@ -214,3 +214,5 @@ Stock INFO evidence offline 49112265363 passed; public replay not triggered. [Lo
 Long pulse CI passed (49112583502/49112583355). [Trip page qualification boundary](research/display/N12_BK_TRIP_PAGE.md) separates externally observed page from CAN400 values and adds isolated reset eligibility tests; CI pending.
 
 Trip page CI passed (49158883653/49158883589). [Local LCD numeric source selection](research/display/N12_BK_LOCAL_PAGE.md) adds isolated bidirectional mode selection and raw source/threshold regression; CI pending.
+
+Local page CI passed (49222066759/49222066802). [Stock numeric rendering](research/display/N12_BK_NUMERIC_RENDER.md) adds isolated modes1..4 renderer and ownership/HVAC regression; CI pending.

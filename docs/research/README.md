@@ -242,3 +242,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Trip page qualification boundary](display/N12_BK_TRIP_PAGE.md)
 
 - [Local LCD numeric source selection](display/N12_BK_LOCAL_PAGE.md)
+
+- [Stock numeric rendering modes 1..4](display/N12_BK_NUMERIC_RENDER.md)

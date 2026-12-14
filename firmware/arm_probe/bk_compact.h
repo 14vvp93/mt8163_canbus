@@ -19,8 +19,9 @@ BK_COMPACT_API void compact_reset(CompactProbe *p) {
         ((uint8_t *)p)[i] = 0;
 }
 
-BK_COMPACT_API int compact_observe(CompactProbe *p, const uint8_t *r, size_t n) {
-    if (n != 20 || r[8] || r[9] || r[2] || r[3]) return 0;
+/* Return slot + 1 on acceptance; zero on rejection. */
+static inline int compact_observe_slot(CompactProbe *p, const uint8_t *r, size_t n) {
+    if (!p || !r || n != 20 || r[8] || r[9] || r[2] || r[3]) return 0;
     unsigned id = r[0] | ((unsigned)r[1] << 8);
     unsigned offset, dlc, bit;
     switch (id) {
@@ -38,7 +39,10 @@ BK_COMPACT_API int compact_observe(CompactProbe *p, const uint8_t *r, size_t n) 
     if (r[10] != dlc) return 0;
     for (unsigned i=0; i<dlc; ++i) p->data[offset+i]=r[11+i];
     p->valid |= (uint16_t)(1u << bit);
-    return 1;
+    return (int)bit+1;
+}
+BK_COMPACT_API int compact_observe(CompactProbe *p,const uint8_t *r,size_t n){
+    return compact_observe_slot(p,r,n)!=0;
 }
 
 /* Candidate BK source mappings; validity is receipt, not freshness. */

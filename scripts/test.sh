@@ -210,3 +210,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_bk_body_sources.c -o "$work/bk_body_sources"
 "$work/bk_body_sources"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_bk_dispatch.c -o "$work/bk_dispatch"
+"$work/bk_dispatch"

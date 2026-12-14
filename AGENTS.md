@@ -11,3 +11,5 @@
 - Current user priority: adapter firmware and recovery. Defer new Android host implementation until requested; continue existing host regressions.
 
 - Current reverse phase: systematically classify the full original application in large documented work packages before new speculative implementations. Track unresolved branches/data; do not claim complete reverse from successful decoding or pattern scans.
+
+- User priority: clean final firmware with only required functionality. Keep exploratory diagnostics and alternative unqualified decoders isolated from runtime unless needed for a specific validated function. Retain evidence and regressions; do not remove necessary safety/freshness handling.

@@ -226,3 +226,5 @@ Local clock CI passed (49351427807/49351427661). [Local LCD scheduler integratio
 Local scheduler CI passed (49356995886/49356995824). [BK raw signal consolidation](research/can/N12_BK_RAW_SIGNALS.md) adds fresh raw field accessor and public counter continuity regression; CI pending.
 
 BK raw signals CI passed (49380848642/49380848594). [Independent body source evidence](research/can/N12_BK_BODY_SOURCES.md) retains separate fresh 433/43E masks and disagreement without modifying stock arbitration; CI pending.
+
+Independent body evidence CI passed (49385903143/49385903164). [CAN dispatch consolidation](research/can/N12_BK_DISPATCH_CONSOLIDATION.md) removes unused diagnostic runtime state, shares slot/freshness logic and audits all stock ID/DLC acceptance boundaries; CI pending.

@@ -254,3 +254,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [BK raw signal consolidation](can/N12_BK_RAW_SIGNALS.md)
 
 - [Independent body source evidence](can/N12_BK_BODY_SOURCES.md)
+
+- [CAN dispatch consolidation](can/N12_BK_DISPATCH_CONSOLIDATION.md)

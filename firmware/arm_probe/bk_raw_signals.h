@@ -10,10 +10,9 @@ typedef struct {
  uint16_t fresh;
 } BkRawSignals;
 static inline int bk_raw_signals(const BkState *s,uint32_t now,const uint32_t limits[9],BkRawSignals *out){
- if(!s||!limits||!out)return 0;
- for(unsigned i=0;i<9;i++)if(limits[i]>UINT32_MAX/2u)return 0;
- *out=(BkRawSignals){0};
- for(unsigned i=0;i<9;i++)if((s->raw.valid&(1u<<i))&&bk_fresh(&s->age,i,now,limits[i]))out->fresh|=(uint16_t)(1u<<i);
+ uint16_t mask;
+ if(!out||!bk_fresh_mask(s,now,limits,&mask))return 0;
+ *out=(BkRawSignals){0};out->fresh=mask;
  const uint8_t *d=s->raw.data;
  if(out->fresh&1u)out->engine_word2=(uint16_t)((d[2]<<8)|d[3]);
  if(out->fresh&2u){out->coolant_byte=d[8];out->distance_candidate_byte=d[9];out->fuel_counter=d[10];}

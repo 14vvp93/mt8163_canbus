@@ -3,7 +3,6 @@
 #include "n12_qualified_keys.h"
 #include "n12_stock_transport.h"
 #include "bk_integrated.h"
-#include "bk_body_sources.h"
 /* Offline/injected-bus only. All _locked calls share one foreground owner
  * with CAN and UART producer/consumer IRQs masked; no ISR waits.
  * Caller supplies monotonic modulo-32-bit time and qualified ADC/base. */
@@ -12,7 +11,6 @@ enum {N12_REC_BLOCKED=0,N12_REC_READY=1,N12_REC_PENDING=2};
 typedef struct {
  N12QualifiedKeys model;
  BkState vehicle;
- BkBodySources body;
  N12StockTransport rx;
  N12StockBatch pending;
  uint32_t pending_since,max_wait,last_can,key_tick[3];
@@ -33,7 +31,7 @@ static inline void n12_rec_init_locked(N12Recovery *s,N12Runtime *r,uint8_t sour
 static inline void n12_rec_fault_locked(N12Recovery *s,N12Runtime *r,unsigned reason){
  /* Fault discards any retained batch; reuse its storage for model reset. */
  n12_qkeys_loss(&s->model,&s->pending);
- bk_reset(&s->vehicle);s->body=(BkBodySources){0};
+ bk_reset(&s->vehicle);
  s->pending.count=0;s->pending.can3f0=0;s->last_valid=0;s->key_seen=0;
  s->fault|=(uint8_t)reason;
  n12_rec_flush_can_locked(r);
@@ -104,7 +102,6 @@ static inline int n12_rec_can_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
  s->last_can=v->tick;s->last_valid=1;
  /* Observe the same validated record before releasing the ring slot. */
  bk_observe(&s->vehicle,v->bytes,20,v->tick);
- bk_body_observe(&s->body,id,v->bytes+11,v->bytes[10],v->tick);
  unsigned flags=n12_qkeys_rx(&s->model,(uint16_t)id,v->bytes+11,v->bytes[10],v->tick,now,&s->pending);
  if(s->model.gesture_hold&&!n12_adapter_host_gate(&s->model.core))n12_qkeys_gesture_cancel(&s->model);
  if(id==0x470&&(flags&N12_STOCK_ACCEPTED)){s->key_tick[0]=v->tick;s->key_seen|=1u;}

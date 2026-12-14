@@ -11,16 +11,10 @@ BK_INTEGRATED_API void bk_reset(BkState *s) {
     s->age=(BkAge){0};
 }
 BK_INTEGRATED_API int bk_observe(BkState *s,const uint8_t *r,size_t n,uint32_t now) {
-    if(!compact_observe(&s->raw,r,n))return 0;
-    unsigned slot;
-    switch(r[0]|((unsigned)r[1]<<8)){
-        case 0x201:slot=0;break;case 0x420:slot=1;break;
-        case 0x265:slot=2;break;case 0x433:slot=3;break;
-        case 0x285:slot=4;break;case 0x400:slot=5;break;
-        case 0x460:slot=6;break;case 0x2A0:slot=7;break;
-        default:slot=8;break;
-    }
-    bk_mark(&s->age,slot,now);
+    if(!s)return 0;
+    int slot=compact_observe_slot(&s->raw,r,n);
+    if(!slot)return 0;
+    bk_mark(&s->age,(unsigned)(slot-1),now);
     return 1;
 }
 BK_INTEGRATED_API int bk_read_trip(const BkState *s,uint32_t now,uint32_t limit,BkTrip *out){
@@ -50,6 +44,15 @@ BK_INTEGRATED_API int bk_read_ambient(const BkState *s,uint32_t now,uint32_t lim
     *out=bk_ambient(s->raw.data+18);return 1;
 }
 
+/* Shared receipt/freshness mask for all snapshot views. */
+static inline int bk_fresh_mask(const BkState *s,uint32_t now,const uint32_t limits[9],uint16_t *out){
+    if(!s||!limits||!out)return 0;
+    for(unsigned j=0;j<9;j++)if(limits[j]>UINT32_MAX/2u)return 0;
+    uint16_t mask=0;
+    for(unsigned j=0;j<9;j++)if((s->raw.valid&(1u<<j))&&bk_fresh(&s->age,j,now,limits[j]))mask|=(uint16_t)(1u<<j);
+    *out=mask;return 1;
+}
+
 /* Snapshot validity is per source, not physical calibration.
  * Slots: 201,420,265,433,285,400,460,2A0,295 in that order.
  * Invalid/stale groups are zeroed, never silently reused. */
@@ -62,12 +65,11 @@ typedef struct {
     uint16_t fresh;
 } BkSnapshot;
 static inline int bk_snapshot(const BkState *s,uint32_t now,const uint32_t limits[9],BkSnapshot *out){
-    if(!s||!limits||!out)return 0;
-    for(unsigned j=0;j<9;j++)if(limits[j]>UINT32_MAX/2u)return 0;
+    uint16_t mask;
+    if(!out||!bk_fresh_mask(s,now,limits,&mask))return 0;
     *out=(BkSnapshot){0};
     CompactProbe p=s->raw;
-    p.valid=0;
-    for(unsigned j=0;j<9;j++)if((s->raw.valid&(1u<<j))&&bk_fresh(&s->age,j,now,limits[j]))p.valid|=(uint16_t)(1u<<j);
+    p.valid=mask;
     out->fresh=p.valid;
     compact_decode(&p,&out->fields);
     if(p.valid&8u){out->door_raw=p.data[18]&0xf0u;out->ambient=bk_ambient(p.data+18);}

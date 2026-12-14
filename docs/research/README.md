@@ -258,3 +258,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [CAN dispatch consolidation](can/N12_BK_DISPATCH_CONSOLIDATION.md)
 
 - [Shared LCD rendering and rearm storage](display/N12_BK_SHARED_RENDER.md)
+
+- [Gesture edge routing cleanup](display/N12_BK_GESTURE_EDGES.md)

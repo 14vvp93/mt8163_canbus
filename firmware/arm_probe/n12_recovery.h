@@ -115,17 +115,18 @@ static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
  if(n12_rec_service_locked(s,r,bus,now)!=N12_REC_READY)return 0;
  n12_qkeys_sample(&s->model,selector,sample,&s->pending);
  if(selector==4&&sample<=4095u){
-  n12_qkeys_gesture_tick(&s->model,now);
+  N12GestureAction a=n12_qkeys_gesture_tick(&s->model,now);
   if(s->model.gesture_exclusive){
-   N12GestureAction a=n12_qkeys_gesture_take(&s->model);
    if(a.action==N12_G_MEDIA){
+    (void)n12_qkeys_gesture_take(&s->model);
     uint8_t zero=0;
     n12_stock_message(&s->pending,0x12,&a.raw,1);
     n12_stock_message(&s->pending,0x12,&zero,1);
    }else if(a.action==N12_G_NEXT&&s->model.pulse_enabled){
+    (void)n12_qkeys_gesture_take(&s->model);
     (void)n12_pulse_level(&s->model.pulse,now);
     (void)n12_pulse_request(&s->model.pulse,now); /* busy requests discarded */
-   }else if(a.action)s->model.gesture_action=a;
+   }
   }
  }
  if(selector==4||selector==10){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}

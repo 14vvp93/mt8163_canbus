@@ -65,14 +65,18 @@ static inline int n12_qkeys_local_enable(N12QualifiedKeys *s){
 static inline void n12_qkeys_gesture_cancel(N12QualifiedKeys *s){
  n12_gesture_cancel(&s->gesture);s->gesture_action=(N12GestureAction){0};n12_pulse_cancel(&s->pulse);s->local=(N12LocalControl){0};s->clock=(N12LocalClock){0};
 }
-static inline void n12_qkeys_gesture_tick(N12QualifiedKeys *s,uint32_t now){
- if(!s->gesture_hold)return;
- if(!n12_adapter_host_gate(&s->core)){n12_qkeys_gesture_cancel(s);return;}
- N12GestureAction a=n12_gesture_step(&s->gesture,s->keys.held[1],now,1,s->gesture_hold,s->gesture_idle);
+/* Return only the newly recognized edge. Keep the diagnostic mailbox
+ * for observers, never use retained diagnostics as a command queue. */
+static inline N12GestureAction n12_qkeys_gesture_tick(N12QualifiedKeys *s,uint32_t now){
+ N12GestureAction a={0};
+ if(!s->gesture_hold)return a;
+ if(!n12_adapter_host_gate(&s->core)){n12_qkeys_gesture_cancel(s);return a;}
+ a=n12_gesture_step(&s->gesture,s->keys.held[1],now,1,s->gesture_hold,s->gesture_idle);
  if(a.action){
-  if(s->core.local_owner&&n12_local_action(&s->local,a,1))return;
+  if(s->core.local_owner&&n12_local_action(&s->local,a,1))return (N12GestureAction){0};
   s->gesture_action=a;
  }
+ return a;
 }
 static inline N12GestureAction n12_qkeys_gesture_take(N12QualifiedKeys *s){
  N12GestureAction a=s->gesture_action;s->gesture_action=(N12GestureAction){0};return a;

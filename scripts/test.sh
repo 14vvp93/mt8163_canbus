@@ -216,3 +216,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_numeric_shared.c -o "$work/n12_numeric_shared"
 "$work/n12_numeric_shared"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_gesture_edges.c -o "$work/n12_gesture_edges"
+"$work/n12_gesture_edges"

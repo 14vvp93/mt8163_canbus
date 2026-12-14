@@ -230,3 +230,5 @@ BK raw signals CI passed (49380848642/49380848594). [Independent body source evi
 Independent body evidence CI passed (49385903143/49385903164). [CAN dispatch consolidation](research/can/N12_BK_DISPATCH_CONSOLIDATION.md) removes unused diagnostic runtime state, shares slot/freshness logic and audits all stock ID/DLC acceptance boundaries; CI pending.
 
 CAN consolidation CI passed (49399343642/49399343618). [Shared LCD rendering and rearm storage](research/display/N12_BK_SHARED_RENDER.md) eliminates duplicate render logic and reuses fault-boundary batch storage; CI pending.
+
+Shared renderer CI passed (49399611531/49399611572). [Gesture edge routing cleanup](research/display/N12_BK_GESTURE_EDGES.md) separates fresh edges from retained diagnostics; CI pending.

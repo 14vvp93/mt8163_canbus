@@ -204,3 +204,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_scheduler_local.c -o "$work/n12_scheduler_local"
 "$work/n12_scheduler_local"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_bk_raw_signals.c -o "$work/bk_raw_signals"
+"$work/bk_raw_signals"

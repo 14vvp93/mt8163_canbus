@@ -1,5 +1,6 @@
 #include "n12_recovery.h"
 #include "n12_trip_page.h"
+#include "bk_raw_signals.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -23,6 +24,7 @@ int main(void){
  unsigned session,id,dlc,previous=0,count=0,sessions=0,total=0,motion=0,trip=0,ambient=0;
  unsigned minrpm=65535,maxrpm=0,observed=0,ignored=0,short401=0;
  N12TripPage page={0};
+ unsigned fuel_steps[256]={0},fuel_wrap=0;uint8_t prev_fuel=0,have_fuel=0;
  unsigned source_counts[9]={0},can_count=0,spi_count=0;
  const uint16_t ids[]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
  const uint32_t limits[9]={0};
@@ -32,7 +34,7 @@ int main(void){
    n12_runtime_init(&r);n12_rec_init_locked(&s,&r,0,20);
    assert(n12_rec_rearm_locked(&s,&r,&bus,1,0));
    n12_qkeys_init(&reference,0);n12_qkeys_qualify(&reference,0);
-   previous=session;sessions++;n12_page_clear(&page);
+   previous=session;sessions++;n12_page_clear(&page);have_fuel=0;
    BkSnapshot empty;assert(bk_snapshot(&s.vehicle,count,limits,&empty)&&!empty.fresh);
   }
   N12Sample v={0};v.tick=count++;v.bytes[0]=(uint8_t)id;v.bytes[1]=(uint8_t)(id>>8);v.bytes[10]=(uint8_t)dlc;
@@ -46,6 +48,14 @@ int main(void){
   for(unsigned k=0;k<9;k++)if(id==ids[k]){fresh=1u<<k;source_counts[k]++;observed++;}
   if(!fresh)ignored++;
   assert(snap.fresh==fresh&&snap.fields.valid==fresh);
+  BkRawSignals raw;assert(bk_raw_signals(&s.vehicle,v.tick,limits,&raw)&&raw.fresh==fresh);
+  if(id==0x201)assert(raw.engine_word2>=15124&&raw.engine_word2<=19804);
+  if(id==0x433)assert(raw.body_b2==8&&raw.door_mask==(v.bytes[11]&240u));
+  if(id==0x420){
+   assert(raw.distance_candidate_byte==0x9e);
+   if(have_fuel){fuel_steps[bk_fuel_delta(prev_fuel,raw.fuel_counter)]++;if(raw.fuel_counter<prev_fuel)fuel_wrap++;}
+   prev_fuel=raw.fuel_counter;have_fuel=1;
+  }
   if(id==0x401){assert(dlc==1&&s.model.core.stock.state.seen401&&!(s.model.core.stock.state.status_ed&64u));short401++;}
   assert(s.model.keys.gate==(s.model.core.stock.state.seen401&&!s.model.core.stock.state.seen433));
   if(id==0x420)assert(snap.fields.coolant_candidate_c>=96&&snap.fields.coolant_candidate_c<=101&&snap.fields.fuel_counter==v.bytes[13]);
@@ -72,6 +82,8 @@ int main(void){
  for(unsigned k=0;k<9;k++)assert(source_counts[k]==expected_counts[k]);
  assert(observed==8701&&ignored==5591&&short401==3535);
  assert(total==29088);
+ assert(fuel_steps[0]==920&&fuel_steps[1]==158&&fuel_steps[2]==1&&fuel_wrap==1);
+ for(unsigned j=3;j<256;j++)assert(!fuel_steps[j]);
  printf("Coverage: %u observed, %u outside BK observer, %u short 401, %u CAN and %u SPI candidates\n",observed,ignored,short401,can_count,spi_count);
  printf("Public MS replay: %u frames, %u sessions, %u matching UART bytes, RPM raw %u..%u\n",count,sessions,total,minrpm,maxrpm);
 }

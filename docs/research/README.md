@@ -248,3 +248,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Local numeric LCD composition](display/N12_BK_LOCAL_LCD.md)
 
 - [Local clock and gesture route](display/N12_BK_LOCAL_CLOCK.md)
+
+- [Local LCD scheduler integration](display/N12_BK_SCHEDULER_LOCAL.md)

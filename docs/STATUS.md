@@ -220,3 +220,5 @@ Local page CI passed (49222066759/49222066802). [Stock numeric rendering](resear
 Numeric rendering CI passed (49225674366/49225674269). [Local numeric LCD composition](research/display/N12_BK_LOCAL_LCD.md) joins qualified snapshot and fresh local numeric data in isolated helper; CI pending.
 
 Local numeric composition CI passed (49266218001/49266218010). [Local clock and gesture route](research/display/N12_BK_LOCAL_CLOCK.md) adds clock rendering and isolated five-mode controller; CI pending.
+
+Local clock CI passed (49351427807/49351427661). [Local LCD scheduler integration](research/display/N12_BK_SCHEDULER_LOCAL.md) adds opt-in exclusive local route and UART85 clock dispatch; CI pending.

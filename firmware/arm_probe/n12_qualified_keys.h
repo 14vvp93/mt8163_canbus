@@ -5,6 +5,7 @@
 #include "n12_key_policy.h"
 #include "n12_gesture.h"
 #include "n12_info_pulse.h"
+#include "n12_local_clock.h"
 /* Optional level-only composition. Legacy adapter and stock key mux unchanged.
  * One foreground owner; caller supplies ordered, qualified inputs and handles
  * batch delivery. Do not mix legacy ADC API with this composition. */
@@ -17,6 +18,8 @@ typedef struct {
  N12GestureAction gesture_action;
  uint8_t gesture_exclusive,pulse_enabled;
  N12InfoPulse pulse;
+ N12LocalControl local;
+ N12LocalClock clock;
 } N12QualifiedKeys;
 static inline void n12_qkeys_emit(N12StockBatch *b,N12KeyChanges c){
  for(unsigned i=0;i<c.count;i++)n12_stock_message(b,0x12,&c.raw[i],1);
@@ -25,7 +28,7 @@ static inline void n12_qkeys_init(N12QualifiedKeys *s,uint8_t sources){
  n12_adapter_init(&s->core);
  n12_adc_keys_init(&s->samples);
  n12_key_policy_init(&s->keys,sources);
- s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;n12_pulse_reset(&s->pulse);
+ s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;n12_pulse_reset(&s->pulse);s->local=(N12LocalControl){0};s->clock=(N12LocalClock){0};
 }
 static inline void n12_qkeys_qualify(N12QualifiedKeys *s,uint8_t a1){
  if(!s->core.qualified)n12_adapter_qualify(&s->core,a1);
@@ -48,18 +51,28 @@ static inline int n12_qkeys_gesture_exclusive(N12QualifiedKeys *s,uint32_t hold,
 }
 /* Explicit second opt-in; only NEXT is mapped to an offline pulse. */
 static inline int n12_qkeys_pulse_enable(N12QualifiedKeys *s){
- if(!s||!s->gesture_exclusive||s->keys.held[1]||!n12_adapter_host_gate(&s->core)||
+ if(!s||s->core.local_owner||!s->gesture_exclusive||s->keys.held[1]||!n12_adapter_host_gate(&s->core)||
     s->core.display.lcd.info.duration||s->pulse.phase)return 0;
  s->pulse_enabled=1;return 1;
 }
+/* Select local route only at a neutral, inactive session boundary. */
+static inline int n12_qkeys_local_enable(N12QualifiedKeys *s){
+ if(!s||!s->gesture_exclusive||s->pulse_enabled||s->keys.held[1]||
+    s->gesture.mode||s->core.display.lcd.info.duration||!n12_adapter_host_gate(&s->core))return 0;
+ s->core.local_owner=1;s->local=(N12LocalControl){0};s->clock=(N12LocalClock){0};
+ s->gesture_action=(N12GestureAction){0};return 1;
+}
 static inline void n12_qkeys_gesture_cancel(N12QualifiedKeys *s){
- n12_gesture_cancel(&s->gesture);s->gesture_action=(N12GestureAction){0};n12_pulse_cancel(&s->pulse);
+ n12_gesture_cancel(&s->gesture);s->gesture_action=(N12GestureAction){0};n12_pulse_cancel(&s->pulse);s->local=(N12LocalControl){0};s->clock=(N12LocalClock){0};
 }
 static inline void n12_qkeys_gesture_tick(N12QualifiedKeys *s,uint32_t now){
  if(!s->gesture_hold)return;
  if(!n12_adapter_host_gate(&s->core)){n12_qkeys_gesture_cancel(s);return;}
  N12GestureAction a=n12_gesture_step(&s->gesture,s->keys.held[1],now,1,s->gesture_hold,s->gesture_idle);
- if(a.action)s->gesture_action=a;
+ if(a.action){
+  if(s->core.local_owner&&n12_local_action(&s->local,a,1))return;
+  s->gesture_action=a;
+ }
 }
 static inline N12GestureAction n12_qkeys_gesture_take(N12QualifiedKeys *s){
  N12GestureAction a=s->gesture_action;s->gesture_action=(N12GestureAction){0};return a;

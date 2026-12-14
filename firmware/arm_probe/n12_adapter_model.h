@@ -9,7 +9,7 @@ typedef struct {
  N12StockService stock;
  N12LcdService display;
  N12StockKey adc;
- uint8_t adc_info,adc_owned,qualified,host_info_independent;
+ uint8_t adc_info,adc_owned,qualified,host_info_independent,local_owner;
 } N12AdapterModel;
 static inline void n12_adapter_init(N12AdapterModel *s){
  *s=(N12AdapterModel){0};
@@ -18,7 +18,7 @@ static inline void n12_adapter_init(N12AdapterModel *s){
 static inline void n12_adapter_loss(N12AdapterModel *s){
  n12_stock_service_init(&s->stock);
  n12_lcd_service_loss(&s->display);
- s->adc=(N12StockKey){0};s->adc_info=0;s->adc_owned=0;s->qualified=0;s->host_info_independent=0;
+ s->adc=(N12StockKey){0};s->adc_info=0;s->adc_owned=0;s->qualified=0;s->host_info_independent=0;s->local_owner=0;
 }
 /* Explicit qualification and A1 history seed required after loss. */
 static inline void n12_adapter_qualify(N12AdapterModel *s,uint8_t a1){
@@ -46,7 +46,7 @@ static inline int n12_adapter_host_info_policy(N12AdapterModel *s,int independen
  s->host_info_independent=independent!=0;return 1;
 }
 static inline int n12_adapter_host_info_start(N12AdapterModel *s,uint32_t now,int reset){
- return s&&n12_info_start(&s->display.lcd.info,now,reset,n12_adapter_host_gate(s));
+ return s&&!s->local_owner&&n12_info_start(&s->display.lcd.info,now,reset,n12_adapter_host_gate(s));
 }
 /* Caller supplies qualified ADC raw/marker event; no analog sampling here. */
 static inline N12KeyRoute n12_adapter_adc(N12AdapterModel *s,uint8_t raw,uint8_t marker,N12StockBatch *b){

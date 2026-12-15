@@ -58,18 +58,21 @@ static inline N12KeyRoute n12_adapter_adc(N12AdapterModel *s,uint8_t raw,uint8_t
  if(r==N12_KEY_UART)n12_stock_message(b,0x12,&s->adc.raw,1);
  return r;
 }
-static inline unsigned n12_adapter_event(N12AdapterModel *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12StockBatch *b,N12LcdOutput *out){
+static inline unsigned n12_adapter_event_overlay(N12AdapterModel *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12StockBatch *b,N12LcdOutput *out,N12LcdOverlay overlay,void *ctx){
  if(!s||!b)return 0;
  b->count=0;b->can3f0=0;
  if(!s->qualified||!base){n12_adapter_loss(s);return 0;}
  n12_stock_service_event(&s->stock,events,b);
  unsigned gate=s->stock.state.seen401&&!s->stock.state.seen433;
  if(!gate||(s->stock.state.mode_ec&128u)){s->adc_owned=0;s->adc_info=0;s->adc=(N12StockKey){0};}
- unsigned mask=n12_lcd_service_event(&s->display,base,aux,now,1,n12_adapter_host_gate(s),s->stock.state.mode_ec,e10,e50,out);
+ unsigned mask=n12_lcd_service_event_overlay(&s->display,base,aux,now,1,n12_adapter_host_gate(s),s->stock.state.mode_ec,e10,e50,out,overlay,ctx);
  /* Stock level has priority only after explicit routed ADC event.
   * Apply after host overlay to the actual CAN candidate, not base. */
  if((mask&N12_LCD_EMIT_CAN)&&out->can_id==0x28f&&gate&&s->adc_owned&&!s->display.lcd.info.duration)
   out->can_data[4]=n12_stock_mask(out->can_data[4],8u,s->adc_info);
  return mask;
+}
+static inline unsigned n12_adapter_event(N12AdapterModel *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12StockBatch *b,N12LcdOutput *out){
+ return n12_adapter_event_overlay(s,base,aux,now,e10,e50,events,b,out,0,0);
 }
 #endif

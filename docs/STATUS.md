@@ -232,3 +232,5 @@ Independent body evidence CI passed (49385903143/49385903164). [CAN dispatch con
 CAN consolidation CI passed (49399343642/49399343618). [Shared LCD rendering and rearm storage](research/display/N12_BK_SHARED_RENDER.md) eliminates duplicate render logic and reuses fault-boundary batch storage; CI pending.
 
 Shared renderer CI passed (49399611531/49399611572). [Gesture edge routing cleanup](research/display/N12_BK_GESTURE_EDGES.md) separates fresh edges from retained diagnostics; CI pending.
+
+Gesture edge CI passed (49400621872/49400621990). [Single LCD snapshot composition](research/display/N12_BK_SINGLE_SNAPSHOT.md) eliminates second frame copy and adds ordering equivalence regression; CI pending.

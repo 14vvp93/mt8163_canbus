@@ -40,7 +40,8 @@ static inline void n12_lcd_service_loss(N12LcdService *s){
  * Returned mask is the ONLY authorization to inspect candidate fields.
  * No CAN/SPI transmission, no output queue, no assumed hardware ownership.
  */
-static inline unsigned n12_lcd_service_event(N12LcdService *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int qualified,int info_gate,uint8_t mode,int event10,int event50,N12LcdOutput *out){
+typedef unsigned (*N12LcdOverlay)(N12LcdFrames *,void *);
+static inline unsigned n12_lcd_service_event_overlay(N12LcdService *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int qualified,int info_gate,uint8_t mode,int event10,int event50,N12LcdOutput *out,N12LcdOverlay overlay,void *ctx){
  if(!s)return 0;
  if(!qualified||!base){n12_lcd_service_loss(s);return 0;}
  n12_lcd_input_expire(&s->input,now);
@@ -48,6 +49,7 @@ static inline unsigned n12_lcd_service_event(N12LcdService *s,const N12LcdFrames
  if(!out||(!event10&&!event50)||(mode&0x80u))return 0;
  N12LcdFrames snapshot;
  if(!n12_lcd_compose(&s->lcd,&s->input,base,&snapshot,now,1,info_gate,&out->layers))return 0;
+ if(event50&&overlay)out->layers|=overlay(&snapshot,ctx);
  unsigned mask=0;
  if(event10){
   out->can_id=n12_lcd_schedule(&s->can,&snapshot,1,out->can_data);
@@ -55,5 +57,8 @@ static inline unsigned n12_lcd_service_event(N12LcdService *s,const N12LcdFrames
  }
  if(n12_spi_event(&s->spi,&snapshot,aux,1,event50,mode,&out->spi))mask|=N12_LCD_EMIT_SPI;
  return mask;
+}
+static inline unsigned n12_lcd_service_event(N12LcdService *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int qualified,int info_gate,uint8_t mode,int event10,int event50,N12LcdOutput *out){
+ return n12_lcd_service_event_overlay(s,base,aux,now,qualified,info_gate,mode,event10,event50,out,0,0);
 }
 #endif

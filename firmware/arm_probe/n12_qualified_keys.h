@@ -137,15 +137,18 @@ static inline void n12_qkeys_source_loss(N12QualifiedKeys *s,unsigned source,N12
  if(source==N12_KEY_SRC_ADC10)s->samples.channel10=idle;
  n12_qkeys_emit(b,n12_key_policy_set(&s->keys,source,0));
 }
-static inline unsigned n12_qkeys_event(N12QualifiedKeys *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12StockBatch *b,N12LcdOutput *out){
+static inline unsigned n12_qkeys_event_overlay(N12QualifiedKeys *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12StockBatch *b,N12LcdOutput *out,N12LcdOverlay overlay,void *ctx){
  if(!s||!b)return 0;
  if(!s->core.qualified||!base){n12_qkeys_loss(s,b);return 0;}
- unsigned mask=n12_adapter_event(&s->core,base,aux,now,e10,e50,events,b,out);
+ unsigned mask=n12_adapter_event_overlay(&s->core,base,aux,now,e10,e50,events,b,out,overlay,ctx);
  /* Inhibit produces no stock periodic messages, so cancellation fits batch. */
  if(!n12_qkeys_sync(s,b))return mask;
  /* INFO is a separate level contribution; never clear host/base bit. */
  if((mask&N12_LCD_EMIT_CAN)&&out->can_id==0x28f&&s->keys.info)
   out->can_data[4]|=8u;
  return mask;
+}
+static inline unsigned n12_qkeys_event(N12QualifiedKeys *s,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12StockBatch *b,N12LcdOutput *out){
+ return n12_qkeys_event_overlay(s,base,aux,now,e10,e50,events,b,out,0,0);
 }
 #endif

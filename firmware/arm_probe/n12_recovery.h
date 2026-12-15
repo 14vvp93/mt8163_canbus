@@ -132,6 +132,17 @@ static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
  if(selector==4||selector==10){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}
  n12_rec_publish_locked(s,r,bus,now);return 1;
 }
+typedef struct {const N12Recovery *s;uint32_t now;} N12RecOverlay;
+static inline unsigned n12_rec_local_overlay(N12LcdFrames *f,void *ctx){
+ const N12RecOverlay *c=ctx;
+ const N12Recovery *s=c->s;
+ uint32_t now=c->now;
+ if(!s->model.core.local_owner||!s->model.local.active||!n12_adapter_host_gate(&s->model.core))return 0;
+ int numeric=!s->model.local.page.mode?
+  n12_clock_render(f,&s->model.clock,now,60000u,(now/100u)%10u):
+  n12_local_trip_render(f,&s->model.local.page,&s->vehicle,now,N12_LCD_MAX_AGE);
+ return numeric?N12_LCD_LOCAL_NUMERIC:0;
+}
 /* Candidate CAN/SPI output only; no transmission. Suppress candidates when
  * their coupled UART batch is retained. Coalesced events are not replayed. */
 static inline unsigned n12_rec_event_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,const N12LcdFrames *base,const uint8_t aux[3],uint32_t now,int e10,int e50,unsigned events,N12LcdOutput *out){
@@ -139,18 +150,10 @@ static inline unsigned n12_rec_event_locked(N12Recovery *s,N12Runtime *r,const N
  if(!base){n12_rec_fault_locked(s,r,N12_REC_CAN);return 0;}
  /* Timeout only while neutral; never synthesize a release from silence. */
  if(!s->model.keys.held[1])n12_qkeys_gesture_tick(&s->model,now);
- /* Compose numeric bits into a fresh base; existing HVAC/text overlays commute.
-  * No physical output or change to the CAN control byte. Clock phase is a
-  * proposed 500/500 tick blink, not a recovered hardware timing guarantee. */
- N12LcdFrames local_base;
- int numeric=0;
- if(e50&&s->model.core.local_owner&&s->model.local.active&&n12_adapter_host_gate(&s->model.core)){
-  local_base=*base;
-  if(!s->model.local.page.mode)numeric=n12_clock_render(&local_base,&s->model.clock,now,60000u,(now/100u)%10u);
-  else numeric=n12_local_trip_render(&local_base,&s->model.local.page,&s->vehicle,now,N12_LCD_MAX_AGE);
- }
- unsigned mask=n12_qkeys_event(&s->model,numeric?&local_base:base,aux,now,e10,e50,events,&s->pending,out);
- if(numeric&&(mask&N12_LCD_EMIT_SPI))out->layers|=N12_LCD_LOCAL_NUMERIC;
+ /* Apply local numeric bits to the existing composed snapshot. */
+ N12RecOverlay ctx={s,now};
+ unsigned mask=n12_qkeys_event_overlay(&s->model,base,aux,now,e10,e50,events,&s->pending,out,n12_rec_local_overlay,&ctx);
+ if((mask&N12_LCD_EMIT_CAN)&&!(mask&N12_LCD_EMIT_SPI))out->layers&=~N12_LCD_LOCAL_NUMERIC;
  n12_rec_publish_locked(s,r,bus,now);
  if(s->pending.count)return 0;
  if(s->model.pulse_enabled){

@@ -222,3 +222,6 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_single_snapshot.c -o "$work/n12_single_snapshot"
 "$work/n12_single_snapshot"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_endurance.c -o "$work/n12_endurance"
+"$work/n12_endurance"

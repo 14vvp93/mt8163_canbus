@@ -262,3 +262,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Gesture edge routing cleanup](display/N12_BK_GESTURE_EDGES.md)
 
 - [Single LCD snapshot composition](display/N12_BK_SINGLE_SNAPSHOT.md)
+
+- [Scheduler endurance](recovery/N12_BK_ENDURANCE.md)

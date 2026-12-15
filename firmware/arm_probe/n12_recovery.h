@@ -129,7 +129,7 @@ static inline int n12_rec_adc_locked(N12Recovery *s,N12Runtime *r,const N12Bus *
    }
   }
  }
- if(selector==4||selector==10){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}
+ if(sample<=4095u&&(selector==4||selector==10)){unsigned i=selector==4?1:2;s->key_tick[i]=now;s->key_seen|=(uint8_t)(1u<<i);}
  n12_rec_publish_locked(s,r,bus,now);return 1;
 }
 typedef struct {const N12Recovery *s;uint32_t now;} N12RecOverlay;

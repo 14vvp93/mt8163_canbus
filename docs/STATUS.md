@@ -234,3 +234,5 @@ CAN consolidation CI passed (49399343642/49399343618). [Shared LCD rendering and
 Shared renderer CI passed (49399611531/49399611572). [Gesture edge routing cleanup](research/display/N12_BK_GESTURE_EDGES.md) separates fresh edges from retained diagnostics; CI pending.
 
 Gesture edge CI passed (49400621872/49400621990). [Single LCD snapshot composition](research/display/N12_BK_SINGLE_SNAPSHOT.md) eliminates second frame copy and adds ordering equivalence regression; CI pending.
+
+Single snapshot CI passed (49471300674/49471300675). [Scheduler endurance](research/recovery/N12_BK_ENDURANCE.md) prevents invalid ADC freshness renewal and adds repeated lifecycle/fault regression; CI pending.

@@ -48,7 +48,7 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  if(l->state!=N12_LIFE_RUN){s->armed=0;return;}
  uint32_t now=atomic_load_explicit(&r->tick,memory_order_relaxed);
  if(!s->armed||s->session!=l->session){
-  s->last10=s->last50=s->last_step=now;s->session=l->session;s->armed=1;s->adc_done=0;s->waiting=0;
+  s->last10=s->last50=s->last_step=now;s->session=l->session;s->armed=1;s->adc_done=0;s->waiting=0;s->adc_tick=now;
  }
  unsigned fault=n12_sched_loss(l,r);
  if((uint32_t)(now-s->last_step)>UINT32_MAX/2u)fault|=N12_REC_CAN;
@@ -82,8 +82,8 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
    if(l->recovery.pending.count)break;
   }
  }
- /* Parsing has no model side effects and can proceed while TX is blocked.
-  * No command dispatch. Preserve chronological CAN/model ordering. */
+ /* Parse while TX is blocked; only the opt-in local clock route observes
+  * a completed UART85 request. Preserve ordered CAN/model processing. */
  out->rx_result=n12_life_rx_locked(l,r,b,now,N12_SCHED_UART_BUDGET,&out->request);
  if(l->state!=N12_LIFE_RUN)return;
  if(l->recovery.pending.count||n12_can_peek(&r->can)){

@@ -24,5 +24,15 @@ int main(void){
  assert(!step(&s,0x11,9300,1)&&step(&s,0,10300,1)==N12_G_ENTER);
  assert(!step(&s,0x12,10400,1)&&!step(&s,0x13,10500,1)&&!s.mode);
  assert(!step(&s,0,10600,1));
+ /* Continuous held samples must not revive a press after full wrap. */
+ for(unsigned raw=0x11;raw<=0x16;raw++){
+  s=(N12Gesture){0};
+  assert(!step(&s,raw,10,1));
+  assert(!step(&s,raw,10+UINT32_MAX/2u,1)&&s.held==raw);
+  assert(!step(&s,raw,11+UINT32_MAX/2u,1)&&s.blocked&&!s.held);
+  assert(!step(&s,raw,9,1)&&s.blocked);
+  assert(!step(&s,0,10,1)&&!s.blocked);
+  assert(!step(&s,raw,11,1)&&step(&s,0,12,1)==N12_G_MEDIA);
+ }
  puts("Gesture: 2000 hold boundaries, wrap, mode, actions, timeout and loss passed");
 }

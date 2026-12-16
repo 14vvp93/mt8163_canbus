@@ -238,3 +238,5 @@ Gesture edge CI passed (49400621872/49400621990). [Single LCD snapshot compositi
 Single snapshot CI passed (49471300674/49471300675). [Scheduler endurance](research/recovery/N12_BK_ENDURANCE.md) prevents invalid ADC freshness renewal and adds repeated lifecycle/fault regression; CI pending.
 
 Scheduler endurance CI passed (49474387524/49474387532). [Lifecycle-wide discontinuity preflight](research/recovery/N12_BK_LIFECYCLE_LOSS.md) prevents retained TX retry on direct RUN entry after CAN/UART loss or missing LCD base; 86 direct fault cases and six local regression executables passed. Full CI pending; physical recovery remains unverified.
+
+Lifecycle loss CI passed (49703862122/49703862174): ARM BSS 1408 B, scheduler text 12002 B, step frame 88 B, lifecycle event frame 160 B. [Long-session freshness](research/recovery/N12_BK_LONG_SESSION.md) prevents old receipt, clock and gesture data from reviving after complete timer wrap; full-range session, 512 expiry masks, six held-key cases and 13 local tests passed. No new state fields; remote CI/resources pending.

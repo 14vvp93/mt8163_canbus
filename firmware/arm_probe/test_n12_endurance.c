@@ -84,5 +84,55 @@ int main(void){
   m.uart[0]=0xc0;assert(n12_life_finish_locked(&l,&r,&o.bus,&irq));
   assert(l.state==N12_LIFE_STOPPED);
  }
- puts("Scheduler endurance: 256 sessions, 512000 foreground steps, wrap and four loss scenarios");
+ /* Simulate a complete 32-bit wrap while retaining a valid RUN session.
+  * Every foreground increment is within half-range. All nine receipts
+  * remain readable at the maximum supported age, then expire permanently. */
+ assert(n12_life_start_locked(&l,&r,&o,&irq,4,2,20,1));
+ m.uart[0]=0xc0;assert(n12_life_sync_locked(&l,&r,&o.bus,1,0));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ in.key_timeout=0;in.event_timeout=0;in.adc_mask=0;
+ const uint32_t start=10000,half=UINT32_MAX/2u;
+ const uint16_t ids[]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
+ const uint8_t dlcs[]={8,8,2,8,3,8,8,4,7};
+ for(unsigned j=0;j<9;j++){
+  frame(&r,ids[j],d,dlcs[j],start);limits[j]=half;
+ }
+ atomic_store(&r.tick,start);in.base_tick=start;
+ for(unsigned j=0;j<3;j++){
+  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+  assert(l.state==N12_LIFE_RUN&&out.can_count==(j==2?1u:4u));
+  while(N12ByteQueue_pop(&r.tx,&c)){}
+ }
+ assert(n12_life_vehicle_locked(&l,&r,limits,&snap)&&snap.fresh==511);
+ uint8_t clock[]={12,34};
+ assert(n12_clock_observe(&l.recovery.model.clock,clock,2,start));
+ l.recovery.key_seen=7;
+ for(unsigned j=0;j<3;j++)l.recovery.key_tick[j]=start;
+ l.recovery.model.gesture.held=0x11;l.recovery.model.gesture.since=start;
+ const uint32_t offsets[]={2000,2001,60000,60001,half,half+1u,UINT32_MAX,0};
+ for(unsigned j=0;j<sizeof offsets/sizeof offsets[0];j++){
+  uint32_t now=start+offsets[j];
+  atomic_store(&r.tick,now);in.base_tick=now;
+  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+  assert(l.state==N12_LIFE_RUN);
+  assert(n12_life_vehicle_locked(&l,&r,limits,&snap));
+  assert(snap.fresh==(j<5?511u:0u));
+  assert(l.recovery.last_valid==(j==0));
+  assert(l.recovery.model.core.display.input.climate_seen==(j==0));
+  assert(l.recovery.model.core.display.input.ambient_seen==(j==0));
+  assert(l.recovery.model.clock.valid==(j<3));
+  assert(l.recovery.key_seen==(j<5?7u:0u));
+  assert(l.recovery.model.gesture.held==(j<5?0x11u:0u));
+  while(N12ByteQueue_pop(&r.tx,&c)){}
+ }
+ /* A new capture is accepted immediately after long silence. */
+ frame(&r,0x201,d,8,start);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(l.state==N12_LIFE_RUN&&out.can_count==1);
+ assert(n12_life_vehicle_locked(&l,&r,limits,&snap)&&snap.fresh==1);
+ assert(n12_clock_observe(&l.recovery.model.clock,clock,2,start));
+ assert(n12_life_stop_locked(&l,&r));
+ while(N12ByteQueue_pop(&r.tx,&c)){}
+ m.uart[0]=0xc0;assert(n12_life_finish_locked(&l,&r,&o.bus,&irq));
+ puts("Scheduler endurance: 256 sessions, 512000 foreground steps, wrap and four loss scenarios; full-range freshness expiry");
 }

@@ -86,5 +86,21 @@ int main(void){
  }
  limits[0]=UINT32_MAX;C(!bk_snapshot(&s,0,limits,&snap)&&snap.fresh==511);
  limits[0]=10;bk_reset(&s);C(bk_snapshot(&s,0,limits,&snap)&&!snap.fresh);
+ /* Expire arbitrary combinations, preserving all unrelated receipt ages.
+  * A fresh mark after a complete wrap must reactivate only its own slot. */
+ for(unsigned mask=0;mask<512;mask++){
+  BkAge age={0};
+  for(unsigned j=0;j<9;j++)bk_mark(&age,j,(mask&(1u<<j))?1u:0u);
+  bk_age_expire(&age,UINT32_MAX/2u+1u);
+  C(age.seen==mask);
+  for(unsigned j=0;j<9;j++){
+   C(bk_fresh(&age,j,UINT32_MAX/2u+1u,UINT32_MAX/2u)==!!(mask&(1u<<j)));
+   C(!bk_fresh(&age,j,0,UINT32_MAX));
+  }
+  bk_age_expire(&age,UINT32_MAX);
+  C(!age.seen);
+  bk_age_expire(&age,0);C(!age.seen);
+  bk_mark(&age,mask%9,0);C(age.seen==(1u<<(mask%9)));
+ }
  printf("checks=%u integrated_state_bytes=%zu\n",checks,sizeof s);
 }

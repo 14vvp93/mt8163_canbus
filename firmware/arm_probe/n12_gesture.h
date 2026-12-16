@@ -14,11 +14,11 @@ static inline N12GestureAction n12_gesture_step(N12Gesture *s,uint8_t raw,uint32
  }
  if(s->blocked){if(!raw)s->blocked=0;return out;}
  if(s->held){
+  if((uint32_t)(now-s->since)>UINT32_MAX/2u){n12_gesture_cancel(s);return out;}
   if(raw==s->held)return out;
   if(raw){n12_gesture_cancel(s);return out;}
   uint8_t key=s->held;s->held=0;
   uint32_t age=now-s->since;
-  if(age>UINT32_MAX/2u){n12_gesture_cancel(s);return out;}
   int long_press=age>=hold;
   s->last=now;
   if(key==0x11&&long_press){s->mode=!s->mode;out.action=s->mode?N12_G_ENTER:N12_G_EXIT;}

@@ -57,6 +57,22 @@ static inline int n12_rec_rearm_locked(N12Recovery *s,N12Runtime *r,const N12Bus
  s->last_valid=0;s->key_seen=0;s->fault=0;
  n12_qkeys_qualify(&s->model,a1);return 1;
 }
+/* Keep freshness invalidation independent of candidate output cadence.
+ * All service calls must advance by at most half the timer range. */
+enum {N12_REC_CLOCK_MAX_AGE=60000};
+static inline void n12_rec_expire(N12Recovery *s,uint32_t now){
+ bk_age_expire(&s->vehicle.age,now);
+ n12_lcd_input_expire(&s->model.core.display.input,now);
+ if(s->model.clock.valid&&(uint32_t)(now-s->model.clock.tick)>N12_REC_CLOCK_MAX_AGE)
+  s->model.clock.valid=0;
+ /* No still-admissible queued record can precede this expired cursor. */
+ if(s->last_valid&&(uint32_t)(now-s->last_can)>N12_LCD_MAX_AGE)s->last_valid=0;
+ for(unsigned i=0;i<3;i++)
+  if((s->key_seen&(1u<<i))&&(uint32_t)(now-s->key_tick[i])>UINT32_MAX/2u)
+   s->key_seen&=(uint8_t)~(1u<<i);
+ if(s->model.gesture.held&&(uint32_t)(now-s->model.gesture.since)>UINT32_MAX/2u)
+  n12_qkeys_gesture_cancel(&s->model);
+}
 /* Check discontinuity before retrying any pending batch. */
 static inline int n12_rec_service_locked(N12Recovery *s,N12Runtime *r,const N12Bus *bus,uint32_t now){
  if(s->can_dropped!=atomic_load_explicit(&r->can_dropped,memory_order_relaxed))
@@ -68,6 +84,7 @@ static inline int n12_rec_service_locked(N12Recovery *s,N12Runtime *r,const N12B
   n12_pulse_expire(&s->model.pulse);
   n12_rec_fault_locked(s,r,N12_REC_INFO);return N12_REC_BLOCKED;
  }
+ n12_rec_expire(s,now);
  if(!s->pending.count)return N12_REC_READY;
  if((uint32_t)(now-s->pending_since)>=s->max_wait){
   n12_rec_fault_locked(s,r,N12_REC_TX);return N12_REC_BLOCKED;
@@ -139,7 +156,7 @@ static inline unsigned n12_rec_local_overlay(N12LcdFrames *f,void *ctx){
  uint32_t now=c->now;
  if(!s->model.core.local_owner||!s->model.local.active||!n12_adapter_host_gate(&s->model.core))return 0;
  int numeric=!s->model.local.page.mode?
-  n12_clock_render(f,&s->model.clock,now,60000u,(now/100u)%10u):
+  n12_clock_render(f,&s->model.clock,now,N12_REC_CLOCK_MAX_AGE,(now/100u)%10u):
   n12_local_trip_render(f,&s->model.local.page,&s->vehicle,now,N12_LCD_MAX_AGE);
  return numeric?N12_LCD_LOCAL_NUMERIC:0;
 }

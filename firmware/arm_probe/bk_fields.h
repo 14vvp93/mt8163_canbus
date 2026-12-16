@@ -6,7 +6,14 @@ static inline void bk_mark(BkAge *a,unsigned slot,uint32_t now) {
     if(slot<9){a->last[slot]=now;a->seen|=(uint16_t)(1u<<slot);}
 }
 static inline int bk_fresh(const BkAge *a,unsigned slot,uint32_t now,uint32_t limit) {
-    return slot<9 && (a->seen&(1u<<slot)) && (uint32_t)(now-a->last[slot])<=limit;
+    return slot<9 && limit<=UINT32_MAX/2u && (a->seen&(1u<<slot)) && (uint32_t)(now-a->last[slot])<=limit;
+}
+/* Service at least once per half-range. Once a receipt exceeds every
+ * supported read limit, forget its freshness before full timer wrap. */
+static inline void bk_age_expire(BkAge *a,uint32_t now){
+    for(unsigned i=0;i<9;i++)
+        if((a->seen&(1u<<i))&&(uint32_t)(now-a->last[i])>UINT32_MAX/2u)
+            a->seen&=(uint16_t)~(1u<<i);
 }
 /* Caller must establish continuity; no calibrated fuel units. */
 static inline uint8_t bk_fuel_delta(uint8_t previous,uint8_t current) {

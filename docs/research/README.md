@@ -266,3 +266,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Scheduler endurance](recovery/N12_BK_ENDURANCE.md)
 
 - [Lifecycle-wide discontinuity preflight](recovery/N12_BK_LIFECYCLE_LOSS.md)
+
+- [Long-session freshness and timer audit](recovery/N12_BK_LONG_SESSION.md)

@@ -264,3 +264,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Single LCD snapshot composition](display/N12_BK_SINGLE_SNAPSHOT.md)
 
 - [Scheduler endurance](recovery/N12_BK_ENDURANCE.md)
+
+- [Lifecycle-wide discontinuity preflight](recovery/N12_BK_LIFECYCLE_LOSS.md)

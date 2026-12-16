@@ -31,16 +31,9 @@ static inline void n12_sched_init(N12Scheduler *s){*s=(N12Scheduler){0};}
 /* Collect simultaneous discontinuities before any operation can reset
  * the recorded counters. Caller owns the same critical section. */
 static inline unsigned n12_sched_loss(const N12Lifecycle *l,const N12Runtime *r){
- unsigned fault=0;
- if(l->recovery.can_dropped!=atomic_load_explicit(&r->can_dropped,memory_order_relaxed))fault|=N12_REC_CAN;
- if(l->recovery.rx.errors!=atomic_load_explicit(&r->uart_errors,memory_order_relaxed)||
-    l->recovery.rx.dropped!=atomic_load_explicit(&r->uart_dropped,memory_order_relaxed))fault|=N12_REC_LINK;
- return fault;
+ return n12_life_loss(l,r);
 }
 static inline int n12_sched_ready(N12Lifecycle *l,N12Runtime *r,const N12Bus *b,uint32_t now){
- if(l->state!=N12_LIFE_RUN)return 0;
- unsigned fault=n12_sched_loss(l,r);
- if(fault){n12_rec_fault_locked(&l->recovery,r,fault);n12_life_after(l);return 0;}
  return n12_life_service_locked(l,r,b,now)==N12_REC_READY;
 }
 static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runtime *r,const N12Bus *b,const N12SchedulerInput *in,N12SchedulerOutput *out){
@@ -71,7 +64,7 @@ static inline void n12_sched_step_locked(N12Scheduler *s,N12Lifecycle *l,N12Runt
  if(in&&(in->key_timeout>UINT32_MAX/2u||in->event_timeout>UINT32_MAX/2u))fault|=N12_REC_CAN;
  if(in&&in->event_timeout&&s->waiting&&
     (uint32_t)(now-s->wait_since)>=in->event_timeout)fault|=N12_REC_CAN;
- if(fault){n12_rec_fault_locked(&l->recovery,r,fault);n12_life_after(l);return;}
+ if(fault){n12_life_fault_locked(l,r,fault);return;}
  int ready=n12_life_service_locked(l,r,b,now);
  if(ready==N12_REC_BLOCKED)return;
  if(ready==N12_REC_READY){

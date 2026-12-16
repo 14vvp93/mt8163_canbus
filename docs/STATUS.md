@@ -236,3 +236,5 @@ Shared renderer CI passed (49399611531/49399611572). [Gesture edge routing clean
 Gesture edge CI passed (49400621872/49400621990). [Single LCD snapshot composition](research/display/N12_BK_SINGLE_SNAPSHOT.md) eliminates second frame copy and adds ordering equivalence regression; CI pending.
 
 Single snapshot CI passed (49471300674/49471300675). [Scheduler endurance](research/recovery/N12_BK_ENDURANCE.md) prevents invalid ADC freshness renewal and adds repeated lifecycle/fault regression; CI pending.
+
+Scheduler endurance CI passed (49474387524/49474387532). [Lifecycle-wide discontinuity preflight](research/recovery/N12_BK_LIFECYCLE_LOSS.md) prevents retained TX retry on direct RUN entry after CAN/UART loss or missing LCD base; 86 direct fault cases and six local regression executables passed. Full CI pending; physical recovery remains unverified.

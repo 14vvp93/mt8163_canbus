@@ -22,3 +22,7 @@ See [N12 offline consolidation](research/recovery/N12_OFFLINE_CONSOLIDATION.md).
 ## Current handoff
 
 The core/full offline profile regression and exact replay parity passed. [Handoff and target evidence plan](research/recovery/N12_BK_HANDOFF.md) is the current actionable sequence. First confirm availability of the original physical adapter and existing board photos; then independently qualify electrical routing, read-only identification/backup, recovery and passive target observations under separate authorization. No arbitrary additional offline optimization packages, deployment artifacts or device writes without new evidence. Android remains deferred.
+
+## Physical continuity checkpoint
+
+[Programmer-free investigation](research/recovery/N12_NO_PROGRAMMER_ROUTE.md): five service pads now traced by user continuity. Prioritize stock version/configuration observation without update initiation; full backup and recovery remain gates. Defer equipment purchase while non-destructive observations remain available.

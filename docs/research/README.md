@@ -270,3 +270,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Long-session freshness and timer audit](recovery/N12_BK_LONG_SESSION.md)
 
 - [Core-only profile and bench admission](recovery/N12_BK_CORE_PROFILE.md)
+
+- [Offline checkpoint and target evidence collection handoff](recovery/N12_BK_HANDOFF.md)

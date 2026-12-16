@@ -18,3 +18,7 @@ See [N12 offline consolidation](research/recovery/N12_OFFLINE_CONSOLIDATION.md).
 ## Consolidation profile checkpoint
 
 [Core-only profile and bench admission](research/recovery/N12_BK_CORE_PROFILE.md): verify both profile regressions, byte-for-byte replay parity and ARM object resources before further implementation. Preserve experimental models for evidence; do not enable them automatically. The final feature set and physical interface remain conditional on actual MCU/PCB identity, recoverability and target captures. No hardware operation is implied by an offline pass.
+
+## Current handoff
+
+The core/full offline profile regression and exact replay parity passed. [Handoff and target evidence plan](research/recovery/N12_BK_HANDOFF.md) is the current actionable sequence. First confirm availability of the original physical adapter and existing board photos; then independently qualify electrical routing, read-only identification/backup, recovery and passive target observations under separate authorization. No arbitrary additional offline optimization packages, deployment artifacts or device writes without new evidence. Android remains deferred.

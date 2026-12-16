@@ -3,9 +3,20 @@
 #include "n12_adapter_model.h"
 #include "n12_adc_keys.h"
 #include "n12_key_policy.h"
+/* Full research remains the default for existing evidence and tests.
+ * Explicit core-only build excludes integrated gesture/pulse/local routes.
+ * All translation units sharing state must use the same profile. */
+#ifndef N12_CORE_ONLY
+#define N12_CORE_ONLY 0
+#endif
+#if N12_CORE_ONLY != 0 && N12_CORE_ONLY != 1
+#error "N12_CORE_ONLY must be 0 or 1"
+#endif
+#if !N12_CORE_ONLY
 #include "n12_gesture.h"
 #include "n12_info_pulse.h"
 #include "n12_local_clock.h"
+#endif
 /* Optional level-only composition. Legacy adapter and stock key mux unchanged.
  * One foreground owner; caller supplies ordered, qualified inputs and handles
  * batch delivery. Do not mix legacy ADC API with this composition. */
@@ -13,6 +24,7 @@ typedef struct {
  N12AdapterModel core;
  N12AdcKeys samples;
  N12KeyPolicy keys;
+#if !N12_CORE_ONLY
  N12Gesture gesture;
  uint32_t gesture_hold,gesture_idle;
  N12GestureAction gesture_action;
@@ -20,6 +32,7 @@ typedef struct {
  N12InfoPulse pulse;
  N12LocalControl local;
  N12LocalClock clock;
+#endif
 } N12QualifiedKeys;
 static inline void n12_qkeys_emit(N12StockBatch *b,N12KeyChanges c){
  for(unsigned i=0;i<c.count;i++)n12_stock_message(b,0x12,&c.raw[i],1);
@@ -28,11 +41,14 @@ static inline void n12_qkeys_init(N12QualifiedKeys *s,uint8_t sources){
  n12_adapter_init(&s->core);
  n12_adc_keys_init(&s->samples);
  n12_key_policy_init(&s->keys,sources);
+#if !N12_CORE_ONLY
  s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;n12_pulse_reset(&s->pulse);s->local=(N12LocalControl){0};s->clock=(N12LocalClock){0};
+#endif
 }
 static inline void n12_qkeys_qualify(N12QualifiedKeys *s,uint8_t a1){
  if(!s->core.qualified)n12_adapter_qualify(&s->core,a1);
 }
+#if !N12_CORE_ONLY
 /* Diagnostic shadow recognizer: never changes UART key delivery or INFO.
  * Configure only with neutral ADC4; explicit opt-in each session.
  * Latest action is a one-entry diagnostic mailbox, not a command queue. */
@@ -81,6 +97,7 @@ static inline N12GestureAction n12_qkeys_gesture_tick(N12QualifiedKeys *s,uint32
 static inline N12GestureAction n12_qkeys_gesture_take(N12QualifiedKeys *s){
  N12GestureAction a=s->gesture_action;s->gesture_action=(N12GestureAction){0};return a;
 }
+#endif
 /* Loss produces an abstract release for the caller, not a delivery guarantee. */
 static inline void n12_qkeys_loss(N12QualifiedKeys *s,N12StockBatch *b){
  if(!s||!b)return;
@@ -88,13 +105,19 @@ static inline void n12_qkeys_loss(N12QualifiedKeys *s,N12StockBatch *b){
  n12_qkeys_emit(b,n12_key_policy_loss(&s->keys));
  n12_adc_keys_init(&s->samples);
  n12_adapter_loss(&s->core);
+#if !N12_CORE_ONLY
  n12_qkeys_gesture_cancel(s);s->gesture_hold=s->gesture_idle=0;s->gesture_exclusive=0;s->pulse_enabled=0;
+#endif
 }
 static inline int n12_qkeys_sync(N12QualifiedKeys *s,N12StockBatch *b){
  if(!s->core.qualified)return 0;
  if(s->core.stock.state.mode_ec&128u){
   n12_qkeys_emit(b,n12_key_policy_loss(&s->keys));
-  n12_adc_keys_init(&s->samples);n12_qkeys_gesture_cancel(s);return 0;
+  n12_adc_keys_init(&s->samples);
+#if !N12_CORE_ONLY
+  n12_qkeys_gesture_cancel(s);
+#endif
+  return 0;
  }
  n12_key_policy_gate(&s->keys,s->core.stock.state.seen401&&!s->core.stock.state.seen433);
  return 1;
@@ -122,10 +145,13 @@ static inline void n12_qkeys_sample(N12QualifiedKeys *s,unsigned selector,uint16
  N12AdcEvent e=n12_adc_keys_step(&s->samples,selector,sample);
  if(e.valid){
   uint8_t raw=e.marker?e.raw:0;
+#if !N12_CORE_ONLY
   if(s->gesture_exclusive&&source==N12_KEY_SRC_ADC4){
    /* Track physical level for freshness checks, not UART ownership. */
    s->keys.held[1]=raw;
-  }else n12_qkeys_emit(b,n12_key_policy_set(&s->keys,source,raw));
+  }else
+#endif
+  n12_qkeys_emit(b,n12_key_policy_set(&s->keys,source,raw));
  }
 }
 static inline void n12_qkeys_source_loss(N12QualifiedKeys *s,unsigned source,N12StockBatch *b){
@@ -133,7 +159,13 @@ static inline void n12_qkeys_source_loss(N12QualifiedKeys *s,unsigned source,N12
  b->count=0;b->can3f0=0;
  if(!n12_qkeys_sync(s,b)||source>2)return;
  N12AdcState idle={{N12_ADC_IDLE,0},0,0};
- if(source==N12_KEY_SRC_ADC4){s->samples.channel4=idle;n12_qkeys_gesture_cancel(s);if(s->gesture_exclusive){s->keys.held[1]=0;return;}}
+ if(source==N12_KEY_SRC_ADC4){
+  s->samples.channel4=idle;
+#if !N12_CORE_ONLY
+  n12_qkeys_gesture_cancel(s);
+  if(s->gesture_exclusive){s->keys.held[1]=0;return;}
+#endif
+ }
  if(source==N12_KEY_SRC_ADC10)s->samples.channel10=idle;
  n12_qkeys_emit(b,n12_key_policy_set(&s->keys,source,0));
 }

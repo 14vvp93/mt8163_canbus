@@ -104,11 +104,15 @@ int main(void){
   while(N12ByteQueue_pop(&r.tx,&c)){}
  }
  assert(n12_life_vehicle_locked(&l,&r,limits,&snap)&&snap.fresh==511);
+#if !N12_CORE_ONLY
  uint8_t clock[]={12,34};
  assert(n12_clock_observe(&l.recovery.model.clock,clock,2,start));
+#endif
  l.recovery.key_seen=7;
  for(unsigned j=0;j<3;j++)l.recovery.key_tick[j]=start;
+#if !N12_CORE_ONLY
  l.recovery.model.gesture.held=0x11;l.recovery.model.gesture.since=start;
+#endif
  const uint32_t offsets[]={2000,2001,60000,60001,half,half+1u,UINT32_MAX,0};
  for(unsigned j=0;j<sizeof offsets/sizeof offsets[0];j++){
   uint32_t now=start+offsets[j];
@@ -120,9 +124,11 @@ int main(void){
   assert(l.recovery.last_valid==(j==0));
   assert(l.recovery.model.core.display.input.climate_seen==(j==0));
   assert(l.recovery.model.core.display.input.ambient_seen==(j==0));
-  assert(l.recovery.model.clock.valid==(j<3));
   assert(l.recovery.key_seen==(j<5?7u:0u));
+#if !N12_CORE_ONLY
+  assert(l.recovery.model.clock.valid==(j<3));
   assert(l.recovery.model.gesture.held==(j<5?0x11u:0u));
+#endif
   while(N12ByteQueue_pop(&r.tx,&c)){}
  }
  /* A new capture is accepted immediately after long silence. */
@@ -130,7 +136,9 @@ int main(void){
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(l.state==N12_LIFE_RUN&&out.can_count==1);
  assert(n12_life_vehicle_locked(&l,&r,limits,&snap)&&snap.fresh==1);
+#if !N12_CORE_ONLY
  assert(n12_clock_observe(&l.recovery.model.clock,clock,2,start));
+#endif
  assert(n12_life_stop_locked(&l,&r));
  while(N12ByteQueue_pop(&r.tx,&c)){}
  m.uart[0]=0xc0;assert(n12_life_finish_locked(&l,&r,&o.bus,&irq));

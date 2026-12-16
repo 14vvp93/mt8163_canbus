@@ -4,20 +4,23 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include "n12_test_trace.h"
 typedef struct {uint32_t ctrl;} Mock;
 static uint32_t rd(void *p,uintptr_t a){assert(a==N12_UART_BASE+0xc);return ((Mock*)p)->ctrl;}
 static void wr(void *p,uintptr_t a,uint32_t v){assert(a==N12_UART_BASE+0xc);((Mock*)p)->ctrl=v;}
 static unsigned compare(N12Runtime *r,const N12StockBatch *b){
  unsigned total=0;uint8_t c;
+ trace_byte(b->count);
  for(unsigned j=0;j<b->count;j++){
   const N12StockMessage *m=&b->messages[j];uint8_t wire[14];
   unsigned n=n12_stock_uart_encode(2,0,m->type,m->data,m->length,wire,sizeof wire);
-  assert(n);
-  for(unsigned k=0;k<n;k++){assert(N12ByteQueue_pop(&r->tx,&c)&&c==wire[k]);total++;}
+  assert(n);trace_byte(n);
+  for(unsigned k=0;k<n;k++){assert(N12ByteQueue_pop(&r->tx,&c)&&c==wire[k]);trace_byte(c);total++;}
  }
  assert(!N12ByteQueue_pop(&r->tx,&c));return total;
 }
-int main(void){
+int main(int argc,char **argv){
+ trace_open(argc,argv);
  N12Runtime r;N12Recovery s;N12QualifiedKeys reference;Mock m={0};N12Bus bus={&m,rd,wr};
  N12StockBatch expected={0};N12LcdFrames base={0};N12LcdOutput a={0},b={0};
  const uint8_t aux[]={12,6,2};
@@ -65,7 +68,7 @@ int main(void){
   assert(!snap.climate.setpoint_valid);
   unsigned mask=n12_qkeys_event(&reference,&base,aux,v.tick,1,1,7,&expected,&a);
   unsigned actual=n12_rec_event_locked(&s,&r,&bus,&base,aux,v.tick,1,1,7,&b);
-  assert(mask==actual);
+  assert(mask==actual);trace_lcd(actual,&b);
   if(mask&1){can_count++;assert(a.can_id==b.can_id&&!memcmp(a.can_data,b.can_data,8));}
   if(mask&2){spi_count++;assert(a.spi.length==b.spi.length&&!memcmp(a.spi.wire,b.spi.wire,a.spi.length));}
   total+=compare(&r,&expected);
@@ -86,4 +89,5 @@ int main(void){
  for(unsigned j=3;j<256;j++)assert(!fuel_steps[j]);
  printf("Coverage: %u observed, %u outside BK observer, %u short 401, %u CAN and %u SPI candidates\n",observed,ignored,short401,can_count,spi_count);
  printf("Public MS replay: %u frames, %u sessions, %u matching UART bytes, RPM raw %u..%u\n",count,sessions,total,minrpm,maxrpm);
+ trace_close();
 }

@@ -14,3 +14,7 @@ See the imported original recovery gate in the research index. Physical hardware
 ## Offline consolidation checkpoint
 
 See [N12 offline consolidation](research/recovery/N12_OFFLINE_CONSOLIDATION.md). Pause speculative micro-optimization; prioritize evidence-backed Mazda functionality and passive capture decoding. Hardware identity, backup/recovery and timing remain hard deployment gates. Android stays deferred.
+
+## Consolidation profile checkpoint
+
+[Core-only profile and bench admission](research/recovery/N12_BK_CORE_PROFILE.md): verify both profile regressions, byte-for-byte replay parity and ARM object resources before further implementation. Preserve experimental models for evidence; do not enable them automatically. The final feature set and physical interface remain conditional on actual MCU/PCB identity, recoverability and target captures. No hardware operation is implied by an offline pass.

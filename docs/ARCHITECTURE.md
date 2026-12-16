@@ -21,3 +21,7 @@ Older probes are retained for dependency and regression evidence; the canonical 
 ## Android toolchain
 
 Use JDK 17 and Java 17 for the host core. The future Android application targets minSdk 28 (Android 9); Java language level and Android API availability are separate. Configure the Android build toolchain and D8/desugaring when adding an APK, and validate platform API usage against API 28. JVM compilation alone does not establish Android runtime compatibility.
+
+## Stock-compatible offline scheduler profile
+
+The stock UART/CAN/LCD lifecycle and scheduler (`n12_scheduler.h` / `n12_lifecycle.h`) are a separate evidence-backed candidate path, not wired to the native UART architecture above. Compile with `-DN12_CORE_ONLY=1` to exclude integrated experimental gesture/pulse/local numeric routes from that path; the default full research profile retains them for regression. Both profiles keep common freshness, transport, lifecycle and physical isolation boundaries. See [profile/bench checkpoint](research/recovery/N12_BK_CORE_PROFILE.md). Neither profile constitutes an installation image or hardware qualification.

@@ -162,7 +162,7 @@ cat "$work/n12_scheduler_stack.su"
 node tools/reverse/test_audit_bench.mjs
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_mixed_replay.c -o "$work/n12_mixed_replay"
-"$work/n12_mixed_replay"
+"$work/n12_mixed_replay" "$work/n12_full.trace"
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_gesture.c -o "$work/n12_gesture"
 "$work/n12_gesture"
@@ -225,3 +225,19 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_n12_endurance.c -o "$work/n12_endurance"
 "$work/n12_endurance"
+
+# Compare the explicit core-only profile with unconfigured full research.
+# Same scheduler/lifecycle source, no deployment artifact.
+for test in test_n12_qualified_keys test_n12_recovery test_n12_lifecycle test_n12_scheduler test_n12_endurance; do
+  cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined -DN12_CORE_ONLY=1 "firmware/arm_probe/$test.c" -o "$work/core_$test"
+  "$work/core_$test"
+done
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined -DN12_CORE_ONLY=1 firmware/arm_probe/test_n12_mixed_replay.c -o "$work/n12_core_replay"
+"$work/n12_core_replay" "$work/n12_core.trace"
+cmp "$work/n12_full.trace" "$work/n12_core.trace"
+printf 'Core/full identical synthetic trace bytes: '
+wc -c < "$work/n12_core.trace"
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -DN12_CORE_ONLY=1 -I"$root/firmware/arm_probe" -c "$work/n12_budget.c" -o "$work/n12_core_budget.o"
+clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -DN12_CORE_ONLY=1 -fstack-usage -I"$root/firmware/arm_probe" -c "$work/n12_scheduler_arm.c" -o "$work/n12_core_scheduler_arm.o"
+size "$work/n12_budget.o" "$work/n12_scheduler_arm.o" "$work/n12_core_budget.o" "$work/n12_core_scheduler_arm.o"
+cat "$work/n12_core_scheduler_arm.su"

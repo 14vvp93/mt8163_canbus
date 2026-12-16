@@ -268,3 +268,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Lifecycle-wide discontinuity preflight](recovery/N12_BK_LIFECYCLE_LOSS.md)
 
 - [Long-session freshness and timer audit](recovery/N12_BK_LONG_SESSION.md)
+
+- [Core-only profile and bench admission](recovery/N12_BK_CORE_PROFILE.md)

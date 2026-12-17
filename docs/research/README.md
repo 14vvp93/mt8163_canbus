@@ -122,6 +122,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Recovery
 
+- [Raise UPG file discovery and confirmation](recovery/RAISE_UPG_DISCOVERY.md)
+
 - [N12 physical continuity and stock-update route](recovery/N12_NO_PROGRAMMER_ROUTE.md)
 
 - [N12 ADC classifier and key state machine](recovery/N12_ADC_KEY_STATE.md)

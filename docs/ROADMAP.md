@@ -32,3 +32,5 @@ The core/full offline profile regression and exact replay parity passed. [Handof
 ## First update preparation
 
 [Integrated vehicle evidence and UPG comparison](research/recovery/N12_FIRST_UPDATE_PREPARATION.md) is a source checkpoint. Prefer a stock-preserving first patch after actual recovery and memory qualification, not a speculative new HAL. Passive data only; no installation image emitted.
+
+[Observer placement audit](research/recovery/N12_OBSERVER_SITE_AUDIT.md): no qualified flash or RAM insertion range; do not repurpose stock code/data or extend the UPG based on numerical gaps. Next actual target milestone is read-only identity, recovery and memory qualification; keep stock dispatcher and UART behavior unchanged until a compatible reporting path is qualified.

@@ -150,6 +150,7 @@ node tools/reverse/test_iap_boundary.mjs
 
 node tools/reverse/test_upg_metadata.mjs
 node tools/reverse/test_compare_upg.mjs
+node tools/reverse/test_audit_observer_site.mjs
 
 node tools/reverse/test_iap_version.mjs
 

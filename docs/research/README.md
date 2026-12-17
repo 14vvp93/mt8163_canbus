@@ -122,6 +122,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Recovery
 
+- [N12 first-update preparation and reference comparison](recovery/N12_FIRST_UPDATE_PREPARATION.md)
+
 - [Raise UPG file discovery and confirmation](recovery/RAISE_UPG_DISCOVERY.md)
 
 - [N12 physical continuity and stock-update route](recovery/N12_NO_PROGRAMMER_ROUTE.md)

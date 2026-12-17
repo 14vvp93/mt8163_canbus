@@ -62,6 +62,12 @@ static inline int n12_life_vehicle_locked(const N12Lifecycle *s,const N12Runtime
     n12_life_loss(s,r))return 0;
  return bk_snapshot(&s->recovery.vehicle,atomic_load_explicit(&r->tick,memory_order_relaxed),limits,out);
 }
+/* Independent source evidence, with a separate age for 43E. Does not
+ * modify the original UART40 last-writer behavior or the nine-slot snapshot. */
+static inline int n12_life_body_locked(const N12Lifecycle *s,const N12Runtime *r,uint32_t limit433,uint32_t limit43e,BkBodyEvidence *out){
+ if(!s||!r||s->state!=N12_LIFE_RUN||s->recovery.fault||n12_life_loss(s,r))return 0;
+ return bk_body_evidence(&s->recovery.body,atomic_load_explicit(&r->tick,memory_order_relaxed),limit433,limit43e,out);
+}
 /* All public lifecycle event paths enforce state before touching the model.
  * Recovery operations may discover a new fault during the event itself. */
 static inline void n12_life_after(N12Lifecycle *s){

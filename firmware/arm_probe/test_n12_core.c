@@ -217,6 +217,20 @@ int main(void){
  N12ByteQueue_init(&s.tx);
  assert(n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,620));
  assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,2101));
+ /* Unnegotiated or blocked native output still expires old samples.
+  * A later full timer wrap cannot publish them again. */
+ N12Telemetry expired={0};N12Sample stale={0};stale.bytes[0]=1;stale.bytes[1]=2;stale.bytes[10]=8;
+ n12_telemetry_observe(&expired,stale.bytes,20,100);
+ stale.bytes[11]=99;n12_telemetry_observe(&expired,stale.bytes,20,99);
+ assert(expired.slot[0].data[0]==0&&expired.slot[0].tick==100);
+ link.session.ready=0;
+ assert(!n12_telemetry_send_locked(&expired,&link,&s,&o.bus,2101)&&!expired.slot[0].seen);
+ assert(!n12_telemetry_send_locked(&expired,&link,&s,&o.bus,100+UINT32_MAX/2u));
+ assert(!n12_telemetry_send_locked(&expired,&link,&s,&o.bus,99));
+ link.session.ready=1;N12ByteQueue_init(&s.tx);
+ assert(!n12_telemetry_send_locked(&expired,&link,&s,&o.bus,100));
+ n12_telemetry_observe(&expired,stale.bytes,20,100);
+ assert(n12_telemetry_send_locked(&expired,&link,&s,&o.bus,100));
  N12Diagnostics diag={0};
  N12ByteQueue_init(&s.tx);
  atomic_store(&s.can_dropped,0x12345678u);

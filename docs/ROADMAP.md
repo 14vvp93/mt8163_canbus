@@ -28,3 +28,7 @@ The core/full offline profile regression and exact replay parity passed. [Handof
 [Programmer-free investigation](research/recovery/N12_NO_PROGRAMMER_ROUTE.md): five service pads now traced by user continuity. Prioritize stock version/configuration observation without update initiation; full backup and recovery remain gates. Defer equipment purchase while non-destructive observations remain available.
 
 [Stock UPG search and confirmation](research/recovery/RAISE_UPG_DISCOVERY.md) is verified in original APK. Do not use confirmation to probe version or discovery; it can start a write. Continue with read-only manufacturer/configuration/log evidence; no flash image until recovery qualification.
+
+## First update preparation
+
+[Integrated vehicle evidence and UPG comparison](research/recovery/N12_FIRST_UPDATE_PREPARATION.md) is a source checkpoint. Prefer a stock-preserving first patch after actual recovery and memory qualification, not a speculative new HAL. Passive data only; no installation image emitted.

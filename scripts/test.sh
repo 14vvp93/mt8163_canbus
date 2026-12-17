@@ -149,6 +149,7 @@ node tools/reverse/test_verify_backup.mjs
 node tools/reverse/test_iap_boundary.mjs
 
 node tools/reverse/test_upg_metadata.mjs
+node tools/reverse/test_compare_upg.mjs
 
 node tools/reverse/test_iap_version.mjs
 
@@ -206,6 +207,9 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 "$work/n12_scheduler_local"
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_bk_raw_signals.c -o "$work/bk_raw_signals"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_bk_transport.c -o "$work/bk_transport"
+"$work/bk_transport"
 "$work/bk_raw_signals"
 
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_bk_body_sources.c -o "$work/bk_body_sources"

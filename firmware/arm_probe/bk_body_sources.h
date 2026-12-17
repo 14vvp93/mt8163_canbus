@@ -18,6 +18,12 @@ static inline int bk_body_observe(BkBodySources *s,unsigned id,const uint8_t *d,
  }
  return 0;
 }
+/* Same half-range maintenance contract as BkAge. Expired receipts cannot
+ * become fresh after a complete timer wrap. */
+static inline void bk_body_expire(BkBodySources *s,uint32_t now){
+ if((s->seen&1u)&&(uint32_t)(now-s->tick433)>UINT32_MAX/2u)s->seen&=(uint8_t)~1u;
+ if((s->seen&2u)&&(uint32_t)(now-s->tick43e)>UINT32_MAX/2u)s->seen&=(uint8_t)~2u;
+}
 static inline int bk_body_evidence(const BkBodySources *s,uint32_t now,uint32_t limit433,uint32_t limit43e,BkBodyEvidence *out){
  if(!s||!out||limit433>UINT32_MAX/2u||limit43e>UINT32_MAX/2u)return 0;
  *out=(BkBodyEvidence){0};

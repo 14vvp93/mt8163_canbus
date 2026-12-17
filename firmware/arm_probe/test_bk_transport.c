@@ -33,5 +33,21 @@ int main(void){
  bk_tx_commit(&s.tx,(unsigned)slot,901+100*i);
  }
  assert(seen==511);
+ /* A stale sample cannot become fresh after timer wrap, including while
+  * negotiation is closed. Old arrival must not overwrite fresh evidence. */
+ bk_transport_reset(&s);
+ assert(bk_transport_rx(&s,r,20,10));
+ r[11]=0x55;
+ assert(!bk_transport_rx(&s,r,20,9)&&s.state.raw.data[0]==0);
+ assert(bk_transport_prepare(&s,10,ttl,0,1,0xde,out)==0&&out[6]==128);
+ bk_transport_commit(&s,0,10);
+ assert(bk_transport_prepare(&s,10+UINT32_MAX/2u,ttl,0,0,0xde,out)==-1);
+ assert(bk_transport_prepare(&s,10+UINT32_MAX/2u+1u,ttl,0,0,0xde,out)==-1);
+ assert(!s.state.age.seen);
+ assert(bk_transport_prepare(&s,9,ttl,0,0,0xde,out)==-1);
+ assert(bk_transport_prepare(&s,110,ttl,0,1,0xde,out)==0&&out[6]==0);
+ bk_transport_commit(&s,0,110);
+ assert(bk_transport_rx(&s,r,20,210));
+ assert(bk_transport_prepare(&s,210,ttl,0,1,0xde,out)==0&&out[6]==128&&out[8]==0x55);
  printf("transport regression passed; state=%zu bytes\n",sizeof s);
 }

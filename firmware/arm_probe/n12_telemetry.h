@@ -8,10 +8,11 @@ static const uint16_t n12_ids[N12_TELEMETRY_SLOTS]={0x201,0x420,0x265,0x433,0x28
 static const uint8_t n12_dlcs[N12_TELEMETRY_SLOTS]={8,8,2,8,3,8,8,4,7,8};
 static inline void n12_telemetry_observe(void *ctx,const uint8_t *r,unsigned n,uint32_t tick){
  N12Telemetry *t=ctx;
- if(n!=20||r[2]||r[3]||r[8]||r[9])return;
+ if(!t||!r||n!=20||r[2]||r[3]||r[8]||r[9])return;
  unsigned id=r[0]|((unsigned)r[1]<<8);
  for(unsigned i=0;i<N12_TELEMETRY_SLOTS;i++)if(id==n12_ids[i]&&r[10]==n12_dlcs[i]){
   N12TelemetrySlot *s=&t->slot[i];
+  if(s->seen&&(uint32_t)(tick-s->tick)>UINT32_MAX/2u)return;
   if(s->seen&&(!s->sent||s->dirty))t->coalesced++;
   if(!s->seen)s->dirty=1;
   for(unsigned j=0;j<r[10];j++){if(s->data[j]!=r[11+j])s->dirty=1;s->data[j]=r[11+j];}
@@ -22,8 +23,18 @@ static inline void n12_telemetry_observe(void *ctx,const uint8_t *r,unsigned n,u
 static inline void n12_telemetry_resync(N12Telemetry *t){
  for(unsigned i=0;i<N12_TELEMETRY_SLOTS;i++)t->slot[i].sent=0;
 }
+/* Service even when not negotiated or the TX queue is full. A discarded
+ * sample cannot revive after a full timer wrap. */
+static inline void n12_telemetry_expire(N12Telemetry *t,uint32_t now){
+ for(unsigned i=0;i<N12_TELEMETRY_SLOTS;i++){
+  N12TelemetrySlot *s=&t->slot[i];
+  if(s->seen&&(uint32_t)(now-s->tick)>N12_SAMPLE_MAX_AGE)
+   s->seen=s->dirty=s->sent=0;
+ }
+}
 /* Foreground only, UART IRQ masked by caller. Round robin prevents starvation. */
 static inline int n12_telemetry_send_locked(N12Telemetry *t,N12Link *l,N12Runtime *r,const N12Bus *b,uint32_t now){
+ n12_telemetry_expire(t,now);
  if(!l->session.ready||l->pending||(t->started&&(uint32_t)(now-t->last_send)<N12_SEND_INTERVAL))return 0;
  for(unsigned k=0;k<N12_TELEMETRY_SLOTS;k++){
   unsigned i=(t->cursor+k)%N12_TELEMETRY_SLOTS;N12TelemetrySlot *s=&t->slot[i];

@@ -104,6 +104,16 @@ int main(void){
   while(N12ByteQueue_pop(&r.tx,&c)){}
  }
  assert(n12_life_vehicle_locked(&l,&r,limits,&snap)&&snap.fresh==511);
+ /* 43E is independently observable in the actual lifecycle (not a second
+  * consumer of the CAN ring). Source disagreement never changes stock TX. */
+ BkBodyEvidence body;
+ assert(n12_life_body_locked(&l,&r,half,half,&body)&&body.fresh==1);
+ uint8_t bodyframe[8]={0};bodyframe[4]=0x10;
+ frame(&r,0x43e,bodyframe,6,start);
+ n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
+ assert(l.state==N12_LIFE_RUN&&out.can_count==1);
+ assert(n12_life_body_locked(&l,&r,half,half,&body)&&body.fresh==3&&body.mask43e==128);
+ while(N12ByteQueue_pop(&r.tx,&c)){}
 #if !N12_CORE_ONLY
  uint8_t clock[]={12,34};
  assert(n12_clock_observe(&l.recovery.model.clock,clock,2,start));
@@ -121,6 +131,7 @@ int main(void){
   assert(l.state==N12_LIFE_RUN);
   assert(n12_life_vehicle_locked(&l,&r,limits,&snap));
   assert(snap.fresh==(j<5?511u:0u));
+  assert(n12_life_body_locked(&l,&r,half,half,&body)&&body.fresh==(j<5?3u:0u));
   assert(l.recovery.last_valid==(j==0));
   assert(l.recovery.model.core.display.input.climate_seen==(j==0));
   assert(l.recovery.model.core.display.input.ambient_seen==(j==0));
@@ -136,6 +147,7 @@ int main(void){
  n12_sched_step_locked(&s,&l,&r,&o.bus,&in,&out);
  assert(l.state==N12_LIFE_RUN&&out.can_count==1);
  assert(n12_life_vehicle_locked(&l,&r,limits,&snap)&&snap.fresh==1);
+ assert(n12_life_body_locked(&l,&r,half,half,&body)&&!body.fresh);
 #if !N12_CORE_ONLY
  assert(n12_clock_observe(&l.recovery.model.clock,clock,2,start));
 #endif

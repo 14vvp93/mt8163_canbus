@@ -19,6 +19,23 @@ export function inspectJournal(bytes){
  }
  return {validCount:slots.filter(s=>s.valid).length,highestValid:slots.filter(s=>s.valid).at(-1)?.slot??null,slots};
 }
+// Classify observed bytes, never infer allocation from erased-looking data.
+function inspectGap(a,b){
+ const pageSize=0x800,first=Math.ceil(END/pageSize)*pageSize;
+ const state=p=>p.every(x=>x===255)?"all_ff":p.every(x=>x===0)?"all_zero":"mixed";
+ const row=(start,end)=>{
+  const x=a.subarray(start,end),y=b.subarray(start,end),identical=x.equals(y);
+  return {start:0x08000000+start,endExclusive:0x08000000+end,
+   read1:state(x),read2:state(y),identical};
+ };
+ const pages=[];
+ for(let i=first;i<JOURNAL;i+=pageSize)pages.push(row(i,i+pageSize));
+ return {assumedPageBytes:pageSize,partialTail:row(END,first),pages,
+  matchingAllFFPages:pages.filter(p=>p.identical&&p.read1==="all_ff").length,
+  matchingAllZeroPages:pages.filter(p=>p.identical&&p.read1==="all_zero").length,
+  mismatchedPages:pages.filter(p=>!p.identical).length,
+  allocationApproved:false};
+}
 // Reference payload is supplied by the SHA-gated CLI, never generated here.
 export function inspectBackup(a,b,reference){
  if(a.length!==SIZE||b.length!==SIZE)throw Error("Expected two exact 128 KiB reads");
@@ -27,7 +44,7 @@ export function inspectBackup(a,b,reference){
  const identical=a.equals(b),applicationMatch=a.subarray(APP,END).equals(reference);
  const report=regions.map(([name,start,end])=>({name,start:"0x"+(0x08000000+start).toString(16),endExclusive:"0x"+(0x08000000+end).toString(16),bytes:end-start,sha256:hash(a.subarray(start,end)),identical:a.subarray(start,end).equals(b.subarray(start,end)),blank:blank(a.subarray(start,end))}));
  const pre=report[0];
- return {identical,applicationMatch,sha256:[hash(a),hash(b)],regions:report,journal:inspectJournal(a.subarray(JOURNAL)),iapVersion:inspectIapVersion(a),candidate:identical&&applicationMatch&&!pre.blank,restorationVerified:false,limitations:["Read independence and physical address mapping require external provenance","Nonblank pre-application bytes do not establish bootloader validity","Journal checksum is structural only","No restoration or write authorization"]};
+ return {identical,applicationMatch,sha256:[hash(a),hash(b)],regions:report,flashGap:inspectGap(a,b),journal:inspectJournal(a.subarray(JOURNAL)),iapVersion:inspectIapVersion(a),candidate:identical&&applicationMatch&&!pre.blank,restorationVerified:false,limitations:["Read independence and physical address mapping require external provenance","Nonblank pre-application bytes do not establish bootloader validity","Journal checksum is structural only","No restoration or write authorization"]};
 }
 export function verifyBackup(a,b,upg){
  if(hash(upg)!==ORIGINAL)throw Error("Original UPG SHA256 mismatch");
@@ -40,3 +57,4 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  console.log(JSON.stringify(result,null,2));
  if(!result.candidate)process.exitCode=1;
 }
+

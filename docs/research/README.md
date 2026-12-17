@@ -122,6 +122,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Recovery
 
+- [N12 cross-image application extent and backup gap](recovery/N12_CROSS_IMAGE_EXTENT.md)
+
 - [N12 original observer site and placement audit](recovery/N12_OBSERVER_SITE_AUDIT.md)
 
 - [N12 first-update preparation and reference comparison](recovery/N12_FIRST_UPDATE_PREPARATION.md)

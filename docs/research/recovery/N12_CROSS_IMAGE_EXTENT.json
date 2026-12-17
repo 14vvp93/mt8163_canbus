@@ -1,0 +1,109 @@
+{
+  "mazda": {
+    "name": "Mazda N12",
+    "sha256": "263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074",
+    "payloadBytes": 21788,
+    "appBase": 134227968,
+    "appEnd": 134249756,
+    "reset": 134228317,
+    "initialSP": 536880808,
+    "scatter": [
+      {
+        "source": 134249320,
+        "destination": 536870912,
+        "size": 1524,
+        "routine": 134228488
+      },
+      {
+        "source": 134249756,
+        "destination": 536872436,
+        "size": 8372,
+        "routine": 134247936
+      }
+    ],
+    "markerWords": [
+      134346752,
+      3758157064,
+      100270084
+    ],
+    "normalizedResetTail": "004972b64ff000600860bff34f8f081d0168004a01f4e06111430160bff34f8f00bffde7fee7",
+    "highWordCandidates": [
+      {
+        "offset": 3992,
+        "value": 134346752
+      },
+      {
+        "offset": 14240,
+        "value": 134344704
+      },
+      {
+        "offset": 14392,
+        "value": 134344640
+      },
+      {
+        "offset": 15708,
+        "value": 134346752
+      },
+      {
+        "offset": 21464,
+        "value": 134249756
+      },
+      {
+        "offset": 21852,
+        "value": 134289928
+      }
+    ],
+    "deploymentApproved": false
+  },
+  "vw": {
+    "name": "VW N12",
+    "sha256": "dd1622dc1cbaa2acb2b552d3b377ae5a1f88fdfad498b64e764661ba4c8d074d",
+    "payloadBytes": 95868,
+    "appBase": 134227968,
+    "appEnd": 134323836,
+    "reset": 134228317,
+    "initialSP": 536883416,
+    "scatter": [
+      {
+        "source": 134322168,
+        "destination": 536870912,
+        "size": 3720,
+        "routine": 134321384
+      },
+      {
+        "source": 134323836,
+        "destination": 536874632,
+        "size": 8784,
+        "routine": 134321470
+      }
+    ],
+    "markerWords": [
+      134346752,
+      3758157064,
+      100270084
+    ],
+    "normalizedResetTail": "004972b64ff000600860bff34f8f081d0168004a01f4e06111430160bff34f8f00bffde7fee7",
+    "highWordCandidates": [
+      {
+        "offset": 6560,
+        "value": 134344783
+      },
+      {
+        "offset": 61168,
+        "value": 134346752
+      },
+      {
+        "offset": 94312,
+        "value": 134323836
+      }
+    ],
+    "deploymentApproved": false
+  },
+  "extraPayloadBytes": 74080,
+  "extraInitialStackOffset": 2608,
+  "sharedAppBase": true,
+  "sharedResetEntry": true,
+  "sharedResetTail": true,
+  "sameLoaderVerified": false,
+  "extensionApproved": false
+}

@@ -122,6 +122,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Recovery
 
+- [Raise updater transfer limits and failure boundary](recovery/RAISE_UPDATER_TRANSFER_LIMITS.md)
+
 - [N12 cross-image application extent and backup gap](recovery/N12_CROSS_IMAGE_EXTENT.md)
 
 - [N12 original observer site and placement audit](recovery/N12_OBSERVER_SITE_AUDIT.md)

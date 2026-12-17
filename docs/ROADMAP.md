@@ -36,3 +36,5 @@ The core/full offline profile regression and exact replay parity passed. [Handof
 [Observer placement audit](research/recovery/N12_OBSERVER_SITE_AUDIT.md): no qualified flash or RAM insertion range; do not repurpose stock code/data or extend the UPG based on numerical gaps. Next actual target milestone is read-only identity, recovery and memory qualification; keep stock dispatcher and UART behavior unchanged until a compatible reporting path is qualified.
 
 [Cross-image layout](research/recovery/N12_CROSS_IMAGE_EXTENT.md) corroborates larger original N12 packaging but does not resolve the Mazda loader limit. Use the enhanced backup report only after two genuine reads; do not assume matching FF pages are allocated. Next target milestone remains independent recovery qualification.
+
+[Updater transfer limits](research/recovery/RAISE_UPDATER_TRANSFER_LIMITS.md) resolves host offset arithmetic, not loader acceptance. Prioritize obtaining actual serial path/version and independent recovery evidence rather than another speculative host or firmware experiment.

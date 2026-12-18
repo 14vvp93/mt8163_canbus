@@ -12,3 +12,5 @@ Baseline 61073f9, offline #95 passed. Re-decoded archived 21916-byte original in
 ## Conclusion
 
 The application requests a reset and performs a marker-related flash operation, but subsequent loader entry and package acceptance cannot be verified from the app alone. Do not invoke the reset path on hardware or infer a rollback guarantee. Keep original IAP host, factory ISP, and SWD as distinct routes. Next: static read-only IAP reply/metadata analysis or physical qualification when available. Sources: N12_PROTOCOL_LISTING_RUN7.txt, N12_STORAGE_LISTING_RUN10.txt, RAISE_SERVICE_COMMANDS.md, RAISE_IAP_STATE_MACHINE.md and original archived fixture. New CI pending.
+
+**Later evidence:** [Stock IAP reverse audit](N12_STOCK_IAP_REVERSE.md) supersedes the missing-loader/TAG assumption for the exact pinned third-party loader; actual installed-device compatibility and recovery remain unverified.

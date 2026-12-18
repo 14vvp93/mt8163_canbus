@@ -19,3 +19,7 @@ Current priority: establish actual board compatibility and recovery before expan
 Version response alone does not prove write support or rollback. Original UPG contains application only, not complete flash backup. Require verified non-destructive backup/recovery route, exact target memory layout and compatible image before writing. No protection removal, erase, trial flash or guessed SWD wiring. If recovery unavailable, retain stock firmware and pursue independent Android decoder within stock data limits.
 
 Budget: no purchase until device observations narrow the necessary equipment. Existing multimeter and power supply available.
+
+## New pinned candidate-loader evidence
+
+[N12 stock IAP reverse audit](N12_STOCK_IAP_REVERSE.md) now verifies a SHA-pinned third-party N12 IAP and byte-identical application relative to the original Mazda UPG. Historical TAG uncertainty is superseded for this exact loader: key plus transformed-header additive check byte, followed by masked identity. Application destination comparison is 118784 bytes and occurs after a write attempt. Marker values 6 and 0x61 inhibit initial handoff; no independent A/B fallback demonstrated. The exact candidate loader sends block request selector 02 while the audited Android host expects 08. Failed final-word verification may fall through to received-data checks; recovery is NOT qualified. The installed loader hash, actual UART exchange, independent restorable backup and exact physical compatibility remain mandatory. No live commands, images or writes.

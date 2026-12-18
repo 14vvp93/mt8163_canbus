@@ -122,6 +122,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Recovery
 
+- [N12 stock IAP reverse: header, state, protocol and recovery](recovery/N12_STOCK_IAP_REVERSE.md)
+
 - [Raise updater transfer limits and failure boundary](recovery/RAISE_UPDATER_TRANSFER_LIMITS.md)
 
 - [N12 cross-image application extent and backup gap](recovery/N12_CROSS_IMAGE_EXTENT.md)

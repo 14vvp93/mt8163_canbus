@@ -38,3 +38,7 @@ The core/full offline profile regression and exact replay parity passed. [Handof
 [Cross-image layout](research/recovery/N12_CROSS_IMAGE_EXTENT.md) corroborates larger original N12 packaging but does not resolve the Mazda loader limit. Use the enhanced backup report only after two genuine reads; do not assume matching FF pages are allocated. Next target milestone remains independent recovery qualification.
 
 [Updater transfer limits](research/recovery/RAISE_UPDATER_TRANSFER_LIMITS.md) resolves host offset arithmetic, not loader acceptance. Prioritize obtaining actual serial path/version and independent recovery evidence rather than another speculative host or firmware experiment.
+
+## Stock IAP evidence checkpoint
+
+[Stock IAP reverse audit](research/recovery/N12_STOCK_IAP_REVERSE.md) replaces the previous missing-loader assumption for a SHA-pinned third-party candidate only. Header integrity, identity compare, application extent and marker paths are resolved at instruction level. Prioritize exact selector 02/08 compatibility, remaining IAP state/error branches, failed-write fallthrough and watchdog/reset analysis; do not repeat host offset experiments. Qualify the actual installed loader, serial exchange and independent recovery before any writing. The 116 KiB numerical boundary is not a permission to extend an image. Android implementation remains deferred.

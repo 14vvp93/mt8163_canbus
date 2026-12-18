@@ -288,3 +288,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Core-only profile and bench admission](recovery/N12_BK_CORE_PROFILE.md)
 
 - [Offline checkpoint and target evidence collection handoff](recovery/N12_BK_HANDOFF.md)
+
+- [First-update non-flashable object](recovery/N12_FIRST_UPDATE_OBJECT.md)

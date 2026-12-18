@@ -29,3 +29,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: bash scripts/test.sh
+
+      - name: Build first-update relocatable object (not flashable)
+        run: bash scripts/build_first_update_object.sh "$RUNNER_TEMP/raise-first-update"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raise-first-update-NON-FLASHABLE-object
+          path: ${{ runner.temp }}/raise-first-update/
+          if-no-files-found: error

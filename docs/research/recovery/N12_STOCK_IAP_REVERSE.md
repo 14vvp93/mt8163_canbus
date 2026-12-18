@@ -67,3 +67,7 @@ The pinned loader's actual block request selector is **0x02**, while the archive
 ## Gate and next work
 
 Recovery gate remains CLOSED. Next offline work: classify remaining request/response state transitions (especially selector 02 versus Android host 08), failure propagation and reset/watchdog paths with exact targets, then obtain passive actual-unit version and traffic and qualify non-destructive backup/restore independently. Do not build flashable images, probe with a live updater, remove protection, perform erase or change production MT8163 Tools. No hardware operation was performed.
+
+## Follow-up control flow
+
+See [N12 IAP control-flow audit](N12_IAP_CONTROL_FLOW.md) for verified dispatcher coverage and two critical conditional failure paths. The startup marker only gates the immediate handoff; delayed countdown performs no marker recheck. Exhausted program/readback attempts converge on the same received-counter checks as success. The bound comparison is after intermediate programming and is skipped on final return 2. These findings do not qualify physical recovery.

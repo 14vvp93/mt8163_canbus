@@ -157,6 +157,7 @@ python3 tools/reverse/audit_updater_limits.py --self-test
 node tools/reverse/test_iap_version.mjs
 node tools/reverse/test_inspect_stock_iap.mjs
 node tools/reverse/test_audit_iap_control.mjs
+node tools/reverse/test_audit_vehicle_outputs.mjs
 
 # Report target ABI object storage without linking or generating a firmware image.
 printf '#include "n12_scheduler.h"\nN12Runtime budget_runtime;\nN12Lifecycle budget_lifecycle;\nN12Scheduler budget_scheduler;\nN12SchedulerInput budget_input;\nN12SchedulerOutput budget_output;\n' > "$work/n12_budget.c"

@@ -263,3 +263,5 @@ Pinned stock IAP reverse batch: [header, state, recovery and protocol mismatch](
 
 
 [Stock IAP control-flow audit](research/recovery/N12_IAP_CONTROL_FLOW.md): baseline [CI passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/50253181843). Restricted branch analysis against the exact pinned loader covered 2816 state/event combinations (25 active) and 128 retry cases. Marker 6/0x61 blocks initial handoff but not the delayed countdown; exhausted writes can still reach accepted received-length/sum checks. No final pre-write bound demonstrated. Actual installed loader and independent recovery remain unresolved. Check CI for this revision.
+
+[Stock vehicle output paths](research/hardware/RAISE_VEHICLE_OUTPUT_PATHS.md): exact pinned CAN433/39E/79D -> EB2 -> delayed PB0 path, direct 79D PC13 branch, separate 285/401 ED flags and reset output levels. 524288 local flag checks plus threshold/gate/reset/SHA passed; physical ACC/REVERSE/ILL assignments and external connector pinout remain unverified. CI pending. No device writes or installation image.

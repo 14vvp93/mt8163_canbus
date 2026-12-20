@@ -114,6 +114,23 @@ int main(void){
   for(unsigned k=dlcs[slot];k<8;k++)assert(out.data[8+k]==0);
  }
  assert(seen==0x1ff);
+ /* Expire every source while stock UART is busy, then drain invalidations. */
+ n12_v0113_ticks=16000;
+ calls=out.calls;
+ assert(!n12_v0113_report(long_limits,1,1,cmd,capture,&out));
+ assert(out.calls==calls);
+ seen=0;
+ for(unsigned j=0;j<9;j++){
+  n12_v0113_ticks=16000+j*200;
+  assert(n12_v0113_report(long_limits,0,1,cmd,capture,&out));
+  unsigned slot=out.data[6]&0x7fu;
+  assert(slot<9 && !(out.data[6]&0x80u) && !(seen&(1u<<slot)));
+  seen|=1u<<slot;
+  for(unsigned k=8;k<16;k++)assert(out.data[k]==0);
+ }
+ assert(seen==0x1ff);
+ n12_v0113_ticks+=200;
+ assert(!n12_v0113_report(long_limits,0,1,cmd,capture,&out));
  n12_v0113_stop();
  printf("V0113 state/report: clock wrap, loss, stale zeroing, stock priority and enqueue transaction passed\n");
  return 0;

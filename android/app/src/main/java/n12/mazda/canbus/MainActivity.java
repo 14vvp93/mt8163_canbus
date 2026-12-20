@@ -13,21 +13,35 @@ public class MainActivity extends Activity {
  private TextView table,log;
  private AutoCanClient client;
  private BkSession session;
- private boolean live;
+ private volatile boolean live;
+ private final android.os.HandlerThread ioThread=new android.os.HandlerThread("BK transport");
+ private android.os.Handler io;
+ private volatile String liveTable="";
+ private volatile int epoch;
  private long connectAt;
  private Button connect;
  private final StringBuilder history=new StringBuilder();
- private final Runnable refresh=new Runnable(){public void run(){long now=SystemClock.elapsedRealtime();if(live){if(session.isActive()){session.tick(now);if(!session.isActive())disconnect();}else if(now-connectAt>=3000)disconnect();}render();handler.postDelayed(this,500);}};
+ private final Runnable refresh=new Runnable(){public void run(){long now=SystemClock.elapsedRealtime();if(live){int e=epoch;io.removeCallbacks(tick);io.post(tick);if(now-connectAt>=3000&&liveTable.isEmpty())disconnect();}render();handler.postDelayed(this,500);}};
+ private final Runnable tick=()->{
+  if(!live)return;
+  long now=SystemClock.elapsedRealtime();
+  if(!session.isActive())return;
+  session.tick(now);
+  if(!session.isActive()){int e=epoch;handler.post(()->{if(e==epoch)disconnect();});return;}
+  StringBuilder out=new StringBuilder();
+  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(IDS[i]).append("   ").append(r==null?"—":hex(r.data)).append('\n');}
+  liveTable=out.toString();
+ };
  @Override public void onCreate(Bundle state){
-  super.onCreate(state);setContentView(R.layout.main);
+  super.onCreate(state);setContentView(R.layout.main);ioThread.start();io=new android.os.Handler(ioThread.getLooper());
   EditText input=findViewById(R.id.frame);table=findViewById(R.id.result);log=findViewById(R.id.log);
   connect=findViewById(R.id.connect);
-  client=new AutoCanClient(this,b->{if(live){session.accept(b,SystemClock.elapsedRealtime());}},ready->{
+  client=new AutoCanClient(this,b->{if(live)session.accept(b,SystemClock.elapsedRealtime());},ready->{
    if(!live)return;
-   if(!ready||!session.start(SystemClock.elapsedRealtime()))disconnect();
-  });
+   if(!ready||!session.start(SystemClock.elapsedRealtime())){int e=epoch;handler.post(()->{if(e==epoch)disconnect();});}
+  },io);
   session=new BkSession(client::send);
-  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);if(!client.connect())disconnect();});
+  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch)disconnect();});});});
   findViewById(R.id.decode).setOnClickListener(v->{
    if(live)return;
    try{
@@ -41,10 +55,11 @@ public class MainActivity extends Activity {
   findViewById(R.id.clear).setOnClickListener(v->{java.util.Arrays.fill(groups,null);stream.reset();history.setLength(0);log.setText("");render();});
   findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString());startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});
  }
- private void disconnect(){if(!live)return;live=false;session.stop();client.close();java.util.Arrays.fill(groups,null);stream.reset();connect.setText(R.string.connect);render();}
+ private void disconnect(){if(!live)return;live=false;++epoch;liveTable="";io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});java.util.Arrays.fill(groups,null);stream.reset();connect.setText(R.string.connect);render();}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.format(Locale.ROOT,"%02X ",b&255));return s.toString();}
  private void append(String s){history.append(s).append('\n');if(history.length()>8192)history.delete(0,history.length()-8192);log.setText(history);}
- private void render(){StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=live?session.get(i,now):groups[i];s.append(IDS[i]).append("   ").append(r!=null&&r.fresh&&(live||now-times[i]<3000)?hex(r.data):"—").append('\n');}table.setText(s);}
+ private void render(){if(live){table.setText(liveTable);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=groups[i];s.append(IDS[i]).append("   ").append(r!=null&&r.fresh&&(live||now-times[i]<3000)?hex(r.data):"—").append('\n');}table.setText(s);}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
+ @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}
 }

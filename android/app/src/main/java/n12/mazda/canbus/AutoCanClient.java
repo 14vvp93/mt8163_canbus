@@ -10,7 +10,7 @@ public final class AutoCanClient implements ServiceConnection {
  private final Context context;
  private final Consumer<byte[]> receiver;
  private final Consumer<Boolean> state;
- private final Handler handler=new Handler(Looper.getMainLooper());
+ private final Handler handler;
  private IBinder remote;
  private boolean bound;
  private volatile int generation;
@@ -32,8 +32,8 @@ public final class AutoCanClient implements ServiceConnection {
    return true;
   }
  };
- public AutoCanClient(Context context,Consumer<byte[]> receiver,Consumer<Boolean> state){
-  this.context=context;this.receiver=receiver;this.state=state;
+ public AutoCanClient(Context context,Consumer<byte[]> receiver,Consumer<Boolean> state,Handler handler){
+  this.handler=handler;this.context=context;this.receiver=receiver;this.state=state;
  }
  public boolean connect(){
   if(bound)return true;
@@ -42,15 +42,16 @@ public final class AutoCanClient implements ServiceConnection {
   try{bound=context.bindService(i,this,Context.BIND_AUTO_CREATE);}catch(RuntimeException e){bound=false;}
   return bound;
  }
- @Override public void onServiceConnected(ComponentName name,IBinder binder){
+ @Override public void onServiceConnected(ComponentName name,IBinder binder){handler.post(()->connected(binder));}
+ private void connected(IBinder binder){
   if(!bound)return;
   remote=binder;generation++;
   if(!call(3,null)){close();return;}
   state.accept(true);
  }
- @Override public void onServiceDisconnected(ComponentName name){remote=null;generation++;state.accept(false);}
- @Override public void onBindingDied(ComponentName name){close();}
- @Override public void onNullBinding(ComponentName name){close();}
+ @Override public void onServiceDisconnected(ComponentName name){handler.post(()->{remote=null;generation++;state.accept(false);});}
+ @Override public void onBindingDied(ComponentName name){handler.post(this::close);}
+ @Override public void onNullBinding(ComponentName name){handler.post(this::close);}
  public boolean send(byte[] frame){return BkBridge.controlBody(frame)!=null&&call(2,frame);}
  private boolean call(int code,byte[] frame){
   if(remote==null)return false;

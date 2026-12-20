@@ -1,0 +1,50 @@
+name: V0113 integration trial (NOT FLASHABLE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and audit stock baseline
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang lld
+          bash scripts/build_first_update_object.sh "$RUNNER_TEMP/trial"
+      - name: Link candidate without modifying stock image
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/trial"
+          cat > trial.ld <<'EOF'
+          ENTRY(n12_v0113_bridge)
+          MEMORY {
+            FLASH (rx) : ORIGIN = 0x08008000, LENGTH = 0x1000
+            RAM (rw) : ORIGIN = 0x20003000, LENGTH = 0x800
+          }
+          n12_v0113_stock_dispatch = 0x08002CAD;
+          n12_v0113_stock_timer_clear = 0x08007139;
+          SECTIONS {
+            .text : { *(.text*) *(.rodata*) } > FLASH
+            .ARM.exidx : { *(.ARM.exidx*) } > FLASH
+            .data : { *(.data*) } > RAM AT> FLASH
+            .bss (NOLOAD) : { *(.bss*) *(COMMON) } > RAM
+          }
+          EOF
+          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o
+          readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
+          size trial.elf
+          python3 - <<'PY'
+          import subprocess
+          s = subprocess.check_output(['readelf','-sW','trial.elf'],text=True)
+          assert not any(' UND ' in l and l.split()[-1] != 'UND' for l in s.splitlines())
+          PY
+          printf '%s\n' 'NOT FLASHABLE: trial addresses only; RAM ownership, startup, queue binding, stack and loader not qualified. No stock patch or BIN/UPG.' > DEPLOYMENT_BLOCKED.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v0113-integration-trial-NOT-FLASHABLE
+          path: ${{ runner.temp }}/trial/

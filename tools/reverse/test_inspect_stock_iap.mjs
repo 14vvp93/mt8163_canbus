@@ -65,3 +65,13 @@ const versionTags = [...appBytes.toString("latin1").matchAll(/MZD-RZ-05-[0-9]{4}
   .map(m => [m.index, m[0]]);
 assert.deepEqual(versionTags, [[0x1801, "MZD-RZ-05-0113-N12"], [0x5374, "MZD-RZ-05-0113-N12"]]);
 console.log("Archived application version tags:", JSON.stringify(versionTags));
+
+// Version fragment only, from the target log. Ignore the byte after NUL.
+const versionWords = [0x2d445a4d, 0x302d5a52, 0x31302d35, 0x4e2d3231, 0x003231];
+const targetBytes = Buffer.alloc(versionWords.length * 4);
+versionWords.forEach((word, i) => targetBytes.writeUInt32LE(word, i * 4));
+assert.equal(targetBytes.indexOf(0), 18);
+const targetTag = targetBytes.toString("latin1", 0, targetBytes.indexOf(0));
+assert.equal(targetTag, "MZD-RZ-05-0112-N12");
+assert.ok(versionTags.every(([, tag]) => tag !== targetTag));
+console.log("Target runtime tag differs from archived application:", targetTag);

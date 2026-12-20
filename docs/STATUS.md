@@ -277,3 +277,5 @@ The six 7D call sites cover seven change-report fields. A shared sender at 0768 
 [7D initialization and dispatch](research/recovery/N12_IAP_TX.md#origin-and-scheduling-of-7d) trace all seven pairs to startup data. Five comparisons run on every eligible visit and two alternate. Runtime producers remain open. The offline model covers 256 phase/mask combinations and 60 byte mutations.
 
 [Revision evidence](research/recovery/N12_REVISION_EVIDENCE.md) records both V0113 version tags and the target identity gap. V0112 backup remains outstanding.
+
+[Target log verified](research/recovery/N12_REVISION_EVIDENCE.md#target-log-verified-on-2026-12-20). The debug ID matches the N32G432 reference. The runtime tag is MZD-RZ-05-0112-N12. Board and loader equivalence remain unverified.

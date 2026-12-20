@@ -20,7 +20,21 @@ These offsets describe the pinned V0113 only. No plain ASCII 0112 occurs
 in this full image. A matching tag alone cannot establish compatibility.
 
 The reference reports DBG_ID 0x31244317 and DPIDR 0x2BA01477.
-Our historical DPIDR matches, but the same SWD identifier can occur on
-other devices. No raw target DBG_ID was available in the reviewed log.
-The installed V0112 remains a historical report. Neither an identical
-loader nor PCB revision has been verified. No installation is qualified.
+
+## Target log verified on 2026-12-20
+
+The owner's sram1.txt from 2026-12-18 records DPIDR 0x2BA01477,
+CPUID 0x410FC241 and CANDIDATE_DBG_ID 0x31244317. Both debug IDs
+match the reference. This supports the same N32G432 family.
+The log reports RDP1=1 and RDP2=0.
+
+The sixth through tenth SRAM_WORD entries contain a NUL-terminated
+MZD-RZ-05-0112-N12 string in little-endian order. Only the version
+fragment is represented in CI. The private log is not distributed.
+The test checks byte order and distinguishes this tag from the two
+V0113 application tags. It does not measure hardware.
+
+This confirms the V0112 identifier in the captured runtime state.
+The MCU package order code, physical board revision, flash size and
+installed loader identity cannot be inferred from this match alone.
+The V0113 backup is not an exact backup of this unit.

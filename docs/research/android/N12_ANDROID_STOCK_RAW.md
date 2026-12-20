@@ -1,0 +1,3 @@
+# Stock RAW observation
+
+Separate private callback transaction 5 forwards non-BK successful onUnpackData payloads for the existing Mazda Raise profile. This is an unpacked vendor buffer, not a CAN frame or guaranteed full UART wire frame. Stock processing is untouched. Independent single pending gates at both ends; 2–256 byte bound, changed samples keyed by first two bytes, 100 ms global log throttle, 64-entry bounded cache. This is a lossy diagnostic sample, not a complete capture. Existing BK session is still required; stock-only mode and Discovery are not implemented. Physical validation pending. No firmware or production MT8163 Tools changes.

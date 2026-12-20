@@ -17,6 +17,7 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
  private volatile IBinder callback;
  private volatile Object callbackService;
  private final AtomicBoolean pending=new AtomicBoolean();
+ private final AtomicBoolean stockPending=new AtomicBoolean();
  private boolean authorized(Object service){
   String[] packages=((Context)service).getPackageManager().getPackagesForUid(Binder.getCallingUid());
   if(packages==null||packages.length!=1||!CLIENT.equals(packages[0])||modulePath==null)return false;
@@ -69,7 +70,17 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
      IBinder b=callback;
      if(b==null||callbackService!=p.thisObject||!b.isBinderAlive()||(Integer)p.args[0]!=0||!ready(p.thisObject))return;
      byte[] frame=BkBridge.report((byte[])p.args[2],(Integer)p.args[3]);
-     if(frame==null||!pending.compareAndSet(false,true))return;
+     if(frame==null){
+      byte[] raw=(byte[])p.args[2]; int len=(Integer)p.args[3];
+      if(raw==null||len<2||len>256||len>raw.length||!stockPending.compareAndSet(false,true))return;
+      byte[] stock=java.util.Arrays.copyOf(raw,len); Object service=p.thisObject;
+      if(!handler.post(()->{try{
+       if(callback!=b||callbackService!=service||!ready(service))return;
+       Parcel data=Parcel.obtain();try{data.writeInterfaceToken("com.hcn.autocan.aidl.ICustomDataCallBack");data.writeByteArray(stock);b.transact(5,data,null,IBinder.FLAG_ONEWAY);}finally{data.recycle();}
+      }catch(Throwable ignored){}finally{stockPending.set(false);}}))stockPending.set(false);
+      return;
+     }
+     if(!pending.compareAndSet(false,true))return;
      if(!handler.post(()->{
       try{
        if(callback!=b||callbackService!=p.thisObject||!ready(p.thisObject))return;

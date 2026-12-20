@@ -7,6 +7,8 @@ import java.util.Locale;
 public class MainActivity extends Activity {
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  private TextView table,log,status;
+ private final java.util.LinkedHashMap<Integer,byte[]> stockPrevious=new java.util.LinkedHashMap<>();
+ private long stockLogAt;
  private final byte[][] previous=new byte[9][];
  private AutoCanClient client;
  private BkSession session;
@@ -31,7 +33,7 @@ public class MainActivity extends Activity {
   session.tick(now);lcdReady=session.hasContact(now);
   if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch){append("BK session lost");disconnect();}});return;}
   StringBuilder out=new StringBuilder(), events=new StringBuilder();
-  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)).append("\n");previous[i]=b;}}
+  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append("BK ").append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)).append("\n");previous[i]=b;}}
   if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)append(changes.trim());});}}
  };
  @Override public void onCreate(Bundle state){
@@ -43,12 +45,19 @@ public class MainActivity extends Activity {
   lcdShow.setOnClickListener(v->lcdRequest(lcdText.getText().toString(),false));
   lcdRestore.setOnClickListener(v->lcdRequest(null,true));
   updateLcd();
-  client=new AutoCanClient(this,b->{if(live)session.accept(b,SystemClock.elapsedRealtime());},ready->{
+  client=new AutoCanClient(this,b->{if(live)session.accept(b,SystemClock.elapsedRealtime());},b->{
+   if(!live)return;
+   long now=SystemClock.elapsedRealtime(); int key=((b[0]&255)<<8)|(b[1]&255);
+   if(java.util.Arrays.equals(stockPrevious.get(key),b)||now-stockLogAt<100)return;
+   if(stockPrevious.size()>=64&&!stockPrevious.containsKey(key))stockPrevious.clear();
+   stockPrevious.put(key,b);stockLogAt=now;int e=epoch;
+   handler.post(()->{if(live&&e==epoch)append("STOCK RAW: "+hex(b));});
+  },ready->{
    if(!live)return;
    int e=epoch;if(!ready||!session.start(SystemClock.elapsedRealtime())){handler.post(()->{if(e==epoch){append("AutoCan binding or BK START failed");disconnect();}});}else handler.post(()->{if(e==epoch)append("BK START accepted; waiting for reports");});
   },io);
   session=new BkSession(client::send);
-  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed");disconnect();}});});});
+  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed");disconnect();}});});});
   findViewById(R.id.mark).setOnClickListener(v->{String value=marker.getText().toString().trim();if(!value.isEmpty()){append("MARK: "+value);marker.setText("");}});
   findViewById(R.id.clear).setOnClickListener(v->{history.setLength(0);log.setText("");render();});
   findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+liveDiagnostics);startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});

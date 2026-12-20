@@ -8,7 +8,8 @@ public final class AutoCanClient  {
  private static final String SERVICE="com.hcn.autocan.aidl.ICustomDataServices";
  private static final String CALLBACK="com.hcn.autocan.aidl.ICustomDataCallBack";
  private final Context context;
- private final Consumer<byte[]> receiver;
+ private final Consumer<byte[]> receiver,stockReceiver;
+ private final java.util.concurrent.atomic.AtomicBoolean stockPending=new java.util.concurrent.atomic.AtomicBoolean();
  private final Consumer<Boolean> state;
  private final Handler handler;
  private IBinder remote;
@@ -20,22 +21,25 @@ public final class AutoCanClient  {
  private Binder newCallback(final int epoch){return new Binder(){
   @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags)throws RemoteException{
    if(code==INTERFACE_TRANSACTION){if(reply!=null)reply.writeString(CALLBACK);return true;}
-   if(code!=2)return super.onTransact(code,data,reply,flags);
+   if(code!=2&&code!=5)return super.onTransact(code,data,reply,flags);
    data.enforceInterface(CALLBACK);
    String[] packages=context.getPackageManager().getPackagesForUid(Binder.getCallingUid());
    if(packages==null||!java.util.Arrays.asList(packages).contains("com.hcn.autocan"))return false;
    byte[] raw=data.createByteArray();
-   byte[] frame=BkBridge.report(raw,raw==null?0:raw.length);
+   byte[] frame=code==2?BkBridge.report(raw,raw==null?0:raw.length):raw;
+   if(code==5&&(frame==null||frame.length<2||frame.length>256))return false;
+   java.util.concurrent.atomic.AtomicBoolean gate=code==5?stockPending:pending;
+   Consumer<byte[]> sink=code==5?stockReceiver:receiver;
    if(epoch!=generation)return false;
-   if(frame!=null&&pending.compareAndSet(false,true)){
-    if(!handler.post(()->{try{if(remote!=null&&epoch==generation)receiver.accept(frame);}finally{pending.set(false);}}))pending.set(false);
+   if(frame!=null&&gate.compareAndSet(false,true)){
+    if(!handler.post(()->{try{if(remote!=null&&epoch==generation)sink.accept(frame);}finally{gate.set(false);}}))gate.set(false);
    }
    if(reply!=null)reply.writeNoException();
    return true;
   }
  };}
- public AutoCanClient(Context context,Consumer<byte[]> receiver,Consumer<Boolean> state,Handler handler){
-  this.handler=handler;this.context=context;this.receiver=receiver;this.state=state;
+ public AutoCanClient(Context context,Consumer<byte[]> receiver,Consumer<byte[]> stockReceiver,Consumer<Boolean> state,Handler handler){
+  this.handler=handler;this.context=context;this.receiver=receiver;this.stockReceiver=stockReceiver;this.state=state;
  }
  public boolean connect(){
   if(bound)return true;

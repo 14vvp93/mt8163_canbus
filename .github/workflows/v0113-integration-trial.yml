@@ -374,16 +374,10 @@ jobs:
           done
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_hook.c" -o resource_hook.o
           ld.lld -T trial.ld --no-undefined --fatal-warnings -o resource-only.elf v0113_package.o uart_trial.o startup.o resource_session.o resource_keys.o resource_hook.o
-          # Measure a size-optimized alternative without replacing the validated profile.
-          # Keep all hook entry points and callback targets; GC alone would drop external stock callers.
-          for unit in first_update v0113_bridge v0113_state v0113_memclr; do
-            clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -ffunction-sections -fdata-sections -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/$unit.c" -o "opt_$unit.o"
-          done
-          ld.lld -T trial.ld --no-undefined --fatal-warnings -o opt-measure.elf opt_first_update.o opt_v0113_bridge.o opt_v0113_state.o opt_v0113_memclr.o v0113_bridge.o v0113_timer_bridge.o uart_trial.o startup.o resource_session.o resource_keys.o resource_hook.o
-          { echo 'Baseline and -Oz observer alternative (measurement only):'; size resource-only.elf opt-measure.elf; } | tee OPTIMIZATION_REPORT.txt
-          rm -f opt-measure.elf opt_*.o
           for unit in first_update v0113_bridge v0113_state v0113_memclr v0113_uart_trial v0113_key_hook; do
-            clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -fstack-usage -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/$unit.c" -o resource_stack_$unit.o
+            opt=-Oz
+            if [ "$unit" = v0113_uart_trial ]; then opt=-Os; fi
+            clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding "$opt" -ffunction-sections -fdata-sections -fstack-usage -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/$unit.c" -o resource_stack_$unit.o
           done
           { echo 'Functional trial profile, not flashable; stack values are per function, not total'; size resource-only.elf; cat resource_*.su; } | tee ACTIVE_RESOURCE_REPORT.txt
           python3 - <<'PY'
@@ -430,6 +424,7 @@ jobs:
           Path('ACTIVE_LINK_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,flashBytes=flash,ramBytes=ram,requiredSymbols=required,activationTested=False,functionalTrialProfile=True,exported=False),indent=2))
           PY
           mv resource-only.elf active-validation.elf
+          arm-none-eabi-objdump -d resource-only.elf > ACTIVE_DISASSEMBLY.txt
           rm -f resource_*.o resource_*.c resource_*.su
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin

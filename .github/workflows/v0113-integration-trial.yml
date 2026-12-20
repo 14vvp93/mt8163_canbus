@@ -397,6 +397,23 @@ jobs:
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin
           echo '7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a  stock-audit.bin' | sha256sum -c -
+          python3 - <<'PY'
+          import struct,json
+          from pathlib import Path
+          stock=Path('stock-audit.bin').read_bytes()
+          lo,hi=0x20003000,0x20003800
+          regions=[('loader',0,0x2800),('application',0x2800,0x7d1c)]
+          hits={}
+          for name,start,end in regions:
+              hits[name]=[dict(address=hex(0x08000000+i),value=hex(v)) for i in range(start,end-3,2) if lo <= (v:=struct.unpack_from('<I',stock,i)[0]) < hi]
+          sp=struct.unpack_from('<I',stock,0x2800)[0]
+          scatter_end=0x200005f4+0x20b4
+          assert sp==scatter_end==0x200026a8
+          assert sp<lo<hi
+          report=dict(candidate=[hex(lo),hex(hi)],stockInitialSP=hex(sp),scatterEnd=hex(scatter_end),gapBytes=lo-sp,halfwordAlignedRawReferences=hits,computedAccessesExcluded=True,physicalCapacityVerified=False,deploymentApproved=False)
+          Path('RAM_OWNERSHIP_AUDIT.json').write_text(json.dumps(report,indent=2))
+          print('RAM candidate audit:',json.dumps(report))
+          PY
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007ABC --stop-address=0x08007D1C stock-audit.bin > stock-startup.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007680 --stop-address=0x080077C0 stock-audit.bin > stock-foreground.txt
           cat stock-startup.txt stock-foreground.txt

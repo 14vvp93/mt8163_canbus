@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/v0113-integration-trial.yml'
+      - 'firmware/arm_probe/bk_uart_scheduler.h'
 permissions:
   contents: read
 jobs:

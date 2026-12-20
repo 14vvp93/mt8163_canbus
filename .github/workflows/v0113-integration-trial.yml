@@ -608,6 +608,8 @@ jobs:
             assert.deepEqual(Buffer.from(decodeImage(trial).slice(128)),app);
             candidates++;
           }
+          console.log('Self-consistent UPG header candidates:',candidates);
+          assert(candidates>0,'No self-consistent header with original key/tag');
           writeFileSync('UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'stock tag for simulation only',fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:false},null,2));
           JS
           rm stock-audit.bin

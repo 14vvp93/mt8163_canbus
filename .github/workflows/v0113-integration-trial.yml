@@ -146,6 +146,18 @@ jobs:
           python3 - <<'PY'
           import struct
           b=open('stock-audit.bin','rb').read()
+          assert struct.unpack_from('<I',b,0x3468)[0]==0x2000050c
+          assert struct.unpack_from('<I',b,0x346c)[0]==0x20000504
+          for a in (0x2000050c,0x20000504):
+              print('Dispatcher literal references',hex(a),[hex(0x08000000+i) for i in range(0x2800,0x7d1c,4) if struct.unpack_from('<I',b,i)[0]==a])
+          for i in range(0x2800,0x7d1c-12,4):
+              src,dst,n=struct.unpack_from('<III',b,i)
+              if 0x08002800<=src<0x08007d1c and 0x20000000<=dst<=0x2000050c and 0<n<=0x8000 and dst+n>0x2000050c:
+                  print('Candidate scatter source',hex(0x08000000+i),hex(src),hex(dst),hex(n))
+          PY
+          python3 - <<'PY'
+          import struct
+          b=open('stock-audit.bin','rb').read()
           assert b[0x3572:0x3576].hex()=='fff75dbf'
           for a in (0x3578,0x3658):
               print('UART literal',hex(0x08000000+a),hex(struct.unpack_from('<I',b,a)[0]))

@@ -91,6 +91,27 @@ int main(void){
  n12_v0113_start();
  assert(!n12_v0113_foreground(1,NULL,limits,1,cmd,capture,&out));
  assert(!n12_v0113_context(&now));
+ /* All nine groups must reach the wire without changing stock records. */
+ const unsigned ids[]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
+ const unsigned dlcs[]={8,8,2,8,3,8,8,4,7};
+ uint32_t long_limits[9]={5000,5000,5000,5000,5000,5000,5000,5000,5000};
+ n12_v0113_ticks=10000;
+ n12_v0113_start();
+ for(unsigned j=0;j<9;j++){
+  memset(r,0,sizeof r);r[0]=(uint8_t)ids[j];r[1]=(uint8_t)(ids[j]>>8);r[10]=(uint8_t)dlcs[j];
+  for(unsigned k=0;k<dlcs[j];k++)r[11+k]=(uint8_t)(j*8+k+1);
+  memcpy(copy,r,sizeof r);n12_v0113_observe_record(r);assert(!memcmp(r,copy,sizeof r));
+ }
+ unsigned seen=0;
+ for(unsigned j=0;j<17;j++){
+  n12_v0113_ticks=10000+j*200;
+  assert(n12_v0113_report(long_limits,0,1,cmd,capture,&out));
+  unsigned slot=out.data[7];assert(slot<9 && out.data[6]==0x80);
+  seen|=1u<<slot;
+  for(unsigned k=0;k<dlcs[slot];k++)assert(out.data[8+k]==slot*8+k+1);
+ }
+ assert(seen==0x1ff);
+ n12_v0113_stop();
  printf("V0113 state/report: clock wrap, loss, stale zeroing, stock priority and enqueue transaction passed\n");
  return 0;
 }

@@ -18,4 +18,16 @@ typedef int (*N12V0113Enqueue)(void *user,const uint8_t *data,size_t n);
  * must be synchronous, copy the packet, and never block or re-enter. */
 int n12_v0113_report(const uint32_t limits[9],unsigned used,int negotiated,
                      uint8_t cmd,N12V0113Enqueue enqueue,void *user);
+/* Snapshot of the stock UART TX descriptor, copied by its foreground owner.
+ * No live pointer dereference. The same owner must enqueue synchronously
+ * before any other TX producer can change the snapshot. */
+typedef struct {
+ uint32_t backing;
+ uint16_t read,write,capacity;
+} N12V0113TxView;
+/* Explicit start remains required after startup or link/clock loss.
+ * Invalid descriptor/qualification fails closed, never starts a session. */
+int n12_v0113_foreground(int qualified,const N12V0113TxView *view,
+                        const uint32_t limits[9],int negotiated,uint8_t cmd,
+                        N12V0113Enqueue enqueue,void *user);
 #endif

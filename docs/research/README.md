@@ -298,3 +298,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [V0113 development and first integration package](recovery/N12_V0113_DEVELOPMENT.md)
 
 - [V0113 context, timer and UART candidate](recovery/N12_V0113_CONTEXT_REPORT.md)
+
+- [V0113 package 3: foreground integration](recovery/N12_V0113_FOREGROUND_REPORT.md)

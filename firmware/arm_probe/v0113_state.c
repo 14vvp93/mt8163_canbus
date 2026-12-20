@@ -64,3 +64,16 @@ int n12_v0113_report(const uint32_t limits[9],unsigned used,int negotiated,
  bk_tx_commit(&tx,(unsigned)slot,now);
  return 1;
 }
+
+int n12_v0113_foreground(int qualified,const N12V0113TxView *view,
+                        const uint32_t limits[9],int negotiated,uint8_t cmd,
+                        N12V0113Enqueue enqueue,void *user){
+ if(!qualified){n12_v0113_stop();return 0;}
+ if(!view||view->backing!=0x20001008u||view->capacity!=256u||
+    view->read>=view->capacity||view->write>=view->capacity){
+  n12_v0113_stop();
+  return 0;
+ }
+ /* Only equality matters: stock packets always win, including wrapped queues. */
+ return n12_v0113_report(limits,view->read!=view->write,negotiated,cmd,enqueue,user);
+}

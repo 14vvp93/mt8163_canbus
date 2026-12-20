@@ -58,6 +58,39 @@ int main(void){
  n12_v0113_ticks=1;
  assert(!n12_v0113_report(limits,0,1,cmd,capture,&out));
  n12_v0113_stop();
+ /* Stock descriptor snapshot: wrapped busy queue, malformed layout,
+  * loss and explicit reactivation; no access to physical addresses. */
+ N12V0113TxView view={0x20001008u,255,0,256};
+ n12_v0113_ticks=1000;
+ n12_v0113_start();
+ n12_v0113_observe_record(r);
+ unsigned calls=out.calls;
+ assert(!n12_v0113_foreground(1,&view,limits,1,cmd,capture,&out));
+ assert(out.calls==calls);
+ view.read=0;
+ assert(n12_v0113_foreground(1,&view,limits,1,cmd,capture,&out));
+ assert(out.calls==calls+1);
+ view.write=256;
+ assert(!n12_v0113_foreground(1,&view,limits,1,cmd,capture,&out));
+ assert(!n12_v0113_context(&now));
+ view.write=0;
+ assert(!n12_v0113_foreground(1,&view,limits,1,cmd,capture,&out));
+ n12_v0113_start();
+ n12_v0113_observe_record(r);
+ assert(!n12_v0113_foreground(0,&view,limits,1,cmd,capture,&out));
+ assert(!n12_v0113_context(&now));
+ n12_v0113_start();
+ view.backing++;
+ assert(!n12_v0113_foreground(1,&view,limits,1,cmd,capture,&out));
+ assert(!n12_v0113_context(&now));
+ n12_v0113_start();
+ view.backing--;
+ view.capacity=512;
+ assert(!n12_v0113_foreground(1,&view,limits,1,cmd,capture,&out));
+ assert(!n12_v0113_context(&now));
+ n12_v0113_start();
+ assert(!n12_v0113_foreground(1,NULL,limits,1,cmd,capture,&out));
+ assert(!n12_v0113_context(&now));
  printf("V0113 state/report: clock wrap, loss, stale zeroing, stock priority and enqueue transaction passed\n");
  return 0;
 }

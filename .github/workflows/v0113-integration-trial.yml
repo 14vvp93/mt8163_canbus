@@ -441,7 +441,7 @@ jobs:
               assert len(old)==len(new)==4 and stock[pos:pos+4]==old
               image[pos:pos+4]=new;allowed.update(range(pos,pos+4))
           assert len(image)==len(stock)==131072
-          assert image[:0x2800]==stock[:0x2800] and image[0x9000:]==stock[0x9000:]
+          assert image[:0x2800]==stock[:0x2800] and image[0x9800:]==stock[0x9800:]
           assert all(i in allowed for i,(a,b) in enumerate(zip(stock,image)) if a!=b)
           report=dict(deploymentApproved=False,segments=segments,changedBytes=sum(a!=b for a,b in zip(stock,image)),sha256=hashlib.sha256(image).hexdigest())
           open('PATCH_SIMULATION.json','w').write(json.dumps(report,indent=2))

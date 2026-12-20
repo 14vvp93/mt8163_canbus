@@ -98,9 +98,9 @@ jobs:
           .global n12_trial_startup_bridge
           .thumb_func
           n12_trial_startup_bridge:
-            push {r4, lr}
+            push.w {r0-r3, r12, lr}
             bl n12_trial_init
-            pop.w {r4, lr}
+            pop.w {r0-r3, r12, lr}
             b.w n12_stock_init
           .global n12_trial_foreground_bridge
           .thumb_func
@@ -143,6 +143,23 @@ jobs:
           cat stock-uart-rx.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08003430 --stop-address=0x08003550 stock-audit.bin > stock-uart-dispatch.txt
           cat stock-uart-dispatch.txt
+          python3 - <<'PY'
+          import struct,json
+          b=open('stock-audit.bin','rb').read()
+          src,dst,n=struct.unpack_from('<III',b,0x7b48)
+          assert (src,dst,n)==(0x08007b68,0x20000000,0x5f4)
+          entries=[]
+          for a in range(0x2000050c,dst+n-7,8):
+              off=src-0x08000000+a-dst
+              cmd,handler=struct.unpack_from('<B3xI',b,off)
+              if not cmd and not handler:break
+              assert handler&1 and 0x08002800<=handler<0x08007d1c
+              entries.append(dict(command=cmd,handler=hex(handler)))
+          else:raise AssertionError('missing table terminator')
+          assert entries
+          print('Stock UART commands',entries)
+          open('UART_COMMAND_INVENTORY.json','w').write(json.dumps(dict(entries=entries,allocationApproved=False),indent=2))
+          PY
           python3 - <<'PY'
           import struct
           b=open('stock-audit.bin','rb').read()

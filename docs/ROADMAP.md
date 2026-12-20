@@ -48,3 +48,7 @@ The core/full offline profile regression and exact replay parity passed. [Handof
 ## First Raise firmware object
 
 User selected Raise RZ-MZD05. Build the stock-preserving first-update passive module as [a relocatable object](research/recovery/N12_FIRST_UPDATE_OBJECT.md) before attempting a linked installation. No speculative full replacement HAL or active output routes. Actual recovery, placement and host compatibility remain hard release gates.
+
+## Actual V0112 backup obtained
+
+[Verified owner backup](research/recovery/N12_OWNER_V0112_BACKUP.md) closes the readback milestone. Prioritize the qualified restore path, actual V0112 memory and observer integration, stock-compatible reporting and first linked bench candidate. Do not repeat readback identification; preserve both original passes. Physical restoration is still unverified.

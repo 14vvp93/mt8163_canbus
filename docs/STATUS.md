@@ -10,7 +10,7 @@ Baseline: source commit `8794b5ec1453aa452e69715e7d7fa41903d7782c`; source HAL #
 | Temperature | Stock raw 1570 renderer and 2A0 setpoint arithmetic; explicit qualified CAN overlay with bounded positive AMB policy; signed candidate decoder and opt-in minus/zero rendering; physical layout and scale unresolved |
 | Steering buttons | CAN 470 voice/telephone raw codes; isolated stock 47B4 MODE-to-INFO routing recovered; configurable host long-press actions; active caller and MODE/PREV/NEXT CAN source remain unknown |
 | UPG | Original payload byte-identical to pinned third-party application; IAP header and 56 required identity comparisons resolved; original control-flow audit identifies delayed handoff despite update marker and completion after exhausted write retries; physical acceptance unverified |
-| Hardware | Third-party dump identifies N32G432 and IAP-RZ-00-0002-N12; actual-unit MCU, installed loader, independent recovery and UART routing unresolved |
+| Hardware | Actual N32G432 V0112 backup verified against two read passes and session log; loader byte-identical to reference IAP-RZ-00-0002-N12. Restore and reporting route unresolved |
 | Android | Java 17 key/action core and JS protocol reference; no serial service, platform executor or APK |
 
 Corrected migrated control regression: bit 5 -> 28F data[4] bit 4 and data[7] bit 2; bit 6 -> data[4] bit 3 and data[7] bit 4. The previous migration note and its matching test oracle were wrong. LSLS #26/#25 independently establish source bits 5/6. Original disassembly file offsets 2E60/2FF4. INFO shares data[4] bit 3; gate policy must be validated.
@@ -279,3 +279,7 @@ The six 7D call sites cover seven change-report fields. A shared sender at 0768 
 [Revision evidence](research/recovery/N12_REVISION_EVIDENCE.md) records both V0113 version tags and the target identity gap. V0112 backup remains outstanding.
 
 [Target log verified](research/recovery/N12_REVISION_EVIDENCE.md#target-log-verified-on-2026-12-20). The debug ID matches the N32G432 reference. The runtime tag is MZD-RZ-05-0112-N12. Board and loader equivalence remain unverified.
+
+## Actual V0112 stock backup
+
+[Owner backup and reference comparison](research/recovery/N12_OWNER_V0112_BACKUP.md): two complete 131072-byte passes, all 256 CRC-checked log blocks and full SHA verified. Loader byte-identical to reference. Confirmed actual 08002D26 observer edge and all 15 dispatch IDs. Backup acquisition milestone complete. Restore, linked placement and physical validation remain open.

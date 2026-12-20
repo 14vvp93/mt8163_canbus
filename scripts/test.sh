@@ -159,6 +159,7 @@ node tools/reverse/test_iap_version.mjs
 node tools/reverse/test_inspect_stock_iap.mjs
 node tools/reverse/test_audit_iap_control.mjs
 python3 tools/reverse/audit_iap_tx.py
+python3 tools/reverse/test_audit_v0112_backup.py
 node tools/reverse/test_audit_vehicle_outputs.mjs
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_first_update.c firmware/arm_probe/first_update.c -o "$work/first_update"
 "$work/first_update"

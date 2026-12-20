@@ -292,3 +292,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [First-update non-flashable object](recovery/N12_FIRST_UPDATE_OBJECT.md)
 
 - [N12 IAP outbound frames](recovery/N12_IAP_TX.md)
+
+- [Owner V0112 backup and reference comparison](recovery/N12_OWNER_V0112_BACKUP.md)

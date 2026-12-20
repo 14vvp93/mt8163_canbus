@@ -812,8 +812,61 @@ jobs:
           assert image[0x2800:0x29c0]==stock[0x2800:0x29c0]
           assert image[0x7b48:0x7d1c]==stock[0x7b48:0x7d1c]
           Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,hooksApplied=True,hooks=hooks,exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
+          end=(max(a+n for a,n in spans)+3)&~3
+          app=image[0x2800:end]
+          assert app[:8]==stock[0x2800:0x2808]
+          Path('active-app-temporary.raw').write_bytes(app)
           Path('active-validation.elf').unlink()
           PY
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
+          import {pathToFileURL} from 'node:url';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const root=process.env.GITHUB_WORKSPACE+'/tools/reverse/';
+          const {encodeImage,decodeImage}=await import(pathToFileURL(root+'whole_image_codec.mjs'));
+          const {LUT,fromLog}=await import(pathToFileURL(root+'recover.mjs'));
+          const {verifyHeader}=await import(pathToFileURL(root+'verify_header.mjs'));
+          const {decodeIapBlock,inspectDecodedHeader}=await import(pathToFileURL(root+'inspect_stock_iap.mjs'));
+          const loaderIdentity=readFileSync('stock-audit.bin').subarray(0x1020,0x1060);
+          const app=readFileSync('active-app-temporary.raw');
+          unlinkSync('active-app-temporary.raw');
+          const stock=Uint8Array.from(fromLog(readFileSync(root+'evidence/n12-original-dump.txt','utf8')));
+          const h=verifyHeader(stock);
+          assert(h.validLength&&h.validChecksum&&h.exactHeader);
+          const identity=Array.from(stock.slice(64,128),x=>(LUT[h.mask][(23-x)&255]-h.key)&255);
+          const sum=app.reduce((s,b)=>(s+b)>>>0,0);
+          const fields=Buffer.alloc(10);
+          fields.writeUInt32BE(app.length,0);fields.writeUInt32BE(sum,4);fields[8]=0;
+          // Loader sums transformed bytes excluding the check byte itself.
+          // Unused header bytes remain encoded as 23, hence transform to zero.
+          const populated=[...fields.slice(0,9),...identity];
+          fields[9]=(populated.reduce((s,x)=>s+((x+h.key)&255),0)-h.key)&255;
+          const payload=encodeImage(app);
+          assert.deepEqual(Buffer.from(decodeImage(payload)),app);
+          const pop=x=>x.toString(2).replace(/0/g,'').length;
+          let candidates=0;
+          for(let m=0;m<128;m++){
+            const inv=[];LUT[m].forEach((x,i)=>inv[x]=i);
+            const header=new Uint8Array(128).fill(23);
+            const enc=x=>(23-inv[(x+h.key)&255])&255;
+            header.set(Array.from(fields,enc),32);header.set(identity.map(enc),64);
+            if((header.reduce((s,x)=>s+pop((23-x)&255),0)&127)!==m)continue;
+            const trial=Buffer.concat([header,payload]);
+            const v=verifyHeader(trial);
+            assert(v.validLength&&v.validChecksum&&v.exactHeader);
+            assert.deepEqual(Buffer.from(decodeImage(trial).slice(128)),app);
+            const actual=inspectDecodedHeader(decodeIapBlock(trial.subarray(0,128)),loaderIdentity);
+            assert(actual.checksumMatches && actual.identityMatches);
+            assert.equal(actual.payloadLength,app.length);
+            assert.equal(actual.payloadSum,sum);
+            for(let i=128;i<trial.length;i+=64)assert.deepEqual(Buffer.from(decodeIapBlock(trial.subarray(i,i+64))),app.subarray(i-128,i-64));
+            candidates++;
+          }
+          console.log('Self-consistent UPG header candidates:',candidates);
+          assert(candidates>0,'No self-consistent header with original key/tag');
+          writeFileSync('ACTIVE_UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'recomputed loader header checksum',independentIapChecks:true,fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:false},null,2));
+          JS
           rm stock-audit.bin
           python3 - <<'PY'
           import re

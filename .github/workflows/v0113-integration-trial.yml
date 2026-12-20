@@ -426,6 +426,22 @@ jobs:
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin
           echo '7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a  stock-audit.bin' | sha256sum -c -
+          # Cross-check the independently published stock partitions against the pinned full dump.
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          stock=Path('stock-audit.bin').read_bytes()
+          assert len(stock)==0x20000
+          for name,start,end,expected in (
+              ('IAP',0,0x2800,'8857c668574ec68f1119850e5e3514eb5727a54f7f114fb7793fa81abf52dd50'),
+              ('V0113 app',0x2800,0x7d1c,'3d6d2f68e81bf8030ec029109cd9898067788e464104fdc34c8c4ca9ca8b0101'),
+          ):
+              actual=hashlib.sha256(stock[start:end]).hexdigest()
+              assert actual==expected,(name,actual,expected)
+              print(name,'partition SHA256 verified:',actual)
+          PY
+          echo 'Stock ADC routine reference (GH source; BK behavior not inferred):'
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080037b4 --stop-address=0x08003820 stock-audit.bin
           python3 - <<'PY'
           import struct,json
           from pathlib import Path

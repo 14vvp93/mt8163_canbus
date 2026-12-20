@@ -905,10 +905,20 @@ jobs:
               image[pos]=p['new']
           assert image[0x7c1f:0x7c26]==stock[0x7c1f:0x7c26]==b'Welcome'
           assert [i for i in range(0x7b48,0x7d1c) if image[i]!=stock[i]]==[p['offset'] for p in lcd['patch']]
+          allowed=set(p['offset'] for p in lcd['patch'])
+          for hook in hooks:
+              pos=int(hook['site'],16)-0x08000000
+              allowed.update(range(pos,pos+4))
+          for pos,n in spans:allowed.update(range(pos,pos+n))
+          changed={i for i,(a,b) in enumerate(zip(stock,image)) if a!=b}
+          assert changed<=allowed
+          assert all(p['offset'] in changed for p in lcd['patch'])
+          Path('ACTIVE_IMAGE_DIFF.json').write_text(json.dumps(dict(deploymentApproved=False,unexpectedOffsets=[],changedBytes=len(changed),allowedBytes=len(allowed),bootloaderUnchanged=image[:0x2800]==stock[:0x2800]),indent=2))
           Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,functionalTrialProfile=True,hooksApplied=True,hooks=hooks,lcdPatch=lcd['patch'],exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
           end=(max(a+n for a,n in spans)+3)&~3
           app=image[0x2800:end]
           assert app[:8]==stock[0x2800:0x2808]
+          Path('ACTIVE_APP_HASH.json').write_text(json.dumps(dict(deploymentApproved=False,length=len(app),sha256=hashlib.sha256(app).hexdigest()),indent=2))
           Path('active-app-temporary.raw').write_bytes(app)
           Path('active-validation.elf').unlink()
           PY
@@ -968,9 +978,16 @@ jobs:
           link,placement,codec=[json.loads(Path(n).read_text()) for n in names]
           assert all(r['deploymentApproved'] is False for r in (link,placement,codec))
           assert placement['hooksApplied'] and len(placement['hooks'])==6
+          lcd=json.loads(Path('LCD_REPLACEMENT_TRIAL.json').read_text())
+          diff=json.loads(Path('ACTIVE_IMAGE_DIFF.json').read_text())
+          app=json.loads(Path('ACTIVE_APP_HASH.json').read_text())
+          assert all(r['deploymentApproved'] is False for r in (lcd,diff,app))
+          assert lcd['exactRamMatch'] and len(lcd['patch'])==10 and placement['lcdPatch']==lcd['patch']
+          assert diff['bootloaderUnchanged'] and not diff['unexpectedOffsets']
+          assert app['sha256']==codec['payloadSha256']
           assert codec['independentIapChecks'] and codec['payloadRoundtrip'] and codec['headerCandidates']>0
           assert sum(s['size'] for s in placement['segments'])==link['flashBytes']
-          Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,functionalTrialProfile=True,physicalRecoveryVerified=False,exported=False),indent=2))
+          Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,lcdValidated=True,fullImageDiffValidated=True,payloadHashLinked=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,functionalTrialProfile=True,physicalRecoveryVerified=False,exported=False),indent=2))
           PY
           rm stock-audit.bin
           python3 - <<'PY'

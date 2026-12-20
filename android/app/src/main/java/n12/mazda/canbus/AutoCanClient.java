@@ -3,8 +3,8 @@ import android.content.*;
 import android.os.*;
 import java.util.function.Consumer;
 
-/** Explicit binding; all lifecycle calls on the main thread. */
-public final class AutoCanClient implements ServiceConnection {
+/** Explicit binding; all lifecycle calls on the transport worker. */
+public final class AutoCanClient  {
  private static final String SERVICE="com.hcn.autocan.aidl.ICustomDataServices";
  private static final String CALLBACK="com.hcn.autocan.aidl.ICustomDataCallBack";
  private final Context context;
@@ -13,9 +13,11 @@ public final class AutoCanClient implements ServiceConnection {
  private final Handler handler;
  private IBinder remote;
  private boolean bound;
+ private ServiceConnection connection;
  private volatile int generation;
  private final java.util.concurrent.atomic.AtomicBoolean pending=new java.util.concurrent.atomic.AtomicBoolean();
- private final Binder callback=new Binder(){
+ private Binder callback;
+ private Binder newCallback(final int epoch){return new Binder(){
   @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags)throws RemoteException{
    if(code==INTERFACE_TRANSACTION){if(reply!=null)reply.writeString(CALLBACK);return true;}
    if(code!=2)return super.onTransact(code,data,reply,flags);
@@ -24,14 +26,14 @@ public final class AutoCanClient implements ServiceConnection {
    if(packages==null||!java.util.Arrays.asList(packages).contains("com.hcn.autocan"))return false;
    byte[] raw=data.createByteArray();
    byte[] frame=BkBridge.report(raw,raw==null?0:raw.length);
-   int epoch=generation;
+   if(epoch!=generation)return false;
    if(frame!=null&&pending.compareAndSet(false,true)){
     if(!handler.post(()->{try{if(remote!=null&&epoch==generation)receiver.accept(frame);}finally{pending.set(false);}}))pending.set(false);
    }
    if(reply!=null)reply.writeNoException();
    return true;
   }
- };
+ };}
  public AutoCanClient(Context context,Consumer<byte[]> receiver,Consumer<Boolean> state,Handler handler){
   this.handler=handler;this.context=context;this.receiver=receiver;this.state=state;
  }
@@ -39,19 +41,23 @@ public final class AutoCanClient implements ServiceConnection {
   if(bound)return true;
   Intent i=new Intent("com.hcn.autocan.action.DATA_CTRL_SERVICE");
   i.setComponent(new ComponentName("com.hcn.autocan","com.hcn.autocan.service.CanService"));
-  try{bound=context.bindService(i,this,Context.BIND_AUTO_CREATE);}catch(RuntimeException e){bound=false;}
+  ServiceConnection c=new ServiceConnection(){
+   public void onServiceConnected(ComponentName n,IBinder b){handler.post(()->{if(connection==this)connected(b);});}
+   public void onServiceDisconnected(ComponentName n){handler.post(()->{if(connection==this)close();});}
+   public void onBindingDied(ComponentName n){onServiceDisconnected(n);}
+   public void onNullBinding(ComponentName n){onServiceDisconnected(n);}
+  };
+  connection=c;
+  try{bound=context.bindService(i,c,Context.BIND_AUTO_CREATE);}catch(RuntimeException e){bound=false;}
+  if(!bound)connection=null;
   return bound;
  }
- @Override public void onServiceConnected(ComponentName name,IBinder binder){handler.post(()->connected(binder));}
  private void connected(IBinder binder){
   if(!bound)return;
-  remote=binder;generation++;
+  remote=binder;callback=newCallback(++generation);
   if(!call(3,null)){close();return;}
   state.accept(true);
  }
- @Override public void onServiceDisconnected(ComponentName name){handler.post(()->{remote=null;generation++;state.accept(false);});}
- @Override public void onBindingDied(ComponentName name){handler.post(this::close);}
- @Override public void onNullBinding(ComponentName name){handler.post(this::close);}
  public boolean send(byte[] frame){return BkBridge.controlBody(frame)!=null&&call(2,frame);}
  private boolean call(int code,byte[] frame){
   if(remote==null)return false;
@@ -66,8 +72,9 @@ public final class AutoCanClient implements ServiceConnection {
  }
  public void close(){
   if(remote!=null)call(4,null);
-  remote=null;generation++;
-  if(bound){bound=false;context.unbindService(this);}
+  remote=null;callback=null;generation++;
+  ServiceConnection c=connection;connection=null;
+  if(bound){bound=false;try{context.unbindService(c);}catch(IllegalArgumentException ignored){}}
   state.accept(false);
  }
 }

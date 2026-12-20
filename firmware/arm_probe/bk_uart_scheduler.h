@@ -19,7 +19,8 @@ static inline int bk_tx_pick(const BkTx *s,uint32_t now,unsigned used,int negoti
 static inline void bk_tx_commit(BkTx *s,unsigned slot,uint32_t now){
  if(slot>=9)return;
  s->pending&=(uint16_t)~(1u<<slot);
- s->cursor=(uint8_t)((slot+1)%9);
+ /* Priority motion packets must not reset the round-robin cursor. */
+ if(slot!=0)s->cursor=(uint8_t)((slot+1)%9);
  s->priority_last=(slot==0);
  s->last=now;s->started=1;s->sequence++;
 }

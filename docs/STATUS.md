@@ -271,3 +271,5 @@ Pinned stock IAP reverse batch: [header, state, recovery and protocol mismatch](
 ## IAP outbound frames
 
 [18 direct frame sites](research/recovery/N12_IAP_TX.md) verified on the pinned third-party loader. No general readback identified. Installed V0112 recovery remains open.
+
+The six 7D call sites cover seven change-report fields. A shared sender at 0768 accepts either five or three bytes. The regression includes the incoming branch.

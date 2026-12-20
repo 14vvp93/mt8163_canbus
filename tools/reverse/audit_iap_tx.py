@@ -58,7 +58,16 @@ def branches(data, target):
     return hits
 
 
+# Two paths converge on MOVS r0,#0x7d and the same BL.
+SHARED = {0x73a: "3f4905221b3111e0", 0x760: "354903220d317d20", 0x838: "38000020"}
+
+
 def check(data):
+    for pc, raw in SHARED.items():
+        if not data.startswith(bytes.fromhex(raw), pc):
+            raise ValueError(f"shared sender changed at {pc:x}")
+    if branches(data, 0x766).get(0x740) != "B":
+        raise ValueError("missing five-byte send path")
     expected = {}
     for row in SITES.strip().splitlines():
         offset, raw = row.split()
@@ -78,8 +87,11 @@ def regression():
         offset, raw = row.split()
         pc = int(offset, 16)
         sample[pc:pc+4] = bytes.fromhex(raw)
+    for pc, raw in SHARED.items():
+        chunk = bytes.fromhex(raw)
+        sample[pc:pc+len(chunk)] = chunk
     check(sample)
-    for pc, replacement in [(0x218c, b"\0\0"), (0x5a0, b"\0\xe0")]:
+    for pc, replacement in [(0x740, b"\0\0"), (0x218c, b"\0\0"), (0x5a0, b"\0\xe0")]:
         changed = sample.copy()
         changed[pc:pc+2] = replacement
         try:
@@ -87,7 +99,7 @@ def regression():
         except ValueError:
             continue
         raise AssertionError("missed changed branch")
-    print("N12 sparse fixture: 15 BL, 3 B.W, 2 queue calls, both mutations rejected")
+    print("N12 sparse fixture: 15 BL, 3 B.W, 2 queue calls, three mutations rejected")
 
 
 if __name__ == "__main__":

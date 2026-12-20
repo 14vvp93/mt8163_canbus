@@ -12,13 +12,23 @@ LLVM 17 Thumb disassembly identifies these direct references to frame builder 05
 
 | Command | Sites | Length | Source |
 |---|---|---|---|
-| 7D | 0768 078E 07B8 07DE 0804 0830 | 3,2,12,2,2,4 | SRAM fields relative to 20000038 |
+| 7D | 0768 078E 07B8 07DE 0804 0830 | 5 or 3,2,12,2,2,4 | SRAM fields relative to 20000038 |
 | 69 | 1980 19B2 1B82 | 5 each | Block request, handshake, error respectively |
 | 99 9A 97 | 1B1A 1B2C 1B36 | 4,9,4 | SRAM fields |
 | 69 | 1D06 1FF0 21BC | 1,1,2 | Completion, status, progress |
 | 69 | 218C | up to 33 | 87 plus application version and terminator or fallback |
 | 69 | 21F2 | 21 | 86 plus 19 bytes at 08001001 and terminator |
 | 67 | 222C | 4 | 2202 loads 40021000 from 223C. Four reads of +0x24 supply successive bytes, high first. |
+
+The six 7D sites serve seven field pairs. The compare helper at 083C
+returns 1 on any difference. Helper 085A copies the current bytes to
+the adjacent previous-value slot before sending. Relative offsets
+(current, previous, length) in decimal are (27,32,5), (13,16,3),
+(1,3,2), (37,49,12), (5,7,2), (9,11,2), (19,23,4).
+At 0740 the five-byte path branches to 0766, skipping the three-byte
+setup at 0760. Both reach 0768. The regression checks both setups
+and rejects loss of that branch. This is change reporting from fixed
+SRAM slots. Field meanings and upstream producers remain unresolved.
 
 The version path at 213C checks the cached marker. It clamps the byte at
 08004000 to 31 and copies from 08004001. The reference application at

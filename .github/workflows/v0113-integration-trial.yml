@@ -265,6 +265,18 @@ jobs:
           subprocess.run(['arm-none-eabi-objdump','-D','-b','binary','-marm','-Mforce-thumb','--adjust-vma=0x08000000',f'--start-address={target&~1:#x}',f'--stop-address={(target&~1)+112:#x}','stock-audit.bin'],check=True)
           print('ADC4 callback target',hex(target),'INFO record',ram[0x4a0:0x4b4].hex())
           assert ram[0x4a0:0x4a4]==bytes.fromhex('8f020000')
+          # Only ADC4 table entries may be redirected; shared callback stays stock.
+          assert target==0x08006f35
+          assert b[0x6f34:0x6f38]==bytes.fromhex('70b5194c')
+          assert struct.unpack_from('<I',b,0x6f9c)[0]==0x200003d1
+          refs=[i for i in range(0,len(ram)-3,4) if struct.unpack_from('<I',ram,i)[0]==target]
+          assert len(refs)==39
+          selected=[off+8 for off in range(0x1ec,0x240,12) if (ram[off+4]&255) in (0x11,0x12,0x13)]
+          assert len(selected)==3 and all(i in refs for i in selected)
+          print('ADC4 selective RAM callback slots',[hex(0x20000000+i) for i in selected])
+          print('Other callback slots preserved',len(refs)-len(selected))
+          print('Key hook plan only: no callback pointers changed')
+
 
           entries=[]
           for a in range(0x2000050c,dst+n-7,8):

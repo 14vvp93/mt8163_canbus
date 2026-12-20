@@ -5,8 +5,6 @@ import android.os.SystemClock;
 import android.widget.*;
 import java.util.Locale;
 public class MainActivity extends Activity {
- private final BkVehicleState offline=new BkVehicleState();
- private final BkStream stream=new BkStream();
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  private TextView table,log,status;
  private final byte[][] previous=new byte[9][];
@@ -38,7 +36,7 @@ public class MainActivity extends Activity {
  };
  @Override public void onCreate(Bundle state){
   super.onCreate(state);setContentView(R.layout.main);ioThread.start();io=new android.os.Handler(ioThread.getLooper());
-  EditText input=findViewById(R.id.frame);table=findViewById(R.id.result);log=findViewById(R.id.log);
+  EditText marker=findViewById(R.id.marker);table=findViewById(R.id.result);log=findViewById(R.id.log);
   connect=findViewById(R.id.connect);status=findViewById(R.id.status);
   EditText lcdText=findViewById(R.id.lcd_text);
   lcdShow=findViewById(R.id.lcd_show);lcdRestore=findViewById(R.id.lcd_restore);
@@ -51,18 +49,9 @@ public class MainActivity extends Activity {
   },io);
   session=new BkSession(client::send);
   connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed");disconnect();}});});});
-  findViewById(R.id.decode).setOnClickListener(v->{
-   if(live)return;
-   try{
-    String s=input.getText().toString().replaceAll("\\s+","");
-    if(s.isEmpty()||s.length()%2!=0||s.length()>8192)throw new IllegalArgumentException();
-    byte[] b=new byte[s.length()/2];for(int i=0;i<b.length;i++)b[i]=(byte)Integer.parseInt(s.substring(i*2,i*2+2),16);
-    stream.accept(b,r->{offline.accept(r,SystemClock.elapsedRealtime());append("RX "+BkVehicleState.id(r.slot)+" #"+r.sequence+" "+hex(r.data));});
-    render();
-   }catch(IllegalArgumentException e){append(getString(R.string.invalid));}
-  });
-  findViewById(R.id.clear).setOnClickListener(v->{offline.reset();stream.reset();stream.clearDiagnostics();history.setLength(0);log.setText("");render();});
-  findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+(live?liveDiagnostics:offline.diagnostics()+" rejectedFrames="+stream.rejected()));startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});
+  findViewById(R.id.mark).setOnClickListener(v->{String value=marker.getText().toString().trim();if(!value.isEmpty()){append("MARK: "+value);marker.setText("");}});
+  findViewById(R.id.clear).setOnClickListener(v->{history.setLength(0);log.setText("");render();});
+  findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+liveDiagnostics);startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});
  }
  private void updateLcd(){boolean enabled=live&&lcdReady&&!lcdBusy;lcdShow.setEnabled(enabled);lcdRestore.setEnabled(enabled);}
  private void lcdRequest(String value,boolean restore){
@@ -77,11 +66,11 @@ public class MainActivity extends Activity {
    });
   });
  }
- private void disconnect(){if(!live)return;append("Disconnected | "+liveDiagnostics);live=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});offline.disconnect();stream.reset();connect.setText(R.string.connect);render();}
+ private void disconnect(){if(!live)return;append("Disconnected | "+liveDiagnostics);live=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});connect.setText(R.string.connect);render();}
  private static String row(int i,BkProtocol.Report r){String name;switch(i){case 0:name="Engine RAW";break;case 1:name="Coolant / fuel RAW";break;case 3:name="Doors / body RAW";break;default:name="CAN RAW";}String value=r==null?"—":hex(r.data);if(i==3&&r!=null)value+=" | mask "+Integer.toHexString(r.data[0]&240).toUpperCase(Locale.ROOT);return BkVehicleState.id(i)+"  "+name+"\n  "+value+"\n";}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.valueOf("0123456789ABCDEF".charAt((b&255)>>>4))+ "0123456789ABCDEF".charAt(b&15)+" ");return s.toString();}
  private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>32768)history.delete(0,history.length()-32768);log.setText(history);}
- private void render(){updateLcd();status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=offline.report(i,now);s.append(row(i,r));}table.setText(s+"\n"+offline.diagnostics()+" rejectedFrames="+stream.rejected());}
+ private void render(){updateLcd();status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

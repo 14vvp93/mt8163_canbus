@@ -784,7 +784,34 @@ jobs:
               spans.append((pos,n))
           assert spans
           assert image[:0x8000]==stock[:0x8000] and image[0x9800:]==stock[0x9800:]
-          Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,hooksApplied=False,exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
+          import subprocess
+          symbols={}
+          for line in subprocess.check_output(['arm-none-eabi-nm','active-validation.elf'],text=True).splitlines():
+              p=line.split()
+              if len(p)==3:symbols[p[2]]=int(p[0],16)&~1
+          hooks=[]
+          names=['n12_v0113_bridge','n12_v0113_timer_bridge','n12_trial_startup_bridge','n12_trial_foreground_bridge','n12_trial_rx_bridge','n12_key_tx_bridge']
+          plan=json.loads(Path('HOOK_PLAN_NOT_FLASHABLE.json').read_text())['hooks']
+          assert len(plan)==len(names)==6
+          for h,name in zip(plan,names):
+              site=int(h['site'],16);pos=site-0x08000000;target=symbols[name]
+              assert any(a<=target-0x08000000<a+n for a,n in spans)
+              assert image[pos:pos+4]==bytes.fromhex(h['old'])
+              d=target-site-4
+              assert d%2==0 and -(1<<24)<=d<(1<<24)
+              v=d&0x1ffffff; sign=(v>>24)&1
+              op=0x9000 if site==0x08003572 else 0xd000
+              hi=0xf000|(sign<<10)|((v>>12)&1023)
+              lo=op|((1^sign^((v>>23)&1))<<13)|((1^sign^((v>>22)&1))<<11)|((v>>1)&2047)
+              decoded=((hi>>10)&1)<<24 | (1^((lo>>13)&1)^sign)<<23 | (1^((lo>>11)&1)^sign)<<22 | (hi&1023)<<12 | (lo&2047)<<1
+              assert site+4+decoded-(1<<25 if sign else 0)==target
+              patch=struct.pack('<HH',hi,lo)
+              image[pos:pos+4]=patch
+              hooks.append(dict(site=hex(site),target=hex(target),patch=patch.hex()))
+          assert image[:0x2800]==stock[:0x2800] and image[0x9800:]==stock[0x9800:]
+          assert image[0x2800:0x29c0]==stock[0x2800:0x29c0]
+          assert image[0x7b48:0x7d1c]==stock[0x7b48:0x7d1c]
+          Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,hooksApplied=True,hooks=hooks,exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
           Path('active-validation.elf').unlink()
           PY
           rm stock-audit.bin

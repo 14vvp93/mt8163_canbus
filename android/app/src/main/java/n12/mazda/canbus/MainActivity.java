@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
   long now=SystemClock.elapsedRealtime();
   if(!session.isActive()){lcdReady=false;return;}
   session.tick(now);lcdReady=session.hasContact(now);
-  if(!session.isActive()){int e=epoch;handler.post(()->{if(e==epoch)disconnect();});return;}
+  if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch)disconnect();});return;}
   StringBuilder out=new StringBuilder();
   for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(BkVehicleState.id(i)).append("   ").append(r==null?"—":hex(r.data)).append('\n');}
   if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;}
@@ -76,10 +76,10 @@ public class MainActivity extends Activity {
    });
   });
  }
- private void disconnect(){if(!live)return;live=false;++epoch;liveTable="";snapshotAt=0;lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});offline.disconnect();stream.reset();connect.setText(R.string.connect);render();}
+ private void disconnect(){if(!live)return;live=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});offline.disconnect();stream.reset();connect.setText(R.string.connect);render();}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.format(Locale.ROOT,"%02X ",b&255));return s.toString();}
  private void append(String s){history.append(s).append('\n');if(history.length()>8192)history.delete(0,history.length()-8192);log.setText(history);}
- private void render(){updateLcd();if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=offline.report(i,now);s.append(IDS[i]).append("   ").append(r!=null?hex(r.data):"—").append('\n');}table.setText(s+"\n"+offline.diagnostics()+" rejectedFrames="+stream.rejected());}
+ private void render(){updateLcd();if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=offline.report(i,now);s.append(BkVehicleState.id(i)).append("   ").append(r!=null?hex(r.data):"—").append('\n');}table.setText(s+"\n"+offline.diagnostics()+" rejectedFrames="+stream.rejected());}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

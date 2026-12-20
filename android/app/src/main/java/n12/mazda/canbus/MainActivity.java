@@ -8,7 +8,8 @@ public class MainActivity extends Activity {
  private final BkVehicleState offline=new BkVehicleState();
  private final BkStream stream=new BkStream();
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
- private TextView table,log;
+ private TextView table,log,status;
+ private final byte[][] previous=new byte[9][];
  private AutoCanClient client;
  private BkSession session;
  private volatile boolean live;
@@ -17,6 +18,7 @@ public class MainActivity extends Activity {
  private volatile String liveTable="";
  private volatile long snapshotAt;
  private volatile String liveDiagnostics="";
+ private volatile String liveEvents="";
  private volatile int epoch;
  private long connectAt;
  private Button connect,lcdShow,lcdRestore;
@@ -31,14 +33,14 @@ public class MainActivity extends Activity {
   if(!session.isActive()){lcdReady=false;return;}
   session.tick(now);lcdReady=session.hasContact(now);
   if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch)disconnect();});return;}
-  StringBuilder out=new StringBuilder();
-  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(BkVehicleState.id(i)).append("   ").append(r==null?"—":hex(r.data)).append('\n');}
-  if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;}
+  StringBuilder out=new StringBuilder(), events=new StringBuilder();
+  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)).append("\n");previous[i]=b;}}
+  if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)append(changes.trim());});}}
  };
  @Override public void onCreate(Bundle state){
   super.onCreate(state);setContentView(R.layout.main);ioThread.start();io=new android.os.Handler(ioThread.getLooper());
   EditText input=findViewById(R.id.frame);table=findViewById(R.id.result);log=findViewById(R.id.log);
-  connect=findViewById(R.id.connect);
+  connect=findViewById(R.id.connect);status=findViewById(R.id.status);
   EditText lcdText=findViewById(R.id.lcd_text);
   lcdShow=findViewById(R.id.lcd_show);lcdRestore=findViewById(R.id.lcd_restore);
   lcdShow.setOnClickListener(v->lcdRequest(lcdText.getText().toString(),false));
@@ -49,7 +51,7 @@ public class MainActivity extends Activity {
    if(!ready||!session.start(SystemClock.elapsedRealtime())){int e=epoch;handler.post(()->{if(e==epoch)disconnect();});}
   },io);
   session=new BkSession(client::send);
-  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch)disconnect();});});});
+  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch)disconnect();});});});
   findViewById(R.id.decode).setOnClickListener(v->{
    if(live)return;
    try{
@@ -77,9 +79,10 @@ public class MainActivity extends Activity {
   });
  }
  private void disconnect(){if(!live)return;live=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});offline.disconnect();stream.reset();connect.setText(R.string.connect);render();}
+ private static String row(int i,BkProtocol.Report r){String name;switch(i){case 0:name="Engine RAW";break;case 1:name="Coolant / fuel RAW";break;case 3:name="Doors / body RAW";break;default:name="CAN RAW";}String value=r==null?"—":hex(r.data);if(i==3&&r!=null)value+=" | mask "+Integer.toHexString(r.data[0]&240).toUpperCase(Locale.ROOT);return BkVehicleState.id(i)+"  "+name+"\n  "+value+"\n";}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.format(Locale.ROOT,"%02X ",b&255));return s.toString();}
- private void append(String s){history.append(s).append('\n');if(history.length()>8192)history.delete(0,history.length()-8192);log.setText(history);}
- private void render(){updateLcd();if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=offline.report(i,now);s.append(BkVehicleState.id(i)).append("   ").append(r!=null?hex(r.data):"—").append('\n');}table.setText(s+"\n"+offline.diagnostics()+" rejectedFrames="+stream.rejected());}
+ private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>8192)history.delete(0,history.length()-8192);log.setText(history);}
+ private void render(){updateLcd();status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=offline.report(i,now);s.append(row(i,r));}table.setText(s+"\n"+offline.diagnostics()+" rejectedFrames="+stream.rejected());}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

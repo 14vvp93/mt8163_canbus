@@ -1,0 +1,3 @@
+# Basic adapter tester
+
+Scope: standalone APK, no MT8163 Tools integration. Connection status, raw CAN groups, door mask candidate, engine/coolant/fuel raw fields, changed-report log, LCD test and export. Climate, individual doors, trunk, lighting and physical units are not yet mapped in the BK stream; use raw changes and stock AutoCan behavior to establish them. Test parked. Enable module in LSPosed for com.hcn.autocan, restart AutoCan or reboot, select correct Raise Mazda profile, open tester and Connect BK. BK reports require bench firmware; stock firmware is not expected to respond. Export log after each physical action. No firmware changes.

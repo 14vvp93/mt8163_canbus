@@ -102,11 +102,76 @@ def regression():
     print("N12 sparse fixture: 15 BL, 3 B.W, 2 queue calls, three mutations rejected")
 
 
+# Decimal (offset, length) relative to 0x20000038, in comparison order.
+FIELDS = ((13, 3), (27, 5), (1, 2), (37, 12), (5, 2), (9, 2), (19, 4))
+INITIAL = bytes.fromhex(
+    "0001000100050005000600060008000008000009000000090000000300000000"
+    "0300000000040000000000000000000000040000000000000000000000"
+)
+
+
+def report(buf):
+    # Model a single visit with stable inputs and a successful output queue.
+    phase = buf[0]
+    buf[0] ^= 1
+    sent = []
+    for i in (phase, 2, 3, 4, 5, 6):
+        start, size = FIELDS[i]
+        end = start + size
+        value = buf[start:end]
+        if value != buf[end:end+size]:
+            buf[end:end+size] = value
+            sent.append(i)
+    return sent
+
+
+def check_fields(data):
+    src, dst, length, copy = unpack_from("<4I", data, 0x2414)
+    base, = unpack_from("<I", data, 0x838)
+    offset = src - 0x08000000 + base - dst
+    if (offset, length, copy) != (0x246c, 196, 0x08001788):
+        raise ValueError("startup mapping changed")
+    if data[offset:offset+61] != INITIAL:
+        raise ValueError("initial pairs changed")
+    for target, pc, kind in [(0x1848, 0x228c, "BL"), (0x674, 0x18ca, "BL"),
+                             (0x714, 0x680, "B.W"), (0x1a14, 0x19fa, "B.W")]:
+        if branches(data, target).get(pc) != kind:
+            raise ValueError(f"dispatch changed at {pc:x}")
+
+
+def test_fields():
+    if len(INITIAL) != 61 or INITIAL[0] or report(bytearray(INITIAL)):
+        raise AssertionError("unexpected initial report")
+    for phase in range(2):
+        for mask in range(128):
+            buf = bytearray(INITIAL)
+            buf[0] = phase
+            for i, (start, size) in enumerate(FIELDS):
+                if mask & (1 << i):
+                    buf[start+size-1] ^= 1
+            first = report(buf)
+            second = report(buf)
+            wanted = [i for i in range(7) if mask & (1 << i)]
+            if first != [i for i in wanted if i != 1-phase] or second != [i for i in wanted if i != phase and i < 2]:
+                raise AssertionError((phase, mask, first, second))
+            if report(buf) or report(buf):
+                raise AssertionError("repeated unchanged report")
+    for pos in range(1, 61):
+        buf = bytearray(INITIAL)
+        buf[pos] ^= 1
+        expected, = [i for i, (start, n) in enumerate(FIELDS) if start <= pos < start+2*n]
+        if report(buf) + report(buf) != [expected]:
+            raise AssertionError(pos)
+    print("7D model: 256 phase/mask cases and 60 single-byte changes passed")
+
+
 if __name__ == "__main__":
     regression()
+    test_fields()
     if len(sys.argv) == 2:
         image = Path(sys.argv[1]).read_bytes()
         if len(image) != 10240 or hashlib.sha256(image).hexdigest() != SHA:
             raise ValueError("wrong reference loader")
         check(image)
+        check_fields(image)
         print("Full pinned IAP scan passed")

@@ -42,3 +42,43 @@ and unconditional narrow B encodings at halfword boundaries. It cannot prove
 reachability, exclude indirect transfers, resolve every SRAM producer or
 identify the installed V0112 loader. No physical traffic or target changes.
 Next trace the writers of the SRAM fields independently of packet lengths.
+
+## Origin and scheduling of 7D
+
+The startup loop at 0180 uses descriptors from 2414 to 2434 (exclusive).
+The first descriptor calls 1788 to copy 196 bytes from 08002434 to
+20000000. The second clears memory starting at 200000C4, outside this
+block. Thus file offsets 246C..24A8 initialize 20000038..20000074.
+The selector starts at zero. Every current field initially equals its
+shadow. These are initial values, not captured vehicle readings.
+
+| Current SRAM | Shadow SRAM | Initial bytes (hex) | Checked on |
+|---|---|---|---|
+| 20000045 | 20000048 | 08 00 00 | selector 0 |
+| 20000053 | 20000058 | 03 00 00 00 00 | selector 1 |
+| 20000039 | 2000003B | 01 00 | both |
+| 2000005D | 20000069 | 04 followed by 11 zeros | both |
+| 2000003D | 2000003F | 05 00 | both |
+| 20000041 | 20000043 | 06 00 | both |
+| 2000004B | 2000004F | 09 00 00 00 | both |
+
+Vector B8 points to 11F4. On accepted events, 1274..1288 sets bit 4
+of 20000006 when the counter reaches 100. This is an event count, with
+no measured time conversion. The loader loop at 228C calls 1848.
+18BC..18CA consumes the bit and calls 0674. If bit 7 of 20000008 is
+clear, 0680 branches to 0714. The other route at 067C goes to 1A98.
+Initialization through 19FA to 1A14 clears this mode bit at 1A88..1A90.
+
+071A selects the three-byte comparison when zero and the five-byte
+comparison otherwise. 071E and 0744 toggle the selector. Both paths
+rejoin at 076C. Five pairs are then compared on each visit. Shadows
+are updated before queueing, so an attempted send does not prove delivery.
+
+The offline model checks both starting phases across all 128 change
+masks, two additional unchanged visits and all 60 single-byte changes.
+The optional pinned-image check verifies the startup mapping, initial
+bytes and four dispatch edges. No instruction emulation or physical
+traffic is claimed. A bytewise search finds the only literal pointer
+inside the 61-byte region at 0838 (the base). Runtime producers of new
+current values remain unconfirmed. Computed addresses and aliases are
+not excluded. Nothing in this path establishes arbitrary Flash readback.

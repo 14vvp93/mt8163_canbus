@@ -275,3 +275,5 @@ Pinned stock IAP reverse batch: [header, state, recovery and protocol mismatch](
 The six 7D call sites cover seven change-report fields. A shared sender at 0768 accepts either five or three bytes. The regression includes the incoming branch.
 
 [7D initialization and dispatch](research/recovery/N12_IAP_TX.md#origin-and-scheduling-of-7d) trace all seven pairs to startup data. Five comparisons run on every eligible visit and two alternate. Runtime producers remain open. The offline model covers 256 phase/mask combinations and 60 byte mutations.
+
+[Revision evidence](research/recovery/N12_REVISION_EVIDENCE.md) records both V0113 version tags and the target identity gap. V0112 backup remains outstanding.

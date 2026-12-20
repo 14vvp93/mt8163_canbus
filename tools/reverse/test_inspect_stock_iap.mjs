@@ -55,3 +55,13 @@ assert.throws(() => inspectBackup(raw, new Uint8Array(10240), new Uint8Array(217
 assert.throws(() => decodeIapBlock(new Uint8Array(0)), /length/);
 assert.throws(() => decodeIapBlock(new Uint8Array(129)), /length/);
 console.log("Stock IAP header, payload and " + permutations + " bit-permutation cases passed");
+
+// Full reference offsets 0x4001 and 0x7b74, relative to app base 0x2800.
+// The second string is not NUL-terminated. Compare exact bytes only.
+const appBytes = Buffer.alloc(report.payloadBytes);
+for (let i = 128; i < raw.length; i += 64)
+  appBytes.set(decodeIapBlock(raw.subarray(i, i + 64)), i - 128);
+const versionTags = [...appBytes.toString("latin1").matchAll(/MZD-RZ-05-[0-9]{4}-N12/g)]
+  .map(m => [m.index, m[0]]);
+assert.deepEqual(versionTags, [[0x1801, "MZD-RZ-05-0113-N12"], [0x5374, "MZD-RZ-05-0113-N12"]]);
+console.log("Archived application version tags:", JSON.stringify(versionTags));

@@ -445,6 +445,19 @@ jobs:
               assert actual==expected,(name,actual,expected)
               print(name,'partition SHA256 verified:',actual)
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          b=Path('stock-audit.bin').read_bytes()
+          needles={'raise_full':b'Raise Tech','raise_first':b'Raise T','raise_second':b'ech  ','welcome':b'Welcome','welcome_upper':b'WELCOME','welcome_lower':b'welcome'}
+          hits={k:[hex(0x08000000+i) for i in range(len(b)) if b.startswith(v,i)] for k,v in needles.items()}
+          old=b'Raise Tech  '
+          new=b'   Mazda    '
+          assert len(old)==len(new)==12
+          assert new[:7]==b'   Mazd' and new[7:]==b'a    '
+          print('LCD literal inventory:',hits)
+          Path('LCD_STARTUP_AUDIT.json').write_text(json.dumps(dict(hits=hits,oldText=old.decode(),newText=new.decode(),compressedTemplatesNotResolved=True,patched=False,deploymentApproved=False),indent=2))
+          PY
           echo 'Stock ADC routine reference (GH source; BK behavior not inferred):'
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080037b4 --stop-address=0x08003820 stock-audit.bin
           python3 - <<'PY'

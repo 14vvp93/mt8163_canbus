@@ -20,11 +20,11 @@ jobs:
   offline:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -44,7 +44,7 @@ jobs:
 
       - name: Build first-update relocatable object (not flashable)
         run: bash scripts/build_first_update_object.sh "$RUNNER_TEMP/raise-first-update"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: raise-first-update-NON-FLASHABLE-object
           path: ${{ runner.temp }}/raise-first-update/

@@ -14,8 +14,8 @@ jobs:
   trial:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Build and audit stock baseline
@@ -904,7 +904,7 @@ jobs:
           assert not any(' UND ' in l and l.split()[-1] != 'UND' for l in s.splitlines())
           PY
           printf '%s\n' 'NOT FLASHABLE: trial addresses only; RAM ownership, startup, queue binding, stack and loader not qualified. No stock patch or BIN/UPG.' > DEPLOYMENT_BLOCKED.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: v0113-integration-trial-NOT-FLASHABLE
           path: ${{ runner.temp }}/trial/

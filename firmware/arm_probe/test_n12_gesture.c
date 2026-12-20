@@ -34,5 +34,23 @@ int main(void){
   assert(!step(&s,0,10,1)&&!s.blocked);
   assert(!step(&s,raw,11,1)&&step(&s,0,12,1)==N12_G_MEDIA);
  }
+ /* Approved BK policy: exercise both sides of every hold boundary. */
+ for(unsigned key=0x11;key<=0x16;key++){
+  for(unsigned age=0;age<2000;age++){
+   for(unsigned mode=0;mode<2;mode++){
+    s=(N12Gesture){0};s.mode=(uint8_t)mode;
+    assert(!n12_gesture_bk_step(&s,key,0,1,1000,5000).action);
+    unsigned expected=N12_G_NONE;
+    if(key==0x11&&age>=1000)expected=mode?N12_G_EXIT:N12_G_ENTER;
+    else if(!mode||key>0x13)expected=N12_G_MEDIA;
+    else if(key==0x12&&age>=1000)expected=N12_G_RESET;
+    else if(key==0x13&&age<1000)expected=N12_G_NEXT;
+    N12GestureAction a=n12_gesture_bk_step(&s,0,age,1,1000,5000);
+    assert(a.action==expected);
+    assert(a.raw==(expected==N12_G_MEDIA?key:0));
+   }
+  }
+ }
+ puts("BK gesture: 24000 policy cases passed");
  puts("Gesture: 2000 hold boundaries, wrap, mode, actions, timeout and loss passed");
 }

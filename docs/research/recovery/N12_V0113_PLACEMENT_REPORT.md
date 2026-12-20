@@ -11,3 +11,9 @@ Use the exact pinned third-party [V0113 full backup](https://github.com/razzieda
 - No new initialized data copy or zero-init entry is installed. Real startup integration, actual relocation, linker padding/veneers, indirect references, physical stack/IRQ margin, loader acceptance and restore remain open. Numerical fit alone is not allocation permission.
 
 CI self-tests section alignment, load bytes, span overflow, illegal flags and branch ranges, then outputs V0113_PLACEMENT.json from the real object/full reference. Only REL objects and reports are artifacts; no executable, BIN or UPG. Later use the exact report to focus placement qualification, not revisit the whole firmware map.
+
+## Measured first pass and dependency closure
+
+[CI 50623186968](https://github.com/14vvp93/mt8163_canbus/actions/runs/50623186968) passed: Flash 3320 B, RAM 142 B; 46 FF pages in reference candidate interval. No aligned raw word references to selected Flash span, one to selected RAM span; report exact offsets and alternate hypothetical RAM ranges in next pass. The raw word does not establish access semantics. Do not approve any alternative automatically.
+
+The actual partial link exposed two compiler ABI zeroing functions (__aeabi_memclr and __aeabi_memclr4). Supply tiny freestanding byte-clear implementations and test bounds for aligned/unaligned destinations. Require only the two intentional original stock symbols unresolved after the partial link; no guessed addresses for vendor library routines. Recompute section map after this change.

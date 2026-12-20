@@ -166,6 +166,8 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 "$work/v0113_bridge"
 "$work/first_update"
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_v0113_state.c firmware/arm_probe/v0113_state.c firmware/arm_probe/v0113_bridge.c firmware/arm_probe/first_update.c -o "$work/v0113_state"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_v0113_memclr.c firmware/arm_probe/v0113_memclr.c -o "$work/v0113_memclr"
+"$work/v0113_memclr"
 "$work/v0113_state"
 
 # Report target ABI object storage without linking or generating a firmware image.

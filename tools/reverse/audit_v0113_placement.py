@@ -124,6 +124,14 @@ def report(elf, stock):
         checks.append(dict(call=call, target=target, tail=tail, original=original,
                            rangeOnly=True))
     words = stock[:APP_END-FLASH_BASE]
+    unresolved = sorted({s["name"] for s in symbols if s["index"]==0})
+    require(unresolved == ["n12_v0113_stock_dispatch", "n12_v0113_stock_timer_clear"],
+            "Unexpected unresolved compiler or stock dependency: "+str(unresolved))
+    alternatives=[]
+    for start in (0x20003000,0x20003800,0x20004000,0x20004800,0x20005000):
+        _,_,end=plan(sections,FLASH_START,FLASH_END,start,RAM_END)
+        alternatives.append(dict(start=hex(start),end=hex(end),
+                                 refs=word_refs(words,start,end)))
     # Aligned raw-word candidates include non-pointer coincidences and miss computed accesses.
     return dict(stockSHA256=STOCK_SHA, objectSHA256=sha(elf),
                 stockAppEnd=APP_END, stockInitialSP=RAM_STOCK_END,
@@ -133,7 +141,7 @@ def report(elf, stock):
                 ram=dict(start=RAM_START,end=ram,bytes=ram-RAM_START,
                          candidateLimit=RAM_END,alignedWordRefs=word_refs(words,RAM_START,ram)),
                 sections=entries, bridgeRangeChecks=checks,
-                unresolvedSymbols=sorted({s["name"] for s in symbols if s["index"]==0}),
+                unresolvedSymbols=unresolved, ramAlternatives=alternatives,
                 placementApproved=False, deploymentApproved=False,
                 limitations=["Dry-run section packing only; no linker relocations or veneers applied",
                              "Reference FF and aligned word scans do not establish ownership",

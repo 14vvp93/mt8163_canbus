@@ -458,6 +458,50 @@ jobs:
           print('LCD literal inventory:',hits)
           Path('LCD_STARTUP_AUDIT.json').write_text(json.dumps(dict(hits=hits,oldText=old.decode(),newText=new.decode(),compressedTemplatesNotResolved=True,patched=False,deploymentApproved=False),indent=2))
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          stock=Path('stock-audit.bin').read_bytes()
+          def decode(b):
+              p=0x7b68
+              out=bytearray()
+              origins=[]
+              def read():
+                  nonlocal p
+                  assert p<0x7d1c
+                  v=b[p];p+=1
+                  return v
+              while len(out)<1524:
+                  c=read()
+                  l=((c&7) or read())-1
+                  n=(c>>4) or read()
+                  assert l>=0
+                  for _ in range(l):
+                      origins.append(p);out.append(read())
+                  if c&8:
+                      d=read()
+                      assert 0<d<=len(out)
+                      for _ in range(n+2):
+                          out.append(out[-d]);origins.append(origins[-d])
+                  else:
+                      out.extend(bytes(n));origins.extend([None]*n)
+                  assert len(out)<=1524
+              return out,origins
+          ram,origins=decode(stock)
+          slots=list(range(0x4c0,0x4c7))+list(range(0x4d4,0x4d9))
+          assert bytes(ram[i] for i in slots)==b'Raise Tech  '
+          expected=bytearray(ram)
+          for i,v in zip(slots,b'   Mazda    '):expected[i]=v
+          candidate=bytearray(stock)
+          for i in slots:
+              if expected[i]!=ram[i] and origins[i] is not None:
+                  candidate[origins[i]]=expected[i]
+          actual,_=decode(candidate)
+          diff=[hex(i) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b]
+          report=dict(exactRamMatch=not diff,unexpectedRamOffsets=diff,changedFlashOffsets=[hex(i) for i,(a,b) in enumerate(zip(stock,candidate)) if a!=b],exported=False,deploymentApproved=False)
+          print('LCD replacement simulation:',report)
+          Path('LCD_REPLACEMENT_TRIAL.json').write_text(json.dumps(report,indent=2))
+          PY
           echo 'Stock ADC routine reference (GH source; BK behavior not inferred):'
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080037b4 --stop-address=0x08003820 stock-audit.bin
           python3 - <<'PY'

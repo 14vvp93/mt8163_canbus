@@ -16,7 +16,7 @@ int main(void){
  assert(n12_qkeys_rx(&s.model,0x401,d,1,0,0,&batch));
  assert(n12_qkeys_rx(&s.model,0x433,d,8,0,0,&batch));
  assert(n12_adapter_host_info_policy(&s.model.core,1));
- assert(n12_qkeys_gesture_config(&s.model,1000,5000));
+ assert(n12_qkeys_gesture_bk_config(&s.model,1000,5000));
  sample(&s,&r,&b,4095,0);
  for(unsigned i=0;i<6;i++)sample(&s,&r,&b,2176,10+i);
  assert(s.model.keys.active==0x11);
@@ -29,7 +29,16 @@ int main(void){
  N12LcdFrames base={0};N12LcdOutput out;uint8_t aux[]={12,6,2};
  n12_rec_event_locked(&s,&r,&b,&base,aux,6016,1,0,0,&out);
  assert(n12_qkeys_gesture_take(&s.model).action==N12_G_EXIT);
+ /* Inject qualified levels to test policy routing independently of ADC calibration. */
+ s.model.keys.held[1]=0x11;n12_qkeys_gesture_tick(&s.model,7000);
+ s.model.keys.held[1]=0;assert(n12_qkeys_gesture_tick(&s.model,8000).action==N12_G_ENTER);
+ s.model.keys.held[1]=0x13;n12_qkeys_gesture_tick(&s.model,8100);
+ s.model.keys.held[1]=0;assert(n12_qkeys_gesture_tick(&s.model,8200).action==N12_G_NEXT);
+ s.model.keys.held[1]=0x12;n12_qkeys_gesture_tick(&s.model,8300);
+ s.model.keys.held[1]=0;assert(n12_qkeys_gesture_tick(&s.model,9300).action==N12_G_RESET);
+ assert(!s.model.core.display.lcd.info.duration);
  n12_rec_fault_locked(&s,&r,N12_REC_CAN);
+ assert(!s.model.gesture_bk_policy);
  assert(!s.model.gesture_hold&&!n12_qkeys_gesture_take(&s.model).action);
  puts("Gesture shadow: qualified ADC, unchanged key level, timeout and fault passed");
 }

@@ -81,6 +81,10 @@ jobs:
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007B3C --stop-address=0x08007D1C stock-audit.bin > stock-startup.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007700 --stop-address=0x080077C0 stock-audit.bin > stock-foreground.txt
           cat stock-startup.txt stock-foreground.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080054c0 --stop-address=0x080055c0 stock-audit.bin
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x0800295c --stop-address=0x08002a20 stock-audit.bin
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08002d00 --stop-address=0x08002d40 stock-audit.bin
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007040 --stop-address=0x08007080 stock-audit.bin
           python3 - <<'PY'
           import struct,subprocess
           b=open('stock-audit.bin','rb').read()

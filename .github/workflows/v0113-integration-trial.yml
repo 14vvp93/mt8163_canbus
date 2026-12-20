@@ -393,6 +393,29 @@ jobs:
           print('Selected C frame sums (not worst-case stack):',report)
           Path('STACK_INVENTORY.json').write_text(json.dumps(dict(frames=frames,selectedFrameSums=report,completeCallGraph=False,stockCalleesIncluded=False,irqNestingIncluded=False,deploymentApproved=False),indent=2))
           PY
+          python3 - <<'PY'
+          import json,struct,subprocess
+          from pathlib import Path
+          elf=Path('resource-only.elf').read_bytes()
+          shoff=struct.unpack_from('<I',elf,32)[0]
+          entsize,count=struct.unpack_from('<HH',elf,46)
+          flash=ram=0
+          for i in range(count):
+              _,typ,flags,addr,off,n,*_=struct.unpack_from('<10I',elf,shoff+i*entsize)
+              if not flags&2 or not n:continue
+              if flags&1:
+                  assert 0x20003000<=addr<addr+n<=0x20003800
+                  assert typ==8,'unexpected initialized writable data'
+                  ram+=n
+              else:
+                  assert 0x08008000<=addr<addr+n<=0x08009800
+                  flash+=n
+          symbols=subprocess.check_output(['arm-none-eabi-nm','resource-only.elf'],text=True)
+          required=['n12_trial_control','n12_trial_session_service','n12_key_autonomous_service','n12_key_tx_bridge','n12_v0113_uart_trial']
+          names={line.split()[-1] for line in symbols.splitlines() if line.split()}
+          assert set(required)<=names
+          Path('ACTIVE_LINK_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,flashBytes=flash,ramBytes=ram,requiredSymbols=required,activationTested=False,exported=False),indent=2))
+          PY
           rm -f resource-only.elf resource_*.o resource_*.c resource_*.su
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin

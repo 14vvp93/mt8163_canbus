@@ -23,6 +23,7 @@ jobs:
       - name: Link candidate without modifying stock image
         run: |
           set -euo pipefail
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -Wall -Wextra -Werror -c firmware/arm_probe/v0113_uart_trial.c -o "$RUNNER_TEMP/trial/uart_trial.o"
           cd "$RUNNER_TEMP/trial"
           cat > trial.ld <<'EOF'
           ENTRY(n12_v0113_bridge)
@@ -32,6 +33,7 @@ jobs:
           }
           n12_v0113_stock_dispatch = 0x08002CAD;
           n12_v0113_stock_timer_clear = 0x08007139;
+          n12_v0113_stock_enqueue = 0x08005505;
           SECTIONS {
             .text : { *(.text*) *(.rodata*) } > FLASH
             .ARM.exidx : { *(.ARM.exidx*) } > FLASH
@@ -39,7 +41,7 @@ jobs:
             .bss (NOLOAD) : { *(.bss*) *(COMMON) } > RAM
           }
           EOF
-          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o
+          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
           python3 - <<'PY'

@@ -18,7 +18,7 @@ jobs:
       - name: Build and audit stock baseline
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y clang lld
+          sudo apt-get install -y clang lld binutils-arm-none-eabi
           bash scripts/build_first_update_object.sh "$RUNNER_TEMP/trial"
       - name: Link candidate without modifying stock image
         run: |
@@ -75,6 +75,16 @@ jobs:
           ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
+          arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
+          python3 - <<'PY'
+          import re
+          s = open('trial-disassembly.txt').read()
+          for name, target in [('n12_v0113_bridge', '8002cac'), ('n12_v0113_timer_bridge', '8007138')]:
+              body = re.search(r'<'+name+r'>:\n(.*?)(?=\n\n|\Z)', s, re.S)
+              assert body, name
+              assert re.search(r'\bb\.w\s+0*'+target+r'\b', body.group(1)), body.group(1)
+          assert re.search(r'\bbl(?:\.w)?\s+0*8005504\b', s), 'stock enqueue target missing'
+          PY
           python3 - <<'PY'
           import subprocess
           s = subprocess.check_output(['readelf','-sW','trial.elf'],text=True)

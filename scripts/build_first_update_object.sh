@@ -32,6 +32,14 @@ if readelf -sW "$out/v0113_package.o" | grep -E 'UND +n12_v0113_(context|ticks)$
 fi
 node tools/reverse/audit_v0113_timer.mjs > "$out/V0113_TIMER_MEMORY.json"
 node tools/reverse/audit_v0113_foreground.mjs > "$out/V0113_FOREGROUND.json"
+python3 tools/reverse/audit_v0113_placement.py --self-test
+stock="$(mktemp)"
+trap 'rm -f "$stock"' EXIT
+curl --fail --location --silent --show-error --retry 3 --max-time 60 \
+  https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin \
+  -o "$stock"
+python3 tools/reverse/audit_v0113_placement.py "$out/v0113_package.o" "$stock" > "$out/V0113_PLACEMENT.json"
+python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print("V0113 dry-run layout:", "Flash",r["flash"]["bytes"],"bytes, RAM",r["ram"]["bytes"],"bytes; unresolved:",r["unresolvedSymbols"],"; Flash end:",hex(r["flash"]["end"]),"; RAM end:",hex(r["ram"]["end"]),"; FF pages:",r["flash"]["allFFWholePages"],"; raw refs:",len(r["flash"]["alignedWordRefs"]),len(r["ram"]["alignedWordRefs"]),"; approved:",r["placementApproved"])' "$out/V0113_PLACEMENT.json"
 {
   echo "NOT FLASHABLE. No placement, reset vector, hardware HAL or loader integration."
   echo "Source commit: $(git rev-parse HEAD)"
@@ -47,3 +55,4 @@ cp docs/research/recovery/N12_FIRST_UPDATE_OBJECT.md "$out/README.md"
 cp docs/research/recovery/N12_V0113_DEVELOPMENT.md "$out/V0113_INTEGRATION.md"
 cp docs/research/recovery/N12_V0113_CONTEXT_REPORT.md "$out/V0113_CONTEXT_REPORT.md"
 cp docs/research/recovery/N12_V0113_FOREGROUND_REPORT.md "$out/V0113_FOREGROUND_REPORT.md"
+cp docs/research/recovery/N12_V0113_PLACEMENT_REPORT.md "$out/V0113_PLACEMENT_REPORT.md"

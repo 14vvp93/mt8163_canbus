@@ -60,3 +60,5 @@ Package 1: relocatable foreground bridge, passive telemetry, CI validation. Next
 Package 2: [shared context, timer and bounded UART report](research/recovery/N12_V0113_CONTEXT_REPORT.md). Next qualify startup and foreground service/queue hookup and placement; do not issue installation files before independent restoration qualification.
 
 Package 3: [foreground owner and TX queue boundary](research/recovery/N12_V0113_FOREGROUND_REPORT.md). Audit original control flow, enforce descriptor and link gates in the candidate; next verify memory footprint and qualified physical owner/restore before linking an installation image.
+
+Package 4: [concrete dry-run memory layout](research/recovery/N12_V0113_PLACEMENT_REPORT.md). Measure actual section footprint and exact V0113 reference span; use the report for qualification and real relocation/startup planning.

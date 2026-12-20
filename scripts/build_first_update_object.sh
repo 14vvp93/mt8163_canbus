@@ -16,7 +16,7 @@ for name in v0113_bridge v0113_timer_bridge; do
 done
 # Partial link only, no fixed addresses or executable file.
 objects=("$out/first_update.o" "$out/v0113_observer.o" "$out/v0113_state.o" "$out/v0113_bridge.o" "$out/v0113_timer_bridge.o")
-ld.lld -r -o "$out/v0113_package.o" "${objects[@]}"
+"${N12_LLD:-ld.lld}" -r -o "$out/v0113_package.o" "${objects[@]}"
 for object in "${objects[@]}" "$out/v0113_package.o"; do
   readelf -h "$object" | grep -E 'Type: +REL'
   readelf -h "$object" | grep -E 'Machine: +ARM'

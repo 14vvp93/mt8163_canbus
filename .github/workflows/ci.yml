@@ -30,6 +30,18 @@ jobs:
           java-version: '17'
       - run: bash scripts/test.sh
 
+      - name: Resolve LLVM relocatable linker
+        run: |
+          for candidate in ld.lld ld.lld-21 ld.lld-20 ld.lld-19 ld.lld-18 ld.lld-17 ld.lld-16 ld.lld-15; do
+            if command -v "$candidate"; then
+              echo "N12_LLD=$(command -v "$candidate")" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lld
+          echo "N12_LLD=$(command -v ld.lld)" >> "$GITHUB_ENV"
+
       - name: Build first-update relocatable object (not flashable)
         run: bash scripts/build_first_update_object.sh "$RUNNER_TEMP/raise-first-update"
       - uses: actions/upload-artifact@v4

@@ -286,6 +286,8 @@ jobs:
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08002800 --stop-address=0x08007d1c stock-audit.bin > stock-app-disassembly.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007600 --stop-address=0x08007760 stock-audit.bin > stock-info-tx.txt
           cat stock-info-tx.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08004bdc --stop-address=0x08004c70 stock-audit.bin
+          grep -n -B 5 -A 3 -E 'bl[[:space:]]+0x8004bdc|bl[[:space:]]+0x8007610' stock-app-disassembly.txt || true
           grep -n -B 12 -A 8 -E '200004b4|200004a0|2000081c' stock-app-disassembly.txt > stock-info-xrefs.txt || true
           cat stock-info-xrefs.txt
           python3 - <<'PY'

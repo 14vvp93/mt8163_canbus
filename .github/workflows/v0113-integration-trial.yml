@@ -346,6 +346,17 @@ jobs:
           ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o session.o key_package.o
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
+          # Separate resource-only build: volatile zero gates retain both paths.
+          # Never feed this ELF into the image/UPG simulation or upload it.
+          sed 's/#define N12_AUTONOMOUS_VERIFIED 0/static volatile uint8_t N12_AUTONOMOUS_VERIFIED;/' "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_target.c" > resource_keys.c
+          sed 's/if(!session_check(0,/static volatile uint8_t resource_authorized; if(!session_check(resource_authorized,/' session.c > resource_session.c
+          for unit in keys session; do
+            clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -fstack-usage -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c resource_$unit.c -o resource_$unit.o
+          done
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_hook.c" -o resource_hook.o
+          ld.lld -T trial.ld --no-undefined --fatal-warnings -o resource-only.elf v0113_package.o uart_trial.o startup.o resource_session.o resource_keys.o resource_hook.o
+          { echo 'Resource-only build, not flashable; stack values are per function, not total'; size resource-only.elf; cat resource_*.su; } | tee ACTIVE_RESOURCE_REPORT.txt
+          rm -f resource-only.elf resource_*.o resource_*.c resource_*.su
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin
           echo '7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a  stock-audit.bin' | sha256sum -c -

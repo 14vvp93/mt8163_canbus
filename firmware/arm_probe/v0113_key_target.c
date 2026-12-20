@@ -3,6 +3,8 @@ extern int n12_key_hook_target(uint32_t,int);
 extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
 static uint8_t enabled,qualified,pulse_owned;
+/* Trial only: shared stock INFO ownership is not exclusive. */
+#define N12_INFO_OWNERSHIP_VERIFIED 0
 static int info_busy(void){
  return (*(volatile uint8_t *)0x200004afu & 8u)!=0 ||
  *(volatile uint8_t *)0x200003d1u !=0 ||
@@ -33,7 +35,7 @@ static void callback(uint8_t raw,uint8_t marker){
  n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,gate(),stock);
 }
 int n12_key_target_start(int authorized){
- if(!authorized || enabled)return 0;
+ if(!N12_INFO_OWNERSHIP_VERIFIED || !authorized || enabled)return 0;
  qualified=1;
  if(!gate() || info_busy()){qualified=0;return 0;}
  n12_key_control_stop(&keys,stock);

@@ -112,7 +112,8 @@ jobs:
             n12_key_control_event(&stuck,0x13,1,5600,1,stock);
             assert(stuck.raw==0x13);
             n12_key_control_event(&stuck,0x13,0,5700,1,stock);
-            N12KeyControl stuck={0};
+            calls=2;
+            stuck=(N12KeyControl){0};
             n12_key_control_event(&stuck,0x13,1,5000,1,stock);
             assert(stuck.forwarded==0x13);
             assert(!n12_key_control_tick(&stuck,10000,1,stock));
@@ -369,6 +370,9 @@ jobs:
           done
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_hook.c" -o resource_hook.o
           ld.lld -T trial.ld --no-undefined --fatal-warnings -o resource-only.elf v0113_package.o uart_trial.o startup.o resource_session.o resource_keys.o resource_hook.o
+          for unit in first_update v0113_bridge v0113_state v0113_memclr v0113_uart_trial v0113_key_hook; do
+            clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -fstack-usage -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/$unit.c" -o resource_stack_$unit.o
+          done
           { echo 'Resource-only build, not flashable; stack values are per function, not total'; size resource-only.elf; cat resource_*.su; } | tee ACTIVE_RESOURCE_REPORT.txt
           rm -f resource-only.elf resource_*.o resource_*.c resource_*.su
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt

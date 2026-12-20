@@ -32,9 +32,9 @@ int main(void){
  assert(n12_v0113_report(limits,0,1,cmd,capture,&out));
  assert(out.calls==2&&out.data[0]==0xfc&&out.data[2]==cmd&&
         out.data[6]==0x80&&out.data[7]==0&&out.data[8]==1&&out.data[9]==2);
- n12_v0113_ticks=299;
+ n12_v0113_ticks=199;
  assert(!n12_v0113_report(limits,0,1,cmd,capture,&out));
- n12_v0113_ticks=300;
+ n12_v0113_ticks=200;
  assert(!n12_v0113_report(limits,1,1,cmd,capture,&out));
  assert(n12_v0113_report(limits,0,1,cmd,capture,&out));
  assert(out.data[6]==0&&out.data[7]==1);
@@ -104,7 +104,7 @@ int main(void){
  }
  unsigned seen=0;
  for(unsigned j=0;j<17;j++){
-  n12_v0113_ticks=10000+j*200;
+  n12_v0113_ticks=10000+j*100;
   assert(n12_v0113_report(long_limits,0,1,cmd,capture,&out));
   unsigned slot=out.data[6]&0x7fu;assert(slot<9 && (out.data[6]&0x80u));
   assert(out.data[7]==j);
@@ -114,6 +114,7 @@ int main(void){
   for(unsigned k=dlcs[slot];k<8;k++)assert(out.data[8+k]==0);
  }
  assert(seen==0x1ff);
+ assert(n12_v0113_ticks==11600);
  /* Expire every source while stock UART is busy, then drain invalidations. */
  n12_v0113_ticks=16000;
  calls=out.calls;
@@ -121,7 +122,7 @@ int main(void){
  assert(out.calls==calls);
  seen=0;
  for(unsigned j=0;j<9;j++){
-  n12_v0113_ticks=16000+j*200;
+  n12_v0113_ticks=16000+j*100;
   assert(n12_v0113_report(long_limits,0,1,cmd,capture,&out));
   unsigned slot=out.data[6]&0x7fu;
   assert(slot<9 && !(out.data[6]&0x80u) && !(seen&(1u<<slot)));
@@ -129,7 +130,7 @@ int main(void){
   for(unsigned k=8;k<16;k++)assert(out.data[k]==0);
  }
  assert(seen==0x1ff);
- n12_v0113_ticks+=200;
+ n12_v0113_ticks+=100;
  assert(!n12_v0113_report(long_limits,0,1,cmd,capture,&out));
  n12_v0113_stop();
  /* Independent freshness: refreshing one source must not revive others. */
@@ -144,7 +145,7 @@ int main(void){
  n12_v0113_observe_record(r);
  seen=0;
  for(unsigned j=0;j<17;j++){
-  n12_v0113_ticks=26000+j*200;
+  n12_v0113_ticks=26000+j*100;
   n12_v0113_observe_record(r);
   if(!n12_v0113_report(long_limits,0,1,cmd,capture,&out))continue;
   unsigned slot=out.data[6]&0x7fu;

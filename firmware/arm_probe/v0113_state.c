@@ -53,7 +53,7 @@ int n12_v0113_report(const uint32_t limits[9],unsigned used,int negotiated,
  tx.pending|=fresh^(last_fresh);
  tx.pending|=fresh;
  last_fresh=fresh;
- if(tx.started&&(uint32_t)(now-tx.last)<200u)return 0;
+ if(tx.started&&(uint32_t)(now-tx.last)<100u)return 0;
  int slot=bk_tx_pick(&tx,now,used,1);
  if(slot<0)return 0;
  int valid=!!(fresh&(1u<<slot));

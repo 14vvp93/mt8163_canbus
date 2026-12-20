@@ -33,6 +33,7 @@ static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t ma
  if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=0;}
  if(a.action==N12_G_NEXT||a.action==N12_G_RESET){
   uint8_t p=a.action==N12_G_RESET?2:1;
+  if(s->gap && (uint32_t)(now-s->pulse_since)>=200u && !s->pending)s->gap=0;
   if(!s->pulse&&!s->gap){s->pulse=p;s->pulse_since=now;}
   else if(!s->pending)s->pending=p;
  }

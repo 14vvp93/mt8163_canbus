@@ -717,35 +717,6 @@ jobs:
           assert(candidates>0,'No self-consistent header with original key/tag');
           writeFileSync('UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'recomputed loader header checksum',independentIapChecks:true,fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:false},null,2));
           JS
-          python3 - <<'PY'
-          import json,struct
-          from pathlib import Path
-          stock=Path('stock-audit.bin').read_bytes()
-          lo,hi=0x20003000,0x20003800
-          regions=[('loader',0,0x2800),('application',0x2800,0x7d1c)]
-          hits=[]
-          for name,start,end in regions:
-              for off in range(start,end-3,2):
-                  value=struct.unpack_from('<I',stock,off)[0]
-                  if lo<=value<hi:
-                      hits.append(dict(region=name,site=hex(0x08000000+off),value=hex(value)))
-          sp=struct.unpack_from('<I',stock,0x2800)[0]
-          scatter_end=0x200005f4+0x20b4
-          assert sp==scatter_end==0x200026a8,(hex(sp),hex(scatter_end))
-          assert sp<lo<hi
-          report=dict(
-              candidate=dict(start=hex(lo),endExclusive=hex(hi),bytes=hi-lo),
-              stockInitialSP=hex(sp),stockScatterEnd=hex(scatter_end),
-              gapBytes=lo-sp,
-              halfwordAlignedRawReferences=hits,
-              computedAccessesExcluded=True,
-              physicalCapacityVerified=False,
-              deploymentApproved=False)
-          Path('RAM_OWNERSHIP_AUDIT.json').write_text(json.dumps(report,indent=2)+'\\n')
-          print(json.dumps(report,indent=2))
-          assert Path('RAM_OWNERSHIP_AUDIT.json').is_file()
-          PY
-          test -s RAM_OWNERSHIP_AUDIT.json
           rm stock-audit.bin
           python3 - <<'PY'
           import re

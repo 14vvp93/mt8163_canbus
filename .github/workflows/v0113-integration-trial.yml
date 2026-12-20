@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/v0113-integration-trial.yml'
       - 'firmware/arm_probe/bk_uart_scheduler.h'
+      - 'firmware/arm_probe/v0113_key*'
 permissions:
   contents: read
 jobs:
@@ -20,6 +21,43 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y clang lld binutils-arm-none-eabi
+          cat > /tmp/key_test.c <<'EOF'
+          #include <assert.h>
+          #include "v0113_key_control.h"
+          extern int n12_key_hook_update(volatile uint32_t *const[3],uint32_t,int);
+          static unsigned calls;
+          static void stock(uint8_t raw,uint8_t marker){(void)raw;(void)marker;calls++;}
+          int main(void){
+            uint32_t a=0x08006f35,b=a,c=a;
+            volatile uint32_t *slots[]={&a,&b,&c};
+            assert(n12_key_hook_update(slots,0x08009001,1));
+            assert(a==0x08009001 && b==a && c==a);
+            assert(n12_key_hook_update(slots,0x08009001,0));
+            b=0;assert(!n12_key_hook_update(slots,0x08009001,1));
+            assert(a==0x08006f35 && c==a);
+            N12KeyControl s={0};
+            n12_key_control_event(&s,0x13,1,0,1,stock);
+            n12_key_control_event(&s,0x13,0,100,1,stock);
+            assert(calls==2);
+            n12_key_control_event(&s,0x11,1,200,1,stock);
+            n12_key_control_event(&s,0x11,0,1200,1,stock);
+            assert(s.gesture.mode && calls==2);
+            n12_key_control_event(&s,0x13,1,1300,1,stock);
+            n12_key_control_event(&s,0x13,0,1400,1,stock);
+            assert(n12_key_control_tick(&s,1599,1,stock));
+            assert(!n12_key_control_tick(&s,1600,1,stock));
+            n12_key_control_event(&s,0x12,1,1700,1,stock);
+            n12_key_control_event(&s,0x12,0,2700,1,stock);
+            assert(n12_key_control_tick(&s,4199,1,stock));
+            assert(!n12_key_control_tick(&s,4200,1,stock));
+            assert(!n12_key_control_tick(&s,4201,0,stock));
+            assert(!s.gesture.mode && calls==2);
+            return 0;
+          }
+          EOF
+          cc -std=c11 -Wall -Wextra -Werror -I firmware/arm_probe /tmp/key_test.c firmware/arm_probe/v0113_key_hook.c -o /tmp/key_test
+          /tmp/key_test
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -DN12_KEY_HOOK_TARGET -c firmware/arm_probe/v0113_key_hook.c -o /tmp/key_hook.o
           bash scripts/build_first_update_object.sh "$RUNNER_TEMP/trial"
       - name: Link candidate without modifying stock image
         run: |

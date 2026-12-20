@@ -58,11 +58,16 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -I firmware/arm_probe /tmp/key_test.c firmware/arm_probe/v0113_key_hook.c -o /tmp/key_test
           /tmp/key_test
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -DN12_KEY_HOOK_TARGET -c firmware/arm_probe/v0113_key_hook.c -o /tmp/key_hook.o
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -c firmware/arm_probe/v0113_key_target.c -o /tmp/key_target.o
+          ld.lld -r /tmp/key_hook.o /tmp/key_target.o -o /tmp/key_package.o
+          arm-none-eabi-size /tmp/key_package.o
+          arm-none-eabi-nm -u /tmp/key_package.o
           bash scripts/build_first_update_object.sh "$RUNNER_TEMP/trial"
       - name: Link candidate without modifying stock image
         run: |
           set -euo pipefail
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -Wall -Wextra -Werror -c firmware/arm_probe/v0113_uart_trial.c -o "$RUNNER_TEMP/trial/uart_trial.o"
+          cp /tmp/key_package.o "$RUNNER_TEMP/trial/"
           cd "$RUNNER_TEMP/trial"
           cat > session.c <<'EOF'
           #include "v0113_state.h"

@@ -1,1 +1,13 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="24dp"><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app_name" android:textSize="28sp"/><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/offline"/><EditText android:id="@+id/frame" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/hint" android:inputType="textNoSuggestions"/><Button android:id="@+id/decode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/decode"/><TextView android:id="@+id/result" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true"/></LinearLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app_name" android:textSize="26sp"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/offline"/>
+<EditText android:id="@+id/frame" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/hint" android:inputType="textNoSuggestions" android:maxLength="8192"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+<Button android:id="@+id/decode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/decode"/>
+<Button android:id="@+id/clear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/clear"/>
+<Button android:id="@+id/export" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/export"/>
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+<TextView android:id="@+id/result" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:fontFamily="monospace" android:textSize="16sp" android:textIsSelectable="true"/>
+<ScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"><TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:textIsSelectable="true"/></ScrollView>
+</LinearLayout></LinearLayout>

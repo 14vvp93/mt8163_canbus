@@ -4,8 +4,8 @@ public final class BkSession {
  public interface Transport { boolean send(byte[] frame); }
  private final Transport transport;
  private final BkStream stream=new BkStream();
- private final BkProtocol.Report[] reports=new BkProtocol.Report[9];
- private final long[] received=new long[9];
+ private final BkVehicleState state=new BkVehicleState();
+ public String diagnostics(){return state.diagnostics()+" rejectedFrames="+stream.rejected();}
  private boolean active,receivedReport;
  private long lastContact,lastRx;
  public boolean isActive(){return active;}
@@ -13,7 +13,7 @@ public final class BkSession {
  public BkSession(Transport transport){this.transport=transport;}
  public boolean start(long now){
   if(active)return true;
-  clear();
+  clear();state.reset();stream.clearDiagnostics();
   active=transport.send(BkProtocol.control(1));lastContact=lastRx=now;return active;
  }
  public void tick(long now){
@@ -26,15 +26,13 @@ public final class BkSession {
   }
  }
  public void accept(byte[] bytes,long now){
-  if(active)stream.accept(bytes,r->{reports[r.slot]=r;received[r.slot]=now;lastRx=now;receivedReport=true;});
+  if(active)stream.accept(bytes,r->{if(state.accept(r,now)){lastRx=now;receivedReport=true;}});
  }
  public BkProtocol.Report get(int slot,long now){
   if(!active||slot<0||slot>=9)return null;
-  BkProtocol.Report r=reports[slot];
-  long age=now-received[slot];
-  return r!=null&&r.fresh&&age>=0&&age<3000?r:null;
+  return state.report(slot,now);
  }
  public void stop(){try{if(active)transport.send(BkProtocol.control(3));}finally{disconnect();}}
  public void disconnect(){active=false;clear();}
- private void clear(){receivedReport=false;java.util.Arrays.fill(reports,null);stream.reset();}
+ private void clear(){receivedReport=false;state.disconnect();stream.reset();}
 }

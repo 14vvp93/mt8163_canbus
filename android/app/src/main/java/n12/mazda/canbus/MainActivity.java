@@ -5,9 +5,7 @@ import android.os.SystemClock;
 import android.widget.*;
 import java.util.Locale;
 public class MainActivity extends Activity {
- private static final String[] IDS={"201","420","265","433","285","400","460","2A0","295"};
- private final BkProtocol.Report[] groups=new BkProtocol.Report[9];
- private final long[] times=new long[9];
+ private final BkVehicleState offline=new BkVehicleState();
  private final BkStream stream=new BkStream();
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  private TextView table,log;
@@ -17,22 +15,25 @@ public class MainActivity extends Activity {
  private final android.os.HandlerThread ioThread=new android.os.HandlerThread("BK transport");
  private android.os.Handler io;
  private volatile String liveTable="";
+ private volatile long snapshotAt;
+ private volatile String liveDiagnostics="";
  private volatile int epoch;
  private long connectAt;
  private Button connect,lcdShow,lcdRestore;
  private volatile boolean lcdReady;
  private boolean lcdBusy;
  private final StringBuilder history=new StringBuilder();
- private final Runnable refresh=new Runnable(){public void run(){long now=SystemClock.elapsedRealtime();if(live){int e=epoch;io.removeCallbacks(tick);io.post(tick);if(now-connectAt>=3000&&liveTable.isEmpty())disconnect();}render();handler.postDelayed(this,500);}};
+ private final Runnable refresh=new Runnable(){public void run(){long now=SystemClock.elapsedRealtime();if(live){io.removeCallbacks(tick);io.post(tick);if(now-connectAt>=3000&&(snapshotAt==0||now-snapshotAt>=3000))disconnect();}render();handler.postDelayed(this,500);}};
  private final Runnable tick=()->{
   if(!live)return;
+  int generation=epoch;
   long now=SystemClock.elapsedRealtime();
   if(!session.isActive()){lcdReady=false;return;}
   session.tick(now);lcdReady=session.hasContact(now);
   if(!session.isActive()){int e=epoch;handler.post(()->{if(e==epoch)disconnect();});return;}
   StringBuilder out=new StringBuilder();
-  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(IDS[i]).append("   ").append(r==null?"—":hex(r.data)).append('\n');}
-  liveTable=out.toString();
+  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(BkVehicleState.id(i)).append("   ").append(r==null?"—":hex(r.data)).append('\n');}
+  if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;}
  };
  @Override public void onCreate(Bundle state){
   super.onCreate(state);setContentView(R.layout.main);ioThread.start();io=new android.os.Handler(ioThread.getLooper());
@@ -55,12 +56,12 @@ public class MainActivity extends Activity {
     String s=input.getText().toString().replaceAll("\\s+","");
     if(s.isEmpty()||s.length()%2!=0||s.length()>8192)throw new IllegalArgumentException();
     byte[] b=new byte[s.length()/2];for(int i=0;i<b.length;i++)b[i]=(byte)Integer.parseInt(s.substring(i*2,i*2+2),16);
-    stream.accept(b,r->{groups[r.slot]=r;times[r.slot]=SystemClock.elapsedRealtime();append("RX "+IDS[r.slot]+" #"+r.sequence+" "+hex(r.data));});
+    stream.accept(b,r->{offline.accept(r,SystemClock.elapsedRealtime());append("RX "+BkVehicleState.id(r.slot)+" #"+r.sequence+" "+hex(r.data));});
     render();
    }catch(IllegalArgumentException e){append(getString(R.string.invalid));}
   });
-  findViewById(R.id.clear).setOnClickListener(v->{java.util.Arrays.fill(groups,null);stream.reset();history.setLength(0);log.setText("");render();});
-  findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString());startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});
+  findViewById(R.id.clear).setOnClickListener(v->{offline.reset();stream.reset();stream.clearDiagnostics();history.setLength(0);log.setText("");render();});
+  findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+(live?liveDiagnostics:offline.diagnostics()+" rejectedFrames="+stream.rejected()));startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});
  }
  private void updateLcd(){boolean enabled=live&&lcdReady&&!lcdBusy;lcdShow.setEnabled(enabled);lcdRestore.setEnabled(enabled);}
  private void lcdRequest(String value,boolean restore){
@@ -75,10 +76,10 @@ public class MainActivity extends Activity {
    });
   });
  }
- private void disconnect(){if(!live)return;live=false;++epoch;liveTable="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});java.util.Arrays.fill(groups,null);stream.reset();connect.setText(R.string.connect);render();}
+ private void disconnect(){if(!live)return;live=false;++epoch;liveTable="";snapshotAt=0;lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});offline.disconnect();stream.reset();connect.setText(R.string.connect);render();}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.format(Locale.ROOT,"%02X ",b&255));return s.toString();}
  private void append(String s){history.append(s).append('\n');if(history.length()>8192)history.delete(0,history.length()-8192);log.setText(history);}
- private void render(){updateLcd();if(live){table.setText(liveTable);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=groups[i];s.append(IDS[i]).append("   ").append(r!=null&&r.fresh&&(live||now-times[i]<3000)?hex(r.data):"—").append('\n');}table.setText(s);}
+ private void render(){updateLcd();if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();long now=SystemClock.elapsedRealtime();for(int i=0;i<9;i++){BkProtocol.Report r=offline.report(i,now);s.append(IDS[i]).append("   ").append(r!=null?hex(r.data):"—").append('\n');}table.setText(s+"\n"+offline.diagnostics()+" rejectedFrames="+stream.rejected());}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

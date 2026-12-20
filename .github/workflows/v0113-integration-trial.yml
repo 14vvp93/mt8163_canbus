@@ -203,8 +203,12 @@ jobs:
                   break
               entries.append(dict(command=cmd,handler=hex(handler)))
           else:raise AssertionError('missing table terminator')
-          print('Stock UART commands (partial until initialization verified)',entries)
-          open('UART_COMMAND_INVENTORY.json','w').write(json.dumps(dict(entries=entries,allocationApproved=False),indent=2))
+          assert [e['command'] for e in entries]==[0,6,7,0x26,0x83,0x84,0x85,0x90,0xe0,0xe2,0x97,0xd9]
+          assert ram[0x56c:0x574]==bytes(8)
+          candidates={'session':0xb0,'sample':0xb1}
+          assert not set(candidates.values()) & {e['command'] for e in entries}
+          print('Stock UART commands',entries,'candidate extension',candidates)
+          open('UART_COMMAND_INVENTORY.json','w').write(json.dumps(dict(entries=entries,candidates=candidates,allocationApproved=False),indent=2))
           PY
           python3 - <<'PY'
           import struct

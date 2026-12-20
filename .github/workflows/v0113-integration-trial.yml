@@ -181,6 +181,14 @@ jobs:
             assert(!n12_trial_control(p,7,1,1));
             assert(!n12_trial_control(p,7,2,0));
             assert(!n12_trial_control(p,6,2,1));
+            /* Exhaustive single-byte corruption, without hardware access. */
+            for(unsigned i=0;i<7;i++)for(unsigned v=0;v<256;v++){
+              uint8_t old=p[i];if(v==old)continue;
+              p[i]=(uint8_t)v;
+              assert(!n12_trial_control(p,7,2,1));
+              p[i]=old;
+            }
+            assert(!session_active && started==0);
             assert(n12_trial_control(p,7,2,1));
             assert(started==1 && session_active);
             n12_v0113_ticks=2999;p[5]=2;p[6]++;
@@ -188,6 +196,10 @@ jobs:
             n12_v0113_ticks=5999;
             assert(!n12_trial_control(p,7,2,1));
             assert(!session_active);
+            p[5]=1;p[6]--;assert(n12_trial_control(p,7,2,1));
+            p[5]=3;p[6]+=2;assert(n12_trial_control(p,7,2,1));
+            assert(!session_active);
+            p[5]=2;p[6]--;assert(!n12_trial_control(p,7,2,1));
             return 0;
           }
           EOF

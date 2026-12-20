@@ -132,6 +132,27 @@ int main(void){
  n12_v0113_ticks+=200;
  assert(!n12_v0113_report(long_limits,0,1,cmd,capture,&out));
  n12_v0113_stop();
+ /* Independent freshness: refreshing one source must not revive others. */
+ n12_v0113_ticks=20000;
+ n12_v0113_start();
+ for(unsigned j=0;j<9;j++){
+  memset(r,0,sizeof r);r[0]=(uint8_t)ids[j];r[1]=(uint8_t)(ids[j]>>8);r[10]=(uint8_t)dlcs[j];
+  r[11]=0x55;n12_v0113_observe_record(r);
+ }
+ n12_v0113_ticks=26000;
+ memset(r,0,sizeof r);r[0]=1;r[1]=2;r[10]=8;r[11]=0x66;
+ n12_v0113_observe_record(r);
+ seen=0;
+ for(unsigned j=0;j<17;j++){
+  n12_v0113_ticks=26000+j*200;
+  n12_v0113_observe_record(r);
+  if(!n12_v0113_report(long_limits,0,1,cmd,capture,&out))continue;
+  unsigned slot=out.data[6]&0x7fu;
+  assert(slot==0 && (out.data[6]&0x80u) && out.data[8]==0x66);
+  seen++;
+ }
+ assert(seen>0);
+ n12_v0113_stop();
  printf("V0113 state/report: clock wrap, loss, stale zeroing, stock priority and enqueue transaction passed\n");
  return 0;
 }

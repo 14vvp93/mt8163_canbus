@@ -19,10 +19,11 @@ jobs:
       - name: Protocol regression
         run: |
           mkdir -p /tmp/bk-tests
-          javac -d /tmp/bk-tests android/app/src/main/java/n12/mazda/canbus/Bk{Protocol,Stream,Session,Bridge}.java android/tests/BkProtocolTest.java android/tests/BkSessionTest.java android/tests/BkBridgeTest.java
+          javac -d /tmp/bk-tests android/app/src/main/java/n12/mazda/canbus/Bk{Protocol,Stream,Session,Bridge,Lcd}.java android/tests/BkProtocolTest.java android/tests/BkSessionTest.java android/tests/BkBridgeTest.java android/tests/BkLcdTest.java
           java -cp /tmp/bk-tests BkProtocolTest
           java -cp /tmp/bk-tests BkSessionTest
           java -cp /tmp/bk-tests BkBridgeTest
+          java -cp /tmp/bk-tests BkLcdTest
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'

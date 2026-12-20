@@ -87,6 +87,34 @@ jobs:
             if(!n12_v0113_context(&now))n12_trial_session_stop();
           }
           EOF
+          cat > session_test.c <<'EOF'
+          #include <assert.h>
+          #include "session.c"
+          volatile uint32_t n12_v0113_ticks;
+          static int started,stopped;
+          void n12_v0113_start(void){started++;}
+          void n12_v0113_stop(void){stopped++;}
+          int n12_v0113_service(void){return 1;}
+          int n12_v0113_uart_trial(int a,const uint32_t b[9],int c,uint8_t d){(void)a;(void)b;(void)c;(void)d;return 0;}
+          int main(void){
+            uint8_t p[]={7,0xb0,'B','K',1,1,0};
+            for(unsigned i=0;i<6;i++)p[6]+=p[i];
+            assert(!n12_trial_control(p,7,1,1));
+            assert(!n12_trial_control(p,7,2,0));
+            assert(!n12_trial_control(p,6,2,1));
+            assert(n12_trial_control(p,7,2,1));
+            assert(started==1 && session_active);
+            n12_v0113_ticks=2999;p[5]=2;p[6]++;
+            assert(n12_trial_control(p,7,2,1));
+            n12_v0113_ticks=5999;
+            assert(!n12_trial_control(p,7,2,1));
+            assert(!session_active);
+            return 0;
+          }
+          EOF
+          # Host test uses section GC to discard hardware-only service functions.
+          clang -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -I "$GITHUB_WORKSPACE/firmware/arm_probe" session_test.c -o session_test
+          ./session_test
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c session.c -o session.o
           cat > startup.S <<'EOF'
           .syntax unified

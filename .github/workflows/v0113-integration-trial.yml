@@ -624,8 +624,9 @@ jobs:
           const fields=Buffer.alloc(10);
           fields.writeUInt32BE(app.length,0);fields.writeUInt32BE(sum,4);fields[8]=0;
           // Loader sums transformed bytes excluding the check byte itself.
-          const plain=new Uint8Array(128);plain.set(fields,32);plain.set(identity,64);
-          fields[9]=(plain.reduce((s,x)=>s+((x+h.key)&255),0)-h.key-h.key)&255;
+          // Unused header bytes remain encoded as 23, hence transform to zero.
+          const populated=[...fields.slice(0,9),...identity];
+          fields[9]=(populated.reduce((s,x)=>s+((x+h.key)&255),0)-h.key)&255;
           const payload=encodeImage(app);
           assert.deepEqual(Buffer.from(decodeImage(payload)),app);
           const pop=x=>x.toString(2).replace(/0/g,'').length;

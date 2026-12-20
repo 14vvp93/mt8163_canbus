@@ -20,10 +20,16 @@ static void pulse(int level){
   if(info_busy()){keys.pulse=0;return;}
   stock(0x11,1);pulse_owned=1;
  }
- else if(!level && pulse_owned){stock(0x11,0);pulse_owned=0;}
+ else if(!level && pulse_owned){
+  /* Never synthesize a stock release after the route changes. */
+  if(gate() && *(volatile uint8_t *)0x200003d1u==0x11u &&
+     *(volatile uint8_t *)0x200003d2u==1u)stock(0x11,0);
+  pulse_owned=0;
+ }
 }
 static void callback(uint8_t raw,uint8_t marker){
  if(!enabled){stock(raw,marker);return;}
+ if(pulse_owned){pulse(0);keys.pulse=0;}
  n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,gate(),stock);
 }
 int n12_key_target_start(int authorized){
@@ -35,8 +41,8 @@ int n12_key_target_start(int authorized){
  enabled=1;return 1;
 }
 int n12_key_target_stop(void){
- qualified=0;
  pulse(0);
+ qualified=0;
  n12_key_control_stop(&keys,stock);
  if(!enabled)return 1;
  if(!n12_key_hook_target((uint32_t)(uintptr_t)callback,0))return 0;

@@ -535,6 +535,26 @@ jobs:
           report=dict(deploymentApproved=False,segments=segments,changedBytes=sum(a!=b for a,b in zip(stock,image)),sha256=hashlib.sha256(image).hexdigest())
           open('PATCH_SIMULATION.json','w').write(json.dumps(report,indent=2))
           print(report)
+          # Package 7: verify reversible page-level patch manifest, without exporting BIN.
+          pages=[]
+          restored=bytearray(image)
+          for pos in range(0,len(stock),2048):
+              before=stock[pos:pos+2048];after=image[pos:pos+2048]
+              if before==after:continue
+              assert 0x2800<=pos<0x9800
+              pages.append(dict(address=hex(0x08000000+pos),size=2048,
+                  beforeSha256=hashlib.sha256(before).hexdigest(),
+                  afterSha256=hashlib.sha256(after).hexdigest()))
+              restored[pos:pos+2048]=before
+          assert restored==stock
+          assert image[0x2800:0x29c0]==stock[0x2800:0x29c0]
+          assert image[0x7b48:0x7d1c]==stock[0x7b48:0x7d1c]
+          open('PAGE_MANIFEST_NOT_FLASHABLE.json','w').write(json.dumps(dict(
+              deploymentApproved=False,pageSizeCandidate=2048,pages=pages,
+              stockSha256=hashlib.sha256(stock).hexdigest(),
+              candidateSha256=hashlib.sha256(image).hexdigest(),
+              rollbackSimulation=True),indent=2))
+          print('Page rollback simulation:',len(pages),'pages')
           # Deliberately do not export a flashable binary.
           PY
           rm stock-audit.bin

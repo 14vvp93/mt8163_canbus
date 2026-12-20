@@ -7,7 +7,7 @@ for name in first_update v0113_bridge v0113_state v0113_memclr; do
   target="$name"
   if [[ "$name" == v0113_bridge ]]; then target=v0113_observer; fi
   clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 \
-    -Os -Wall -Wextra -Werror -ffunction-sections -fdata-sections -fstack-usage \
+    -Oz -Wall -Wextra -Werror -ffunction-sections -fdata-sections -fstack-usage \
     -c "firmware/arm_probe/$name.c" -o "$out/$target.o"
 done
 for name in v0113_bridge v0113_timer_bridge; do

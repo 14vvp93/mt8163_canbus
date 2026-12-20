@@ -555,6 +555,21 @@ jobs:
               candidateSha256=hashlib.sha256(image).hexdigest(),
               rollbackSimulation=True),indent=2))
           print('Page rollback simulation:',len(pages),'pages')
+          # Check the expanded application extent independently of the full image.
+          end=max(int(s['address'],16)-0x08000000+s['size'] for s in segments)
+          end=(end+3)&~3
+          app=image[0x2800:end]
+          assert 0x7d1c<end<=0x9800
+          assert len(app)%4==0
+          assert app[:8]==stock[0x2800:0x2808]
+          assert image[:0x2800]+app+image[end:]==image
+          assert image[0x1f000:]==stock[0x1f000:]
+          open('APP_EXTENT_NOT_FLASHABLE.json','w').write(json.dumps(dict(
+              deploymentApproved=False,loaderAcceptanceVerified=False,
+              applicationBase='0x08002800',applicationEndExclusive=hex(0x08000000+end),
+              originalSize=0x7d1c-0x2800,candidateSize=len(app),
+              sha256=hashlib.sha256(app).hexdigest(),
+              preservedJournal=True,upgExported=False),indent=2))
           # Deliberately do not export a flashable binary.
           PY
           rm stock-audit.bin

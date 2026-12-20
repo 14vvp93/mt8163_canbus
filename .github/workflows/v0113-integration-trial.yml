@@ -345,19 +345,21 @@ jobs:
           stock=open('stock-audit.bin','rb').read()
           elf=open('trial.elf','rb').read()
           assert elf[:6]==b'\x7fELF\x01\x01'
-          phoff=struct.unpack_from('<I',elf,28)[0]
-          entsize,count=struct.unpack_from('<HH',elf,42)
+          shoff=struct.unpack_from('<I',elf,32)[0]
+          entsize,count=struct.unpack_from('<HH',elf,46)
           image=bytearray(stock); allowed=set(); segments=[]
           for i in range(count):
-              typ,off,va,pa,fs,ms,flags,align=struct.unpack_from('<8I',elf,phoff+i*entsize)
-              if typ!=1 or not fs: continue
-              assert 0x08008000<=pa and pa+fs<=0x08009000
-              pos=pa-0x08000000
+              name,typ,flags,addr,off,fs,link,info,align,entry=struct.unpack_from('<10I',elf,shoff+i*entsize)
+              if not flags&2 or typ==8 or not fs: continue
+              assert not flags&1, 'initialized writable section requires explicit LMA mapping'
+              assert 0x08008000<=addr and addr+fs<=0x08009000, (hex(addr),fs)
+              pos=addr-0x08000000
               assert stock[pos:pos+fs]==b'\xff'*fs
               assert not allowed.intersection(range(pos,pos+fs))
+              assert off+fs<=len(elf)
               image[pos:pos+fs]=elf[off:off+fs]
               allowed.update(range(pos,pos+fs))
-              segments.append(dict(address=hex(pa),size=fs))
+              segments.append(dict(address=hex(addr),size=fs))
           assert segments
           plan=json.load(open('HOOK_PLAN_NOT_FLASHABLE.json'))
           assert len(plan['hooks'])==5

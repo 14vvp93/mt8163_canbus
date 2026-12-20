@@ -72,6 +72,8 @@ jobs:
           cat > session.c <<'EOF'
           #include "v0113_state.h"
           extern int n12_v0113_uart_trial(int,const uint32_t[9],int,uint8_t);
+          extern int n12_key_target_stop(void);
+          extern void n12_key_target_service(int);
           static unsigned session_active;
           static uint8_t session_command;
           static uint32_t session_last_contact;
@@ -79,6 +81,7 @@ jobs:
           static uint32_t session_limits[9];
           void n12_trial_session_stop(void){
             session_active=0;
+            (void)n12_key_target_stop();
             n12_v0113_stop();
           }
           int n12_trial_session_start(int qualified,int negotiated,uint8_t cmd,const uint32_t limits[9]){
@@ -123,9 +126,10 @@ jobs:
             return valid_control(p,n,*(volatile uint8_t *)0x20000504u);
           }
           void n12_trial_session_service(void){
-            if(!session_active)return;
+            if(!session_active){n12_key_target_service(0);return;}
             if((uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){n12_trial_session_stop();return;}
             if(!n12_v0113_service()){n12_trial_session_stop();return;}
+            n12_key_target_service(1);
             (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
             uint32_t now;
             if(!n12_v0113_context(&now))n12_trial_session_stop();
@@ -135,7 +139,8 @@ jobs:
           #include <assert.h>
           #include "session.c"
           volatile uint32_t n12_v0113_ticks;
-          static int started,stopped;
+          static int started,stopped,key_stopped;
+          int n12_key_target_stop(void){key_stopped++;return 1;}
           void n12_v0113_start(void){started++;}
           void n12_v0113_stop(void){stopped++;}
           int n12_v0113_service(void){return 1;}
@@ -152,7 +157,7 @@ jobs:
             assert(n12_trial_control(p,7,2,1));
             n12_v0113_ticks=5999;
             assert(!n12_trial_control(p,7,2,1));
-            assert(!session_active);
+            assert(!session_active && key_stopped==stopped);
             return 0;
           }
           EOF

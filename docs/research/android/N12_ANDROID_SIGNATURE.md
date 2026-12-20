@@ -1,0 +1,3 @@
+# Client signature authorization
+
+Reconnect CI passed 50671132330 / 50671132260. Trust anchor is the APK path supplied by LSPosed initZygote, not a certificate supplied by the Binder caller. Compare SHA-256 of single current signer from module archive and installed client, plus exclusive UID/package check. Fail closed on missing path, inaccessible archive, missing signing info or mismatch. TX additionally requires live registered callback. No fixed release certificate pinned; trust follows LSPosed-selected module APK. Android 9 archive access and initZygote behavior must be verified on device. LCD pending.

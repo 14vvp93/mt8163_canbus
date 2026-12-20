@@ -11,13 +11,26 @@ import de.robv.android.xposed.*;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /** Only the dedicated client may send validated BK session controls. */
-public final class AutoCanHook implements IXposedHookLoadPackage {
+public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZygoteInit {
  private static final String CLIENT="n12.mazda.canbus";
+ private static String modulePath;
+ @Override public void initZygote(StartupParam p){modulePath=p.modulePath;}
  private volatile IBinder callback;
  private final AtomicBoolean pending=new AtomicBoolean();
  private boolean authorized(Object service){
   String[] packages=((Context)service).getPackageManager().getPackagesForUid(Binder.getCallingUid());
-  return packages!=null&&packages.length==1&&CLIENT.equals(packages[0]);
+  if(packages==null||packages.length!=1||!CLIENT.equals(packages[0])||modulePath==null)return false;
+  try{
+   android.content.pm.PackageManager pm=((Context)service).getPackageManager();
+   int flags=android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES;
+   android.content.pm.PackageInfo trusted=pm.getPackageArchiveInfo(modulePath,flags);
+   android.content.pm.PackageInfo installed=pm.getPackageInfo(CLIENT,flags);
+   if(trusted==null||!CLIENT.equals(trusted.packageName)||trusted.signingInfo==null||installed.signingInfo==null)return false;
+   android.content.pm.Signature[] a=trusted.signingInfo.getApkContentsSigners(),b=installed.signingInfo.getApkContentsSigners();
+   if(a.length!=1||b.length!=1)return false;
+   java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+   return java.security.MessageDigest.isEqual(digest.digest(a[0].toByteArray()),digest.digest(b[0].toByteArray()));
+  }catch(Exception e){return false;}
  }
  private boolean ready(Object service){
   Object manager=XposedHelpers.callMethod(service,"getPacketManager");
@@ -69,12 +82,11 @@ public final class AutoCanHook implements IXposedHookLoadPackage {
    "dataCtrlByte",byte[].class,new XC_MethodHook(){
     @Override protected void beforeHookedMethod(MethodHookParam p) throws Throwable {
      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
-     Context context=(Context)service;
-     String[] packages=context.getPackageManager().getPackagesForUid(Binder.getCallingUid());
-     if(packages==null||packages.length!=1||!CLIENT.equals(packages[0]))return;
+     if(!authorized(service))return;
      p.setResult(null);
      try {
       byte[] body=BkBridge.controlBody((byte[])p.args[0]);
+      if(callback==null||!callback.isBinderAlive())throw new RemoteException("BK callback unavailable");
       if(body==null)throw new RemoteException("Invalid BK control");
       Object manager=XposedHelpers.callMethod(service,"getPacketManager");
       Object decoder=XposedHelpers.getObjectField(service,"mBaseDecorder");

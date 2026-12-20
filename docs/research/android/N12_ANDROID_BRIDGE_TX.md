@@ -1,0 +1,3 @@
+# AutoCan TX hook candidate
+
+Pinned CanService MyBinderData.dataCtrlByte delegates to a logging-only method. Hook only the dedicated client UID (single package name), preserve other callers, validate exact BK controls, require mixed packet type 3 and exact Mazda decoder, reject update state, use synchronized stock sendData and propagate failure. Package-name authorization is provisional, not signature pinning. Legacy Xposed API 82 compile-only, LSPosed minimum 93 metadata. No client binding or RX hook yet; no UI activation or hardware test. Existing bridge and offline CI passed 50667765348 / 50667765294. New CI pending.

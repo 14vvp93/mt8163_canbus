@@ -395,9 +395,11 @@ jobs:
               'key_callback':['callback','n12_gesture_bk_step'],
               'key_TX':['n12_key_tx_bridge']
           }
-          report={k:sum(frames[n] for n in v) for k,v in paths.items()}
+          missing={k:[n for n in v if n not in frames] for k,v in paths.items()}
+          report={k:sum(frames[n] for n in v) if not missing[k] else None for k,v in paths.items()}
           print('Selected C frame sums (not worst-case stack):',report)
-          Path('STACK_INVENTORY.json').write_text(json.dumps(dict(frames=frames,selectedFrameSums=report,completeCallGraph=False,stockCalleesIncluded=False,irqNestingIncluded=False,deploymentApproved=False),indent=2))
+          print('Unresolved frame names (may be inlined):',missing)
+          Path('STACK_INVENTORY.json').write_text(json.dumps(dict(frames=frames,selectedFrameSums=report,unresolvedFrameNames=missing,completeCallGraph=False,stockCalleesIncluded=False,irqNestingIncluded=False,deploymentApproved=False),indent=2))
           PY
           python3 - <<'PY'
           import json,struct,subprocess

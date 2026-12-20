@@ -82,6 +82,16 @@ jobs:
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007700 --stop-address=0x080077C0 stock-audit.bin > stock-foreground.txt
           cat stock-startup.txt stock-foreground.txt
           python3 - <<'PY'
+          import struct,subprocess
+          b=open('stock-audit.bin','rb').read()
+          sp,reset=struct.unpack_from('<II',b,0x2800)
+          print('Stock vector SP/reset:',hex(sp),hex(reset))
+          assert 0x08002800 <= (reset & ~1) < 0x08007d1c
+          subprocess.run(['arm-none-eabi-objdump','-D','-b','binary','-marm','-Mforce-thumb','--adjust-vma=0x08000000',f'--start-address={reset & ~1:#x}',f'--stop-address={(reset & ~1)+128:#x}','stock-audit.bin'],check=True)
+          for a in (0x08002d26,0x0800705c,0x080077a0,0x08005504):
+              print('Stock candidate bytes',hex(a),b[a-0x08000000:a-0x08000000+8].hex())
+          PY
+          python3 - <<'PY'
           import struct
           stock=open('stock-audit.bin','rb').read()
           for lo in (0x20003000,0x20003800,0x20004000,0x20004800,0x20005000):

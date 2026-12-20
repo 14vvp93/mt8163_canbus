@@ -570,8 +570,46 @@ jobs:
               originalSize=0x7d1c-0x2800,candidateSize=len(app),
               sha256=hashlib.sha256(app).hexdigest(),
               preservedJournal=True,upgExported=False),indent=2))
+          # Temporary decoded application for offline container codec validation only.
+          open('app-temporary.raw','wb').write(app)
           # Deliberately do not export a flashable binary.
           PY
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
+          import {pathToFileURL} from 'node:url';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const root=process.env.GITHUB_WORKSPACE+'/tools/reverse/';
+          const {encodeImage,decodeImage}=await import(pathToFileURL(root+'whole_image_codec.mjs'));
+          const {LUT,fromLog}=await import(pathToFileURL(root+'recover.mjs'));
+          const {verifyHeader}=await import(pathToFileURL(root+'verify_header.mjs'));
+          const app=readFileSync('app-temporary.raw');
+          unlinkSync('app-temporary.raw');
+          const stock=Uint8Array.from(fromLog(readFileSync(root+'evidence/n12-original-dump.txt','utf8')));
+          const h=verifyHeader(stock);
+          assert(h.validLength&&h.validChecksum&&h.exactHeader);
+          const identity=Array.from(stock.slice(64,128),x=>(LUT[h.mask][(23-x)&255]-h.key)&255);
+          const sum=app.reduce((s,b)=>(s+b)>>>0,0);
+          const fields=Buffer.alloc(10);
+          fields.writeUInt32BE(app.length,0);fields.writeUInt32BE(sum,4);fields.writeUInt16BE(h.tag,8);
+          const payload=encodeImage(app);
+          assert.deepEqual(Buffer.from(decodeImage(payload)),app);
+          const pop=x=>x.toString(2).replace(/0/g,'').length;
+          let candidates=0;
+          for(let m=0;m<128;m++){
+            const inv=[];LUT[m].forEach((x,i)=>inv[x]=i);
+            const header=new Uint8Array(128).fill(23);
+            const enc=x=>(23-inv[(x+h.key)&255])&255;
+            header.set(Array.from(fields,enc),32);header.set(identity.map(enc),64);
+            if((header.reduce((s,x)=>s+pop((23-x)&255),0)&127)!==m)continue;
+            const trial=Buffer.concat([header,payload]);
+            const v=verifyHeader(trial);
+            assert(v.validLength&&v.validChecksum&&v.exactHeader);
+            assert.deepEqual(Buffer.from(decodeImage(trial).slice(128)),app);
+            candidates++;
+          }
+          writeFileSync('UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'stock tag for simulation only',fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:false},null,2));
+          JS
           rm stock-audit.bin
           python3 - <<'PY'
           import re

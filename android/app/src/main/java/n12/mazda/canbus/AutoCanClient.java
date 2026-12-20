@@ -14,6 +14,7 @@ public final class AutoCanClient implements ServiceConnection {
  private IBinder remote;
  private boolean bound;
  private volatile int generation;
+ private final java.util.concurrent.atomic.AtomicBoolean pending=new java.util.concurrent.atomic.AtomicBoolean();
  private final Binder callback=new Binder(){
   @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags)throws RemoteException{
    if(code==INTERFACE_TRANSACTION){if(reply!=null)reply.writeString(CALLBACK);return true;}
@@ -24,7 +25,9 @@ public final class AutoCanClient implements ServiceConnection {
    byte[] raw=data.createByteArray();
    byte[] frame=BkBridge.report(raw,raw==null?0:raw.length);
    int epoch=generation;
-   if(frame!=null)handler.post(()->{if(remote!=null&&epoch==generation)receiver.accept(frame);});
+   if(frame!=null&&pending.compareAndSet(false,true)){
+    if(!handler.post(()->{try{if(remote!=null&&epoch==generation)receiver.accept(frame);}finally{pending.set(false);}}))pending.set(false);
+   }
    if(reply!=null)reply.writeNoException();
    return true;
   }

@@ -7,24 +7,25 @@ public final class BkSession {
  private final BkProtocol.Report[] reports=new BkProtocol.Report[9];
  private final long[] received=new long[9];
  private boolean active;
- private long lastContact;
+ private long lastContact,lastRx;
+ public boolean isActive(){return active;}
  public BkSession(Transport transport){this.transport=transport;}
  public boolean start(long now){
   if(active)return true;
   clear();
-  active=transport.send(BkProtocol.control(1));lastContact=now;return active;
+  active=transport.send(BkProtocol.control(1));lastContact=lastRx=now;return active;
  }
  public void tick(long now){
   if(!active)return;
   long elapsed=now-lastContact;
-  if(elapsed<0||elapsed>=3000){disconnect();return;}
+  if(elapsed<0||elapsed>=3000||now-lastRx<0||now-lastRx>=3000){disconnect();return;}
   if(elapsed>=1000){
    if(!transport.send(BkProtocol.control(2))){disconnect();return;}
    lastContact=now;
   }
  }
  public void accept(byte[] bytes,long now){
-  if(active)stream.accept(bytes,r->{reports[r.slot]=r;received[r.slot]=now;});
+  if(active)stream.accept(bytes,r->{reports[r.slot]=r;received[r.slot]=now;lastRx=now;});
  }
  public BkProtocol.Report get(int slot,long now){
   if(!active||slot<0||slot>=9)return null;

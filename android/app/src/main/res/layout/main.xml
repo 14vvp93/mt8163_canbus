@@ -3,6 +3,7 @@
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/offline"/>
 <EditText android:id="@+id/frame" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/hint" android:inputType="textNoSuggestions" android:maxLength="8192"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+<Button android:id="@+id/connect" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/connect"/>
 <Button android:id="@+id/decode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/decode"/>
 <Button android:id="@+id/clear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/clear"/>
 <Button android:id="@+id/export" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/export"/>

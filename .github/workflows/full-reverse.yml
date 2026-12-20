@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/full-reverse.yml'
       - 'tools/reverse/full_analysis.py'
+      - 'tools/reverse/stock_defect_triage.py'
       - 'tools/reverse/prepare_full_analysis.mjs'
       - 'tools/reverse/evidence/n12-original-dump.txt'
   workflow_dispatch:
@@ -24,6 +25,7 @@ jobs:
       - run: pip install capstone==5.0.3
       - run: node tools/reverse/prepare_full_analysis.mjs tools/reverse/evidence/n12-original-dump.txt
       - run: python tools/reverse/full_analysis.py
+      - run: python tools/reverse/stock_defect_triage.py
       - uses: actions/upload-artifact@v6
         with:
           name: n12-full-analysis

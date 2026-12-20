@@ -867,6 +867,17 @@ jobs:
           assert(candidates>0,'No self-consistent header with original key/tag');
           writeFileSync('ACTIVE_UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'recomputed loader header checksum',independentIapChecks:true,fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:false},null,2));
           JS
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          names=['ACTIVE_LINK_GATE.json','ACTIVE_PLACEMENT_TRIAL.json','ACTIVE_UPG_CODEC_TRIAL.json']
+          link,placement,codec=[json.loads(Path(n).read_text()) for n in names]
+          assert all(r['deploymentApproved'] is False for r in (link,placement,codec))
+          assert placement['hooksApplied'] and len(placement['hooks'])==6
+          assert codec['independentIapChecks'] and codec['payloadRoundtrip'] and codec['headerCandidates']>0
+          assert sum(s['size'] for s in placement['segments'])==link['flashBytes']
+          Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,physicalRecoveryVerified=False,exported=False),indent=2))
+          PY
           rm stock-audit.bin
           python3 - <<'PY'
           import re

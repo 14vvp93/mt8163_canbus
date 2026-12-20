@@ -139,6 +139,8 @@ jobs:
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007ABC --stop-address=0x08007D1C stock-audit.bin > stock-startup.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007680 --stop-address=0x080077C0 stock-audit.bin > stock-foreground.txt
           cat stock-startup.txt stock-foreground.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08003550 --stop-address=0x080037dc stock-audit.bin > stock-uart-rx.txt
+          cat stock-uart-rx.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08005478 --stop-address=0x080055c0 stock-audit.bin
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x0800295c --stop-address=0x08002a20 stock-audit.bin
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08002d00 --stop-address=0x08002d40 stock-audit.bin

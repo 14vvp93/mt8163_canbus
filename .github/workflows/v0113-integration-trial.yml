@@ -53,6 +53,13 @@ jobs:
           4: msr primask, r3
             bx lr
           .ltorg
+          .global n12_trial_startup_bridge
+          .thumb_func
+          n12_trial_startup_bridge:
+            push {r4, lr}
+            bl n12_trial_init
+            pop.w {r4, lr}
+            b.w n12_stock_init
           EOF
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -c startup.S -o startup.o
           cat > trial.ld <<'EOF'
@@ -64,6 +71,7 @@ jobs:
           n12_v0113_stock_dispatch = 0x08002CAD;
           n12_v0113_stock_timer_clear = 0x08007139;
           n12_v0113_stock_enqueue = 0x08005485;
+          n12_stock_init = 0x080062ff;
           SECTIONS {
             .text : { *(.text*) *(.rodata*) } > FLASH
             .ARM.exidx : { *(.ARM.exidx*) } > FLASH
@@ -111,6 +119,8 @@ jobs:
               assert body, name
               assert re.search(r'\bb\.w\s+0*'+target+r'\b', body.group(1)), body.group(1)
           assert re.search(r'\bbl(?:\.w)?\s+0*8005484\b', s), 'stock enqueue target missing'
+          body = re.search(r'<n12_trial_startup_bridge>:\n(.*?)(?=\n\n|\Z)', s, re.S)
+          assert body and re.search(r'\bb\.w\s+0*80062fe\b',body.group(1))
           PY
           python3 - <<'PY'
           import subprocess

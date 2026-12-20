@@ -30,6 +30,8 @@ jobs:
           extern int n12_v0113_uart_trial(int,const uint32_t[9],int,uint8_t);
           static unsigned session_active;
           static uint8_t session_command;
+          static uint32_t session_last_contact;
+          #define SESSION_TIMEOUT 3000u
           static uint32_t session_limits[9];
           void n12_trial_session_stop(void){
             session_active=0;
@@ -44,11 +46,20 @@ jobs:
             }
             session_command=cmd;
             n12_v0113_start();
+            session_last_contact=n12_v0113_ticks;
             session_active=1;
+            return 1;
+          }
+          int n12_trial_session_keepalive(int qualified,int negotiated){
+            if(!session_active || !qualified || !negotiated || (uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){
+              n12_trial_session_stop();return 0;
+            }
+            session_last_contact=n12_v0113_ticks;
             return 1;
           }
           void n12_trial_session_service(void){
             if(!session_active)return;
+            if((uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){n12_trial_session_stop();return;}
             if(!n12_v0113_service()){n12_trial_session_stop();return;}
             (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
             uint32_t now;

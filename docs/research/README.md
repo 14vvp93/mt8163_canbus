@@ -290,3 +290,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Offline checkpoint and target evidence collection handoff](recovery/N12_BK_HANDOFF.md)
 
 - [First-update non-flashable object](recovery/N12_FIRST_UPDATE_OBJECT.md)
+
+- [N12 IAP outbound frames](recovery/N12_IAP_TX.md)

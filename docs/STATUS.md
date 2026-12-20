@@ -267,3 +267,7 @@ Pinned stock IAP reverse batch: [header, state, recovery and protocol mismatch](
 [Stock vehicle output paths](research/hardware/RAISE_VEHICLE_OUTPUT_PATHS.md): exact pinned CAN433/39E/79D -> EB2 -> delayed PB0 path, direct 79D PC13 branch, separate 285/401 ED flags and reset output levels. 524288 local flag checks plus threshold/gate/reset/SHA passed; physical ACC/REVERSE/ILL assignments and external connector pinout remain unverified. CI pending. No device writes or installation image.
 
 [First-update relocatable object](research/recovery/N12_FIRST_UPDATE_OBJECT.md): user selected Raise existing adapter firmware. Versioned foreground passive observer source, 131072 boundary cases and lifecycle tests passed locally (120-byte state, 74-byte snapshot host ABI). CI compiles and packages only non-flashable ARM REL object with size/stack/relocation report, following the full regression. Physical identification, recovery, placement, stock integration and reporting remain open; no .upg, installation image or hardware writes.
+
+## IAP outbound frames
+
+[18 direct frame sites](research/recovery/N12_IAP_TX.md) verified on the pinned third-party loader. No general readback identified. Installed V0112 recovery remains open.

@@ -206,6 +206,42 @@ jobs:
           # Host test uses section GC to discard hardware-only service functions.
           clang -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -I "$GITHUB_WORKSPACE/firmware/arm_probe" session_test.c -o session_test
           ./session_test
+          cat > signal_test.c <<'EOF'
+          #include <assert.h>
+          #include <string.h>
+          #include "first_update.h"
+          int main(void){
+            N12FirstUpdate s; N12FirstSnapshot v;
+            uint32_t limits[9]={100,100,100,100,100,100,100,100,100};
+            uint8_t r[20]={0};
+            n12_first_reset(&s);
+            for(unsigned b=0;b<256;b++){
+              n12_first_reset(&s);
+              memset(r,0,20);r[0]=0x33;r[1]=4;r[10]=8;
+              r[11]=b;r[14]=b;r[16]=b;r[17]=b;
+              assert(n12_first_observe(&s,r,20,100));
+              assert(n12_first_read(&s,100,limits,100,&v));
+              assert(v.body.fresh==1 && v.body.mask433==(b&240));
+              assert(v.vehicle.fields.handbrake==!!(b&1));
+              assert(v.vehicle.fields.reverse==!!(b&2));
+              assert(v.vehicle.fields.high_beam_candidate==!!(b&64));
+              assert(v.raw.body_b3==b);
+              r[0]=0x3e;r[10]=6;r[15]=b;r[16]=b;
+              assert(n12_first_observe(&s,r,20,150));
+              assert(n12_first_read(&s,200,limits,100,&v));
+              assert(v.body.fresh==3);
+              assert(v.body.disagreement==(v.body.mask433^v.body.mask43e));
+              assert(n12_first_read(&s,201,limits,100,&v));
+              assert(v.body.fresh==2 && !v.body.mask433 && !v.body.disagreement);
+              assert(!v.vehicle.fresh && !v.raw.fresh);
+              assert(n12_first_read(&s,251,limits,100,&v));
+              assert(!v.body.fresh && !v.body.mask43e && !v.body.extra43e);
+            }
+            return 0;
+          }
+          EOF
+          clang -O2 -Wall -Wextra -Werror -I "$GITHUB_WORKSPACE/firmware/arm_probe" signal_test.c "$GITHUB_WORKSPACE/firmware/arm_probe/first_update.c" -o signal_test
+          ./signal_test
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c session.c -o session.o
           cat > startup.S <<'EOF'
           .syntax unified

@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'n12.mazda.canbus'
+ compileSdk 35
+ defaultConfig { applicationId 'n12.mazda.canbus'; minSdk 28; targetSdk 28; versionCode 1; versionName '0.1' }
+}

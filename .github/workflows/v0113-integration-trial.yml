@@ -340,6 +340,40 @@ jobs:
           body=re.search(r'<n12_trial_rx_bridge>:\n(.*?)(?=\n\n|\Z)',s,re.S)
           assert body and re.search(r'\bb\.w\s+0*8003430\b',body.group(1))
           PY
+          python3 - <<'PY'
+          import json,struct,hashlib
+          stock=open('stock-audit.bin','rb').read()
+          elf=open('trial.elf','rb').read()
+          assert elf[:6]==b'\x7fELF\x01\x01'
+          phoff=struct.unpack_from('<I',elf,28)[0]
+          entsize,count=struct.unpack_from('<HH',elf,42)
+          image=bytearray(stock); allowed=set(); segments=[]
+          for i in range(count):
+              typ,off,va,pa,fs,ms,flags,align=struct.unpack_from('<8I',elf,phoff+i*entsize)
+              if typ!=1 or not fs: continue
+              assert 0x08008000<=pa and pa+fs<=0x08009000
+              pos=pa-0x08000000
+              assert stock[pos:pos+fs]==b'\xff'*fs
+              assert not allowed.intersection(range(pos,pos+fs))
+              image[pos:pos+fs]=elf[off:off+fs]
+              allowed.update(range(pos,pos+fs))
+              segments.append(dict(address=hex(pa),size=fs))
+          assert segments
+          plan=json.load(open('HOOK_PLAN_NOT_FLASHABLE.json'))
+          assert len(plan['hooks'])==5
+          for h in plan['hooks']:
+              pos=int(h['site'],16)-0x08000000
+              old,new=bytes.fromhex(h['old']),bytes.fromhex(h['candidate'])
+              assert len(old)==len(new)==4 and stock[pos:pos+4]==old
+              image[pos:pos+4]=new;allowed.update(range(pos,pos+4))
+          assert len(image)==len(stock)==131072
+          assert image[:0x2800]==stock[:0x2800] and image[0x9000:]==stock[0x9000:]
+          assert all(i in allowed for i,(a,b) in enumerate(zip(stock,image)) if a!=b)
+          report=dict(deploymentApproved=False,segments=segments,changedBytes=sum(a!=b for a,b in zip(stock,image)),sha256=hashlib.sha256(image).hexdigest())
+          open('PATCH_SIMULATION.json','w').write(json.dumps(report,indent=2))
+          print(report)
+          # Deliberately do not export a flashable binary.
+          PY
           rm stock-audit.bin
           python3 - <<'PY'
           import re

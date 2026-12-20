@@ -426,7 +426,7 @@ jobs:
           Path('ACTIVE_LINK_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,flashBytes=flash,ramBytes=ram,requiredSymbols=required,activationTested=False,functionalTrialProfile=True,exported=False),indent=2))
           PY
           mv resource-only.elf active-validation.elf
-          arm-none-eabi-objdump -d resource-only.elf > ACTIVE_DISASSEMBLY.txt
+          arm-none-eabi-objdump -d active-validation.elf > ACTIVE_DISASSEMBLY.txt
           rm -f resource_*.o resource_*.c resource_*.su
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin

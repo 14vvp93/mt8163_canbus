@@ -56,7 +56,7 @@ static inline int n12_qkeys_gesture_config(N12QualifiedKeys *s,uint32_t hold,uin
  if(!s||s->gesture_exclusive||!s->core.qualified||!(s->keys.enabled&2u)||s->keys.held[1]||
     !hold||!idle||hold>UINT32_MAX/2u||idle>UINT32_MAX/2u)return 0;
  n12_gesture_cancel(&s->gesture);
- s->gesture_hold=hold;s->gesture_idle=idle;s->gesture_action=(N12GestureAction){0};return 1;
+ s->gesture_bk_policy=0;s->gesture_hold=hold;s->gesture_idle=idle;s->gesture_action=(N12GestureAction){0};return 1;
 }
 /* Only explicit candidate ownership, after 433 has closed native MODE
  * routing. Require sole ADC4 source to avoid overlapping UART levels. */
@@ -111,7 +111,7 @@ static inline void n12_qkeys_loss(N12QualifiedKeys *s,N12StockBatch *b){
  n12_adc_keys_init(&s->samples);
  n12_adapter_loss(&s->core);
 #if !N12_CORE_ONLY
- n12_qkeys_gesture_cancel(s);s->gesture_hold=s->gesture_idle=0;s->gesture_exclusive=0;s->pulse_enabled=0;
+ n12_qkeys_gesture_cancel(s);s->gesture_hold=s->gesture_idle=0;s->gesture_exclusive=0;s->pulse_enabled=0;s->gesture_bk_policy=0;
 #endif
 }
 static inline int n12_qkeys_sync(N12QualifiedKeys *s,N12StockBatch *b){

@@ -57,6 +57,15 @@ jobs:
             session_last_contact=n12_v0113_ticks;
             return 1;
           }
+          /* Trial only: never enable from a physical frame until deployment qualified. */
+          int n12_trial_rx(const uint8_t *p,unsigned n){
+            if(!p || n!=7 || *(volatile uint8_t *)0x20000504u!=2)return 0;
+            if(p[0]!=7 || p[1]!=0xb0 || p[2]!='B' || p[3]!='K' || p[4]!=1)return 0;
+            unsigned sum=0;for(unsigned i=0;i<6;i++)sum+=p[i];
+            if((uint8_t)sum!=p[6])return 0;
+            /* Recognize only; forward unchanged while deployment is blocked. */
+            return p[5]>=1 && p[5]<=3;
+          }
           void n12_trial_session_service(void){
             if(!session_active)return;
             if((uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){n12_trial_session_stop();return;}
@@ -102,6 +111,13 @@ jobs:
             bl n12_trial_init
             pop.w {r0-r3, r12, lr}
             b.w n12_stock_init
+          .global n12_trial_rx_bridge
+          .thumb_func
+          n12_trial_rx_bridge:
+            push.w {r0-r3, r12, lr}
+            bl n12_trial_rx
+            pop.w {r0-r3, r12, lr}
+            b.w n12_stock_uart_dispatch
           .global n12_trial_foreground_bridge
           .thumb_func
           n12_trial_foreground_bridge:
@@ -122,6 +138,7 @@ jobs:
           n12_v0113_stock_enqueue = 0x08005485;
           n12_stock_init = 0x080062ff;
           n12_stock_uart_selector = 0x08003249;
+          n12_stock_uart_dispatch = 0x08003431;
           SECTIONS {
             .text : { *(.text*) *(.rodata*) } > FLASH
             .ARM.exidx : { *(.ARM.exidx*) } > FLASH

@@ -25,6 +25,36 @@ jobs:
           set -euo pipefail
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -Wall -Wextra -Werror -c firmware/arm_probe/v0113_uart_trial.c -o "$RUNNER_TEMP/trial/uart_trial.o"
           cd "$RUNNER_TEMP/trial"
+          cat > startup.S <<'EOF'
+          .syntax unified
+          .thumb
+          .cpu cortex-m4
+          .section .text.n12_trial_init,"ax",%progbits
+          .global n12_trial_init
+          .thumb_func
+          n12_trial_init:
+            mrs r3, primask
+            cpsid i
+            ldr r0, =__trial_data_load
+            ldr r1, =__trial_data_start
+            ldr r2, =__trial_data_end
+          1: cmp r1, r2
+            bhs 2f
+            ldrb r12, [r0], #1
+            strb r12, [r1], #1
+            b 1b
+          2: ldr r1, =__trial_bss_start
+            ldr r2, =__trial_bss_end
+            mov.w r0, #0
+          3: cmp r1, r2
+            bhs 4f
+            strb r0, [r1], #1
+            b 3b
+          4: msr primask, r3
+            bx lr
+          .ltorg
+          EOF
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -c startup.S -o startup.o
           cat > trial.ld <<'EOF'
           ENTRY(n12_v0113_bridge)
           MEMORY {
@@ -37,11 +67,12 @@ jobs:
           SECTIONS {
             .text : { *(.text*) *(.rodata*) } > FLASH
             .ARM.exidx : { *(.ARM.exidx*) } > FLASH
-            .data : { *(.data*) } > RAM AT> FLASH
-            .bss (NOLOAD) : { *(.bss*) *(COMMON) } > RAM
+            .data : { __trial_data_start = .; *(.data*) __trial_data_end = .; } > RAM AT> FLASH
+            __trial_data_load = LOADADDR(.data);
+            .bss (NOLOAD) : { __trial_bss_start = .; *(.bss*) *(COMMON) __trial_bss_end = .; } > RAM
           }
           EOF
-          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o
+          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
           python3 - <<'PY'

@@ -717,6 +717,28 @@ jobs:
           assert(candidates>0,'No self-consistent header with original key/tag');
           writeFileSync('UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'recomputed loader header checksum',independentIapChecks:true,fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:false},null,2));
           JS
+          python3 - <<'PY'
+          import json,struct
+          from pathlib import Path
+          stock=Path('stock-audit.bin').read_bytes()
+          elf=Path('trial.elf').read_bytes()
+          shoff=struct.unpack_from('<I',elf,32)[0]
+          entsize,count=struct.unpack_from('<HH',elf,46)
+          ram=[]
+          for i in range(count):
+              _,typ,flags,addr,off,size,*_=struct.unpack_from('<10I',elf,shoff+i*entsize)
+              if flags&3!=3 or not size:continue
+              assert 0x20003000<=addr<addr+size<=0x20003800
+              assert all(addr+size<=a or a+n<=addr for a,n in ram)
+              ram.append((addr,size))
+          assert ram
+          assert struct.unpack_from('<III',stock,0x7b58)==(0x08007d1c,0x200005f4,0x20b4)
+          reports=['RAM_OWNERSHIP_AUDIT.json','STACK_INVENTORY.json','HOOK_PLAN_NOT_FLASHABLE.json','PATCH_SIMULATION.json','PAGE_MANIFEST_NOT_FLASHABLE.json','APP_EXTENT_NOT_FLASHABLE.json','UPG_CODEC_TRIAL.json']
+          for name in reports:
+              report=json.loads(Path(name).read_text())
+              assert report['deploymentApproved'] is False,name
+          Path('INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,ramSections=ram,ramBytes=sum(n for a,n in ram),reportsValidated=reports,physicalRecoveryVerified=False,physicalTimingVerified=False),indent=2))
+          PY
           rm stock-audit.bin
           python3 - <<'PY'
           import re

@@ -141,6 +141,15 @@ jobs:
           cat stock-startup.txt stock-foreground.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08003550 --stop-address=0x080037dc stock-audit.bin > stock-uart-rx.txt
           cat stock-uart-rx.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08003430 --stop-address=0x08003550 stock-audit.bin > stock-uart-dispatch.txt
+          cat stock-uart-dispatch.txt
+          python3 - <<'PY'
+          import struct
+          b=open('stock-audit.bin','rb').read()
+          assert b[0x3572:0x3576].hex()=='fff75dbf'
+          for a in (0x3578,0x3658):
+              print('UART literal',hex(0x08000000+a),hex(struct.unpack_from('<I',b,a)[0]))
+          PY
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08005478 --stop-address=0x080055c0 stock-audit.bin
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x0800295c --stop-address=0x08002a20 stock-audit.bin
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08002d00 --stop-address=0x08002d40 stock-audit.bin

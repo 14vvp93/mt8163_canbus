@@ -1,0 +1,87 @@
+/* Exercise the real compiled RX, foreground, callback and CAN TX boundaries
+ * with stock RAM / function substitutions. Neither profile touches hardware. */
+#include <assert.h>
+#include <string.h>
+#define N12_TARGET_TEST
+#include "v0113_session.c"
+#include "v0113_key_target.c"
+static uint8_t mode=2,alt,cf=1,marker;
+static uint8_t record[20]={0x8f,2,0,0,0,0,0,0,8,0,0,0x80};
+static N12V0113TxView queue={0x20001008u,0,0,256};
+static unsigned installed,uart_count,media_count,can_count;
+static uint8_t media_log[4],can_byte;
+static int can_ok=1;
+void *n12_target_test_ram(uintptr_t address){
+ switch(address){
+ case 0x20000504u:return &mode;
+ case 0x200003b6u:return &alt;
+ case 0x200003cfu:return &cf;
+ case 0x200003d2u:return &marker;
+ case 0x20000cfcu:return &queue;
+ case 0x200004a0u:return record;
+ default:assert(0);return 0;
+ }
+}
+int n12_key_hook_target(uint32_t hook,int enable){
+ assert(hook && installed!=(unsigned)enable);installed=enable;return 1;
+}
+void n12_target_test_stock(uint8_t raw,uint8_t key_marker){(void)raw;(void)key_marker;}
+int n12_target_test_send(uint8_t cmd,const uint8_t *p,unsigned n){
+ assert(cmd==0x12 && n==1 && media_count<sizeof media_log);
+ media_log[media_count++]=*p;return 1;
+}
+int n12_target_test_can(const uint8_t *p){can_count++;can_byte=p[15];return can_ok;}
+static int enqueue_uart(void *u,const uint8_t *p,size_t n){
+ assert(u==&queue && n==BK_WIRE_SIZE && p[0]==0xfc && p[2]==0xb1);uart_count++;return 1;
+}
+int n12_v0113_uart_trial(int qualified,const uint32_t limits[9],int negotiated,uint8_t cmd){
+ return n12_v0113_foreground(qualified,&queue,limits,negotiated,cmd,enqueue_uart,&queue);
+}
+static void frame401(void){
+ uint8_t r[20]={1,4};r[10]=1;n12_v0113_observe_record(r);
+}
+static void advance(uint32_t ticks){n12_v0113_ticks+=ticks;}
+static void key(uint8_t raw,uint32_t duration){
+ callback(raw,1);advance(duration);callback(raw,0);
+}
+int main(void){
+ uint8_t start[]={7,0xb0,'B','K',1,1};
+ frame401();
+ if(!N12_FUNCTIONAL_TRIAL){
+  assert(!n12_trial_rx(start,6));n12_trial_session_service();
+  assert(!session_active && !installed && !uart_count);
+  assert(n12_key_tx_bridge(record)==1 && can_byte==0);
+  return 0;
+ }
+ /* UART unavailable; startup/INFO still operate with fresh CAN and stock gate. */
+ mode=1;marker=1;n12_trial_session_service();assert(!installed);
+ marker=0;n12_trial_session_service();assert(installed && enabled && !session_active);
+ assert(!n12_trial_rx(start,6));
+ key(0x11,1000);assert(keys.gesture.mode && !media_count);
+ key(0x13,100);assert(keys.pulse==1);
+ can_ok=0;assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==8);
+ can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==8 && record[15]==0);
+ advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0 && keys.accepted);
+ advance(200);n12_trial_session_service();assert(!keys.gap);
+ /* RX shape and real qualified target polling. */
+ mode=2;
+ assert(!n12_trial_rx(start,7));
+ alt=1;assert(!n12_trial_rx(start,6));alt=0;
+ assert(n12_trial_rx(start,6) && session_active);
+ uint8_t r[20]={1,2};r[10]=8;n12_v0113_observe_record(r);
+ n12_trial_session_service();assert(uart_count==1);
+ alt=1;n12_trial_session_service();assert(!session_active && enabled && keys.gesture.mode);
+ alt=0;frame401();
+ key(0x11,1000);assert(!keys.gesture.mode);
+ /* No UART space: no partially dispatched short MODE. Retry with room. */
+ key(0x11,100);assert(short_mode_pending);
+ queue.write=250;n12_trial_session_service();assert(!media_count && short_mode_pending);
+ queue.read=250;n12_trial_session_service();
+ assert(media_count==2 && media_log[0]==0x11 && !media_log[1] && !short_mode_pending);
+ advance(1000);n12_trial_session_service();assert(!installed && !enabled);
+ frame401();n12_trial_session_service();assert(installed && enabled);
+ cf=0;n12_trial_session_service();assert(!installed && !enabled);
+ assert(can_count==3);
+ return 0;
+}

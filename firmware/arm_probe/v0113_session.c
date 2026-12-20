@@ -1,4 +1,5 @@
 #include "v0113_state.h"
+#include "v0113_target_io.h"
 extern int n12_v0113_uart_trial(int,const uint32_t[9],int,uint8_t);
 extern void n12_key_autonomous_service(void);
 #ifndef N12_FUNCTIONAL_TRIAL
@@ -8,12 +9,12 @@ extern void n12_key_autonomous_service(void);
  * is authorized for installation. B0/B1 remain candidate command IDs. */
 static int target_qualified(void){
  if(!N12_FUNCTIONAL_TRIAL)return 0;
- volatile N12V0113TxView *q=(volatile N12V0113TxView *)0x20000cfcu;
- return !*(volatile uint8_t *)0x200003b6u &&
+ volatile N12V0113TxView *q=N12_RAM(N12V0113TxView,0x20000cfcu);
+ return !*N12_RAM(uint8_t,0x200003b6u) &&
  q->backing==0x20001008u && q->capacity==256u &&
  q->read<256u && q->write<256u;
 }
-static int target_mode(void){return *(volatile uint8_t *)0x20000504u;}
+static int target_mode(void){return *N12_RAM(uint8_t,0x20000504u);}
 static unsigned session_active;
 static uint8_t session_command;
 static uint32_t session_last_contact;

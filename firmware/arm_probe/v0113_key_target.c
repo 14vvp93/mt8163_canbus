@@ -1,6 +1,7 @@
 #include "v0113_key_control.h"
 #include "v0113_key_tx.h"
 #include "v0113_state.h"
+#include "v0113_target_io.h"
 extern int n12_key_hook_target(uint32_t,int);
 extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
@@ -10,13 +11,13 @@ static uint8_t enabled,qualified;
 #define N12_FUNCTIONAL_TRIAL 0
 #endif
 static void stock(uint8_t raw,uint8_t marker){
- ((void (*)(uint8_t,uint8_t))0x08006f35u)(raw,marker);
+ N12_STOCK_KEY(raw,marker);
 }
 extern int n12_v0113_info_fresh(void);
 static int gate(void){
  /* Stock UART06 INFO path uses CF alone; D0 is the legacy ADC inhibit
   * and 433 is present on BK. Independent fresh 401 is mandatory. */
- return qualified && *(volatile uint8_t *)0x200003cfu && n12_v0113_info_fresh();
+ return qualified && *N12_RAM(uint8_t,0x200003cfu) && n12_v0113_info_fresh();
 }
 /* A short MODE must not go through stock 6f34 with its INFO gate set.
  * Defer a single press/release pair to the foreground UART owner. */
@@ -29,14 +30,14 @@ static void media(uint8_t raw,uint8_t marker){
 static void short_mode_service(void){
  if(!short_mode_pending)return;
  if((uint32_t)(n12_v0113_ticks-short_mode_since)>=400u){short_mode_pending=0;return;}
- volatile uint8_t *mode=(volatile uint8_t *)0x20000504u;
- if(*mode!=2 || *(volatile uint8_t *)0x200003b6u){short_mode_pending=0;return;}
+ volatile uint8_t *mode=N12_RAM(uint8_t,0x20000504u);
+ if(*mode!=2 || *N12_RAM(uint8_t,0x200003b6u)){short_mode_pending=0;return;}
  /* Two six-byte stock FC records plus their ring size prefixes. */
- volatile N12V0113TxView *q=(volatile N12V0113TxView *)0x20000cfcu;
+ volatile N12V0113TxView *q=N12_RAM(N12V0113TxView,0x20000cfcu);
  unsigned rd=q->read,wr=q->write;
  if(q->backing!=0x20001008u || q->capacity!=256u || rd>=256u || wr>=256u){short_mode_pending=0;return;}
  if(((rd-wr-1u)&255u)<16u)return;
- int (*send)(uint8_t,const uint8_t *,unsigned)=(int (*)(uint8_t,const uint8_t *,unsigned))0x0800357du;
+ int (*send)(uint8_t,const uint8_t *,unsigned)=N12_STOCK_SEND;
  uint8_t key=0x11;
  if(!send(0x12,&key,1))return;
  key=0;
@@ -50,7 +51,7 @@ static void callback(uint8_t raw,uint8_t marker){
 int n12_key_target_start(int authorized){
  if(!N12_FUNCTIONAL_TRIAL || !authorized || enabled)return 0;
  qualified=1;
- if(!gate() || *(volatile uint8_t *)0x200003d2u){qualified=0;return 0;}
+ if(!gate() || *N12_RAM(uint8_t,0x200003d2u)){qualified=0;return 0;}
  n12_key_control_stop(&keys,stock);
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
  if(!n12_key_hook_target((uint32_t)(uintptr_t)callback,1)){qualified=0;return 0;}
@@ -72,8 +73,8 @@ void n12_key_autonomous_service(void){
  short_mode_service();
 }
 int n12_key_tx_bridge(const uint8_t *record){
- N12CanEnqueue enqueue=(N12CanEnqueue)0x08004bddu;
+ N12CanEnqueue enqueue=N12_STOCK_CAN;
  int active=N12_FUNCTIONAL_TRIAL && enabled && gate() &&
- record==(const uint8_t *)0x200004a0u;
+ record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u);
  return n12_info_control_tx(&keys,record,active,n12_v0113_ticks,enqueue);
 }

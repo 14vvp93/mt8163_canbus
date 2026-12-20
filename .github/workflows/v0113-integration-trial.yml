@@ -249,6 +249,11 @@ jobs:
           clang -O2 -Wall -Wextra -Werror -I "$src" "$src/test_v0113_live_session.c" "$src/v0113_state.c" "$src/v0113_bridge.c" "$src/first_update.c" -o live-session-test
           ./live-session-test
           rm live-session-test
+          for active in 0 1; do
+            clang -O2 -Wall -Wextra -Werror -DN12_FUNCTIONAL_TRIAL=$active -I "$src" "$src/test_v0113_target.c" "$src/v0113_state.c" "$src/v0113_bridge.c" "$src/first_update.c" -o target-test
+            ./target-test
+          done
+          rm target-test
           cat > signal_test.c <<'EOF'
           #include <assert.h>
           #include <string.h>

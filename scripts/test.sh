@@ -165,6 +165,8 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/te
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_v0113_bridge.c firmware/arm_probe/v0113_bridge.c firmware/arm_probe/first_update.c -o "$work/v0113_bridge"
 "$work/v0113_bridge"
 "$work/first_update"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_v0113_state.c firmware/arm_probe/v0113_state.c firmware/arm_probe/v0113_bridge.c firmware/arm_probe/first_update.c -o "$work/v0113_state"
+"$work/v0113_state"
 
 # Report target ABI object storage without linking or generating a firmware image.
 printf '#include "n12_scheduler.h"\nN12Runtime budget_runtime;\nN12Lifecycle budget_lifecycle;\nN12Scheduler budget_scheduler;\nN12SchedulerInput budget_input;\nN12SchedulerOutput budget_output;\n' > "$work/n12_budget.c"

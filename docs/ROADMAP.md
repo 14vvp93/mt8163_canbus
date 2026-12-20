@@ -56,3 +56,5 @@ User selected Raise RZ-MZD05. Build the stock-preserving first-update passive mo
 ## Active development (V0113)
 
 Package 1: relocatable foreground bridge, passive telemetry, CI validation. Next qualify memory/time/context, then the stock-compatible bounded reporting path. Preserve stock features and loader; restoration and bench qualification gate all installation artifacts.
+
+Package 2: [shared context, timer and bounded UART report](research/recovery/N12_V0113_CONTEXT_REPORT.md). Next qualify startup and foreground service/queue hookup and placement; do not issue installation files before independent restoration qualification.

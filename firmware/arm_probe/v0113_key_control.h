@@ -3,7 +3,7 @@
 #include "n12_gesture.h"
 typedef struct {
  N12Gesture gesture;
- uint8_t raw,forwarded,pulse,pending,gap;
+ uint8_t raw,forwarded,pulse,pending,gap,quarantine;
  uint32_t pulse_since,key_since;
 } N12KeyControl;
 typedef void (*N12KeyForward)(uint8_t,uint8_t);
@@ -16,6 +16,7 @@ static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t ma
  if(!gate){n12_key_control_stop(s,stock);stock(raw,marker);return;}
  if(raw<0x11||raw>0x13){stock(raw,marker);return;}
  if(marker>2)return;
+ if(s->quarantine){if(!marker && raw==s->quarantine){s->quarantine=0;s->gesture.blocked=0;}return;}
  if(marker && s->raw && s->raw!=raw){n12_key_control_stop(s,stock);return;}
  if(marker){
   if(!s->raw)s->key_since=now;
@@ -40,8 +41,9 @@ static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t ma
 }
 static inline int n12_key_control_tick(N12KeyControl *s,uint32_t now,int gate,N12KeyForward stock){
  if(!gate){n12_key_control_stop(s,stock);return 0;}
+ if(s->quarantine)return 0;
  if(s->raw && (uint32_t)(now-s->key_since)>=5000u){
-  n12_key_control_stop(s,stock);return 0;
+  uint8_t held=s->raw;n12_key_control_stop(s,stock);s->quarantine=held;return 0;
  }
  N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,5000);
  if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=0;return 0;}

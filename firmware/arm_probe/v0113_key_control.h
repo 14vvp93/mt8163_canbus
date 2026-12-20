@@ -1,0 +1,42 @@
+#ifndef V0113_KEY_CONTROL_H
+#define V0113_KEY_CONTROL_H
+#include "n12_gesture.h"
+typedef struct {
+ N12Gesture gesture;
+ uint8_t raw,forwarded,pulse;
+ uint32_t pulse_since;
+} N12KeyControl;
+typedef void (*N12KeyForward)(uint8_t,uint8_t);
+static inline void n12_key_control_stop(N12KeyControl *s,N12KeyForward stock){
+ if(s->forwarded)stock(s->forwarded,0);
+ *s=(N12KeyControl){0};
+ n12_gesture_cancel(&s->gesture);
+}
+static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t marker,uint32_t now,int gate,N12KeyForward stock){
+ if(!gate){n12_key_control_stop(s,stock);stock(raw,marker);return;}
+ if(raw<0x11||raw>0x13){stock(raw,marker);return;}
+ if(marker>2)return;
+ if(marker && s->raw && s->raw!=raw){n12_key_control_stop(s,stock);return;}
+ if(marker){
+  s->raw=raw;
+  if(!s->gesture.mode && raw!=0x11 && !s->gesture.blocked){
+   stock(raw,marker);s->forwarded=raw;
+  }
+ }else{
+  if(s->raw!=raw)return;
+  s->raw=0;
+  if(s->forwarded){stock(raw,0);s->forwarded=0;}
+ }
+ N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,5000);
+ if(a.action==N12_G_MEDIA && a.raw==0x11){stock(raw,1);stock(raw,0);}
+ if(!s->pulse && (a.action==N12_G_NEXT||a.action==N12_G_RESET)){
+  s->pulse=a.action==N12_G_RESET?2:1;s->pulse_since=now;
+ }
+}
+static inline int n12_key_control_tick(N12KeyControl *s,uint32_t now,int gate,N12KeyForward stock){
+ if(!gate){n12_key_control_stop(s,stock);return 0;}
+ (void)n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,5000);
+ if(s->pulse && (uint32_t)(now-s->pulse_since)>=(s->pulse==2?1500u:200u))s->pulse=0;
+ return s->pulse!=0;
+}
+#endif

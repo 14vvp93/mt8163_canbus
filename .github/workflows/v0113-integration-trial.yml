@@ -374,6 +374,25 @@ jobs:
             clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -fstack-usage -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/$unit.c" -o resource_stack_$unit.o
           done
           { echo 'Resource-only build, not flashable; stack values are per function, not total'; size resource-only.elf; cat resource_*.su; } | tee ACTIVE_RESOURCE_REPORT.txt
+          python3 - <<'PY'
+          import subprocess,json
+          from pathlib import Path
+          frames={}
+          for p in Path('.').glob('resource_*.su'):
+              for line in p.read_text().splitlines():
+                  loc,n,kind=line.split('\t')
+                  assert kind=='static',line
+                  frames[loc.rsplit(':',1)[-1]]=int(n)
+          paths={
+              'CAN_observer':['n12_v0113_observe_record','n12_first_observe','bk_observe','bk_body_observe'],
+              'UART_report':['n12_trial_session_service','n12_v0113_uart_trial','n12_v0113_foreground','n12_v0113_report','enqueue'],
+              'key_callback':['callback','n12_gesture_bk_step'],
+              'key_TX':['n12_key_tx_bridge']
+          }
+          report={k:sum(frames[n] for n in v) for k,v in paths.items()}
+          print('Selected C frame sums (not worst-case stack):',report)
+          Path('STACK_INVENTORY.json').write_text(json.dumps(dict(frames=frames,selectedFrameSums=report,completeCallGraph=False,stockCalleesIncluded=False,irqNestingIncluded=False,deploymentApproved=False),indent=2))
+          PY
           rm -f resource-only.elf resource_*.o resource_*.c resource_*.su
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin

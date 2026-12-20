@@ -4,7 +4,7 @@
 typedef struct {
  N12Gesture gesture;
  uint8_t raw,forwarded,pulse;
- uint32_t pulse_since;
+ uint32_t pulse_since,key_since;
 } N12KeyControl;
 typedef void (*N12KeyForward)(uint8_t,uint8_t);
 static inline void n12_key_control_stop(N12KeyControl *s,N12KeyForward stock){
@@ -18,6 +18,7 @@ static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t ma
  if(marker>2)return;
  if(marker && s->raw && s->raw!=raw){n12_key_control_stop(s,stock);return;}
  if(marker){
+  if(!s->raw)s->key_since=now;
   s->raw=raw;
   if(!s->gesture.mode && raw!=0x11 && !s->gesture.blocked){
    stock(raw,marker);s->forwarded=raw;
@@ -35,6 +36,9 @@ static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t ma
 }
 static inline int n12_key_control_tick(N12KeyControl *s,uint32_t now,int gate,N12KeyForward stock){
  if(!gate){n12_key_control_stop(s,stock);return 0;}
+ if(s->raw && (uint32_t)(now-s->key_since)>=5000u){
+  n12_key_control_stop(s,stock);return 0;
+ }
  (void)n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,5000);
  if(s->pulse && (uint32_t)(now-s->pulse_since)>=(s->pulse==2?1500u:200u))s->pulse=0;
  return s->pulse!=0;

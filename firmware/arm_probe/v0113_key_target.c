@@ -18,7 +18,7 @@ static void callback(uint8_t raw,uint8_t marker){
  n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,gate(),stock);
 }
 int n12_key_target_start(int authorized){
- if(!authorized || enabled)return 0;
+ if(!N12_AUTONOMOUS_VERIFIED || !authorized || enabled)return 0;
  qualified=1;
  if(!gate() || *(volatile uint8_t *)0x200003d2u){qualified=0;return 0;}
  n12_key_control_stop(&keys,stock);

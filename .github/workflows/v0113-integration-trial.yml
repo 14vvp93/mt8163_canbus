@@ -416,7 +416,8 @@ jobs:
           assert set(required)<=names
           Path('ACTIVE_LINK_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,flashBytes=flash,ramBytes=ram,requiredSymbols=required,activationTested=False,exported=False),indent=2))
           PY
-          rm -f resource-only.elf resource_*.o resource_*.c resource_*.su
+          mv resource-only.elf active-validation.elf
+          rm -f resource_*.o resource_*.c resource_*.su
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
           curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin
           echo '7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a  stock-audit.bin' | sha256sum -c -
@@ -761,6 +762,30 @@ jobs:
               report=json.loads(Path(name).read_text())
               assert report['deploymentApproved'] is False,name
           Path('INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,ramSections=ram,ramBytes=sum(n for a,n in ram),reportsValidated=reports,physicalRecoveryVerified=False,physicalTimingVerified=False),indent=2))
+          PY
+          python3 - <<'PY'
+          import json,struct,hashlib
+          from pathlib import Path
+          stock=Path('stock-audit.bin').read_bytes()
+          elf=Path('active-validation.elf').read_bytes()
+          shoff=struct.unpack_from('<I',elf,32)[0]
+          entsize,count=struct.unpack_from('<HH',elf,46)
+          image=bytearray(stock)
+          spans=[]
+          for i in range(count):
+              _,typ,flags,addr,off,n,*_=struct.unpack_from('<10I',elf,shoff+i*entsize)
+              if not flags&2 or flags&1 or typ==8 or not n:continue
+              pos=addr-0x08000000
+              assert 0x8000<=pos<pos+n<=0x9800
+              assert stock[pos:pos+n]==bytes([255])*n
+              assert all(pos+n<=a or a+m<=pos for a,m in spans)
+              assert off+n<=len(elf)
+              image[pos:pos+n]=elf[off:off+n]
+              spans.append((pos,n))
+          assert spans
+          assert image[:0x8000]==stock[:0x8000] and image[0x9800:]==stock[0x9800:]
+          Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,hooksApplied=False,exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
+          Path('active-validation.elf').unlink()
           PY
           rm stock-audit.bin
           python3 - <<'PY'

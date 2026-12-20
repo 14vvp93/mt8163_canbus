@@ -1,4 +1,4 @@
-name: V0113 integration trial (NOT FLASHABLE)
+name: V0113 integration and bench UPG candidate
 on:
   workflow_dispatch:
   push:
@@ -366,7 +366,7 @@ jobs:
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
           # Functional trial: compile explicit non-deployable active profile (no sed gates).
-          # Never upload the active ELF or encoded image.
+          # Never upload the active ELF; only independently verified bench UPG is exported.
           cp "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_target.c" resource_keys.c
           cp session.c resource_session.c
           for unit in keys session; do
@@ -951,6 +951,7 @@ jobs:
           assert.deepEqual(Buffer.from(decodeImage(payload)),app);
           const pop=x=>x.toString(2).replace(/0/g,'').length;
           let candidates=0;
+          let candidate=null;
           for(let m=0;m<128;m++){
             const inv=[];LUT[m].forEach((x,i)=>inv[x]=i);
             const header=new Uint8Array(128).fill(23);
@@ -967,10 +968,13 @@ jobs:
             assert.equal(actual.payloadSum,sum);
             for(let i=128;i<trial.length;i+=64)assert.deepEqual(Buffer.from(decodeIapBlock(trial.subarray(i,i+64))),app.subarray(i-128,i-64));
             candidates++;
+            candidate=trial;
           }
           console.log('Self-consistent UPG header candidates:',candidates);
-          assert(candidates>0,'No self-consistent header with original key/tag');
-          writeFileSync('ACTIVE_UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'recomputed loader header checksum',independentIapChecks:true,fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:false},null,2));
+          assert.equal(candidates,1,'Ambiguous UPG header');
+          writeFileSync('V0113-BK-BENCH.upg',candidate);
+          writeFileSync('V0113-BK-BENCH.sha256',createHash('sha256').update(candidate).digest('hex')+'  V0113-BK-BENCH.upg\n');
+          writeFileSync('ACTIVE_UPG_CODEC_TRIAL.json',JSON.stringify({deploymentApproved:false,loaderAcceptanceVerified:false,tagPolicy:'recomputed loader header checksum',independentIapChecks:true,fixedKey:h.key,headerCandidates:candidates,payloadRoundtrip:true,payloadSha256:createHash('sha256').update(app).digest('hex'),upgExported:true},null,2));
           JS
           python3 - <<'PY'
           import json
@@ -989,10 +993,11 @@ jobs:
           stack=json.loads(Path('ACTIVE_STACK_MACHINE_INVENTORY.json').read_text())
           assert len(stack['roots'])==6 and stack['deploymentApproved'] is False
           assert stack['completeCallGraph'] is False
-          Path('FINAL_CANDIDATE_STATUS.json').write_text(json.dumps(dict(deploymentApproved=False,softwareImageChecksPassed=True,stackInventoryComplete=True,worstCaseStackProven=False,physicalRecoveryVerified=False,loaderAcceptanceVerified=False,physicalFunctionalTestPassed=False,exported=False,blockers=['worst-case stack including stock and IRQ','owner V0112 recovery','physical loader and functional verification'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256']),indent=2))
+          Path('FINAL_CANDIDATE_STATUS.json').write_text(json.dumps(dict(deploymentApproved=False,softwareImageChecksPassed=True,stackInventoryComplete=True,worstCaseStackProven=False,physicalRecoveryVerified=False,loaderAcceptanceVerified=False,physicalFunctionalTestPassed=False,exported=True,benchCandidateOnly=True,blockers=['worst-case stack including stock and IRQ','owner V0112 recovery unqualified (deferred by owner)','physical loader and functional verification'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256']),indent=2))
+          assert codec['upgExported'] and Path('V0113-BK-BENCH.upg').is_file()
           assert codec['independentIapChecks'] and codec['payloadRoundtrip'] and codec['headerCandidates']>0
           assert sum(s['size'] for s in placement['segments'])==link['flashBytes']
-          Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,lcdValidated=True,fullImageDiffValidated=True,payloadHashLinked=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,functionalTrialProfile=True,physicalRecoveryVerified=False,exported=False),indent=2))
+          Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,lcdValidated=True,fullImageDiffValidated=True,payloadHashLinked=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,functionalTrialProfile=True,physicalRecoveryVerified=False,exported=True),indent=2))
           PY
           rm stock-audit.bin
           python3 - <<'PY'
@@ -1014,8 +1019,18 @@ jobs:
           s = subprocess.check_output(['readelf','-sW','trial.elf'],text=True)
           assert not any(' UND ' in l and l.split()[-1] != 'UND' for l in s.splitlines())
           PY
-          printf '%s\n' 'NOT FLASHABLE: trial addresses only; RAM ownership, startup, queue binding, stack and loader not qualified. No stock patch or BIN/UPG.' > DEPLOYMENT_BLOCKED.txt
+          printf '%s\n' 'BENCH CANDIDATE ONLY: stack bound, physical recovery and loader acceptance unqualified. Not a production release.' > DEPLOYMENT_BLOCKED.txt
       - uses: actions/upload-artifact@v6
         with:
-          name: v0113-integration-trial-NOT-FLASHABLE
-          path: ${{ runner.temp }}/trial/
+          name: v0113-integration-audit
+          path: |
+            ${{ runner.temp }}/trial/
+            !${{ runner.temp }}/trial/V0113-BK-BENCH.*
+      - uses: actions/upload-artifact@v6
+        with:
+          name: V0113-BK-BENCH-UNQUALIFIED
+          path: |
+            ${{ runner.temp }}/trial/V0113-BK-BENCH.upg
+            ${{ runner.temp }}/trial/V0113-BK-BENCH.sha256
+            ${{ runner.temp }}/trial/FINAL_CANDIDATE_STATUS.json
+            ${{ runner.temp }}/trial/DEPLOYMENT_BLOCKED.txt

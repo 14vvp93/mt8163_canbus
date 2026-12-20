@@ -21,6 +21,27 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y clang lld binutils-arm-none-eabi
+          cat > /tmp/overlay_test.c <<'EOF'
+          #include <assert.h>
+          #include <string.h>
+          #include "v0113_key_overlay.h"
+          int main(void){
+            const uint8_t stock[20]={0x8f,2,0,0,0,0,0,0,8,0,0,0x80};
+            uint8_t copy[20];memcpy(copy,stock,20);
+            assert(!n12_info_overlay(copy,20,0,1));
+            assert(!n12_info_overlay(copy,20,1,0));
+            assert(!n12_info_overlay(copy,19,1,1));
+            assert(!memcmp(copy,stock,20));
+            assert(n12_info_overlay(copy,20,1,1));
+            assert(copy[15]==8 && stock[15]==0);
+            copy[15]=0;assert(!memcmp(copy,stock,20));
+            copy[15]=0x18;assert(!n12_info_overlay(copy,20,1,1) && copy[15]==0x18);
+            for(unsigned i=0;i<11;i++){memcpy(copy,stock,20);copy[i]^=1;assert(!n12_info_overlay(copy,20,1,1));}
+            return 0;
+          }
+          EOF
+          clang -Wall -Wextra -Werror -I firmware/arm_probe /tmp/overlay_test.c -o /tmp/overlay_test
+          /tmp/overlay_test
           cat > /tmp/key_test.c <<'EOF'
           #include <assert.h>
           #include "v0113_key_control.h"

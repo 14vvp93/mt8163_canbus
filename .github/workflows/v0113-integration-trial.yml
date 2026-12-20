@@ -174,10 +174,28 @@ jobs:
           b=open('stock-audit.bin','rb').read()
           src,dst,n=struct.unpack_from('<III',b,0x7b48)
           assert (src,dst,n)==(0x08007b68,0x20000000,0x5f4)
+          assert struct.unpack_from('<I',b,0x7b54)[0]==0x08002a08
+          pos=src-0x08000000
+          ram=bytearray()
+          def byte():
+              global pos
+              assert pos<0x7d1c
+              v=b[pos];pos+=1;return v
+          while len(ram)<n:
+              token=byte(); literals=token&7 or byte(); count=token>>4 or byte()
+              assert literals>=1
+              for _ in range(literals-1):ram.append(byte())
+              if token&8:
+                  distance=byte();assert 0<distance<=len(ram)
+                  for _ in range(count+2):ram.append(ram[-distance])
+              else:ram.extend(bytes(count))
+              assert len(ram)<=n
+          assert len(ram)==n
+          print('Scatter decoded',len(ram),'bytes; source end',hex(pos+0x08000000))
           entries=[]
           for a in range(0x2000050c,dst+n-7,8):
-              off=src-0x08000000+a-dst
-              cmd,handler=struct.unpack_from('<B3xI',b,off)
+              off=a-dst
+              cmd,handler=struct.unpack_from('<B3xI',ram,off)
               if not cmd and not handler:break
               print('Raw dispatch entry',hex(a),hex(cmd),hex(handler))
               if not (handler&1 and 0x08002800<=handler<0x08007d1c):

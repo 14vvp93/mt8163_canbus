@@ -499,6 +499,9 @@ jobs:
           actual,_=decode(candidate)
           diff=[hex(i) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b]
           report=dict(exactRamMatch=not diff,unexpectedRamOffsets=diff,changedFlashOffsets=[hex(i) for i,(a,b) in enumerate(zip(stock,candidate)) if a!=b],exported=False,deploymentApproved=False)
+          assert not diff,report
+          assert report['changedFlashOffsets']==[hex(i) for i in [*range(0x7c4c,0x7c53),*range(0x7c58,0x7c5b)]]
+          report['patch']=[dict(offset=i,old=stock[i],new=candidate[i]) for i in range(len(stock)) if stock[i]!=candidate[i]]
           print('LCD replacement simulation:',report)
           Path('LCD_REPLACEMENT_TRIAL.json').write_text(json.dumps(report,indent=2))
           PY
@@ -894,7 +897,15 @@ jobs:
           assert image[:0x2800]==stock[:0x2800] and image[0x9800:]==stock[0x9800:]
           assert image[0x2800:0x29c0]==stock[0x2800:0x29c0]
           assert image[0x7b48:0x7d1c]==stock[0x7b48:0x7d1c]
-          Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,functionalTrialProfile=True,hooksApplied=True,hooks=hooks,exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
+          lcd=json.loads(Path('LCD_REPLACEMENT_TRIAL.json').read_text())
+          assert lcd['exactRamMatch'] and len(lcd['patch'])==10
+          for p in lcd['patch']:
+              pos=p['offset']
+              assert 0x7b68<=pos<0x7d1c and image[pos]==p['old']
+              image[pos]=p['new']
+          assert image[0x7c1f:0x7c26]==stock[0x7c1f:0x7c26]==b'Welcome'
+          assert [i for i in range(0x7b48,0x7d1c) if image[i]!=stock[i]]==[p['offset'] for p in lcd['patch']]
+          Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,functionalTrialProfile=True,hooksApplied=True,hooks=hooks,lcdPatch=lcd['patch'],exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
           end=(max(a+n for a,n in spans)+3)&~3
           app=image[0x2800:end]
           assert app[:8]==stock[0x2800:0x2808]

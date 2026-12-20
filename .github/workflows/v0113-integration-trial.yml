@@ -1,6 +1,10 @@
 name: V0113 integration trial (NOT FLASHABLE)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v0113-integration-trial.yml'
 permissions:
   contents: read
 jobs:

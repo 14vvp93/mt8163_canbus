@@ -25,6 +25,37 @@ jobs:
           set -euo pipefail
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -Wall -Wextra -Werror -c firmware/arm_probe/v0113_uart_trial.c -o "$RUNNER_TEMP/trial/uart_trial.o"
           cd "$RUNNER_TEMP/trial"
+          cat > session.c <<'EOF'
+          #include "v0113_state.h"
+          extern int n12_v0113_uart_trial(int,const uint32_t[9],int,uint8_t);
+          static unsigned session_active;
+          static uint8_t session_command;
+          static uint32_t session_limits[9];
+          void n12_trial_session_stop(void){
+            session_active=0;
+            n12_v0113_stop();
+          }
+          int n12_trial_session_start(int qualified,int negotiated,uint8_t cmd,const uint32_t limits[9]){
+            n12_trial_session_stop();
+            if(!qualified || !negotiated || !limits)return 0;
+            for(unsigned i=0;i<9;i++){
+              if(!limits[i] || limits[i]>0x7fffffffu)return 0;
+              session_limits[i]=limits[i];
+            }
+            session_command=cmd;
+            n12_v0113_start();
+            session_active=1;
+            return 1;
+          }
+          void n12_trial_session_service(void){
+            if(!session_active)return;
+            if(!n12_v0113_service()){n12_trial_session_stop();return;}
+            (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
+            uint32_t now;
+            if(!n12_v0113_context(&now))n12_trial_session_stop();
+          }
+          EOF
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -Wall -Wextra -Werror -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c session.c -o session.o
           cat > startup.S <<'EOF'
           .syntax unified
           .thumb
@@ -64,7 +95,7 @@ jobs:
           .thumb_func
           n12_trial_foreground_bridge:
             push.w {r0-r3, r12, lr}
-            bl n12_v0113_service
+            bl n12_trial_session_service
             pop.w {r0-r3, r12, lr}
             b.w n12_stock_uart_selector
           EOF
@@ -88,7 +119,7 @@ jobs:
             .bss (NOLOAD) : { __trial_bss_start = .; *(.bss*) *(COMMON) __trial_bss_end = .; } > RAM
           }
           EOF
-          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o
+          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o session.o
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
@@ -157,7 +188,7 @@ jobs:
           assert body and re.search(r'\bb\.w\s+0*80062fe\b',body.group(1))
           body = re.search(r'<n12_trial_foreground_bridge>:\n(.*?)(?=\n\n|\Z)', s, re.S)
           assert body and re.search(r'\bb\.w\s+0*8003248\b',body.group(1))
-          assert re.search(r'\bbl\s+[^\n]*<n12_v0113_service>',body.group(1))
+          assert re.search(r'\bbl\s+[^\n]*<n12_trial_session_service>',body.group(1))
           PY
           python3 - <<'PY'
           import subprocess

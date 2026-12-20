@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+volatile uint32_t n12_v0113_ticks;
+extern int n12_v0113_info_fresh(void);
 static N12FirstUpdate state;
 static uint32_t clock_now;
 static int available;
@@ -48,6 +50,15 @@ int main(void){
  n12_v0113_observe_record(r);
  assert(n12_first_read(&state,104,limits,10,&out));
  assert((out.vehicle.fresh&1u)&&out.vehicle.fields.rpm_raw==2306);
+ /* 401 freshness exists even without an active UART observation context. */
+ available=0;memset(r,0,sizeof r);r[0]=1;r[1]=4;r[10]=1;
+ n12_v0113_ticks=UINT32_MAX-99u;
+ n12_v0113_observe_record(r);assert(n12_v0113_info_fresh());
+ n12_v0113_ticks+=1999;assert(n12_v0113_info_fresh());
+ n12_v0113_ticks++;assert(!n12_v0113_info_fresh());
+ r[10]=0;n12_v0113_observe_record(r);assert(!n12_v0113_info_fresh());
+ r[10]=1;r[8]=1;n12_v0113_observe_record(r);assert(!n12_v0113_info_fresh());
+ r[8]=0;n12_v0113_observe_record(r);assert(n12_v0113_info_fresh());
  puts("V0113 bridge observer/context regression passed");
  return 0;
 }

@@ -9,7 +9,7 @@ typedef struct {uint32_t since,last;uint8_t held,mode,blocked;} N12Gesture;
 static inline void n12_gesture_cancel(N12Gesture *s){*s=(N12Gesture){0};s->blocked=1;}
 static inline N12GestureAction n12_gesture_step_policy(N12Gesture *s,uint8_t raw,uint32_t now,int gate,uint32_t hold,uint32_t idle,int bk_policy){
  N12GestureAction out={0};
- if(!gate||!hold||hold>UINT32_MAX/2u||!idle||idle>UINT32_MAX/2u){
+ if(!gate||!hold||hold>UINT32_MAX/2u||(!idle&&!bk_policy)||idle>UINT32_MAX/2u){
   n12_gesture_cancel(s);return out;
  }
  if(s->blocked){if(!raw)s->blocked=0;return out;}
@@ -29,7 +29,7 @@ static inline N12GestureAction n12_gesture_step_policy(N12Gesture *s,uint8_t raw
   else if(!s->mode||key>0x13){out.action=N12_G_MEDIA;out.raw=key;}
   return out;
  }
- if(s->mode&&(uint32_t)(now-s->last)>=idle){s->mode=0;out.action=N12_G_EXIT;}
+ if(s->mode&&idle&&(uint32_t)(now-s->last)>=idle){s->mode=0;out.action=N12_G_EXIT;}
  if(raw>=0x11&&raw<=0x16){s->held=raw;s->since=now;}
  return out;
 }

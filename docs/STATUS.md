@@ -301,3 +301,7 @@ Package 3 [public replay passed](https://github.com/14vvp93/mt8163_canbus/action
 Package 3 correction [passed CI](https://github.com/14vvp93/mt8163_canbus/actions/runs/50622720334). [Package 4 dry-run placement](research/recovery/N12_V0113_PLACEMENT_REPORT.md) measures real ARM REL allocated sections against SHA-pinned full V0113 reference, validates footprint, alignment, candidate FF span and bridge numerical range. CI pending. No placement approval, linked executable or flashable image.
 
 Package 4 first pass [CI passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/50623186968): 3320 Flash B, 142 RAM B, 46 reference FF pages, one raw RAM reference. Add freestanding compiler zeroing helpers, strict unresolved-symbol check and alternate RAM span reference report; rerun CI. No placement approval.
+
+## V0113 package 9 — functional trial
+
+Baseline `de010cdf` [integration CI passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/50654810958); `793734c` [also passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/50654602840). [Functional integration](research/recovery/N12_V0113_PACKAGE9_FUNCTIONAL.md): real dequeued UART control shape (checksum stripped), separate compile profiles, qualified target activation, autonomous fresh-401 gate, short MODE media route and enqueue-confirmed INFO timing. Actual session/observer/queue regression added. New CI pending; no installation artifact or target operation. Mazda6 repository added as related evidence, not direct BK signal mapping.

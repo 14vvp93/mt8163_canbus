@@ -62,3 +62,5 @@ Package 2: [shared context, timer and bounded UART report](research/recovery/N12
 Package 3: [foreground owner and TX queue boundary](research/recovery/N12_V0113_FOREGROUND_REPORT.md). Audit original control flow, enforce descriptor and link gates in the candidate; next verify memory footprint and qualified physical owner/restore before linking an installation image.
 
 Package 4: [concrete dry-run memory layout](research/recovery/N12_V0113_PLACEMENT_REPORT.md). Measure actual section footprint and exact V0113 reference span; use the report for qualification and real relocation/startup planning.
+
+Package 9: [functional integration](research/recovery/N12_V0113_PACKAGE9_FUNCTIONAL.md). Verify the active trial CI and regressions; resolve any resource or behavioral failure before progressing. Finish software qualification, then bench recovery and physical test gates; keep installation output blocked until independent physical recovery is verified.

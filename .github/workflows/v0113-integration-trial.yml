@@ -50,6 +50,17 @@ jobs:
               assert(n12_info_tx(copy,q,pulse,enqueue)==result && calls==1);
               assert(!memcmp(sent,copy,20));
             }
+            N12KeyControl k={0};k.pulse=1;k.pulse_since=10;
+            enqueue_result=0;assert(!n12_info_control_tx(&k,stock,1,20,enqueue) && !k.accepted);
+            enqueue_result=1;assert(n12_info_control_tx(&k,stock,0,30,enqueue) && !k.accepted && sent[15]==0);
+            memcpy(copy,stock,20);copy[15]=8;
+            assert(n12_info_control_tx(&k,copy,1,40,enqueue) && !k.accepted);
+            assert(n12_info_control_tx(&k,stock,1,50,enqueue) && k.accepted && k.pulse_since==50 && sent[15]==8);
+            assert(n12_info_control_tx(&k,stock,1,100,enqueue) && k.pulse_since==50);
+            k.pulse=0;k.gap=1;k.accepted=0;enqueue_result=0;
+            assert(!n12_info_control_tx(&k,stock,1,250,enqueue) && !k.accepted);
+            enqueue_result=1;assert(n12_info_control_tx(&k,stock,1,350,enqueue) && k.accepted && k.pulse_since==350 && sent[15]==0);
+            assert(stock[15]==0);
             return 0;
           }
           EOF
@@ -78,13 +89,17 @@ jobs:
             assert(s.gesture.mode && calls==2);
             n12_key_control_event(&s,0x13,1,1300,1,stock);
             n12_key_control_event(&s,0x13,0,1400,1,stock);
+            n12_key_control_delivery(&s,1400);
             assert(n12_key_control_tick(&s,1599,1,stock));
             assert(!n12_key_control_tick(&s,1600,1,stock));
-            n12_key_control_event(&s,0x12,1,1700,1,stock);
-            n12_key_control_event(&s,0x12,0,2700,1,stock);
-            assert(n12_key_control_tick(&s,4199,1,stock));
-            assert(!n12_key_control_tick(&s,4200,1,stock));
-            assert(!n12_key_control_tick(&s,4201,0,stock));
+            n12_key_control_delivery(&s,1600);
+            n12_key_control_tick(&s,1800,1,stock);
+            n12_key_control_event(&s,0x12,1,1800,1,stock);
+            n12_key_control_event(&s,0x12,0,2800,1,stock);
+            n12_key_control_delivery(&s,2800);
+            assert(n12_key_control_tick(&s,4299,1,stock));
+            assert(!n12_key_control_tick(&s,4300,1,stock));
+            assert(!n12_key_control_tick(&s,4301,0,stock));
             assert(!s.gesture.mode && calls==2);
             N12KeyControl rapid={0};rapid.gesture.mode=1;
             n12_key_control_event(&rapid,0x13,1,10,1,stock);
@@ -92,12 +107,40 @@ jobs:
             n12_key_control_event(&rapid,0x13,1,30,1,stock);
             n12_key_control_event(&rapid,0x13,0,40,1,stock);
             assert(rapid.pulse==1 && rapid.pending==1);
+            n12_key_control_delivery(&rapid,20);
             assert(!n12_key_control_tick(&rapid,220,1,stock));
+            n12_key_control_delivery(&rapid,220);
             assert(!n12_key_control_tick(&rapid,419,1,stock));
             assert(n12_key_control_tick(&rapid,420,1,stock));
             assert(!rapid.pending);
             assert(!n12_key_control_tick(&rapid,421,0,stock));
             assert(!rapid.pulse && !rapid.pending && !rapid.gap);
+            N12KeyControl delayed={0};delayed.gesture.mode=1;
+            n12_key_control_event(&delayed,0x13,1,100,1,stock);
+            n12_key_control_event(&delayed,0x13,0,200,1,stock);
+            assert(n12_key_control_tick(&delayed,599,1,stock));
+            n12_key_control_delivery(&delayed,599);
+            assert(n12_key_control_tick(&delayed,798,1,stock));
+            assert(!n12_key_control_tick(&delayed,799,1,stock));
+            /* No low acceptance: do not start the next pending pulse. */
+            n12_key_control_event(&delayed,0x13,1,800,1,stock);
+            n12_key_control_event(&delayed,0x13,0,900,1,stock);
+            assert(delayed.gap && delayed.pending);
+            assert(!n12_key_control_tick(&delayed,1199,1,stock));
+            assert(delayed.gap && !delayed.pending);
+            n12_key_control_delivery(&delayed,1200);
+            assert(!n12_key_control_tick(&delayed,1400,1,stock) && !delayed.gap);
+            assert(!n12_key_control_tick(&delayed,10000,1,stock) && delayed.gesture.mode);
+            n12_key_control_event(&delayed,0x13,1,10100,1,stock);
+            n12_key_control_event(&delayed,0x13,0,10200,1,stock);
+            assert(!n12_key_control_tick(&delayed,10600,1,stock) && !delayed.pulse);
+            n12_key_control_event(&delayed,0x11,1,10700,1,stock);
+            n12_key_control_event(&delayed,0x11,0,11700,1,stock);
+            assert(!delayed.gesture.mode);
+            unsigned before_short=calls;
+            n12_key_control_event(&delayed,0x11,1,11800,1,stock);
+            n12_key_control_event(&delayed,0x11,0,11900,1,stock);
+            assert(calls==before_short+2);
             N12KeyControl stuck={0};
             n12_key_control_event(&stuck,0x13,1,100,1,stock);
             assert(!n12_key_control_tick(&stuck,5100,1,stock));
@@ -135,81 +178,10 @@ jobs:
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -Wall -Wextra -Werror -c firmware/arm_probe/v0113_uart_trial.c -o "$RUNNER_TEMP/trial/uart_trial.o"
           cp /tmp/key_package.o "$RUNNER_TEMP/trial/"
           cd "$RUNNER_TEMP/trial"
-          cat > session.c <<'EOF'
-          #include "v0113_state.h"
-          extern int n12_v0113_uart_trial(int,const uint32_t[9],int,uint8_t);
-          extern void n12_key_autonomous_service(void);
-          static unsigned session_active;
-          static uint8_t session_command;
-          static uint32_t session_last_contact;
-          #define SESSION_TIMEOUT 3000u
-          static uint32_t session_limits[9];
-          void n12_trial_session_stop(void){
-            session_active=0;
-            n12_v0113_stop();
-          }
-          int n12_trial_session_start(int qualified,int negotiated,uint8_t cmd,const uint32_t limits[9]){
-            n12_trial_session_stop();
-            if(!qualified || !negotiated || !limits)return 0;
-            for(unsigned i=0;i<9;i++){
-              if(!limits[i] || limits[i]>0x7fffffffu)return 0;
-              session_limits[i]=limits[i];
-            }
-            session_command=cmd;
-            n12_v0113_start();
-            session_last_contact=n12_v0113_ticks;
-            session_active=1;
-            return 1;
-          }
-          int n12_trial_session_keepalive(int qualified,int negotiated){
-            if(!session_active || !qualified || !negotiated || (uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){
-              n12_trial_session_stop();return 0;
-            }
-            session_last_contact=n12_v0113_ticks;
-            return 1;
-          }
-          /* Trial only: never enable from a physical frame until deployment qualified. */
-          static int valid_control(const uint8_t *p,unsigned n,int mode){
-            if(!p || n!=7 || mode!=2)return 0;
-            if(p[0]!=7 || p[1]!=0xb0 || p[2]!='B' || p[3]!='K' || p[4]!=1)return 0;
-            unsigned sum=0;for(unsigned i=0;i<6;i++)sum+=p[i];
-            if((uint8_t)sum!=p[6])return 0;
-            return p[5]>=1 && p[5]<=3;
-          }
-          int n12_trial_control(const uint8_t *p,unsigned n,int mode,int qualified){
-            static const uint32_t limits[9]={500,500,2000,2000,2000,2000,2000,2000,2000};
-            if(!qualified || mode!=2){if(session_active)n12_trial_session_stop();return 0;}
-            if(!valid_control(p,n,mode))return 0;
-            switch(p[5]){
-              case 1:return n12_trial_session_start(qualified,1,0xb1,limits);
-              case 2:return n12_trial_session_keepalive(qualified,1);
-              case 3:n12_trial_session_stop();return 1;
-              default:return 0;
-            }
-          }
-          int n12_trial_rx(const uint8_t *p,unsigned n){
-            return valid_control(p,n,*(volatile uint8_t *)0x20000504u);
-          }
-          static int session_check(int qualified,int mode){
-            if(!session_active)return 0;
-            if(!qualified || mode!=2){n12_trial_session_stop();return 0;}
-            return 1;
-          }
-          static void session_poll(int qualified,int mode){
-            if(!session_check(qualified,mode))return;
-            if((uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){n12_trial_session_stop();return;}
-            if(!n12_v0113_service()){n12_trial_session_stop();return;}
-            (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
-            uint32_t now;
-            if(!n12_v0113_context(&now))n12_trial_session_stop();
-          }
-          void n12_trial_session_service(void){
-            n12_key_autonomous_service();
-            session_poll(0,*(volatile uint8_t *)0x20000504u);
-          }
-          EOF
+          cp "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_session.c" session.c
           cat > session_test.c <<'EOF'
           #include <assert.h>
+          #define N12_SESSION_HOST_TEST
           #include "session.c"
           volatile uint32_t n12_v0113_ticks;
           static int started,stopped,reports,service_ok=1,context_ok=1;
@@ -255,12 +227,28 @@ jobs:
             service_ok=0;session_poll(1,2);assert(reports==1 && !session_active);
             service_ok=1;assert(n12_trial_control(p,7,2,1));
             context_ok=0;session_poll(1,2);assert(reports==2 && !session_active);
+            context_ok=1;
+            /* Actual dequeued record shape, checksum is not in the queue. */
+            assert(!n12_trial_control_record(p,7,2,1));
+            assert(!n12_trial_control_record(p,6,1,1));
+            assert(!n12_trial_control_record(p,6,2,0));
+            for(unsigned i=0;i<5;i++){uint8_t old=p[i];p[i]^=1;assert(!n12_trial_control_record(p,6,2,1));p[i]=old;}
+            assert(n12_trial_control_record(p,6,2,1));
+            p[5]=2;n12_v0113_ticks+=2999;
+            assert(n12_trial_control_record(p,6,2,1));
+            session_poll(1,2);assert(reports==3 && session_active);
+            p[5]=3;assert(n12_trial_control_record(p,6,2,1) && !session_active);
+            p[5]=2;assert(!n12_trial_control_record(p,6,2,1));
             return 0;
           }
           EOF
           # Host test uses section GC to discard hardware-only service functions.
           clang -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -I "$GITHUB_WORKSPACE/firmware/arm_probe" session_test.c -o session_test
           ./session_test
+          src="$GITHUB_WORKSPACE/firmware/arm_probe"
+          clang -O2 -Wall -Wextra -Werror -I "$src" "$src/test_v0113_live_session.c" "$src/v0113_state.c" "$src/v0113_bridge.c" "$src/first_update.c" -o live-session-test
+          ./live-session-test
+          rm live-session-test
           cat > signal_test.c <<'EOF'
           #include <assert.h>
           #include <string.h>
@@ -372,19 +360,19 @@ jobs:
           ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o session.o key_package.o
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
-          # Separate resource-only build: volatile zero gates retain both paths.
-          # Never feed this ELF into the image/UPG simulation or upload it.
-          sed 's/#define N12_AUTONOMOUS_VERIFIED 0/static volatile uint8_t N12_AUTONOMOUS_VERIFIED;/' "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_target.c" > resource_keys.c
-          sed 's/session_poll(0,/static volatile uint8_t resource_authorized; session_poll(resource_authorized,/' session.c > resource_session.c
+          # Functional trial: compile explicit non-deployable active profile (no sed gates).
+          # Never upload the active ELF or encoded image.
+          cp "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_target.c" resource_keys.c
+          cp session.c resource_session.c
           for unit in keys session; do
-            clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -fstack-usage -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c resource_$unit.c -o resource_$unit.o
+            clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -fstack-usage -DN12_FUNCTIONAL_TRIAL=1 -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c resource_$unit.c -o resource_$unit.o
           done
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_hook.c" -o resource_hook.o
           ld.lld -T trial.ld --no-undefined --fatal-warnings -o resource-only.elf v0113_package.o uart_trial.o startup.o resource_session.o resource_keys.o resource_hook.o
           for unit in first_update v0113_bridge v0113_state v0113_memclr v0113_uart_trial v0113_key_hook; do
             clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -fstack-usage -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/$unit.c" -o resource_stack_$unit.o
           done
-          { echo 'Resource-only build, not flashable; stack values are per function, not total'; size resource-only.elf; cat resource_*.su; } | tee ACTIVE_RESOURCE_REPORT.txt
+          { echo 'Functional trial profile, not flashable; stack values are per function, not total'; size resource-only.elf; cat resource_*.su; } | tee ACTIVE_RESOURCE_REPORT.txt
           python3 - <<'PY'
           import subprocess,json
           from pathlib import Path
@@ -422,10 +410,11 @@ jobs:
                   assert 0x08008000<=addr<addr+n<=0x08009800
                   flash+=n
           symbols=subprocess.check_output(['arm-none-eabi-nm','resource-only.elf'],text=True)
-          required=['n12_trial_control','n12_trial_session_service','n12_key_autonomous_service','n12_key_tx_bridge','n12_v0113_uart_trial']
+          required=['n12_trial_control_record','n12_trial_rx','n12_trial_session_service','n12_key_autonomous_service','n12_key_tx_bridge','n12_v0113_uart_trial','n12_v0113_info_fresh']
           names={line.split()[-1] for line in symbols.splitlines() if line.split()}
           assert set(required)<=names
-          Path('ACTIVE_LINK_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,flashBytes=flash,ramBytes=ram,requiredSymbols=required,activationTested=False,exported=False),indent=2))
+          assert 'n12_key_target_start' in names
+          Path('ACTIVE_LINK_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,flashBytes=flash,ramBytes=ram,requiredSymbols=required,activationTested=False,functionalTrialProfile=True,exported=False),indent=2))
           PY
           mv resource-only.elf active-validation.elf
           rm -f resource_*.o resource_*.c resource_*.su
@@ -822,7 +811,7 @@ jobs:
           assert image[:0x2800]==stock[:0x2800] and image[0x9800:]==stock[0x9800:]
           assert image[0x2800:0x29c0]==stock[0x2800:0x29c0]
           assert image[0x7b48:0x7d1c]==stock[0x7b48:0x7d1c]
-          Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,hooksApplied=True,hooks=hooks,exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
+          Path('ACTIVE_PLACEMENT_TRIAL.json').write_text(json.dumps(dict(deploymentApproved=False,activationTested=False,functionalTrialProfile=True,hooksApplied=True,hooks=hooks,exported=False,segments=[dict(address=hex(0x08000000+a),size=n) for a,n in spans],sha256=hashlib.sha256(image).hexdigest()),indent=2))
           end=(max(a+n for a,n in spans)+3)&~3
           app=image[0x2800:end]
           assert app[:8]==stock[0x2800:0x2808]
@@ -887,7 +876,7 @@ jobs:
           assert placement['hooksApplied'] and len(placement['hooks'])==6
           assert codec['independentIapChecks'] and codec['payloadRoundtrip'] and codec['headerCandidates']>0
           assert sum(s['size'] for s in placement['segments'])==link['flashBytes']
-          Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,physicalRecoveryVerified=False,exported=False),indent=2))
+          Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,functionalTrialProfile=True,physicalRecoveryVerified=False,exported=False),indent=2))
           PY
           rm stock-audit.bin
           python3 - <<'PY'

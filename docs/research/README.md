@@ -302,3 +302,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [V0113 package 3: foreground integration](recovery/N12_V0113_FOREGROUND_REPORT.md)
 
 - [V0113 package 4: concrete dry-run placement](recovery/N12_V0113_PLACEMENT_REPORT.md)
+
+- [V0113 package 9: functional trial activation](recovery/N12_V0113_PACKAGE9_FUNCTIONAL.md)

@@ -146,6 +146,19 @@ jobs:
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080031e0 --stop-address=0x080032c0 stock-audit.bin > stock-uart-init.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080062fe --stop-address=0x08006420 stock-audit.bin >> stock-uart-init.txt
           cat stock-uart-init.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08002800 --stop-address=0x08007d1c stock-audit.bin > stock-app-disassembly.txt
+          python3 - <<'PY'
+          import re,struct
+          b=open('stock-audit.bin','rb').read()
+          lines=open('stock-app-disassembly.txt').readlines()
+          for i,line in enumerate(lines):
+              m=re.search(r'@\s*\(?0x(800[0-9a-f]+)',line)
+              if not m:continue
+              a=int(m[1],16)-0x08000000
+              if 0<=a<=len(b)-4 and 0x200004c0<=struct.unpack_from('<I',b,a)[0]<=0x200005f4:
+                  print('UART RAM neighborhood reference',hex(struct.unpack_from('<I',b,a)[0]))
+                  print(''.join(lines[max(0,i-3):i+12]))
+          PY
           python3 - <<'PY'
           import struct,json
           b=open('stock-audit.bin','rb').read()

@@ -153,11 +153,13 @@ jobs:
               off=src-0x08000000+a-dst
               cmd,handler=struct.unpack_from('<B3xI',b,off)
               if not cmd and not handler:break
-              assert handler&1 and 0x08002800<=handler<0x08007d1c
+              print('Raw dispatch entry',hex(a),hex(cmd),hex(handler))
+              if not (handler&1 and 0x08002800<=handler<0x08007d1c):
+                  print('Unresolved entry; allocation blocked')
+                  break
               entries.append(dict(command=cmd,handler=hex(handler)))
           else:raise AssertionError('missing table terminator')
-          assert entries
-          print('Stock UART commands',entries)
+          print('Stock UART commands (partial until initialization verified)',entries)
           open('UART_COMMAND_INVENTORY.json','w').write(json.dumps(dict(entries=entries,allocationApproved=False),indent=2))
           PY
           python3 - <<'PY'

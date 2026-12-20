@@ -24,7 +24,11 @@ jobs:
           cat > /tmp/overlay_test.c <<'EOF'
           #include <assert.h>
           #include <string.h>
-          #include "v0113_key_overlay.h"
+          #include "v0113_key_tx.h"
+          static unsigned calls;
+          static uint8_t sent[20];
+          static int enqueue_result;
+          static int enqueue(const uint8_t *p){calls++;memcpy(sent,p,20);return enqueue_result;}
           int main(void){
             const uint8_t stock[20]={0x8f,2,0,0,0,0,0,0,8,0,0,0x80};
             uint8_t copy[20];memcpy(copy,stock,20);
@@ -37,6 +41,14 @@ jobs:
             copy[15]=0;assert(!memcmp(copy,stock,20));
             copy[15]=0x18;assert(!n12_info_overlay(copy,20,1,1) && copy[15]==0x18);
             for(unsigned i=0;i<11;i++){memcpy(copy,stock,20);copy[i]^=1;assert(!n12_info_overlay(copy,20,1,1));}
+            for(int q=0;q<2;q++)for(int pulse=0;pulse<2;pulse++)for(int result=0;result<2;result++){
+              calls=0;enqueue_result=result;
+              assert(n12_info_tx(stock,q,pulse,enqueue)==result && calls==1);
+              assert(sent[15]==(q && pulse?8:0) && stock[15]==0);
+              memcpy(copy,stock,20);copy[0]=0x90;calls=0;
+              assert(n12_info_tx(copy,q,pulse,enqueue)==result && calls==1);
+              assert(!memcmp(sent,copy,20));
+            }
             return 0;
           }
           EOF

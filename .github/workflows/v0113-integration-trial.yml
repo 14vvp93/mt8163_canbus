@@ -143,6 +143,16 @@ jobs:
           cat stock-uart-rx.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08003430 --stop-address=0x08003550 stock-audit.bin > stock-uart-dispatch.txt
           cat stock-uart-dispatch.txt
+          python3 - <<'PY'
+          import struct
+          b=open('stock-audit.bin','rb').read()
+          print('Scatter descriptors and source bytes:')
+          for a in range(0x7b20,0x7d1c,16):
+              print(hex(0x08000000+a),b[a:a+16].hex())
+          print('Scatter decoder:')
+          PY
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080029e4 --stop-address=0x08002b20 stock-audit.bin > stock-scatter.txt
+          cat stock-scatter.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080031e0 --stop-address=0x080032c0 stock-audit.bin > stock-uart-init.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080062fe --stop-address=0x08006420 stock-audit.bin >> stock-uart-init.txt
           cat stock-uart-init.txt

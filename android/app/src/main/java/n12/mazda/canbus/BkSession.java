@@ -6,9 +6,10 @@ public final class BkSession {
  private final BkStream stream=new BkStream();
  private final BkProtocol.Report[] reports=new BkProtocol.Report[9];
  private final long[] received=new long[9];
- private boolean active;
+ private boolean active,receivedReport;
  private long lastContact,lastRx;
  public boolean isActive(){return active;}
+ public boolean hasContact(long now){return active&&receivedReport&&now>=lastRx&&now-lastRx<3000;}
  public BkSession(Transport transport){this.transport=transport;}
  public boolean start(long now){
   if(active)return true;
@@ -25,7 +26,7 @@ public final class BkSession {
   }
  }
  public void accept(byte[] bytes,long now){
-  if(active)stream.accept(bytes,r->{reports[r.slot]=r;received[r.slot]=now;lastRx=now;});
+  if(active)stream.accept(bytes,r->{reports[r.slot]=r;received[r.slot]=now;lastRx=now;receivedReport=true;});
  }
  public BkProtocol.Report get(int slot,long now){
   if(!active||slot<0||slot>=9)return null;
@@ -35,5 +36,5 @@ public final class BkSession {
  }
  public void stop(){try{if(active)transport.send(BkProtocol.control(3));}finally{disconnect();}}
  public void disconnect(){active=false;clear();}
- private void clear(){java.util.Arrays.fill(reports,null);stream.reset();}
+ private void clear(){receivedReport=false;java.util.Arrays.fill(reports,null);stream.reset();}
 }

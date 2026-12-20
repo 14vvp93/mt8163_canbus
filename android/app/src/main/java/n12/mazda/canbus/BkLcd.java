@@ -2,6 +2,7 @@ package n12.mazda.canbus;
 import java.util.Arrays;
 /** Stock Raise source text command body, without FD header or checksum. */
 public final class BkLcd {
+ public static final String SET="BK_LCD_SET:", RESTORE="BK_LCD_RESTORE";
  private BkLcd(){}
  public static byte[] body(String text){
   if(text==null||text.length()>12)throw new IllegalArgumentException("LCD length");

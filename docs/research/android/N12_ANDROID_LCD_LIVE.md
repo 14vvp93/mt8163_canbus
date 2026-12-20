@@ -1,0 +1,9 @@
+# Temporary LCD source text (N12)
+
+The pinned AutoCan JADX source (public_worker 8794b5ec1453aa452e69715e7d7fa41903d7782c) confirms Mazda_RaiseDataDecorder.getSourceBytes() produces 14 bytes, command 07 with 12 ASCII text bytes (the referenced constants resolve to 15 and 32); CanService selects packet type 3 for that decoder. PacketManager.packHead_FD_AND_FC() adds FD and additive checksum. CanService.sendData is synchronized and reports local UART write success, not LCD acknowledgement.
+
+Explicit live test only, parked vehicle. The test UI enables LCD actions after a valid BK report and active session. Enter up to twelve printable ASCII characters. A successful stock source text write must have been captured; switch media sources if needed. Show 5s writes once through the stock sender. It never suppresses or replaces a stock write. The next stock source write wins immediately and cancels restoration; otherwise a five-second host timer attempts to restore the saved source. Restore button, session STOP and callback unregister also attempt restoration. Invalid or failed source writes and changed decoder/packer identity invalidate saved state. No arbitrary raw frame sending and no independent UART owner.
+
+Binder string transaction 1 recognizes only BK_LCD_SET: and BK_LCD_RESTORE; requires the same signed client, service-matched callback and Raise profile. Other stock strings pass unchanged. Binder failure is marshalled as IllegalStateException. A successful reply means host write/request accepted, not physical display confirmation.
+
+Physical test required: correct profile and N12 firmware; verify LCD before/after source change, timeout, manual restore, disconnect and process death. Timer may be delayed by main-loop congestion or blocked UART, and physical link loss or service restart can prevent restoration. Do not use this experimental APK while driving. Production MT8163 Tools and firmware are unmodified.

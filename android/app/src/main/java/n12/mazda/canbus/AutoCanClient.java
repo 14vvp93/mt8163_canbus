@@ -55,23 +55,28 @@ public final class AutoCanClient  {
  private void connected(IBinder binder){
   if(!bound)return;
   remote=binder;callback=newCallback(++generation);
-  if(!call(3,null)){close();return;}
+  if(!call(3,null,null)){close();return;}
   state.accept(true);
  }
- public boolean send(byte[] frame){return BkBridge.controlBody(frame)!=null&&call(2,frame);}
- private boolean call(int code,byte[] frame){
+ public boolean send(byte[] frame){return BkBridge.controlBody(frame)!=null&&call(2,frame,null);}
+ public boolean showLcd(String text){
+  try{BkLcd.body(text);}catch(IllegalArgumentException e){return false;}
+  return call(1,null,BkLcd.SET+text);
+ }
+ public boolean restoreLcd(){return call(1,null,BkLcd.RESTORE);}
+ private boolean call(int code,byte[] frame,String value){
   if(remote==null)return false;
   Parcel data=Parcel.obtain(),reply=Parcel.obtain();
   try{
    data.writeInterfaceToken(SERVICE);
-   if(code==2)data.writeByteArray(frame);else data.writeStrongBinder(callback);
+   if(code==1)data.writeString(value);else if(code==2)data.writeByteArray(frame);else data.writeStrongBinder(callback);
    if(!remote.transact(code,data,reply,0))return false;
    reply.readException();return true;
   }catch(RemoteException|RuntimeException e){return false;}
   finally{data.recycle();reply.recycle();}
  }
  public void close(){
-  if(remote!=null)call(4,null);
+  if(remote!=null)call(4,null,null);
   remote=null;callback=null;generation++;
   ServiceConnection c=connection;connection=null;
   if(bound){bound=false;try{context.unbindService(c);}catch(IllegalArgumentException ignored){}}

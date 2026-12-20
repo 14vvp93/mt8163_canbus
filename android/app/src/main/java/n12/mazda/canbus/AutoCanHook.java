@@ -6,7 +6,6 @@ import android.os.Parcel;
 import android.os.Handler;
 import android.os.Looper;
 import java.util.concurrent.atomic.AtomicBoolean;
-import android.os.RemoteException;
 import de.robv.android.xposed.*;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
@@ -16,6 +15,7 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
  private static String modulePath;
  @Override public void initZygote(StartupParam p){modulePath=p.modulePath;}
  private volatile IBinder callback;
+ private volatile Object callbackService;
  private final AtomicBoolean pending=new AtomicBoolean();
  private boolean authorized(Object service){
   String[] packages=((Context)service).getPackageManager().getPackagesForUid(Binder.getCallingUid());
@@ -32,7 +32,7 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
    return java.security.MessageDigest.isEqual(digest.digest(a[0].toByteArray()),digest.digest(b[0].toByteArray()));
   }catch(Exception e){return false;}
  }
- private boolean ready(Object service){
+ static boolean ready(Object service){
   Object manager=XposedHelpers.callMethod(service,"getPacketManager");
   Object decoder=XposedHelpers.getObjectField(service,"mBaseDecorder");
   return manager!=null&&decoder!=null&&decoder.getClass().getName().equals("com.hcn.autocan.raise.Mazda.Mazda_RaiseDataDecorder")
@@ -41,6 +41,8 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
  }
  @Override public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) throws Throwable {
   if(!"com.hcn.autocan".equals(lp.packageName))return;
+  Handler handler=new Handler(Looper.getMainLooper());
+  AutoCanLcd lcd=new AutoCanLcd(XposedHelpers.findClass("com.hcn.autocan.service.CanService",lp.classLoader),handler);
   Class<?> cb=XposedHelpers.findClass("com.hcn.autocan.aidl.ICustomDataCallBack",lp.classLoader);
   for(String method:new String[]{"registerDataCallBack","unRegisterDataCallBack"}){
    XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService$MyBinderData",lp.classLoader,method,cb,new XC_MethodHook(){
@@ -50,22 +52,27 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
      p.setResult(null);
      if(p.args[0]==null)return;
      IBinder b=(IBinder)XposedHelpers.callMethod(p.args[0],"asBinder");
-     if(method.equals("registerDataCallBack"))callback=b;
-     else if(b.equals(callback))callback=null;
+     synchronized(service){
+      if(method.equals("registerDataCallBack")){
+       if(callbackService==service&&callback!=null&&!b.equals(callback))lcd.restore(service);
+       callbackService=service;callback=b;
+      }else if(callbackService==service&&b.equals(callback)){
+       lcd.restore(service);callback=null;callbackService=null;
+      }
+     }
     }
    });
   }
-  Handler handler=new Handler(Looper.getMainLooper());
   XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService",lp.classLoader,"onUnpackData",int.class,byte.class,byte[].class,int.class,new XC_MethodHook(){
    @Override protected void beforeHookedMethod(MethodHookParam p){
     try{
      IBinder b=callback;
-     if(b==null||!b.isBinderAlive()||(Integer)p.args[0]!=0||!ready(p.thisObject))return;
+     if(b==null||callbackService!=p.thisObject||!b.isBinderAlive()||(Integer)p.args[0]!=0||!ready(p.thisObject))return;
      byte[] frame=BkBridge.report((byte[])p.args[2],(Integer)p.args[3]);
      if(frame==null||!pending.compareAndSet(false,true))return;
      if(!handler.post(()->{
       try{
-       if(callback!=b||!ready(p.thisObject))return;
+       if(callback!=b||callbackService!=p.thisObject||!ready(p.thisObject))return;
        Parcel data=Parcel.obtain();
        try{
         data.writeInterfaceToken("com.hcn.autocan.aidl.ICustomDataCallBack");
@@ -79,24 +86,41 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
    }
   });
   XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService$MyBinderData",lp.classLoader,
+   "dataCtrlString",String.class,new XC_MethodHook(){
+    @Override protected void beforeHookedMethod(MethodHookParam p){
+     String value=(String)p.args[0];
+     if(!AutoCanLcd.isCommand(value))return;
+     Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
+     p.setResult(null);
+     synchronized(service){
+      try{
+       if(!authorized(service)||callbackService!=service||callback==null||!callback.isBinderAlive())
+        throw new SecurityException("BK client unavailable");
+       if(!lcd.command(service,value))throw new IllegalStateException("LCD original or UART unavailable");
+      }catch(Throwable e){p.setThrowable(new IllegalStateException("LCD rejected: "+e.getMessage()));}
+     }
+    }
+   });
+  XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService$MyBinderData",lp.classLoader,
    "dataCtrlByte",byte[].class,new XC_MethodHook(){
     @Override protected void beforeHookedMethod(MethodHookParam p) throws Throwable {
      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
-     if(!authorized(service))return;
+     byte[] body=BkBridge.controlBody((byte[])p.args[0]);
+     if(!authorized(service)){
+      if(body!=null)p.setThrowable(new SecurityException("BK client not authorized"));
+      return;
+     }
      p.setResult(null);
-     try {
-      byte[] body=BkBridge.controlBody((byte[])p.args[0]);
-      if(callback==null||!callback.isBinderAlive())throw new RemoteException("BK callback unavailable");
-      if(body==null)throw new RemoteException("Invalid BK control");
-      Object manager=XposedHelpers.callMethod(service,"getPacketManager");
-      Object decoder=XposedHelpers.getObjectField(service,"mBaseDecorder");
-      if(manager==null||decoder==null||!decoder.getClass().getName().equals("com.hcn.autocan.raise.Mazda.Mazda_RaiseDataDecorder")
-       ||((Number)XposedHelpers.callMethod(manager,"getPacketType")).intValue()!=3
-       ||XposedHelpers.getBooleanField(service,"is_updating_can_box"))
-       throw new RemoteException("BK profile unavailable");
-      if(!Boolean.TRUE.equals(XposedHelpers.callMethod(service,"sendData",body,body.length)))
-       throw new RemoteException("BK send failed");
-     }catch(Throwable e){p.setThrowable(new RemoteException("BK control rejected: "+e.getClass().getSimpleName()));}
+     synchronized(service){
+      try{
+       if(body==null)throw new IllegalArgumentException("Invalid BK control");
+       if(callbackService!=service||callback==null||!callback.isBinderAlive()||!ready(service))
+        throw new IllegalStateException("BK profile or callback unavailable");
+       if(body[5]==3)lcd.restore(service);
+       if(!Boolean.TRUE.equals(XposedHelpers.callMethod(service,"sendData",body,body.length)))
+        throw new IllegalStateException("BK send failed");
+      }catch(Throwable e){p.setThrowable(new IllegalStateException("BK control rejected: "+e.getMessage()));}
+     }
     }
    });
  }

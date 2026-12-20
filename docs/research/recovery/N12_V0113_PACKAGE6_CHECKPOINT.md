@@ -1,0 +1,3 @@
+# V0113 package 6 integration checkpoint
+
+Autonomous key lifecycle separated from UART telemetry session. Periodic TX call 0x08007636 redirects to a single-enqueue adapter targeting stock 0x08004BDC. Candidate overlay uses a local copy only for the stock 28F template. Hardware qualification flag remains zero: no autonomous activation or modified CAN traffic. MODE/NEXT/PREV gesture mapping unchanged. Remaining: qualify ADC route and CAN freshness, pulse duration against successful enqueue and actual TX, stock short MODE semantics, host INFO overlap, signal mapping and physical recovery. No flashable release.

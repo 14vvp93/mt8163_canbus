@@ -93,8 +93,7 @@ jobs:
           cat > session.c <<'EOF'
           #include "v0113_state.h"
           extern int n12_v0113_uart_trial(int,const uint32_t[9],int,uint8_t);
-          extern int n12_key_target_stop(void);
-          extern void n12_key_target_service(int);
+          extern void n12_key_autonomous_service(void);
           static unsigned session_active;
           static uint8_t session_command;
           static uint32_t session_last_contact;
@@ -102,7 +101,6 @@ jobs:
           static uint32_t session_limits[9];
           void n12_trial_session_stop(void){
             session_active=0;
-            (void)n12_key_target_stop();
             n12_v0113_stop();
           }
           int n12_trial_session_start(int qualified,int negotiated,uint8_t cmd,const uint32_t limits[9]){
@@ -147,10 +145,10 @@ jobs:
             return valid_control(p,n,*(volatile uint8_t *)0x20000504u);
           }
           void n12_trial_session_service(void){
-            if(!session_active){n12_key_target_service(0);return;}
+            n12_key_autonomous_service();
+            if(!session_active)return;
             if((uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){n12_trial_session_stop();return;}
             if(!n12_v0113_service()){n12_trial_session_stop();return;}
-            n12_key_target_service(1);
             (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
             uint32_t now;
             if(!n12_v0113_context(&now))n12_trial_session_stop();
@@ -160,8 +158,7 @@ jobs:
           #include <assert.h>
           #include "session.c"
           volatile uint32_t n12_v0113_ticks;
-          static int started,stopped,key_stopped;
-          int n12_key_target_stop(void){key_stopped++;return 1;}
+          static int started,stopped;
           void n12_v0113_start(void){started++;}
           void n12_v0113_stop(void){stopped++;}
           int n12_v0113_service(void){return 1;}
@@ -178,7 +175,7 @@ jobs:
             assert(n12_trial_control(p,7,2,1));
             n12_v0113_ticks=5999;
             assert(!n12_trial_control(p,7,2,1));
-            assert(!session_active && key_stopped==stopped);
+            assert(!session_active);
             return 0;
           }
           EOF
@@ -419,7 +416,7 @@ jobs:
               p=line.split()
               if len(p)==3: symbols[p[2]]=int(p[0],16)&~1
           hooks=[]
-          for site,original,name in [(0x08002d26,0x08002cac,'n12_v0113_bridge'),(0x0800705c,0x08007138,'n12_v0113_timer_bridge'),(0x08007ac8,0x080062fe,'n12_trial_startup_bridge'),(0x08007720,0x08003248,'n12_trial_foreground_bridge'),(0x08003572,0x08003430,'n12_trial_rx_bridge')]:
+          for site,original,name in [(0x08002d26,0x08002cac,'n12_v0113_bridge'),(0x0800705c,0x08007138,'n12_v0113_timer_bridge'),(0x08007ac8,0x080062fe,'n12_trial_startup_bridge'),(0x08007720,0x08003248,'n12_trial_foreground_bridge'),(0x08003572,0x08003430,'n12_trial_rx_bridge'),(0x08007636,0x08004bdc,'n12_key_tx_bridge')]:
               opcode=0x9000 if site==0x08003572 else 0xd000
               def decode(a,c):
                   h,l=struct.unpack('<HH',c)
@@ -466,7 +463,7 @@ jobs:
               segments.append(dict(address=hex(addr),size=fs))
           assert segments
           plan=json.load(open('HOOK_PLAN_NOT_FLASHABLE.json'))
-          assert len(plan['hooks'])==5
+          assert len(plan['hooks'])==6
           for h in plan['hooks']:
               pos=int(h['site'],16)-0x08000000
               old,new=bytes.fromhex(h['old']),bytes.fromhex(h['candidate'])

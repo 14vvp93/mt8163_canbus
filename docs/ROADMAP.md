@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current priority (user decision):** [full stock-image reverse work packages](research/recovery/N12_FULL_REVERSE_PLAN.md). Complete semantic analysis of the original firmware in large batches before speculative implementation. Android development remains deferred. The previous roadmap below remains the implementation backlog, not the current order.
+**Current priority (user decision):** develop stock-preserving application firmware from the exact V0113 baseline. Retain verified V0112 as the recovery reference. Follow the [V0113 integration package](research/recovery/N12_V0113_DEVELOPMENT.md); historical reverse work remains evidence. Android development remains deferred.
 
 1. Verify migrated offline regression workflow and fix every failure before new work.
 2. Validate the recovered 1570 raw-byte renderer, trace the setpoint/ambient source and resolve signed physical interpretation (logical minus mapping and candidate integer layout now isolated, physical sign/decimal still unverified); integrate only qualified inputs into LCD snapshot. The raw-byte segment placement and sentinel paths are now implemented offline. The unified offline composition and input age policy are implemented; bounded SPI packet/transfer model added. Verify CI, then validate the recovered selector 1 and logical GPIO trace; identify auxiliary RAM runtime producers and physical timing (nominal scheduler caller recovered) before any target-specific driver. Continue HVAC flags and SPI transport audit. Do not guess physical meanings.
@@ -52,3 +52,7 @@ User selected Raise RZ-MZD05. Build the stock-preserving first-update passive mo
 ## Actual V0112 backup obtained
 
 [Verified owner backup](research/recovery/N12_OWNER_V0112_BACKUP.md) closes the readback milestone. Prioritize the qualified restore path, actual V0112 memory and observer integration, stock-compatible reporting and first linked bench candidate. Do not repeat readback identification; preserve both original passes. Physical restoration is still unverified.
+
+## Active development (V0113)
+
+Package 1: relocatable foreground bridge, passive telemetry, CI validation. Next qualify memory/time/context, then the stock-compatible bounded reporting path. Preserve stock features and loader; restoration and bench qualification gate all installation artifacts.

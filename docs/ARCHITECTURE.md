@@ -1,6 +1,6 @@
 # Architecture
 
-The selected strategy is an independent application firmware on the existing Raise N12 hardware (retain original bootloader only if proven compatible) plus independent Android UART service. No dependency on AutoCan.apk in the final design.
+The current strategy is stock-preserving application development on the existing Raise N12 hardware, using the exact V0113 application as baseline and the verified owner V0112 as recovery reference. Keep the original bootloader and stock functionality; add qualified capabilities incrementally. The independent native firmware/Android protocol below remains a longer-term candidate, not the first update. No new Android service at this stage. See [V0113 package 1](research/recovery/N12_V0113_DEVELOPMENT.md).
 
 ```text
 Mazda MS-CAN (125 kbit/s)

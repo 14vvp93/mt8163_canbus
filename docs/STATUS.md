@@ -283,3 +283,7 @@ The six 7D call sites cover seven change-report fields. A shared sender at 0768 
 ## Actual V0112 stock backup
 
 [Owner backup and reference comparison](research/recovery/N12_OWNER_V0112_BACKUP.md): two complete 131072-byte passes, all 256 CRC-checked log blocks and full SHA verified. Loader byte-identical to reference. Confirmed actual 08002D26 observer edge and all 15 dispatch IDs. Backup acquisition milestone complete. Restore, linked placement and physical validation remain open.
+
+## V0113 development starts
+
+User selected V0113 as firmware baseline. [V0113 integration package 1](research/recovery/N12_V0113_DEVELOPMENT.md) adds an unlinked Cortex-M4 foreground bridge and context adapter around the passive telemetry observer; no stock behavior changed. Prior CI [passed](https://github.com/14vvp93/mt8163_canbus/actions/runs/50618659454). New CI pending. The owner V0112 is recovery reference; no installation image or device operation. GitHub/Actions only.

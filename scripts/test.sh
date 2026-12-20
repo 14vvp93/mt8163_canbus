@@ -162,6 +162,8 @@ python3 tools/reverse/audit_iap_tx.py
 python3 tools/reverse/test_audit_v0112_backup.py
 node tools/reverse/test_audit_vehicle_outputs.mjs
 cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_first_update.c firmware/arm_probe/first_update.c -o "$work/first_update"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_v0113_bridge.c firmware/arm_probe/v0113_bridge.c firmware/arm_probe/first_update.c -o "$work/v0113_bridge"
+"$work/v0113_bridge"
 "$work/first_update"
 
 # Report target ABI object storage without linking or generating a firmware image.

@@ -195,26 +195,30 @@ jobs:
             if(!qualified || mode!=2){n12_trial_session_stop();return 0;}
             return 1;
           }
-          void n12_trial_session_service(void){
-            n12_key_autonomous_service();
-            /* Physical authorization remains disabled until hardware qualification. */
-            if(!session_check(0,*(volatile uint8_t *)0x20000504u))return;
+          static void session_poll(int qualified,int mode){
+            if(!session_check(qualified,mode))return;
             if((uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){n12_trial_session_stop();return;}
             if(!n12_v0113_service()){n12_trial_session_stop();return;}
             (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
             uint32_t now;
             if(!n12_v0113_context(&now))n12_trial_session_stop();
           }
+          void n12_trial_session_service(void){
+            n12_key_autonomous_service();
+            session_poll(0,*(volatile uint8_t *)0x20000504u);
+          }
           EOF
           cat > session_test.c <<'EOF'
           #include <assert.h>
           #include "session.c"
           volatile uint32_t n12_v0113_ticks;
-          static int started,stopped;
+          static int started,stopped,reports,service_ok=1,context_ok=1;
+          static N12FirstUpdate mock_context;
           void n12_v0113_start(void){started++;}
           void n12_v0113_stop(void){stopped++;}
-          int n12_v0113_service(void){return 1;}
-          int n12_v0113_uart_trial(int a,const uint32_t b[9],int c,uint8_t d){(void)a;(void)b;(void)c;(void)d;return 0;}
+          int n12_v0113_service(void){return service_ok;}
+          N12FirstUpdate *n12_v0113_context(uint32_t *now){*now=n12_v0113_ticks;return context_ok?&mock_context:0;}
+          int n12_v0113_uart_trial(int a,const uint32_t b[9],int c,uint8_t d){assert(a&&b&&c&&d==0xb1);reports++;return 0;}
           int main(void){
             uint8_t p[]={7,0xb0,'B','K',1,1,0};
             for(unsigned i=0;i<6;i++)p[6]+=p[i];
@@ -244,6 +248,13 @@ jobs:
             assert(!session_check(0,2) && !session_active);
             assert(n12_trial_control(p,7,2,1));
             assert(!session_check(1,1) && !session_active);
+            assert(n12_trial_control(p,7,2,1));
+            session_poll(1,2);assert(reports==1 && session_active);
+            n12_v0113_ticks+=3000;session_poll(1,2);assert(reports==1 && !session_active);
+            assert(n12_trial_control(p,7,2,1));
+            service_ok=0;session_poll(1,2);assert(reports==1 && !session_active);
+            service_ok=1;assert(n12_trial_control(p,7,2,1));
+            context_ok=0;session_poll(1,2);assert(reports==2 && !session_active);
             return 0;
           }
           EOF
@@ -364,7 +375,7 @@ jobs:
           # Separate resource-only build: volatile zero gates retain both paths.
           # Never feed this ELF into the image/UPG simulation or upload it.
           sed 's/#define N12_AUTONOMOUS_VERIFIED 0/static volatile uint8_t N12_AUTONOMOUS_VERIFIED;/' "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_key_target.c" > resource_keys.c
-          sed 's/if(!session_check(0,/static volatile uint8_t resource_authorized; if(!session_check(resource_authorized,/' session.c > resource_session.c
+          sed 's/session_poll(0,/static volatile uint8_t resource_authorized; session_poll(resource_authorized,/' session.c > resource_session.c
           for unit in keys session; do
             clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -fstack-usage -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c resource_$unit.c -o resource_$unit.o
           done

@@ -143,6 +143,9 @@ jobs:
           cat stock-uart-rx.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08003430 --stop-address=0x08003550 stock-audit.bin > stock-uart-dispatch.txt
           cat stock-uart-dispatch.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080031e0 --stop-address=0x080032c0 stock-audit.bin > stock-uart-init.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x080062fe --stop-address=0x08006420 stock-audit.bin >> stock-uart-init.txt
+          cat stock-uart-init.txt
           python3 - <<'PY'
           import struct,json
           b=open('stock-audit.bin','rb').read()

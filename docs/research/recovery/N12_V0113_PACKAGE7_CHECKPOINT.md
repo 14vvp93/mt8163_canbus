@@ -15,3 +15,7 @@ Baseline `3ea74c89c54a4b4750961e59d57a75c3c230c450`; integration run [5064506309
 4. Diagnostics/Termux deferred at owner's request.
 
 Deployment remains blocked. No flashable BIN/UPG or hardware commands. All current work through GitHub and Actions.
+
+## Retained feature resource trial
+
+Commit `69af70c`, run [50645858665](https://github.com/14vvp93/mt8163_canbus/actions/runs/50645858665) PASS. Separate resource-only ELF with volatile zero gates: text 5180, data 0, BSS 220 bytes. Candidate regions 6144 Flash and 2048 RAM leave 964 and 1828 bytes respectively. Per-function stack: TX bridge 40, key callback 24, session start 24, session service 16 bytes. These are not cumulative stack bounds; stock callees and IRQ nesting are excluded. Resource-only ELF deleted, never used in image simulation. RX control still passive; this is not an end-to-end activated build. Physical ownership and timing remain unverified.

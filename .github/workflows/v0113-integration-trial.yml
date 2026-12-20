@@ -214,7 +214,7 @@ jobs:
           cat > trial.ld <<'EOF'
           ENTRY(n12_v0113_bridge)
           MEMORY {
-            FLASH (rx) : ORIGIN = 0x08008000, LENGTH = 0x1000
+            FLASH (rx) : ORIGIN = 0x08008000, LENGTH = 0x1800
             RAM (rw) : ORIGIN = 0x20003000, LENGTH = 0x800
           }
           n12_v0113_stock_dispatch = 0x08002CAD;
@@ -231,7 +231,7 @@ jobs:
             .bss (NOLOAD) : { __trial_bss_start = .; *(.bss*) *(COMMON) __trial_bss_end = .; } > RAM
           }
           EOF
-          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o session.o
+          ld.lld -T trial.ld --no-undefined --fatal-warnings -Map=trial.map -o trial.elf v0113_package.o uart_trial.o startup.o session.o key_package.o
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
@@ -424,7 +424,7 @@ jobs:
               name,typ,flags,addr,off,fs,link,info,align,entry=struct.unpack_from('<10I',elf,shoff+i*entsize)
               if not flags&2 or typ==8 or not fs: continue
               assert not flags&1, 'initialized writable section requires explicit LMA mapping'
-              assert 0x08008000<=addr and addr+fs<=0x08009000, (hex(addr),fs)
+              assert 0x08008000<=addr and addr+fs<=0x08009800, (hex(addr),fs)
               pos=addr-0x08000000
               assert stock[pos:pos+fs]==b'\xff'*fs
               assert not allowed.intersection(range(pos,pos+fs))

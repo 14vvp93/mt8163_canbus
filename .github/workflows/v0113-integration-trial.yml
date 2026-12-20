@@ -986,6 +986,10 @@ jobs:
           assert lcd['exactRamMatch'] and len(lcd['patch'])==10 and placement['lcdPatch']==lcd['patch']
           assert diff['bootloaderUnchanged'] and not diff['unexpectedOffsets']
           assert app['sha256']==codec['payloadSha256']
+          stack=json.loads(Path('ACTIVE_STACK_MACHINE_INVENTORY.json').read_text())
+          assert len(stack['roots'])==6 and stack['deploymentApproved'] is False
+          assert stack['completeCallGraph'] is False
+          Path('FINAL_CANDIDATE_STATUS.json').write_text(json.dumps(dict(deploymentApproved=False,softwareImageChecksPassed=True,stackInventoryComplete=True,worstCaseStackProven=False,physicalRecoveryVerified=False,loaderAcceptanceVerified=False,physicalFunctionalTestPassed=False,exported=False,blockers=['worst-case stack including stock and IRQ','owner V0112 recovery','physical loader and functional verification'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256']),indent=2))
           assert codec['independentIapChecks'] and codec['payloadRoundtrip'] and codec['headerCandidates']>0
           assert sum(s['size'] for s in placement['segments'])==link['flashBytes']
           Path('ACTIVE_INTEGRATION_GATE.json').write_text(json.dumps(dict(deploymentApproved=False,linked=True,hooksValidated=True,codecValidated=True,lcdValidated=True,fullImageDiffValidated=True,payloadHashLinked=True,flashBytes=link['flashBytes'],ramBytes=link['ramBytes'],imageSha256=placement['sha256'],payloadSha256=codec['payloadSha256'],activationTested=False,functionalTrialProfile=True,physicalRecoveryVerified=False,exported=False),indent=2))

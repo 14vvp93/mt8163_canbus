@@ -76,6 +76,11 @@ jobs:
           readelf -h -l -SW -sW -rW trial.elf > trial-report.txt
           size trial.elf
           arm-none-eabi-objdump -d trial.elf > trial-disassembly.txt
+          curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock-audit.bin
+          echo '7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a  stock-audit.bin' | sha256sum -c -
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007B3C --stop-address=0x08007D1C stock-audit.bin > stock-startup.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08007700 --stop-address=0x080077C0 stock-audit.bin > stock-foreground.txt
+          rm stock-audit.bin
           python3 - <<'PY'
           import re
           s = open('trial-disassembly.txt').read()

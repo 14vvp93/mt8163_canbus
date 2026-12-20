@@ -118,6 +118,32 @@ jobs:
               refs=[(hex(0x08000000+i),hex(v)) for i in range(0,0x7d1c-3,4) if lo <= (v:=struct.unpack_from('<I',stock,i)[0]) < lo+0x800]
               print(hex(lo), 'raw aligned references:', refs)
           PY
+          python3 - <<'PY'
+          import struct,subprocess,json
+          b=open('stock-audit.bin','rb').read()
+          symbols={}
+          for line in subprocess.check_output(['arm-none-eabi-nm','trial.elf'],text=True).splitlines():
+              p=line.split()
+              if len(p)==3: symbols[p[2]]=int(p[0],16)&~1
+          hooks=[]
+          for site,original,name in [(0x08002d26,0x08002cac,'n12_v0113_bridge'),(0x0800705c,0x08007138,'n12_v0113_timer_bridge'),(0x08007ac8,0x080062fe,'n12_trial_startup_bridge'),(0x08007720,0x08003248,'n12_trial_foreground_bridge')]:
+              def decode(a,c):
+                  h,l=struct.unpack('<HH',c)
+                  assert h&0xf800==0xf000 and l&0xd000==0xd000
+                  s=(h>>10)&1; j1=(l>>13)&1; j2=(l>>11)&1
+                  v=(s<<24)|((1^j1^s)<<23)|((1^j2^s)<<22)|((h&1023)<<12)|((l&2047)<<1)
+                  return a+4+v-(1<<25 if s else 0)
+              old=b[site-0x08000000:site-0x08000000+4]
+              assert decode(site,old)==original
+              target=symbols[name]; d=target-site-4
+              assert d%2==0 and -(1<<24)<=d<(1<<24)
+              v=d&0x1ffffff; s=(v>>24)&1
+              new=struct.pack('<HH',0xf000|(s<<10)|((v>>12)&1023),0xd000|((1^s^((v>>23)&1))<<13)|((1^s^((v>>22)&1))<<11)|((v>>1)&2047))
+              assert decode(site,new)==target
+              hooks.append(dict(site=hex(site),original=hex(original),target=hex(target),old=old.hex(),candidate=new.hex()))
+          open('HOOK_PLAN_NOT_FLASHABLE.json','w').write(json.dumps(dict(deploymentApproved=False,hooks=hooks),indent=2))
+          print(hooks)
+          PY
           rm stock-audit.bin
           python3 - <<'PY'
           import re

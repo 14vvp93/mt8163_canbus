@@ -28,7 +28,7 @@ typedef struct {
  N12Gesture gesture;
  uint32_t gesture_hold,gesture_idle;
  N12GestureAction gesture_action;
- uint8_t gesture_exclusive,pulse_enabled;
+ uint8_t gesture_exclusive,pulse_enabled,gesture_bk_policy;
  N12InfoPulse pulse;
  N12LocalControl local;
  N12LocalClock clock;
@@ -42,7 +42,7 @@ static inline void n12_qkeys_init(N12QualifiedKeys *s,uint8_t sources){
  n12_adc_keys_init(&s->samples);
  n12_key_policy_init(&s->keys,sources);
 #if !N12_CORE_ONLY
- s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;n12_pulse_reset(&s->pulse);s->local=(N12LocalControl){0};s->clock=(N12LocalClock){0};
+ s->gesture=(N12Gesture){0};s->gesture_hold=s->gesture_idle=0;s->gesture_action=(N12GestureAction){0};s->gesture_exclusive=0;s->pulse_enabled=0;s->gesture_bk_policy=0;n12_pulse_reset(&s->pulse);s->local=(N12LocalControl){0};s->clock=(N12LocalClock){0};
 #endif
 }
 static inline void n12_qkeys_qualify(N12QualifiedKeys *s,uint8_t a1){
@@ -64,6 +64,11 @@ static inline int n12_qkeys_gesture_exclusive(N12QualifiedKeys *s,uint32_t hold,
  if(!s||s->keys.enabled!=2u||s->keys.active||!s->core.stock.state.seen433||
     !n12_adapter_host_gate(&s->core)||!n12_qkeys_gesture_config(s,hold,idle))return 0;
  s->gesture_exclusive=1;return 1;
+}
+/* Approved BK policy, explicit opt-in at neutral configuration boundary. */
+static inline int n12_qkeys_gesture_bk_config(N12QualifiedKeys *s,uint32_t hold,uint32_t idle){
+ if(!n12_qkeys_gesture_config(s,hold,idle))return 0;
+ s->gesture_bk_policy=1;return 1;
 }
 /* Explicit second opt-in; only NEXT is mapped to an offline pulse. */
 static inline int n12_qkeys_pulse_enable(N12QualifiedKeys *s){
@@ -87,7 +92,7 @@ static inline N12GestureAction n12_qkeys_gesture_tick(N12QualifiedKeys *s,uint32
  N12GestureAction a={0};
  if(!s->gesture_hold)return a;
  if(!n12_adapter_host_gate(&s->core)){n12_qkeys_gesture_cancel(s);return a;}
- a=n12_gesture_step(&s->gesture,s->keys.held[1],now,1,s->gesture_hold,s->gesture_idle);
+ a=n12_gesture_step_policy(&s->gesture,s->keys.held[1],now,1,s->gesture_hold,s->gesture_idle,s->gesture_bk_policy);
  if(a.action){
   if(s->core.local_owner&&n12_local_action(&s->local,a,1))return (N12GestureAction){0};
   s->gesture_action=a;

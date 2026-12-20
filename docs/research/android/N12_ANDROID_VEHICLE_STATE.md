@@ -1,0 +1,3 @@
+# Standalone vehicle state package
+
+Owner explicitly deferred MT8163 Tools integration. Pure Java state for nine BK slots, conservative host freshness 500/2000 ms from receipt, explicit stale clearing, defensive copies, sequence diagnostics and disconnect reset. Engine word, coolant raw, distance candidate, fuel counter and door mask follow existing raw signal contract; no physical scaling asserted. Sequence gaps indicate missing reports modulo 256, not proven UART loss. Duplicate sequence rejected; protocol cannot distinguish a full wrap from a duplicate. No stock source fusion or UI wiring in this commit. LCD integration CI passed 50676614983 / 50676614907. Firmware unchanged.

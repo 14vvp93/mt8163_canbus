@@ -2,6 +2,8 @@
 
 Research date: 2026-12-21. Scope: original public PJCAN archives, read-only static analysis for interoperable Raise N12 firmware. No changes to the Raise firmware and no physical vehicle validation.
 
+Additional receive-path and client capability research: [CAPABILITIES.md](CAPABILITIES.md).
+
 ## Acquired and validated images
 
 Historical repository: https://github.com/PJ82RU/pjcan-app/commits/main/docs/firmware

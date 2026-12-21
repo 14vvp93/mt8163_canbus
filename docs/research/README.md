@@ -317,3 +317,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [PJCAN-derived INFO trial and passive CAN decoder](display/N12_PJCAN_INTEGRATION.md)
 
 - [PJCAN edges with autonomous sender](display/N12_PJCAN_AUTONOMOUS_EDGES.md)
+
+- [PJCAN initial state trial](display/N12_PJCAN_INITIAL_STATE.md)

@@ -329,3 +329,5 @@ Owner requested this specific experimental PJCAN INFO UPG. One-time bench packag
 [Independent INFO foreground owner](research/display/N12_INFO_FOREGROUND_OWNER.md): 59910668 passed all three checks. Replaces active scheduler overlay with dedicated 250-tick queue service, one/four high frames and explicit release, retains qualified stock arbitration and center label. Pending CI and physical native trip page verification; no deployment.
 
 [PJCAN edges with autonomous sender](research/display/N12_PJCAN_AUTONOMOUS_EDGES.md): field #121 native switching failed; retain independent queue service and change release A0 to 20. Distinguish release vs idle in existing diagnostics. CI pending; no deployment.
+
+[PJCAN initial state trial](research/display/N12_PJCAN_INITIAL_STATE.md): #122 integration, #342 offline and #84 replay passed. Normalize qualified stock 28F startup CHANGE and clock format; autonomous A0/28/A0. New CI pending; no export/deployment.

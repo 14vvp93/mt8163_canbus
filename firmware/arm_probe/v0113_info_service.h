@@ -8,6 +8,9 @@ typedef struct {
  uint32_t due,attempt,high_since;
  uint8_t running,owner,ready,high,remaining,pending,closing;
 } N12InfoService;
+/* PJCAN clock format flags are complementary. Use the qualified stock
+ * 12-hour indication if present; otherwise default to 24-hour (03). */
+static inline uint8_t n12_info_clock(uint8_t d7){return (d7&6u)==4u?5u:3u;}
 static inline void n12_info_stop(N12InfoService *s){*s=(N12InfoService){0};}
 static inline void n12_info_request(N12InfoService *s,uint8_t action){
  if(action==N12_G_EXIT){s->pending=0;if(!s->high)n12_info_stop(s);return;}
@@ -47,13 +50,13 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
   s->remaining=s->pending;s->pending=0;s->ready=0;
  }
  /* CHANGE (bit 7) toggles on press and release, not on repeats.
-  * Fixed idle seed 0x20 retained from autonomous trial. */
+  * PJCAN constructor idle seed 0xA0. */
  uint8_t press=s->remaining!=0;
- uint8_t d4=press?0xa8:0x20;
+ uint8_t d4=press?0x28:0xa0;
  uint8_t copy[20];
  for(unsigned i=0;i<11;i++)copy[i]=record[i];
  for(unsigned i=11;i<19;i++)copy[i]=0;
- copy[11]=0x80;copy[15]=d4;copy[19]=record[19];
+ copy[11]=0x80;copy[15]=d4;copy[18]=n12_info_clock(record[18]);copy[19]=record[19];
  s->attempt=now;
  if(enqueue(copy)!=1)return 1;
  s->owner=1;s->due=now+N12_INFO_PERIOD;

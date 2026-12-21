@@ -79,3 +79,5 @@ Manual exit: long MODE enters TripComputer, short MODE exits locally without a m
 
 
 [INFO foreground owner](research/display/N12_INFO_FOREGROUND_OWNER.md): verify offline, replay and integration runs and audit queue boundary. Only the exact qualified stock 28F record is suppressed during ownership; autonomous release and retry behavior tested offline. Next physical milestone is actual queue trace/observed page change on parked ignition ON after separate recovery/export qualification. Do not treat candidate timing as captured SimpleSoft data.
+
+[PJCAN initial state trial](research/display/N12_PJCAN_INITIAL_STATE.md): qualify startup and both clock-format values in CI; verify actual physical 28F and LCD response after recovery/export gates.

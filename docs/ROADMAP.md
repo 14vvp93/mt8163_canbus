@@ -68,3 +68,5 @@ Package 9: [functional integration](research/recovery/N12_V0113_PACKAGE9_FUNCTIO
 ## External LCD evidence checkpoint
 
 [Global BK LCD protocol](research/display/MAZDA3_BK_LCD_GLOBAL_RESEARCH.md): defer blind icon combinations; first resolve short INFO lifecycle under ignition ON, compare live passive 28F/401 and text-state cadence with working SimpleSoft if available. Long INFO clock rounding now matches OEM behavior; not proof of short-page switching. Keep target-specific CAN map separate from sibling candidates and analog controls. No active trial without separate authorization.
+
+[Short INFO wire lifecycle](research/display/N12_BK_INFO_WIRE_LIFECYCLE.md): native owner APK command established. Verify ON versus ACC and pre-existing native INFO menu, then passive timed host/vehicle correlation. Resolve LEN04 UART record tail before proposing writer arbitration; do not try other icon codes or fabricate 401. No APK or flash change authorized.

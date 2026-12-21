@@ -49,3 +49,14 @@ for addr in (0x100,0x108,0x110,0x1ee,0x1f6):
 report="\n".join(out)
 print(report)
 (root/"report"/"info-crosscheck.txt").write_text(report)
+
+# Owner APK can send a one-byte 06 payload. Inspect the actual persistent
+# UART output record and dispatch, not the unrelated CAN DLC padding.
+out=[]
+for name,start,end in [("UART dispatch",0x0cb0,0x0cf0),("UART enqueue from checksum",0x0d7c,0x0dc0),("UART consumer",0x0dd0,0x0dfc),("Queue dequeue",0x2d7a,0x2ddc)]:
+    out.append(name)
+    for i in md.disasm(code[start:end],base+start):
+        out.append(f"{i.address:08x} {i.bytes.hex():10} {i.mnemonic} {i.op_str}")
+report="\n".join(out)
+print(report)
+(root/"report"/"info-uart-short-body.txt").write_text(report)

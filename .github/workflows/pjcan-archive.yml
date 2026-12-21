@@ -118,6 +118,17 @@ jobs:
                   if pc+imm in targets:
                       print('DIRECT CALL',hex(pc),'->',hex(pc+imm))
                       if pc+imm==0x420013ae: show(pc-20,64)
+          print('\nFRAME INTERVAL INITIALIZATION')
+          show(0x42003800,0x192)
+          show(0x42003e10,0x1b0)
+          show(0x4200836a,0x90)
+          show(0x420081a0,0x90)
+          # Nearby functions and early direct writes to candidate frame interval members.
+          for i in block(0x42000020,0x10000):
+              if i.mnemonic=='sh' and any(q in i.op_str for q in ('0x28(', '0x50(', '0x78(', '0x20(')):
+                  print('INTERVAL STORE',hex(i.address),i.op_str)
+                  show(i.address-12,26)
+          
           # Resolve the timer function against Arduino ESP32 2.0.x wiring implementation
           # where available. Binary instructions remain primary evidence.
           PY

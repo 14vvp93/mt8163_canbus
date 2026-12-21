@@ -158,3 +158,7 @@ All binary computation ran on GitHub Actions; no upstream firmware copied into t
 ### Engine load field follow-up (2026-12-22)
 
 Historical StructEngineValue defines load at packed offset 20 and throttle at 24. Handler 0x42003eb4 reads word at byte offset 1 (B1/B2), scales it and stores at sp+0x34 (state base sp+0x20); 0x42003ee6 reads B6 and stores scaled result at sp+0x38. Both are zeroed when engine inactive. This establishes the firmware field mapping, not the physical meaning of the overlapping word on BK. Exact scaling and byte order remain pending; targeted workflow now prints literal addresses and word conversion helper. No production firmware changes.
+
+### Engine scaling follow-up
+
+Run [50930490903](https://github.com/14vvp93/mt8163_canbus/actions/runs/50930490903) succeeded. Word conversion 0x4200de8a shifts first byte left eight and ORs second byte (big endian). Literal values at 0x3c0d0548/54c/550/554 are respectively 1000.0, 0.5, 60.0, 100.0. Load and speed candidate use the same ROM float helper 0x400007bc as accumulated revolutions scaling by 60; interpreted as division. Throttle uses distinct helper 0x40000854, interpreted as multiplication. Thus candidate load = BE16(B1,B2)/1000, throttle = B6*0.5, speed candidate = BE16(B2,B3)/100. RPM is BE16(B0,B1), rejected above 10000. ROM operation identities inferred from arithmetic context, not independently symbol-verified. Overlapping load word is suspicious; validate against actual BK frames and reference OBD load before exposing as percent. No production change.

@@ -17,3 +17,32 @@ for name,start,end in [("periodic selector",0x4e70,0x4ee4),("foreground flags",0
 report="\n".join(lines)
 print(report)
 (root/"report"/"info-field.txt").write_text(report)
+
+
+# Cross-reference complete TX records and literal references.
+import struct
+out=[]
+for off in range(0,len(ram)-20,4):
+    ident=struct.unpack_from("<I",ram,off)[0]
+    if ident in (0x28f,0x290,0x291,0x292,0x400,0x401) and ram[off+8] in range(1,9) and ram[off+9:off+11]==b"\0\0":
+        out.append(f"RAM {0x20000000+off:08x} ID {ident:03x} {ram[off:off+20].hex(' ')}")
+        needle=struct.pack("<I",0x20000000+off)
+        out.append("literal locations "+", ".join(hex(base+i) for i in range(0,len(code)-3,4) if code[i:i+4]==needle))
+for name,start,end in [("TX conversion",0x246c,0x24c0),("mailbox",0x2324,0x23c8),("full 26 handler",0x2ff4,0x30c0),("display scheduler",0x4e90,0x4ee4),("LCD UART handler",0x2f6c,0x2ff4)]:
+    out.append(name)
+    for i in md.disasm(code[start:end],base+start):
+        out.append(f"{i.address:08x} {i.bytes.hex():10} {i.mnemonic} {i.op_str}")
+# Decode AVR initialized SRAM directly from supplied HEX.
+flash={}
+for line in Path("research/avr/mazda3-drive.hex").read_text().splitlines():
+    b=bytes.fromhex(line[1:])
+    assert sum(b)%256==0
+    if b[3]==0:
+        addr=int.from_bytes(b[1:3],"big")
+        flash.update({addr+i:v for i,v in enumerate(b[4:-1])})
+for addr in (0x100,0x108,0x110,0x1ee,0x1f6):
+    data=bytes(flash[0xf54+addr-0x100+i] for i in range(8))
+    out.append(f"AVR SRAM {addr:04x}: {data.hex(' ')}")
+report="\n".join(out)
+print(report)
+(root/"report"/"info-crosscheck.txt").write_text(report)

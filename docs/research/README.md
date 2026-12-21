@@ -45,6 +45,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [Independent INFO foreground owner](display/N12_INFO_FOREGROUND_OWNER.md)
+
 - [BK INFO baseline and entry text trial](display/N12_BK_INFO_BASELINE_TRIAL.md)
 
 - [Mazda3 BK global LCD protocol, INFO correction and factory diagnostics](display/MAZDA3_BK_LCD_GLOBAL_RESEARCH.md)

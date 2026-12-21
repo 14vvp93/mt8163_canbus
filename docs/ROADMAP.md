@@ -76,3 +76,6 @@ Package 9: [functional integration](research/recovery/N12_V0113_PACKAGE9_FUNCTIO
 Manual exit: long MODE enters TripComputer, short MODE exits locally without a media/source event; normal media resumes on subsequent presses. Keep 10-second inactivity fallback and run both BK policy and target bridge checks before physical qualification.
 
 [PJCAN integration trial](research/display/N12_PJCAN_INTEGRATION.md): verify both bit7 edge states, actual target queue and full regression. Preserve MODE and fresh 401 gate. Validate physical recovery before bench export, and verify native page movement and passive bus capture before considering additional INFO modifications. Diagnostic app exposes raw temperature and restraint candidates; pending live mapping, no new CAN TX.
+
+
+[INFO foreground owner](research/display/N12_INFO_FOREGROUND_OWNER.md): verify offline, replay and integration runs and audit queue boundary. Only the exact qualified stock 28F record is suppressed during ownership; autonomous release and retry behavior tested offline. Next physical milestone is actual queue trace/observed page change on parked ignition ON after separate recovery/export qualification. Do not treat candidate timing as captured SimpleSoft data.

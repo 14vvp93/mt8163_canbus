@@ -1,18 +1,23 @@
 #include "v0113_key_control.h"
-#include "v0113_key_tx.h"
+#include "v0113_info_service.h"
 #include "v0113_state.h"
 #include "v0113_target_io.h"
 extern int n12_key_hook_target(uint32_t,int);
 extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
+static N12InfoService info;
 static uint8_t enabled,qualified;
 /* SWD-readable trial counters; no extra CAN or UART traffic. */
 volatile uint32_t n12_key_diag[8];
 uint8_t n12_info_trace[2][8];
 static int trace_enqueue(const uint8_t *p){
+ int phase=p[15]!=0x20;
+ if(phase)n12_key_diag[5]++;
  int result=N12_STOCK_CAN(p);
- if(result==1 && n12_info_record(p,20) && !(p[15]&8u))for(unsigned i=0;i<8;i++)n12_info_trace[0][i]=p[11+i];
- if(result==1 && n12_info_record(p,20) && (p[15]&8u))for(unsigned i=0;i<8;i++)n12_info_trace[1][i]=p[11+i];
+ if(phase){
+  n12_key_diag[result==1?6:7]++;
+  if(result==1)for(unsigned i=0;i<8;i++)n12_info_trace[(p[15]&8u)!=0][i]=p[11+i];
+ }
  return result;
 }
 /* Functional trial enables only source-qualified paths. Do not install. */
@@ -56,19 +61,20 @@ static void callback(uint8_t raw,uint8_t marker){
  if(marker==1 && raw>=0x11 && raw<=0x13)n12_key_diag[raw-0x11]++;
  if(!enabled || !gate())n12_key_diag[3]++;
  if(!enabled || !gate()){n12_key_control_stop(&keys,stock);stock(raw,marker);return;}
- n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,1,media);
+ n12_info_request(&info,n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,1,media));
 }
 int n12_key_target_start(int authorized){
  if(!N12_FUNCTIONAL_TRIAL || !authorized || enabled)return 0;
  qualified=1;
  if(!gate() || *N12_RAM(uint8_t,0x200003d2u)){qualified=0;return 0;}
  n12_key_control_stop(&keys,stock);
- (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
+ n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
  if(!n12_key_hook_target((uint32_t)(uintptr_t)callback,1)){qualified=0;return 0;}
  enabled=1;n12_key_diag[4]++;return 1;
 }
 int n12_key_target_stop(void){
  qualified=0;
+ n12_info_stop(&info);
  short_mode_pending=0;
  n12_key_control_stop(&keys,stock);
  if(!enabled)return 1;
@@ -80,21 +86,22 @@ void n12_key_autonomous_service(void){
  if(!enabled){(void)n12_key_target_start(1);return;}
  if(!gate()){(void)n12_key_target_stop();return;}
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
+ if(!n12_info_service(&info,keys.gesture.mode,n12_v0113_ticks,
+    (const uint8_t *)N12_RAM(uint8_t,0x200004a0u),trace_enqueue))
+  n12_key_control_stop(&keys,stock);
  short_mode_service();
 }
 int n12_key_tx_bridge(const uint8_t *record){
  N12CanEnqueue enqueue=N12_STOCK_CAN;
- int active=N12_FUNCTIONAL_TRIAL && enabled && gate() &&
- record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u);
+ /* Stock scheduler still owns every other CAN record. A qualified 28F is
+  * consumed locally only after our foreground neutral was accepted. */
+ if(N12_FUNCTIONAL_TRIAL && enabled && gate() && info.owner &&
+    record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u) && n12_info_record(record,20))
+  return 1;
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && record &&
     (record[0]==0x90 || record[0]==0x91) &&
     (record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u) ||
      record==(const uint8_t *)N12_RAM(uint8_t,0x200004c8u)))
   return n12_trip_text_tx(record,1,enqueue);
- int phase=active && (keys.pulse||keys.gap) && !keys.accepted && n12_info_record(record,20);
- if(phase)n12_key_diag[5]++;
- int result=n12_info_control_tx(&keys,record,active,n12_v0113_ticks,active && n12_info_record(record,20)?trace_enqueue:enqueue);
- if(phase && result==1 && keys.accepted)n12_key_diag[6]++;
- if(phase && result!=1)n12_key_diag[7]++;
- return result;
+ return enqueue(record);
 }

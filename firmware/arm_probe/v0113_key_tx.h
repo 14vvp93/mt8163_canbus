@@ -24,19 +24,4 @@ static inline int n12_trip_text_tx(const uint8_t *record,int active,N12CanEnqueu
  for(unsigned i=0;i<7;i++)copy[12+i]=(uint8_t)text[i];
  return enqueue(copy);
 }
-static inline int n12_info_control_tx(N12KeyControl *keys,const uint8_t *record,int qualified,uint32_t now,N12CanEnqueue enqueue){
- if(!record || !enqueue)return 0;
- if(!qualified || !keys->gesture.mode || !n12_info_record(record,20))return enqueue(record);
- uint8_t copy[20];
- for(unsigned i=0;i<11;i++)copy[i]=record[i];
- for(unsigned i=11;i<19;i++)copy[i]=0;
- copy[19]=record[19];
- copy[11]=0x80;
- copy[15]=keys->pulse?0xa8:(keys->gap?0xa0:0x20);
- int result=enqueue(copy);
- if(result==1){
-  n12_key_control_delivery(keys,now);
- }
- return result;
-}
 #endif

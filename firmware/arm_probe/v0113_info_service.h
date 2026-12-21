@@ -1,0 +1,66 @@
+#ifndef V0113_INFO_SERVICE_H
+#define V0113_INFO_SERVICE_H
+#include "v0113_key_tx.h"
+/* One foreground owner. MANYA candidate cadence, not a captured SimpleSoft
+ * waveform. Never write live stock RAM or call the CAN peripheral directly. */
+enum {N12_INFO_PERIOD=250,N12_INFO_RETRY=20,N12_INFO_DEADLINE=500};
+typedef struct {
+ uint32_t due,attempt,high_since;
+ uint8_t running,owner,ready,high,remaining,pending,closing;
+} N12InfoService;
+static inline void n12_info_stop(N12InfoService *s){*s=(N12InfoService){0};}
+static inline void n12_info_request(N12InfoService *s,uint8_t action){
+ if(action==N12_G_EXIT){s->pending=0;if(!s->high)n12_info_stop(s);return;}
+ if(!s->pending && !s->closing){
+  if(action==N12_G_NEXT)s->pending=1;
+  if(action==N12_G_RESET)s->pending=4;
+ }
+}
+/* Return zero on qualification/queue deadline failure. Owner becomes true
+ * only after first successful neutral enqueue; then suppress just stock 28F.
+ * Each accepted frame sets the next due time (no burst/catch-up). */
+static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const uint8_t *record,N12CanEnqueue enqueue){
+ if(!mode && !s->high){n12_info_stop(s);return 1;}
+ if(!n12_info_record(record,20)||!enqueue){n12_info_stop(s);return 0;}
+ if(!mode){
+  s->pending=0;
+  if(!s->closing){
+   s->closing=1;s->remaining=0;s->due=now;s->attempt=now-N12_INFO_RETRY;
+  }
+ }else if(!s->running){
+  s->running=1;s->due=now;s->attempt=now-N12_INFO_RETRY;
+ }
+ if((int32_t)(now-s->due)<0)return 1;
+ /* Do not extend a partial reset indefinitely when the queue is congested. */
+ if(s->high && s->remaining && ((uint32_t)(now-s->high_since)>=1250u ||
+     (uint32_t)(now-s->due)>=N12_INFO_DEADLINE)){
+  s->remaining=s->pending=0;s->due=now;
+ }
+ if((uint32_t)(now-s->due)>=N12_INFO_DEADLINE){
+  /* A delayed foreground iteration deserves one release attempt if no
+   * attempt was made for this release phase yet. */
+  if(s->high && (int32_t)(s->attempt-s->due)<0)s->due=now;
+  else {n12_info_stop(s);return 0;}
+ }
+ if((uint32_t)(now-s->attempt)<N12_INFO_RETRY)return 1;
+ if(s->ready && !s->high && !s->remaining && s->pending){
+  s->remaining=s->pending;s->pending=0;s->ready=0;
+ }
+ uint8_t d4=s->remaining?0xa8:(s->high?0xa0:0x20);
+ uint8_t copy[20];
+ for(unsigned i=0;i<11;i++)copy[i]=record[i];
+ for(unsigned i=11;i<19;i++)copy[i]=0;
+ copy[11]=0x80;copy[15]=d4;copy[19]=record[19];
+ s->attempt=now;
+ if(enqueue(copy)!=1)return 1;
+ s->owner=1;s->due=now+N12_INFO_PERIOD;
+ if(d4==0xa8){
+  if(!s->high)s->high_since=now;
+  s->high=1;s->remaining--;
+ }else if(d4==0xa0){
+  s->high=0;s->ready=0;
+  if(s->closing)n12_info_stop(s);
+ }else s->ready=1;
+ return 1;
+}
+#endif

@@ -56,7 +56,9 @@ static void frame401(void){
 }
 static void advance(uint32_t ticks){n12_v0113_ticks+=ticks;}
 static void key(uint8_t raw,uint32_t duration){
- callback(raw,1);advance(duration);callback(raw,0);
+ callback(raw,1);
+ while(duration>250u){advance(250);n12_trial_session_service();duration-=250u;}
+ advance(duration);callback(raw,0);
 }
 int main(void){
  uint8_t start[]={7,0xb0,'B','K',1,1};
@@ -67,83 +69,81 @@ int main(void){
   assert(n12_key_tx_bridge(record)==1 && can_byte==0);
   return 0;
  }
- /* UART unavailable; startup/INFO still operate with fresh CAN and stock gate. */
+ /* Startup, autonomous mode and scheduler arbitration with no host session. */
  mode=1;marker=1;n12_trial_session_service();assert(!installed);
  marker=0;n12_trial_session_service();assert(installed && enabled && !session_active);
  assert(!n12_trial_rx(start,6));
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
  key(0x11,1000);assert(keys.gesture.mode && !media_count);
- assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && record[15]==0);
+ unsigned before_can=can_count;
+ /* The first accepted neutral acquires ownership independently of stock TX. */
+ can_ok=0;n12_trial_session_service();assert(can_count==before_can+1 && !info.owner);
+ assert(n12_key_tx_bridge(record)==0 && !memcmp(sent,record,20));
+ can_ok=1;advance(20);record[19]=0x77;n12_trial_session_service();
+ assert(info.owner && can_byte==0x20 && sent[19]==0x77 && record[15]==0);
+ before_can=can_count;assert(n12_key_tx_bridge(record)==1 && can_count==before_can);
+ uint8_t duplicate[20];memcpy(duplicate,record,20);
+ assert(n12_key_tx_bridge(duplicate)==1 && !memcmp(sent,duplicate,20));
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7) && text1[12]=='A');
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7) && text2[12]=='B');
  assert(n12_key_tx_bridge(other)==1 && !memcmp(sent,other,20));
- key(0x13,100);assert(keys.pulse==1);
- assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
- assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
- /* A live stock INFO bit must not affect our independent payload. */
- can_ok=0;record[15]=8;assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xa8);
- record[15]=0x90;can_ok=0;
- assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xa8 && record[15]==0x90);
- record[15]=0;
- assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xa8);
- can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==0xa8 && record[15]==0);
+ key(0x13,100);assert(info.pending==1);
+ advance(150);can_ok=0;record[15]=0x90;n12_trial_session_service();
+ assert(!info.high && info.remaining==1 && can_byte==0xa8 && record[15]==0x90);
+ before_can=can_count;assert(n12_key_tx_bridge(record)==1 && can_count==before_can);
+ advance(20);can_ok=1;n12_trial_session_service();assert(info.high && !info.remaining);
  assert(!memcmp(sent+11,(uint8_t[]){0x80,0,0,0,0xa8,0,0,0},8));
- advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
- assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0 && keys.accepted);
- advance(200);n12_trial_session_service();assert(!keys.gap);
- assert(n12_key_tx_bridge(record)==1 && can_byte==0x20);
+ assert(n12_key_diag[5]==2 && n12_key_diag[6]==1 && n12_key_diag[7]==1);
+ advance(249);before_can=can_count;n12_trial_session_service();assert(can_count==before_can);
+ advance(1);n12_trial_session_service();assert(!info.high && can_byte==0xa0);
+ assert(n12_info_trace[0][4]==0xa0 && n12_info_trace[1][4]==0xa8);
+ advance(250);n12_trial_session_service();assert(can_byte==0x20 && n12_info_trace[0][4]==0xa0);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
- assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
- /* RX shape and real qualified target polling. */
- mode=2;
- assert(!n12_trial_rx(start,7));
+ /* RX shape and session independence. */
+ mode=2;assert(!n12_trial_rx(start,7));
  alt=1;assert(!n12_trial_rx(start,6));alt=0;
  assert(n12_trial_rx(start,6) && session_active);
  uint8_t r[20]={1,2};r[10]=8;n12_v0113_observe_record(r);
  n12_trial_session_service();assert(uart_count==1);
  alt=1;n12_trial_session_service();assert(!session_active && enabled && keys.gesture.mode);
- alt=0;frame401();
- key(0x11,1000);assert(keys.gesture.mode && !short_mode_pending && !media_count);
- frame401();
- key(0x13,100);key(0x13,100);assert(keys.pulse==1 && keys.pending==1);
- key(0x11,100);assert(!keys.gesture.mode && !keys.pulse && !keys.pending && !keys.gap && !keys.accepted);
+ alt=0;
+ /* A reset emits exactly four accepted high frames, even with no stock
+  * scheduler calls. Manual exit during a subsequent high releases first. */
+ key(0x12,1000);assert(info.pending==4);
+ n12_trial_session_service();assert(can_byte==0xa8);
+ for(unsigned i=1;i<4;i++){advance(250);n12_trial_session_service();assert(can_byte==0xa8);}
+ advance(250);n12_trial_session_service();assert(can_byte==0xa0 && !info.high);
+ advance(250);n12_trial_session_service();assert(can_byte==0x20);
+ key(0x13,100);advance(150);n12_trial_session_service();assert(info.high);
+ key(0x13,100);assert(info.pending);
+ key(0x11,100);assert(!keys.gesture.mode && !info.pending && info.high);
  assert(!short_mode_pending && !media_count && !stock_count);
+ before_can=can_count;assert(n12_key_tx_bridge(record)==1 && can_count==before_can);
+ n12_trial_session_service();assert(can_byte==0xa0 && !info.owner);
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
- /* After exiting, the next PREV/NEXT go directly to the stock owner. */
- callback(0x13,1);assert(stock_count==1 && stock_raw==0x13 && stock_marker==1);
- callback(0x13,0);assert(stock_count==2 && stock_raw==0x13 && stock_marker==0);
- key(0x12,100);assert(stock_count==4 && stock_raw==0x12 && stock_marker==0);
- assert(!keys.pulse && !keys.pending);
- /* No UART space: no partially dispatched short MODE. Retry with room. */
+ /* Normal media restored; no partial short MODE on busy UART. */
+ key(0x13,100);assert(stock_count==2 && stock_raw==0x13 && !stock_marker);
+ key(0x12,100);assert(stock_count==4 && stock_raw==0x12 && !stock_marker);
  key(0x11,100);assert(short_mode_pending);
  queue.write=250;n12_trial_session_service();assert(!media_count && short_mode_pending);
  queue.read=250;n12_trial_session_service();
  assert(media_count==2 && media_log[0]==0x11 && !media_log[1] && !short_mode_pending);
- advance(2000);n12_trial_session_service();assert(installed && enabled);
- cf=0;n12_trial_session_service();assert(!installed && !enabled);
+ /* Gate loss and malformed template leave stock traffic alone. */
+ cf=0;n12_trial_session_service();assert(!installed && !enabled && !info.owner);
  cf=1;n12_trial_session_service();assert(installed && enabled);
- /* RESET and idle expiry are independent of center-text ownership. */
- key(0x11,1000);assert(keys.gesture.mode);
- frame401();key(0x12,1000);assert(keys.pulse==2);
- assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
- assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
- assert(n12_key_tx_bridge(record)==1 && can_byte==0xa8);
- advance(1500);frame401();n12_trial_session_service();assert(keys.gap);
- assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0);
- advance(8499);frame401();n12_trial_session_service();assert(keys.gesture.mode);
- assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
- advance(1);n12_trial_session_service();assert(!keys.gesture.mode);
+ key(0x11,1000);n12_trial_session_service();assert(info.owner);
+ record[8]=7;before_can=can_count;
+ assert(n12_key_tx_bridge(record)==1 && can_count==before_can+1);
+ n12_trial_session_service();assert(!info.owner && !keys.gesture.mode);
+ record[8]=8;n12_trial_session_service();
+ key(0x11,1000);n12_trial_session_service();assert(info.owner);
+ /* Continuous foreground loop keeps the 10 s timeout meaningful. */
+ for(unsigned i=1;i<40;i++){advance(250);n12_trial_session_service();assert(keys.gesture.mode);}
+ advance(250);n12_trial_session_service();assert(!keys.gesture.mode && !info.owner);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
- key(0x11,1000);assert(keys.gesture.mode);
- assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
- cf=0;n12_trial_session_service();assert(!installed && !enabled);
- assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
- assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
- assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
- assert(can_count==29);
  /* Diagnostic frames exercise the real target UART function and FC encoding. */
  assert(n12_trial_rx(start,6) && session_active);
  diag_page=0;diag_at=n12_v0113_ticks;

@@ -15,7 +15,7 @@ command -v timeout >/dev/null
 command -v od >/dev/null
 OLD=$(stty -F "$PORT" -g)
 trap 'stty -F "$PORT" "$OLD" || true' EXIT
-stty -F "$PORT" 19200 raw -echo cs8 -parenb -cstopb -crtscts -ixon -ixoff
+stty -F "$PORT" 19200 raw -echo cs8 -parenb -cstopb -istrip -crtscts -ixon -ixoff
 echo "Listening at 19200 for 8 seconds"
 timeout 8 cat "$PORT" | od -An -tx1 -v
 [ "$MODE" = iap ] || exit 0
@@ -24,7 +24,7 @@ printf 'Type ENTER-IAP to continue: '
 read -r answer
 [ "$answer" = ENTER-IAP ] || exit 1
 printf '\331\106\214\356' > "$PORT"
-stty -F "$PORT" 38400 raw -echo cs8 -parenb -cstopb -crtscts -ixon -ixoff
+stty -F "$PORT" 38400 raw -echo cs8 -parenb -cstopb -istrip -crtscts -ixon -ixoff
 echo "Listening at 38400; requesting IAP version"
 timeout 6 cat "$PORT" | od -An -tx1 -v &
 reader=$!

@@ -59,6 +59,8 @@ int main(void){
  assert(!n12_trial_rx(start,6));
  key(0x11,1000);assert(keys.gesture.mode && !media_count);
  key(0x13,100);assert(keys.pulse==1);
+ /* A live stock INFO bit must not be counted as our overlay. */
+ record[15]=8;assert(n12_key_tx_bridge(record)==1 && !keys.accepted);record[15]=0;
  can_ok=0;assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==8);
  can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==8 && record[15]==0);
  advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
@@ -82,6 +84,6 @@ int main(void){
  advance(1000);n12_trial_session_service();assert(!installed && !enabled);
  frame401();n12_trial_session_service();assert(installed && enabled);
  cf=0;n12_trial_session_service();assert(!installed && !enabled);
- assert(can_count==3);
+ assert(can_count==4);
  return 0;
 }

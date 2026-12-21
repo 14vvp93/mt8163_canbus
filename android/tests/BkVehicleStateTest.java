@@ -12,6 +12,7 @@ public class BkVehicleStateTest {
   check(s.engineWord(100)==4660);check(s.engineWord(600)==null);
   check(s.accept(frame(1,0,true,80,2,255),200));
   check(s.coolantRaw(200)==80&&s.distanceCandidate(200)==2&&s.fuelCounter(200)==255);
+  check(s.coolantRaw(2699)==80&&s.coolantRaw(2700)==null);
   check(!s.accept(frame(1,0,true,99),201));check(s.coolantRaw(201)==80);
   check(s.accept(frame(3,2,true,0xab),300));check(s.doorMask(300)==160);
   byte[] copy=s.raw(3,300);copy[0]=0;check(s.doorMask(300)==160);

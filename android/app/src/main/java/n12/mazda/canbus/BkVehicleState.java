@@ -5,7 +5,7 @@ public final class BkVehicleState {
  private final BkProtocol.Report[] data=new BkProtocol.Report[9];
  public static String id(int slot){return Integer.toHexString(IDS[slot]).toUpperCase(java.util.Locale.ROOT);}
  private final long[] times=new long[9];
- private final long[] limits={500,500,2000,2000,2000,2000,2000,2000,2000};
+ private final long[] limits={500,2500,2000,2000,2000,2000,2000,2000,2000};
  private int sequence=-1;
  private long valid,invalid,duplicates,gaps,stale;
  public boolean accept(byte[] frame,long now){

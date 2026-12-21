@@ -28,7 +28,8 @@ public class N12UpdateTest {
  public static void main(String[] args)throws Exception{
   new Random(12).nextBytes(image);StringBuilder s=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(image))s.append(String.format("%02x",b&255));sha=s.toString();
   for(int mode=0;mode<11;mode++){Fake f=new Fake(mode);boolean ok=false;try{new N12Update(f).run(image,mode==4?"bad":sha,image.length,mode==5,(stage,n,total)->{});ok=true;}catch(IOException expected){if(mode==0||mode==5||mode==6)throw expected;}
-   if(ok!=(mode==0||mode==5)||(mode==0||mode==5)&&f.offset!=image.length||mode==4&&f.baud!=0||mode==1&&f.started)throw new AssertionError("mode "+mode);if(mode==6&&f.nack==0)throw new AssertionError("missing NACK");if(mode==8&&f.started)throw new AssertionError("started without identity");
+   boolean success=mode==0||mode==5||mode==6;
+   if(ok!=success||success&&f.offset!=image.length||mode==4&&f.baud!=0||mode==1&&f.started)throw new AssertionError("mode "+mode);if(mode==6&&f.nack==0)throw new AssertionError("missing NACK");if(mode==8&&f.started)throw new AssertionError("started without identity");
   }System.out.println("N12 updater regression passed");
  }
 }

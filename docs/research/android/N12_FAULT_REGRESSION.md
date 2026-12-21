@@ -1,2 +1,2 @@
 # N12 fault regression
-Add corrupted checksum followed by valid identity (NACK required), no identity, silence after start, out-of-range 24-bit offset, and loader error after first block. Existing normal, resume, wrong identity, early success, invalid block size and SHA tests retained. Fake transport only; no hardware or Android lifecycle coverage.
+Eleven scenarios including corrupt checksum recovery, no identity, silence after start, invalid offset and loader error. APK CI #49 failed because mode 6 was incorrectly classified as expected failure despite successful recovery. Correct expected success and require full coverage plus NACK. No protocol change. Fake transport only; hardware and Android lifecycle remain unverified.

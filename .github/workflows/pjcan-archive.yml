@@ -85,27 +85,43 @@ jobs:
                   for hit in hits:
                       if hit[3]: print('hit',*hit)
                   # Only derived metadata and disassembly are saved; no upstream image is republished.
-                  if label=='2023-02-14':
+                  if label in ('2023-02-11','2023-02-14','2022-12'):
                       for i,(va,_,d) in enumerate(segs):
-                          if 0x40000000<=va<0x40400000:
-                              Path('/tmp',f'pjcan-seg-{i}-{va:x}.bin').write_bytes(d)
+                          if 0x40000000<=va<0x40400000 or 0x42000000<=va<0x43000000:
+                              Path('/tmp',f'pjcan-{label}-{i}-{va:x}.bin').write_bytes(d)
               except Exception as exc:
                   print('ERROR',type(exc).__name__,str(exc))
           PY
-      - name: Disassemble latest accessible archival executable segments
+      - name: Disassemble ESP32-C3 RV32 code and extract candidate references
         shell: bash
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y binutils-xtensa-lx106
+          sudo apt-get install -y binutils-riscv64-linux-gnu binutils-xtensa-lx106
           shopt -s nullglob
-          for path in /tmp/pjcan-seg-*.bin; do
+          for path in /tmp/pjcan-2023-*.bin; do
             stem=$(basename "$path" .bin)
             addr=${stem##*-}
-            xtensa-lx106-elf-objdump -D -b binary -m xtensa --adjust-vma=0x"$addr" "$path" > "report/$stem.asm"
+            riscv64-linux-gnu-objdump -D -b binary -m riscv:rv32 --adjust-vma=0x"$addr" "$path" > "/tmp/$stem.asm"
           done
-          # LX106 is a related Xtensa target; unsupported ESP32 instructions may be shown as data.
-          grep -Ein '(^|[^0-9a-f])(0x)?28f([^0-9a-f]|$)' report/*.asm | head -100 || true
-      - uses: actions/upload-artifact@v5
+          for path in /tmp/pjcan-2022-*.bin; do
+            stem=$(basename "$path" .bin)
+            addr=${stem##*-}
+            xtensa-lx106-elf-objdump -D -b binary -m xtensa --adjust-vma=0x"$addr" "$path" > "/tmp/$stem.asm"
+          done
+          python3 - <<'PY' | tee report/info-candidates.txt
+          import pathlib,re
+          for path in sorted(pathlib.Path('/tmp').glob('pjcan-*.asm')):
+              s=path.read_text().splitlines()
+              print('\n==',path.name)
+              # Match an immediate operand, not an instruction address or raw bytes.
+              for number in (655,1025,1075):
+                  pat=re.compile(r'(?:,\s*|\s)(?:'+str(number)+'|0x'+format(number,'x')+r')(?:\s|$)')
+                  hits=[i for i,line in enumerate(s) if '\t' in line and pat.search(line.split('\t')[-1].split('#')[0])]
+                  print('CAN ID candidate',hex(number),'matches',len(hits))
+                  for i in hits[:35 if number==655 else 5]:
+                      print('\n'.join(s[max(0,i-8):i+15]))
+          PY
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: pjcan-archive-analysis

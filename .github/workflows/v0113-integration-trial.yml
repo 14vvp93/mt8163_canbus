@@ -978,7 +978,7 @@ jobs:
       # The exact parent + commit message permits only this explicitly requested
       # unqualified bench export; no assertion of physical recovery.
       - name: Verify requested bench package and matching updater
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '8d937f2985aa753ea63e5479d58ecff7868b4d2d' && github.event.head_commit.message == 'Export user-requested independent INFO bench candidate once') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'eee7ddd70cd7274bbd2d21fbccd0b73c4daf45a2' && github.event.head_commit.message == 'Export autonomous INFO bench candidate once') }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/trial"
@@ -1006,7 +1006,7 @@ jobs:
           print('Verified bench UPG:', json.dumps(info))
           PY
       - uses: actions/upload-artifact@v6
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '8d937f2985aa753ea63e5479d58ecff7868b4d2d' && github.event.head_commit.message == 'Export user-requested independent INFO bench candidate once') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'eee7ddd70cd7274bbd2d21fbccd0b73c4daf45a2' && github.event.head_commit.message == 'Export autonomous INFO bench candidate once') }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |

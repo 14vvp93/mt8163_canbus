@@ -52,6 +52,11 @@ jobs:
           def read(addr,n):
               for va,d in segs:
                   if va<=addr and addr+n<=va+len(d):return d[addr-va:addr-va+n]
+          for va,d in segs: print('SEGMENT',hex(va),hex(len(d)))
+          for addr in range(0x3c0d0548,0x3c0d0558,4):
+              val=read(addr,4)
+              print('ENGINE_LITERAL',hex(addr),val.hex() if val else 'unmapped',struct.unpack('<f',val)[0] if val else None)
+          region('word_conversion',0x4200de8a,0x4200dea8)
           print('\n=== Selected initialized data (float and int candidates)')
           for va,d in segs:
               if 0x3c000000<=va<0x3d000000:

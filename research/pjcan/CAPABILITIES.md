@@ -154,3 +154,7 @@ Published current JS parses API 0x06 response as 337-byte payload: one count byt
 - [Targeted signal workflow](../../.github/workflows/pjcan-signals.yml), [completed run 50871963720](https://github.com/14vvp93/mt8163_canbus/actions/runs/50871963720), [derived disassembly artifact](https://github.com/14vvp93/mt8163_canbus/actions/runs/50871963720/artifacts/17468816121) (14-day retention; repeat workflow for a fresh report).
 
 All binary computation ran on GitHub Actions; no upstream firmware copied into the repository. No flash, no new UPG, no change to production Raise source.
+
+### Engine load field follow-up (2026-12-22)
+
+Historical StructEngineValue defines load at packed offset 20 and throttle at 24. Handler 0x42003eb4 reads word at byte offset 1 (B1/B2), scales it and stores at sp+0x34 (state base sp+0x20); 0x42003ee6 reads B6 and stores scaled result at sp+0x38. Both are zeroed when engine inactive. This establishes the firmware field mapping, not the physical meaning of the overlapping word on BK. Exact scaling and byte order remain pending; targeted workflow now prints literal addresses and word conversion helper. No production firmware changes.

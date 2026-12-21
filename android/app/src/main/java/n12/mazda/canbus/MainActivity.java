@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
   for(int i=0;i<fields.length;i++){
    if(fields[i]==null)continue;
    String raw=live&&!stockOnly?data[i]:null;
-   String[] parts=raw==null?new String[0]:raw.replace("\\n  "," | ").split(" \\\\| ");
+   String[] parts=raw==null?new String[0]:raw.replace("\n  "," | ").split(" \\| ");
    for(int j=0;j<fields[i].length;j++){
     String prefix=LABELS[i][j]+" ",value="—";
     for(String part:parts)if(part.startsWith(prefix)){value=part.substring(prefix.length());break;}

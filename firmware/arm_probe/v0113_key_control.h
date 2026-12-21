@@ -29,7 +29,7 @@ static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t ma
   s->raw=0;
   if(s->forwarded){stock(raw,0);s->forwarded=0;}
  }
- N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,0);
+ N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,10000);
  if(a.action==N12_G_MEDIA && a.raw==0x11){stock(raw,1);stock(raw,0);}
  if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=s->accepted=0;}
  if(a.action==N12_G_NEXT||a.action==N12_G_RESET){
@@ -49,7 +49,7 @@ static inline int n12_key_control_tick(N12KeyControl *s,uint32_t now,int gate,N1
  if(s->raw && (uint32_t)(now-s->key_since)>=5000u){
   uint8_t held=s->raw;n12_key_control_stop(s,stock);s->quarantine=held;return 0;
  }
- N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,0);
+ N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,10000);
  if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=s->accepted=0;return 0;}
  if((s->pulse||s->gap) && !s->accepted && (uint32_t)(now-s->pulse_since)>=400u){
   /* If high was queued, wait for a real neutral queue acceptance before rearming. */

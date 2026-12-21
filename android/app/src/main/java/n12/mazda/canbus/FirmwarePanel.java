@@ -12,7 +12,7 @@ final class FirmwarePanel {
  private boolean verified;
  private final ProgressBar progress;
  private final TextView liveStatus;
- void renderUpdate(){progress.setProgress(N12Service.percent);liveStatus.setText(N12Service.running?N12Service.journal:N12Service.saved(a));update.setEnabled(verified&&!N12Service.running);}
+ void renderUpdate(){progress.setProgress(N12Service.percent);liveStatus.setText(N12Service.running?N12Service.journal:N12Service.saved(a));update.setEnabled(verified&&!N12Service.running&&(!N12Service.pending(a)||N12Service.recovery(a,sha)));update.setText(N12Service.pending(a)?"RECOVERY (BENCH)":"UPDATE (BENCH)");}
  private byte[] image;
  private String sha,filename,shaName;
  FirmwarePanel(Activity a,LinearLayout root){
@@ -29,9 +29,9 @@ final class FirmwarePanel {
   });
   update=new Button(a);update.setText("UPDATE (BENCH)");update.setEnabled(false);root.addView(update);update.setOnClickListener(v->confirm());
   liveStatus=new TextView(a);liveStatus.setTextColor(0xffc2cbd7);root.addView(liveStatus);renderUpdate();
-  Button journal=new Button(a);journal.setText("UPDATE JOURNAL");root.addView(journal);journal.setOnClickListener(v->status.setText(N12Service.saved(a)));
+  Button journal=new Button(a);journal.setText("UPDATE JOURNAL");root.addView(journal);journal.setOnClickListener(v->new android.app.AlertDialog.Builder(a).setTitle("Update journal").setMessage(N12Service.history(a)).setPositiveButton("Close",null).show());
  }
- private void confirm(){if(!verified||N12Service.running)return;new android.app.AlertDialog.Builder(a).setTitle("Bench firmware update").setMessage("Experimental. Stable power required. Stop AutoCan if UART is busy. Do not switch off ACC. Recovery is not guaranteed.").setNegativeButton("Cancel",null).setPositiveButton("Start",(d,w)->{if(N12Service.running)return;N12Service.running=true;byte[] selected=image.clone();String digest=sha;((MainActivity)a).prepareFirmware(()->{try{Intent i=new Intent(a,N12Service.class);i.putExtra("image",selected);i.putExtra("sha",digest);a.startForegroundService(i);status.setText("Update started. Use UPDATE JOURNAL.");}catch(Exception e){N12Service.running=false;status.setText(e.toString());}});}).show();}
+ private void confirm(){if(!verified||N12Service.running)return;boolean resume=N12Service.pending(a);if(resume&&!N12Service.recovery(a,sha))return;new android.app.AlertDialog.Builder(a).setTitle(resume?"Recover interrupted update":"Bench firmware update").setMessage("Experimental. Stable power required. Stop AutoCan if UART is busy. Do not switch off ACC. Recovery is not guaranteed.").setNegativeButton("Cancel",null).setPositiveButton("Start",(d,w)->{if(N12Service.running)return;N12Service.running=true;byte[] selected=image.clone();String digest=sha;((MainActivity)a).prepareFirmware(()->{try{Intent i=new Intent(a,N12Service.class);i.putExtra("image",selected);i.putExtra("sha",digest);i.putExtra("resume",resume);a.startForegroundService(i);status.setText("Update started. Use UPDATE JOURNAL.");}catch(Exception e){N12Service.running=false;status.setText(e.toString());}});}).show();}
  private void pick(int request){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,request);}
  private byte[] read(Uri uri,int max)throws IOException{
   try(InputStream in=a.getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){

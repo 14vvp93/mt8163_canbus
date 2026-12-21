@@ -9,19 +9,28 @@ public final class N12Service extends Service {
  private boolean started;
  private void record(String message,boolean active){
   journal=message;
-  getSharedPreferences("n12_update",MODE_PRIVATE).edit().putString("last",message).putBoolean("active",active).commit();
+  android.content.SharedPreferences p=getSharedPreferences("n12_update",MODE_PRIVATE);
+  String history=p.getString("history","")+System.currentTimeMillis()+" "+message+"\n";
+  if(history.length()>24000)history=history.substring(history.indexOf('\n',history.length()-24000)+1);
+  if(!p.edit().putString("history",history).putString("last",message).putBoolean("active",active).commit())throw new IllegalStateException("Journal storage failed");
  }
  static String saved(android.content.Context c){
   android.content.SharedPreferences p=c.getSharedPreferences("n12_update",0);
   return (p.getBoolean("active",false)&&!running?"Interrupted; do not retry blindly\n":"")+p.getString("last","No update started");
  }
+ static boolean recovery(android.content.Context c,String sha){
+  android.content.SharedPreferences p=c.getSharedPreferences("n12_update",0);
+  return p.getBoolean("pending",false)&&sha!=null&&sha.equalsIgnoreCase(p.getString("sha",""));
+ }
+ static boolean pending(android.content.Context c){return c.getSharedPreferences("n12_update",0).getBoolean("pending",false);}
+ static String history(android.content.Context c){return c.getSharedPreferences("n12_update",0).getString("history","No update started");}
  private NotificationManager nm;
  private Notification notification(String text){return new Notification.Builder(this,"n12_update").setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Raise N12 firmware").setContentText(text).setOngoing(true).build();}
  @Override public IBinder onBind(Intent i){return null;}
  @Override public int onStartCommand(Intent i,int flags,int id){
   if(started)return START_NOT_STICKY;
   started=true;running=true;nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel("n12_update","Firmware update",NotificationManager.IMPORTANCE_LOW));startForeground(112,notification("Preparing"));
-  byte[] image=i==null?null:i.getByteArrayExtra("image");String sha=i==null?null:i.getStringExtra("sha");
-  new Thread(()->{PowerManager.WakeLock lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"n12:update");percent=0;record("Preparing",true);try{lock.acquire(600000);if(image==null||sha==null)throw new java.io.IOException("Missing package");N12Update.verify(image,sha,image.length);N12Helper.run(this,image,sha,(stage,done,total)->{percent=total>0?(int)(100L*done/total):0;record(stage+" "+done+"/"+total,true);nm.notify(112,notification(journal));});percent=100;record("Loader reported success; physical readback unavailable",false);}catch(Exception e){record("Update failed: "+e.getMessage()+"; do not retry blindly",false);}finally{if(lock.isHeld())lock.release();running=false;stopForeground(true);stopSelf();}},"N12 update").start();return START_NOT_STICKY;
+  byte[] image=i==null?null:i.getByteArrayExtra("image");String sha=i==null?null:i.getStringExtra("sha");boolean resume=i!=null&&i.getBooleanExtra("resume",false);
+  new Thread(()->{PowerManager.WakeLock lock=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"n12:update");percent=0;try{record("Preparing",true);lock.acquire(600000);if(image==null||sha==null)throw new java.io.IOException("Missing package");N12Update.verify(image,sha,image.length);if(resume?!recovery(this,sha):pending(this))throw new java.io.IOException("Recovery state mismatch");N12Helper.run(this,image,sha,resume,()->{if(!getSharedPreferences("n12_update",0).edit().putBoolean("pending",true).putString("sha",sha).commit())throw new java.io.IOException("Cannot save recovery state");},(stage,done,total)->{percent=total>0?(int)(100L*done/total):0;record(stage+" "+done+"/"+total,true);nm.notify(112,notification(journal));});getSharedPreferences("n12_update",0).edit().putBoolean("pending",false).commit();percent=100;record("Loader reported success; physical readback unavailable",false);}catch(Exception e){record("Update failed: "+e.getMessage()+"; do not retry blindly",false);}finally{if(lock.isHeld())lock.release();running=false;stopForeground(true);stopSelf();}},"N12 update").start();return START_NOT_STICKY;
  }
 }

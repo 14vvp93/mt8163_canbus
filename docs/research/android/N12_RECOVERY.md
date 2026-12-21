@@ -1,0 +1,2 @@
+# Manual recovery
+Persist pending SHA before protocol begins after exclusive probe. Normal update blocked while pending; recovery requires same SHA and explicit confirmation. Clear pending only after loader success and transport close. Bounded 24k character history. Native SIGTERM/INT/ALRM flag and 10s RPC watchdog; kernel uninterruptible waits and physical recovery not proven. Pending can conservatively remain after a failure before any write.

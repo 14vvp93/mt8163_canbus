@@ -30,7 +30,8 @@ int main(void){
  if(ioctl(fd,TIOCEXCL)<0||busy()||tcgetattr(fd,&old)<0){fail("UART exclusive access failed");goto done;}saved=1;
  while(!all(0,h,3,0)){
  unsigned n=(h[1]<<8)|h[2];if(n>sizeof b||all(0,b,n,0))break;
- if(h[0]==1&&n==2){unsigned rate=(b[0]<<8)|b[1];if(rate!=19200&&rate!=38400){fail("Invalid baud");break;}
+ if(h[0]==4&&n==0){if(reply(0,b,0))break;
+ }else if(h[0]==1&&n==2){unsigned rate=(b[0]<<8)|b[1];if(rate!=19200&&rate!=38400){fail("Invalid baud");break;}
  struct termios t=old;cfmakeraw(&t);t.c_cflag=CS8|CREAD|CLOCAL;t.c_cc[VMIN]=0;t.c_cc[VTIME]=0;speed_t speed=rate==19200?B19200:B38400;
  if(cfsetispeed(&t,speed)||cfsetospeed(&t,speed)||tcsetattr(fd,TCSANOW,&t)||tcflush(fd,TCIFLUSH)){fail("UART configure failed");break;}if(reply(0,b,0))break;
  }else if(h[0]==2&&n>0){if(all(fd,b,n,1)||tcdrain(fd)){fail("UART write failed");break;}if(reply(0,b,0))break;

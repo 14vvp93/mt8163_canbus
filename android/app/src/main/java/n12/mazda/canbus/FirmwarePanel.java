@@ -19,6 +19,10 @@ final class FirmwarePanel {
   check=new Button(a);check.setText("VERIFY PACKAGE");root.addView(check);check.setEnabled(false);check.setOnClickListener(v->verify());
   ProgressBar progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);root.addView(progress,new LinearLayout.LayoutParams(-1,24));
   status=new TextView(a);status.setTextColor(0xffc2cbd7);root.addView(status);refresh();
+  Button probe=new Button(a);probe.setText("TEST UART (NO WRITE)");root.addView(probe);
+  probe.setOnClickListener(v->{probe.setEnabled(false);status.append("\nChecking root and UART ownership...");
+   new Thread(()->{String result;try{N12Helper.probe(a.getApplicationContext());result="UART exclusive open OK; closed without writes";}catch(Exception e){result="UART test failed: "+e.getMessage();}final String message=result;a.runOnUiThread(()->{status.append("\n"+message);probe.setEnabled(true);});},"N12 probe").start();
+  });
   Button update=new Button(a);update.setText("UPDATE — NOT ENABLED");update.setEnabled(false);root.addView(update);
  }
  private void pick(int request){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,request);}

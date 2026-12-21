@@ -19,6 +19,7 @@ final class N12RootWire implements N12Update.Wire, Closeable {
   byte[] b=new byte[n];in.readFully(b);
   if(status!=0)throw new IOException(new String(b,java.nio.charset.StandardCharsets.UTF_8));return b;
  }
+ void probe()throws IOException{command(4,new byte[0]);}
  public void baud(int rate)throws IOException{if(rate!=19200&&rate!=38400)throw new IOException("Baud");command(1,new byte[]{(byte)(rate>>8),(byte)rate});}
  public void send(byte[] data)throws IOException{command(2,data);}
  public byte[] receive()throws IOException{return command(3,new byte[0]);}

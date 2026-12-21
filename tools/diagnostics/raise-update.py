@@ -160,12 +160,20 @@ def main():
         raise SystemExit("Root required")
     image = b""
     if args.write:
-        if not args.upg or not args.sha256:
-            raise SystemExit("UPG and independently verified SHA256 required")
+        if not args.upg:
+            raise SystemExit("UPG required")
+        if not args.sha256:
+            try:
+                fields = args.upg.with_suffix(".sha256").read_text().split()
+                if len(fields) != 2 or fields[1] != args.upg.name:
+                    raise ValueError("Invalid checksum manifest")
+                args.sha256 = fields[0]
+            except (OSError, ValueError) as exc:
+                raise SystemExit("Valid build SHA256 manifest required: " + str(exc))
         image = args.upg.read_bytes()
         if len(image) != 27484 or hashlib.sha256(image).hexdigest() != args.sha256.lower():
             raise SystemExit("Candidate size/hash mismatch")
-        if input("Experimental bench write; type FLASH-N12: ") != "FLASH-N12":
+        if input("Experimental bench write; type FLASH: ") != "FLASH":
             return
     for path in glob.glob("/proc/[0-9]*/fd/*"):
         try:

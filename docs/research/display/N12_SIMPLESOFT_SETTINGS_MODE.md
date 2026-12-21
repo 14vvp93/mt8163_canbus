@@ -13,3 +13,7 @@ Owner additionally confirms automatic exit from Settings, estimated 5–10 secon
 ## Raise LCD label
 
 Owner explicitly selects `TripComputer` (12 ASCII characters) instead of `Settings` for our Raise mode. Existing 7+5 text convention: 290 C0 + `TripCom`; 291 87 + `puter` + two spaces. Preserve SimpleSoft's observed Settings label in historical evidence. Restore previous display ownership on exit. Label transmission not implemented or hardware-tested yet.
+
+## Owner LCD layout clarification
+
+The trip-computer values appear in the left field of the small LCD, separately from the center text (Settings on SimpleSoft, TripComputer on Raise). Keep the center label throughout active mode; NEXT/RESET affects INFO via 28F without relinquishing 290/291 text, and physical display behavior remains to be tested. The previous temporary entry-only label assumption is superseded.

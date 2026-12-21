@@ -76,7 +76,7 @@ int n12_key_tx_bridge(const uint8_t *record){
  N12CanEnqueue enqueue=N12_STOCK_CAN;
  int active=N12_FUNCTIONAL_TRIAL && enabled && gate() &&
  record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u);
- if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && keys.label && record &&
+ if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && record &&
     (record[0]==0x90 || record[0]==0x91) &&
     (record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u) ||
      record==(const uint8_t *)N12_RAM(uint8_t,0x200004c8u)))

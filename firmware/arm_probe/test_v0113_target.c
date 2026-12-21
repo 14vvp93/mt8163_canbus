@@ -63,14 +63,14 @@ int main(void){
  marker=0;n12_trial_session_service();assert(installed && enabled && !session_active);
  assert(!n12_trial_rx(start,6));
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
- key(0x11,1000);assert(keys.gesture.mode && keys.label && !media_count);
+ key(0x11,1000);assert(keys.gesture.mode && !media_count);
  assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && record[15]==0);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7) && text1[12]=='A');
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7) && text2[12]=='B');
  assert(n12_key_tx_bridge(other)==1 && !memcmp(sent,other,20));
- key(0x13,100);assert(keys.pulse==1 && !keys.label);
- assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
- assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
+ key(0x13,100);assert(keys.pulse==1);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
  /* A live stock INFO bit must not be counted as our overlay. */
  record[15]=8;assert(n12_key_tx_bridge(record)==1 && !keys.accepted && can_byte==8);
  record[15]=0x90;can_ok=0;
@@ -81,6 +81,8 @@ int main(void){
  advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
  assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && keys.accepted);
  advance(200);n12_trial_session_service();assert(!keys.gap);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
  /* RX shape and real qualified target polling. */
  mode=2;
  assert(!n12_trial_rx(start,7));
@@ -90,8 +92,10 @@ int main(void){
  n12_trial_session_service();assert(uart_count==1);
  alt=1;n12_trial_session_service();assert(!session_active && enabled && keys.gesture.mode);
  alt=0;frame401();
- key(0x11,1000);assert(!keys.gesture.mode && !keys.label);
+ key(0x11,1000);assert(!keys.gesture.mode);
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
  /* No UART space: no partially dispatched short MODE. Retry with room. */
  key(0x11,100);assert(short_mode_pending);
  queue.write=250;n12_trial_session_service();assert(!media_count && short_mode_pending);
@@ -99,8 +103,25 @@ int main(void){
  assert(media_count==2 && media_log[0]==0x11 && !media_log[1] && !short_mode_pending);
  advance(1000);n12_trial_session_service();assert(!installed && !enabled);
  frame401();n12_trial_session_service();assert(installed && enabled);
+ /* RESET and idle expiry are independent of center-text ownership. */
+ key(0x11,1000);assert(keys.gesture.mode);
+ frame401();key(0x12,1000);assert(keys.pulse==2);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0x28);
+ advance(1500);frame401();n12_trial_session_service();assert(keys.gap);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0x20);
+ advance(8499);frame401();n12_trial_session_service();assert(keys.gesture.mode);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
+ advance(1);n12_trial_session_service();assert(!keys.gesture.mode);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
+ key(0x11,1000);assert(keys.gesture.mode);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
  cf=0;n12_trial_session_service();assert(!installed && !enabled);
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
- assert(can_count==14);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
+ assert(can_count==28);
  return 0;
 }

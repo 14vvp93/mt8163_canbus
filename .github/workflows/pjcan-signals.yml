@@ -1,0 +1,79 @@
+name: PJCAN signal formulas and handler audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pjcan-signals.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Decode verified 4.0.0.63 firmware receive handlers
+        shell: bash
+        run: |
+          python3 -m venv /tmp/pj-env
+          /tmp/pj-env/bin/pip -q install capstone==5.0.3
+          mkdir -p report
+          /tmp/pj-env/bin/python - <<'PY'
+          import gzip,hashlib,struct,urllib.request,pathlib
+          from capstone import Cs,CS_ARCH_RISCV,CS_MODE_RISCV32,CS_MODE_RISCVC
+          b=gzip.decompress(urllib.request.urlopen('https://raw.githubusercontent.com/PJ82RU/pjcan-app/31a93c391eff5b76d2fddcb2eb0950b2f61dd64c/docs/firmware/firmware.bin.gz',timeout=30).read())
+          assert hashlib.sha256(b).hexdigest()=='5c85d381492b5c342305707983cb7c0738ce9a26d325ff09a6e520102cac14e7'
+          p=24;segs=[]
+          for i in range(b[1]):
+              va,n=struct.unpack_from('<II',b,p);p+=8
+              d=b[p:p+n];p+=n;segs.append((va,d))
+              if 0x42000000<=va<0x43000000:base,code=va,d
+          cs=Cs(CS_ARCH_RISCV,CS_MODE_RISCV32|CS_MODE_RISCVC)
+          cs.skipdata=True
+          def region(name,a,end):
+              out=[]
+              for i in cs.disasm(code[a-base:end-base],a):
+                  out.append(f'{i.address:08x} {i.bytes.hex():9} {i.mnemonic:12} {i.op_str}')
+              pathlib.Path('report',name+'.txt').write_text('\n'.join(out)+'\n')
+              print('\n===',name,hex(a),hex(end));print('\n'.join(out))
+          ranges=[
+              ('dispatcher',0x42003282,0x42003490),
+              ('201_engine_movement',0x42003e40,0x42004068),
+              ('265_285_sensors',0x42004068,0x42004138),
+              ('2a0_climate',0x42004138,0x42004378),
+              ('38a_3ba',0x42004378,0x420046a0),
+              ('400_trip',0x420046a0,0x42004810),
+              ('420_coolant',0x42004810,0x42004892),
+              ('433_body_temperature',0x42004892,0x42004ae8),
+              ('460_restraint',0x42004ae8,0x42004b5c),
+              ('get_word',0x42008370,0x420083d0),
+              ('scheduler',0x42001322,0x4200144c),
+          ]
+          for entry in ranges:region(*entry)
+          def read(addr,n):
+              for va,d in segs:
+                  if va<=addr and addr+n<=va+len(d):return d[addr-va:addr-va+n]
+          print('\n=== Selected initialized data (float and int candidates)')
+          for va,d in segs:
+              if 0x3c000000<=va<0x3d000000:
+                  # Decode nearby literals referenced by LUI+LW in key handlers; all values are candidates.
+                  for name,a,end in ranges[1:9]:
+                      ins=list(cs.disasm(code[a-base:end-base],a))
+                      for j,i in enumerate(ins):
+                          if i.mnemonic!='lui':continue
+                          x=[v.strip() for v in i.op_str.split(',')]
+                          try:hi=int(x[1],0)<<12
+                          except (ValueError,IndexError):continue
+                          if not va<=hi<va+len(d)+0x1000:continue
+                          for k in ins[j+1:j+4]:
+                              import re
+                              m=re.search(r'(-?(?:0x[\da-f]+|\d+))\('+re.escape(x[0])+r'\)',k.op_str)
+                              if k.mnemonic=='lw' and m:
+                                  loc=hi+int(m.group(1),0); val=read(loc,4)
+                                  if val: print(name,hex(k.address),hex(loc),val.hex(),struct.unpack('<f',val)[0])
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pjcan-signal-formulas
+          path: report/
+          retention-days: 14

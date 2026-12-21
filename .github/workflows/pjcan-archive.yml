@@ -47,12 +47,12 @@ jobs:
               print('\n--',hex(a),hex(b))
               for pc,line in ins:
                   if a<=pc<b: print(line)
-          for a,b in [(0x42003948,0x42003976),(0x42003992,0x42003a48),(0x42003bba,0x42003e30),(0x42002df0,0x42003020)]:
+          for a,b in [(0x420012d0,0x42001420),(0x42003d88,0x42003e50)]:
               show(a,b)
           print('\nDirect calls to LCD initializer / mapper / config reader:')
           for pc,line in ins:
-              if re.search(r'\b(?:jal|j)\s+0x4200(?:3992|3a44|3a74|3cfc)\b',line):
-                  show(pc-22,pc+26)
+              if re.search(r'\b(?:jal|j)\s+0x4200(?:3d88|133e|1384|3cac)\b',line):
+                  show(pc-32,pc+30)
           print('\nPotential LCD configuration access and frame timing in early code:')
           for pc,line in ins:
               if 0x42000020<=pc<0x42010000 and re.search(r'\b(?:sb|sh|sw|lbu|lhu)\s+\w+,(?:320|322|120|128|136)\((?:s0|s1|a0|a1)\)',line):

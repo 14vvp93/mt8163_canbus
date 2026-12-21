@@ -19,21 +19,25 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
  private volatile Object callbackService;
  private final AtomicBoolean pending=new AtomicBoolean();
  private final AtomicBoolean stockPending=new AtomicBoolean();
- private boolean authorized(Object service){
-  String[] packages=((Context)service).getPackageManager().getPackagesForUid(Binder.getCallingUid());
-  if(packages==null||packages.length!=1||!CLIENT.equals(packages[0])||modulePath==null)return false;
+ private String authorizationError(Object service){
   try{
    android.content.pm.PackageManager pm=((Context)service).getPackageManager();
+   String[] packages=pm.getPackagesForUid(Binder.getCallingUid());
+   if(packages==null||packages.length!=1||!CLIENT.equals(packages[0]))return "UID packages: "+java.util.Arrays.toString(packages);
+   if(modulePath==null)return "modulePath missing";
    int flags=android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES;
    android.content.pm.PackageInfo trusted=pm.getPackageArchiveInfo(modulePath,flags);
    android.content.pm.PackageInfo installed=pm.getPackageInfo(CLIENT,flags);
-   if(trusted==null||!CLIENT.equals(trusted.packageName)||trusted.signingInfo==null||installed.signingInfo==null)return false;
+   if(trusted==null)return "Module archive unreadable: "+modulePath;
+   if(!CLIENT.equals(trusted.packageName))return "Module package mismatch";
+   if(trusted.signingInfo==null||installed.signingInfo==null)return "SigningInfo missing";
    android.content.pm.Signature[] a=trusted.signingInfo.getApkContentsSigners(),b=installed.signingInfo.getApkContentsSigners();
-   if(a.length!=1||b.length!=1)return false;
+   if(a==null||b==null||a.length!=1||b.length!=1)return "Unexpected signer count";
    java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
-   return java.security.MessageDigest.isEqual(digest.digest(a[0].toByteArray()),digest.digest(b[0].toByteArray()));
-  }catch(Exception e){return false;}
+   return java.security.MessageDigest.isEqual(digest.digest(a[0].toByteArray()),digest.digest(b[0].toByteArray()))?null:"Signer mismatch";
+  }catch(Exception e){return "Authorization exception: "+e;}
  }
+ private boolean authorized(Object service){return authorizationError(service)==null;}
  static boolean ready(Object service){
   Object manager=XposedHelpers.callMethod(service,"getPacketManager");
   Object decoder=XposedHelpers.getObjectField(service,"mBaseDecorder");
@@ -52,7 +56,8 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
    XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService$MyBinderData",lp.classLoader,method,cb,new XC_MethodHook(){
     @Override protected void beforeHookedMethod(MethodHookParam p){
      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
-     if(!authorized(service)){log("Callback authorization rejected uid="+Binder.getCallingUid()+" modulePath="+(modulePath!=null));return;}
+     String error=authorizationError(service);
+     if(error!=null){log("Callback authorization rejected: "+error);return;}
      log("Callback "+method+" authorized");
      p.setResult(null);
      if(p.args[0]==null)return;
@@ -106,7 +111,9 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
      String value=(String)p.args[0];
      if("BK_BRIDGE_PROBE".equals(value)){
       Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
-      if(!authorized(service)||callbackService!=service||callback==null){p.setThrowable(new SecurityException("BK probe unauthorized"));return;}
+      String error=authorizationError(service);
+      if(error!=null){p.setThrowable(new SecurityException(error));return;}
+      if(callbackService!=service||callback==null){p.setThrowable(new SecurityException("BK callback missing"));return;}
       p.setThrowable(new IllegalStateException("BK_BRIDGE_PRESENT"));return;
      }
      if(!AutoCanLcd.isCommand(value))return;

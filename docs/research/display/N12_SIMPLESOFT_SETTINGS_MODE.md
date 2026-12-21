@@ -1,0 +1,7 @@
+# SimpleSoft Settings mode — owner observation
+
+Owner reports long steering MODE displays `Settings` on the small factory LCD; NEXT then advances trip pages. Earlier owner reports long NEXT resets. Exit gesture, PREV behavior in this exact mode, and operation with Android disconnected are not newly verified. ESP32 capture is last resort per owner.
+
+This suggests an adapter-side modal key mapping plus text notification, not proof of a separate vehicle CAN Settings command. Existing [global research](MAZDA3_BK_LCD_GLOBAL_RESEARCH.md) independently supports 28F D4 mask08 INFO and 290/291 text. [MZD-SS-02 demonstration](https://www.youtube.com/watch?v=9AQkV0cRWV0) is a related model, not verified RP5-MZ-002 protocol. No SimpleSoft source or exact raw frame obtained. Do not use BL Settings menu as BK evidence.
+
+Firmware-first next steps: inspect existing ADC key route and 433/401 gates, then qualify installed V0113 patch state and 28F scheduler. Separate modal key mapping from actual INFO delivery. Consider a bounded diagnostic UART telemetry extension exposing seen401 and actual scheduled 28F bytes without changing CAN output, if existing bridge cannot expose TX. Compare cold template D4=00 against OEM examples 20/28 and AVR A0/A8; do not assume bit80 is DIS enable. A previous long INFO rounded the clock, so complete lack of INFO support is not established. Keep 400 data decoder separate from physical page control. Do not flash until candidate patch and offline tests are reviewed. No firmware change in this documentation commit.

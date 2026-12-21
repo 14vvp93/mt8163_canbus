@@ -41,6 +41,9 @@ for line in Path("research/avr/mazda3-drive.hex").read_text().splitlines():
         addr=int.from_bytes(b[1:3],"big")
         flash.update({addr+i:v for i,v in enumerate(b[4:-1])})
 for addr in (0x100,0x108,0x110,0x1ee,0x1f6):
+    if addr >= 0x1d8:
+        out.append(f"AVR SRAM {addr:04x}: runtime buffer, not initialized flash data")
+        continue
     data=bytes(flash[0xf54+addr-0x100+i] for i in range(8))
     out.append(f"AVR SRAM {addr:04x}: {data.hex(' ')}")
 report="\n".join(out)

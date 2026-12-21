@@ -65,16 +65,16 @@ jobs:
             assert(n12_trip_text_tx(text,0,enqueue)==1 && !memcmp(sent,text,20));
             text[0]=0x92;
             assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent,text,20));
-            N12KeyControl k={0};k.pulse=1;k.pulse_since=10;
+            N12KeyControl k={0};k.gesture.mode=1;k.pulse=1;k.pulse_since=10;
             enqueue_result=0;assert(!n12_info_control_tx(&k,stock,1,20,enqueue) && !k.accepted);
             enqueue_result=1;assert(n12_info_control_tx(&k,stock,0,30,enqueue) && !k.accepted && sent[15]==0);
             memcpy(copy,stock,20);copy[15]=8;
-            assert(n12_info_control_tx(&k,copy,1,40,enqueue) && !k.accepted);
-            assert(n12_info_control_tx(&k,stock,1,50,enqueue) && k.accepted && k.pulse_since==50 && sent[15]==8);
+            enqueue_result=0;assert(!n12_info_control_tx(&k,copy,1,40,enqueue) && !k.accepted && sent[15]==0xa8);enqueue_result=1;
+            assert(n12_info_control_tx(&k,stock,1,50,enqueue) && k.accepted && k.pulse_since==50 && sent[15]==0xa8);
             assert(n12_info_control_tx(&k,stock,1,100,enqueue) && k.pulse_since==50);
             k.pulse=0;k.gap=1;k.accepted=0;enqueue_result=0;
             assert(!n12_info_control_tx(&k,stock,1,250,enqueue) && !k.accepted);
-            enqueue_result=1;assert(n12_info_control_tx(&k,stock,1,350,enqueue) && k.accepted && k.pulse_since==350 && sent[15]==0);
+            enqueue_result=1;assert(n12_info_control_tx(&k,stock,1,350,enqueue) && k.accepted && k.pulse_since==350 && sent[15]==0xa0);
             assert(stock[15]==0);
             return 0;
           }

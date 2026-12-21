@@ -171,8 +171,10 @@ def main():
             except (OSError, ValueError) as exc:
                 raise SystemExit("Valid build SHA256 manifest required: " + str(exc))
         image = args.upg.read_bytes()
-        if len(image) != 27484 or hashlib.sha256(image).hexdigest() != args.sha256.lower():
-            raise SystemExit("Candidate size/hash mismatch")
+        if len(image) not in (27484, 27740):
+            raise SystemExit(f"Unsupported candidate size: {len(image)} bytes")
+        if hashlib.sha256(image).hexdigest() != args.sha256.lower():
+            raise SystemExit("Candidate SHA256 mismatch")
         if input("Experimental bench write; type FLASH: ") != "FLASH":
             return
     for path in glob.glob("/proc/[0-9]*/fd/*"):

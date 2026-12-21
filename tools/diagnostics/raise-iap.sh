@@ -6,9 +6,10 @@ MODE=${1:-listen}
 case "$MODE" in listen|iap) ;; *) echo "Usage: sh raise-iap.sh listen|iap"; exit 2;; esac
 [ "$(id -u)" = 0 ] || { echo "Root required"; exit 1; }
 # Refuse concurrent users of the port.
-for fd in /proc/[0-9]*/fd/*; do
-  [ "$(readlink "$fd" 2>/dev/null || true)" != "$PORT" ] || { echo "UART busy: $fd"; exit 1; }
-done
+echo "Checking UART ownership..."
+busy=$(ls -l /proc/[0-9]*/fd/* 2>/dev/null | grep ' -> /dev/ttyS2$' || true)
+[ -z "$busy" ] || { echo "$busy"; echo "UART busy"; exit 1; }
+echo "UART ownership scan complete"
 command -v stty >/dev/null
 command -v timeout >/dev/null
 command -v od >/dev/null

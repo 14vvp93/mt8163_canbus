@@ -5,6 +5,7 @@
 <Button android:id="@+id/connect" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/connect"/>
 <Button android:id="@+id/tab_data" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DATA"/>
 <Button android:id="@+id/tab_diag" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DIAGNOSTICS"/>
+<Button android:id="@+id/tab_firmware" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FIRMWARE"/>
 </LinearLayout>
 <ScrollView android:id="@+id/dashboard_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><LinearLayout android:id="@+id/dashboard" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"/></ScrollView>
 <LinearLayout android:id="@+id/diagnostics" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone">
@@ -22,4 +23,4 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
 <ScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"><TextView android:id="@+id/result" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C2CBD7" android:fontFamily="monospace" android:textSize="14sp" android:textIsSelectable="true"/></ScrollView>
 <ScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"><TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C2CBD7" android:fontFamily="monospace" android:textIsSelectable="true"/></ScrollView>
-</LinearLayout></LinearLayout></LinearLayout>
+</LinearLayout></LinearLayout><LinearLayout android:id="@+id/firmware" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"/></LinearLayout>

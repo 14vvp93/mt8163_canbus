@@ -92,8 +92,10 @@ public class MainActivity extends Activity {
   section(right,"BODY",new int[]{3,2,6},new String[]{"433 · Doors / lights","265 · Indicators","460 · Restraint"});
   section(right,"CLIMATE",new int[]{7,8},new String[]{"2A0 · Climate","295 · HVAC"});
   android.view.View panel=findViewById(R.id.diagnostics),scroll=findViewById(R.id.dashboard_scroll);
-  findViewById(R.id.tab_data).setOnClickListener(v->{scroll.setVisibility(android.view.View.VISIBLE);panel.setVisibility(android.view.View.GONE);});
-  findViewById(R.id.tab_diag).setOnClickListener(v->{scroll.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.VISIBLE);});
+  LinearLayout firmware=findViewById(R.id.firmware); new FirmwarePanel(this,firmware);
+  findViewById(R.id.tab_firmware).setOnClickListener(v->{scroll.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.GONE);firmware.setVisibility(android.view.View.VISIBLE);});
+  findViewById(R.id.tab_data).setOnClickListener(v->{firmware.setVisibility(android.view.View.GONE);scroll.setVisibility(android.view.View.VISIBLE);panel.setVisibility(android.view.View.GONE);});
+  findViewById(R.id.tab_diag).setOnClickListener(v->{firmware.setVisibility(android.view.View.GONE);scroll.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.VISIBLE);});
  }
  private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  private void section(LinearLayout col,String title,int[] slots,String[] labels){

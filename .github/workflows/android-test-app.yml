@@ -5,6 +5,7 @@ on:
     paths:
       - 'android/app/**'
       - 'android/tests/**'
+      - 'android/native/**'
       - 'android/*.gradle'
       - '.github/workflows/android-test-app.yml'
 jobs:
@@ -33,6 +34,14 @@ jobs:
         run: |
           javac -d /tmp/bk-tests android/app/src/main/java/n12/mazda/canbus/N12Update.java android/tests/N12UpdateTest.java
           java -cp /tmp/bk-tests n12.mazda.canbus.N12UpdateTest
+      - name: Compile native UART helper
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror android/native/n12_uart.c -o /tmp/n12_uart
+          sdkmanager "ndk;27.2.12479018"
+          NDK="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          mkdir -p android/app/src/main/assets
+          "$NDK/armv7a-linux-androideabi28-clang" -Wall -Wextra -Werror -fPIE -pie android/native/n12_uart.c -o android/app/src/main/assets/n12_uart_arm
+          "$NDK/aarch64-linux-android28-clang" -Wall -Wextra -Werror -fPIE -pie android/native/n12_uart.c -o android/app/src/main/assets/n12_uart_arm64
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'

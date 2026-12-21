@@ -60,6 +60,10 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
   log("Hook loading: "+lp.processName);
   try {
   Handler handler=new Handler(Looper.getMainLooper());
+  AutoCanInfo info=new AutoCanInfo(handler);
+  XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService",lp.classLoader,"sendData",byte[].class,int.class,new XC_MethodHook(){
+   @Override protected void afterHookedMethod(MethodHookParam p){if(Boolean.TRUE.equals(p.getResult()))info.capture(p.thisObject,(byte[])p.args[0],(Integer)p.args[1]);}
+  });
   AutoCanLcd lcd=new AutoCanLcd(XposedHelpers.findClass("com.hcn.autocan.service.CanService",lp.classLoader),handler);
   Class<?> cb=XposedHelpers.findClass("com.hcn.autocan.aidl.ICustomDataCallBack",lp.classLoader);
   for(String method:new String[]{"registerDataCallBack","unRegisterDataCallBack"}){
@@ -125,6 +129,15 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
       if(error!=null){p.setThrowable(new SecurityException(error));return;}
       if(callbackService!=service||callback==null){p.setThrowable(new SecurityException("BK callback missing"));return;}
       p.setThrowable(new IllegalStateException("BK_BRIDGE_PRESENT"));return;
+     }
+     if(value!=null&&value.startsWith("BK_INFO:")){
+      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
+      p.setResult(null);
+      synchronized(service){try{
+       if(!authorized(service)||callbackService!=service||callback==null||!callback.isBinderAlive())throw new SecurityException("BK client unavailable");
+       info.pulse(service,Integer.parseInt(value.substring(8)));
+      }catch(Throwable e){p.setThrowable(new IllegalStateException("INFO: "+e.getMessage()));}}
+      return;
      }
      if(!AutoCanLcd.isCommand(value))return;
      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");

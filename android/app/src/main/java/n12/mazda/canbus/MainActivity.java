@@ -44,6 +44,14 @@ public class MainActivity extends Activity {
   lcdShow=findViewById(R.id.lcd_show);lcdRestore=findViewById(R.id.lcd_restore);
   lcdShow.setOnClickListener(v->lcdRequest(lcdText.getText().toString(),false));
   lcdRestore.setOnClickListener(v->lcdRequest(null,true));
+  findViewById(R.id.info_test).setOnClickListener(v->{
+   if(!live||!lcdReady)return;
+   String[] choices={"100 ms","200 ms","500 ms","1000 ms","1500 ms","2000 ms"};
+   int[] durations={100,200,500,1000,1500,2000};
+   new android.app.AlertDialog.Builder(this).setTitle("INFO TEST").setItems(choices,(d,i)->{
+    int e=epoch;io.post(()->{if(!live||e!=epoch)return;boolean ok=client.info(durations[i]);String result=ok?"press sent; release scheduled":client.failure();handler.post(()->{if(e==epoch)append("INFO "+choices[i]+": "+result);});});
+   }).show();
+  });
   updateLcd();
   client=new AutoCanClient(this,b->{if(live)session.accept(b,SystemClock.elapsedRealtime());},b->{
    if(!live)return;

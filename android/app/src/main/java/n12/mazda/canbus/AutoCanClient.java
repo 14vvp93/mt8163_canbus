@@ -73,6 +73,7 @@ public final class AutoCanClient  {
   try{BkLcd.body(text);}catch(IllegalArgumentException e){return false;}
   return call(1,null,BkLcd.SET+text);
  }
+ public boolean info(int ms){return call(1,null,"BK_INFO:"+ms);}
  public boolean restoreLcd(){return call(1,null,BkLcd.RESTORE);}
  private boolean call(int code,byte[] frame,String value){
   if(remote==null)return fail("No Binder for transaction "+code);

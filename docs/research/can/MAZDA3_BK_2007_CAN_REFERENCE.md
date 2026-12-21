@@ -56,7 +56,7 @@ t=10*(B1>>4)+(B1&15); setpoint raw argument = FE if (B3&78)==0, otherwise (2*t +
 
 ### 28F LCD/INFO
 
-T confirms 80 00 00 00 20 00 00 00 idle; fifth byte 28 SET/INFO, 30 CLOCK; 20 neutral follows. DIS-on  A0. User AVR image has separate baseline A0, INFO A8, CLOCK B0 with additional first-byte differences; this is software evidence, not a live captured stock frame. D0 mask20 lights MD IN in owner's APK test; D0 is not the INFO switch. Owner earlier long-press candidate rounded clock. R UART 06 control bits and CAN 401 gate still require qualification; do not call either rejected APK command working. D4 masks 08 INFO and 10 CLOCK highly supported; baseline/gating and release must be preserved. Other display annunciator details in BL sheet must not be assumed BK unless tested.
+T confirms 80 00 00 00 20 00 00 00 idle; fifth byte 28 SET/INFO, 30 CLOCK; 20 neutral follows. DIS-on sequence observed with A0; independent capture shows D4 bit7 also toggles with content changes, not a proven DIS-enable flag. User AVR image has separate baseline A0, INFO A8, CLOCK B0 with additional first-byte differences; this is software evidence, not a live captured stock frame. D0 mask20 lights MD IN in owner's APK test; D0 is not the INFO switch. Owner's 2000 ms UART 06 00 80 test rounded the clock: the 2007 OEM manual specifies this as long INFO/SET behavior, so the result is INFO-consistent, not a rejection of that command. Short page change remains unverified. 06 02 80 caused MD IN and is rejected. See [global LCD research](../display/MAZDA3_BK_LCD_GLOBAL_RESEARCH.md). R UART 06 control bits and CAN 401 gate still require qualification. D4 masks 08 INFO and 10 CLOCK highly supported; baseline/gating and release must be preserved. Other display annunciator details in BL sheet must not be assumed BK unless tested.
 
 ## HS-CAN 500 kbit/s (OBD pins 6/14)
 
@@ -87,7 +87,7 @@ A = matching AiM profile, not target-specific validation. Below cross-byte formu
 | 433 | B0&80 driver door J; B3&40 high beam J; other flags in M not verified on HS | J,C,M |
 | 4B0 | FL/FR/RL/RR respective U(0,1), U(2,3), U(4,5), U(6,7), each /100−100 km/h | A,M,C; confirm wheel order before use |
 | 4DA | (U(0,1)−32768)/10 degrees; J measured neutral 8000, left/right small symmetric changes | M,J; not same as 082 |
-| 4EA | unknown | M,C |
+| 4EA | B0=00 off,80 on cruise in US 2008.5 Mazdaspeed3 (Madox comments); earlier M constant zero | M,C; variant candidate, distinct from 4EC |
 | 4EC | B0&80 cruise on/off J; M earlier constant zero | J,M; trim dependent |
 | 4F0,4F1 | configuration/identity candidates; fields unknown | M,C |
 | 4F2 | odometer candidate U24(B0..2) km per simulator, M only B1–2 sure | M,[bench simulator](https://gist.github.com/mattie47/58960704168be07dce5e5a3dc76f2d3c); absent C; no target validation |
@@ -106,3 +106,5 @@ A = matching AiM profile, not target-specific validation. Below cross-byte formu
 ## Coverage gaps
 
 Complete target DBC not found. Need actual target passive observations with independent reference for doors/hatch, both indicators, dipped/parking light, belt, signed outdoor temperature, AC compressor/recirculation/fan/air direction, setpoint, mileage, fuel level (HS), fuel delta conversion and valid states. Cabin temperature may be a local HVAC sensor not broadcast; exact diagnostic PID unresolved. No new hardware, CAN transmission, APK or firmware changes. Keep source-specific candidates isolated. New HS 2007 evidence and AiM profile provide a real alternative to repeating the same previous sources.
+
+Additional global sources and the critical INFO correction are in [LCD global research](../display/MAZDA3_BK_LCD_GLOBAL_RESEARCH.md). Stock adapter TX 292 is documented there separately from the 19 MS OEM/source-derived IDs, and Mazda5 38A/3BA/39F are sibling-only candidates. No runtime qualification change.

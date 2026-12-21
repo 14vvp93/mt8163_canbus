@@ -64,3 +64,7 @@ Package 3: [foreground owner and TX queue boundary](research/recovery/N12_V0113_
 Package 4: [concrete dry-run memory layout](research/recovery/N12_V0113_PLACEMENT_REPORT.md). Measure actual section footprint and exact V0113 reference span; use the report for qualification and real relocation/startup planning.
 
 Package 9: [functional integration](research/recovery/N12_V0113_PACKAGE9_FUNCTIONAL.md). Verify the active trial CI and regressions; resolve any resource or behavioral failure before progressing. Finish software qualification, then bench recovery and physical test gates; keep installation output blocked until independent physical recovery is verified.
+
+## External LCD evidence checkpoint
+
+[Global BK LCD protocol](research/display/MAZDA3_BK_LCD_GLOBAL_RESEARCH.md): defer blind icon combinations; first resolve short INFO lifecycle under ignition ON, compare live passive 28F/401 and text-state cadence with working SimpleSoft if available. Long INFO clock rounding now matches OEM behavior; not proof of short-page switching. Keep target-specific CAN map separate from sibling candidates and analog controls. No active trial without separate authorization.

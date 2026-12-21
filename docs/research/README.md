@@ -45,6 +45,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [Mazda3 BK global LCD protocol, INFO correction and factory diagnostics](display/MAZDA3_BK_LCD_GLOBAL_RESEARCH.md)
+
 - [N12 CAN LCD templates and writer boundary](display/N12_CAN_LCD_TEMPLATES.md)
 
 - [N12 numeric display source closure](display/N12_NUMERIC_SOURCE_CLOSURE.md)

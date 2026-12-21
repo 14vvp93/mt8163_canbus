@@ -111,8 +111,9 @@ int main(void){
  queue.write=250;n12_trial_session_service();assert(!media_count && short_mode_pending);
  queue.read=250;n12_trial_session_service();
  assert(media_count==2 && media_log[0]==0x11 && !media_log[1] && !short_mode_pending);
- advance(2000);n12_trial_session_service();assert(!installed && !enabled);
- frame401();n12_trial_session_service();assert(installed && enabled);
+ advance(2000);n12_trial_session_service();assert(installed && enabled);
+ cf=0;n12_trial_session_service();assert(!installed && !enabled);
+ cf=1;n12_trial_session_service();assert(installed && enabled);
  /* RESET and idle expiry are independent of center-text ownership. */
  key(0x11,1000);assert(keys.gesture.mode);
  frame401();key(0x12,1000);assert(keys.pulse==2);

@@ -9,3 +9,7 @@ N12_PROTOCOL_LISTING_RUN7.txt: V0113 file offsets 35F0..3622 implement D9 select
 ## Next gate
 
 Read-only audit of idle recognizer, V0112 app exact bytes and version response framing; verify candidate SHA (reported 27484 bytes is not a hash). Consider separate host entry/handoff implementation only after audit, without production MT8163 Tools changes. No live reset command, baud mutation, erase or repeated update requested. No new binary tests run in this documentation pass.
+
+## Follow-up: exact guard and remaining qualification
+
+The archived V0113 instruction listing at 3602..361A checks payload bytes 1..4 against 5E,6A,EA,87 after selector 1 at 35F0. Thus the host's payload is consistent with the application handler, but the ordinary receive envelope is not. The stock UART model documents mode 1 TX as 2E/complement and mode 2 TX as FD/FC/additive; initialized mode is 2. This is TX evidence only. The independent idle recognizer at 52FC must be checked against the complete host byte sequence before declaring the envelope mismatch causal. Existing recovery.mjs has a prior mask for 52C0 but no prior entries for 5300/5340; use the independently decoded reference app and SHA-gated disassembly rather than treating incomplete prior masks as proof. No new binary test or physical operation in this follow-up.

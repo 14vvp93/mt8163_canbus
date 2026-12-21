@@ -24,3 +24,22 @@
 - https://pliki.elektroda.pl/1059664,mazda3_fl_english.html (service training 09-42)
 - https://support.starline.ru/communities/10/topics/127122-mazda-3-2006 (community observation, not factory mapping)
 - https://mazda3.neocities.org/esicont/srvc/html/id0702c1801900 (newer Mazda, PID naming lead only)
+
+## Follow-up: live data availability
+- Owner observation: FORScan Lite detects EATC in the module and fault lists, but tapping EATC in the PID selector does not select it. This is consistent with no live-data PIDs defined for the identified module in that FORScan installation, although a UI/profile issue is not excluded. It is not evidence of a missing MS-CAN connection or of an unsupported sensor on the ECU.
+- Autel MaxiDAS DS708 Mazda V9.00 coverage and MaxiCheck Pro Mazda V2.22 claim EATC live data for Mazda3 Euro/general 1.3L ZJ 2003–2006, and North America/general 2.3L L3 2004–2009; 1.3L ZJ is the same 1349cc engine designation referred to as 1.4L in some markets. This is vendor-declared support, not a verified cabin temperature value or confirmed coverage of this specific 2007 EATC.
+- Counterevidence: XTOOL Mazda V13.50 explicitly lists EATC ECU info, read/clear DTC but leaves Live Data blank for European ZJ 2003 MY and 2006 MY. This suggests scanner capabilities differ; do not assume every scanner exposes these values.
+- iCarsoft Mazda V01.15 generic list claims EATC live data and Mazda3 2003–2017 coverage, but is not a model/module-specific mapping.
+- Exact 2007 Mazda3 repair procedure for EATC documents Self Test, not an EATC PID list. Mazda5 CR 2008 workshop manual separately documents EATC DataLogger, and Mazda5 2005 training states diagnostics are similar to BK but WDS simulation was added. This is a lead, not proof that BK implements identical PIDs.
+- Public searches for raw EATC diagnostic addresses, CAN requests, response scaling, and BK interior-temperature PIDs across FORScan, GitHub and English/Russian/Polish/German service sources did not yield a validated BK mapping. Newer Mazda or Ford-based BT-50 IDs must not be copied into BK.
+- Next best evidence: obtain EATC part number/software via FORScan vehicle module info, plus optionally a privately shared debug log from a fresh connection/read DTC (no clearing, no actuation). It may expose diagnostic request/response addresses, but does not identify a temperature PID on its own. Ask FORScan support about this specific EATC. If Autel or genuine Mazda IDS is available, inspect read-only sensor live data while parked. If successful, capture and validate the request/response, then assess Raise transport. No purchase or hardware modification required to continue offline research.
+
+Sources:
+- https://auteltech.ru/data/coverage-tables/autel-maxidas-ds708-coverage/autel-maxidas708-mazda-v9.00-coverage-table.pdf (pp. 32, 34)
+- https://www.autoscaners.ru/data/autel/autel-coverage/autel-maxicheck-pro-coverage/autel-maxicheck-pro-mazda-v2.22.pdf (pp. 27, 29)
+- https://www.xtooltech.com/official/pack_pdf/PS_MAZDA/PS_MAZDA_V13_50_EN.PDF (2003/2006 ZJ EATC entries; column header Live Data)
+- https://www.elekma.com/storage/editor_files/Kattavuuslistat/iCarsoft_V2.0/MAZDA/Mazda_V01.15_Diagnostic_Function_List_ALL.pdf (generic coverage only)
+- https://charm.li/Mazda/2007/3%20L4-2.0L/Repair%20and%20Diagnosis/Heating%20and%20Air%20Conditioning/Testing%20and%20Inspection/Reading%20and%20Clearing%20Diagnostic%20Trouble%20Codes/Reading%20Diagnostic%20Trouble%20Codes/
+- https://charm.li/Mazda/2008/5%20L4-2.3L/Repair%20and%20Diagnosis/Heating%20and%20Air%20Conditioning/Testing%20and%20Inspection/Reading%20and%20Clearing%20Diagnostic%20Trouble%20Codes/
+- https://manuale.clubmazda.ro/5/mazda_5_premacy_training_manual.pdf (07-12)
+- https://forum.forscan.org/viewtopic.php?p=3678 (FORScan Lite debug-log export)

@@ -95,9 +95,11 @@ int main(void){
  assert(!memcmp(sent+11,(uint8_t[]){0x80,0,0,0,0xa8,0,0,0},8));
  assert(n12_key_diag[5]==2 && n12_key_diag[6]==1 && n12_key_diag[7]==1);
  advance(249);before_can=can_count;n12_trial_session_service();assert(can_count==before_can);
- advance(1);n12_trial_session_service();assert(!info.high && can_byte==0xa0);
- assert(n12_info_trace[0][4]==0xa0 && n12_info_trace[1][4]==0xa8);
- advance(250);n12_trial_session_service();assert(can_byte==0x20 && n12_info_trace[0][4]==0xa0);
+ advance(1);n12_trial_session_service();assert(!info.high && can_byte==0x20);
+ assert(n12_key_diag[5]==3 && n12_key_diag[6]==2 && n12_key_diag[7]==1);
+ assert(n12_info_trace[0][4]==0x20 && n12_info_trace[1][4]==0xa8);
+ advance(250);n12_trial_session_service();assert(can_byte==0x20 && n12_info_trace[0][4]==0x20);
+ assert(n12_key_diag[5]==3 && n12_key_diag[6]==2 && n12_key_diag[7]==1);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
  /* RX shape and session independence. */
  mode=2;assert(!n12_trial_rx(start,7));
@@ -112,14 +114,14 @@ int main(void){
  key(0x12,1000);assert(info.pending==4);
  n12_trial_session_service();assert(can_byte==0xa8);
  for(unsigned i=1;i<4;i++){advance(250);n12_trial_session_service();assert(can_byte==0xa8);}
- advance(250);n12_trial_session_service();assert(can_byte==0xa0 && !info.high);
+ advance(250);n12_trial_session_service();assert(can_byte==0x20 && !info.high);
  advance(250);n12_trial_session_service();assert(can_byte==0x20);
  key(0x13,100);advance(150);n12_trial_session_service();assert(info.high);
  key(0x13,100);assert(info.pending);
  key(0x11,100);assert(!keys.gesture.mode && !info.pending && info.high);
  assert(!short_mode_pending && !media_count && !stock_count);
  before_can=can_count;assert(n12_key_tx_bridge(record)==1 && can_count==before_can);
- n12_trial_session_service();assert(can_byte==0xa0 && !info.owner);
+ n12_trial_session_service();assert(can_byte==0x20 && !info.owner);
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));

@@ -315,3 +315,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Mazda3 BK 2007 consolidated HS/MS CAN reference and diagnostic boundaries](can/MAZDA3_BK_2007_CAN_REFERENCE.md)
 
 - [PJCAN-derived INFO trial and passive CAN decoder](display/N12_PJCAN_INTEGRATION.md)
+
+- [PJCAN edges with autonomous sender](display/N12_PJCAN_AUTONOMOUS_EDGES.md)

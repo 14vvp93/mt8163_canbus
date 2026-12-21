@@ -29,17 +29,17 @@ int main(void){
   assert(n12_info_service(&s,1,t+271,record,enqueue)&&calls==before+1);
   ok=1;step(&s,record,t+290,0xa8);assert(s.high&&!s.remaining);
   n12_info_request(&s,N12_G_RESET);
-  ok=0;step(&s,record,t+540,0xa0);assert(s.high);
-  ok=1;step(&s,record,t+560,0xa0);assert(!s.high);
+  ok=0;step(&s,record,t+540,0x20);assert(s.high);
+  ok=1;step(&s,record,t+560,0x20);assert(!s.high);
   step(&s,record,t+810,0x20);
   for(unsigned i=0;i<4;i++)step(&s,record,t+1060+i*250,0xa8);
-  step(&s,record,t+2060,0xa0);
+  step(&s,record,t+2060,0x20);
   step(&s,record,t+2310,0x20);
   assert(!memcmp(record,original,20));
   n12_info_request(&s,N12_G_NEXT);step(&s,record,t+2560,0xa8);
   /* Exit before scheduled release, even when the first attempt fails. */
-  ok=0;assert(n12_info_service(&s,0,t+2561,record,enqueue));payload(0xa0);assert(s.owner);
-  ok=1;assert(n12_info_service(&s,0,t+2581,record,enqueue));payload(0xa0);assert(!s.owner);
+  ok=0;assert(n12_info_service(&s,0,t+2561,record,enqueue));payload(0x20);assert(s.owner);
+  ok=1;assert(n12_info_service(&s,0,t+2581,record,enqueue));payload(0x20);assert(!s.owner);
   before=calls;assert(n12_info_service(&s,0,t+3000,record,enqueue)&&calls==before);
   /* Failed initial neutral cannot acquire ownership or send a press. */
   ok=0;n12_info_request(&s,N12_G_NEXT);
@@ -53,7 +53,7 @@ int main(void){
   ok=1;step(&s,record,6000,0x20);
   n12_info_request(&s,N12_G_RESET);step(&s,record,6250,0xa8);
   ok=0;step(&s,record,6500,0xa8);
-  ok=1;step(&s,record,7000,0xa0);assert(!s.high&&!s.remaining);
+  ok=1;step(&s,record,7000,0x20);assert(!s.high&&!s.remaining);
   /* Malformed metadata never enters the stock queue. */
   record[8]=7;before=calls;
   assert(!n12_info_service(&s,1,7250,record,enqueue)&&calls==before&&!s.owner);

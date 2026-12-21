@@ -11,7 +11,9 @@ static uint8_t enabled,qualified;
 volatile uint32_t n12_key_diag[8];
 uint8_t n12_info_trace[2][8];
 static int trace_enqueue(const uint8_t *p){
- int phase=p[15]!=0x20;
+ /* A release now has the same bytes as idle; classify before service
+  * commits its accepted high/low state. */
+ int phase=(p[15]&8u)!=0 || info.high;
  if(phase)n12_key_diag[5]++;
  int result=N12_STOCK_CAN(p);
  if(phase){

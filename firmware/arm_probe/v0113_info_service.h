@@ -1,7 +1,7 @@
 #ifndef V0113_INFO_SERVICE_H
 #define V0113_INFO_SERVICE_H
 #include "v0113_key_tx.h"
-/* One foreground owner. MANYA candidate cadence, not a captured SimpleSoft
+/* One foreground owner. PJCAN-style CHANGE edges with retained 250-tick cadence, not a captured SimpleSoft
  * waveform. Never write live stock RAM or call the CAN peripheral directly. */
 enum {N12_INFO_PERIOD=250,N12_INFO_RETRY=20,N12_INFO_DEADLINE=500};
 typedef struct {
@@ -46,7 +46,10 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
  if(s->ready && !s->high && !s->remaining && s->pending){
   s->remaining=s->pending;s->pending=0;s->ready=0;
  }
- uint8_t d4=s->remaining?0xa8:(s->high?0xa0:0x20);
+ /* CHANGE (bit 7) toggles on press and release, not on repeats.
+  * Fixed idle seed 0x20 retained from autonomous trial. */
+ uint8_t press=s->remaining!=0;
+ uint8_t d4=press?0xa8:0x20;
  uint8_t copy[20];
  for(unsigned i=0;i<11;i++)copy[i]=record[i];
  for(unsigned i=11;i<19;i++)copy[i]=0;
@@ -54,10 +57,10 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
  s->attempt=now;
  if(enqueue(copy)!=1)return 1;
  s->owner=1;s->due=now+N12_INFO_PERIOD;
- if(d4==0xa8){
+ if(press){
   if(!s->high)s->high_since=now;
   s->high=1;s->remaining--;
- }else if(d4==0xa0){
+ }else if(s->high){
   s->high=0;s->ready=0;
   if(s->closing)n12_info_stop(s);
  }else s->ready=1;

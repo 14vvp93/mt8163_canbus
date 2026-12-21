@@ -30,8 +30,18 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
    android.content.pm.PackageInfo installed=pm.getPackageInfo(CLIENT,flags);
    if(trusted==null)return "Module archive unreadable: "+modulePath;
    if(!CLIENT.equals(trusted.packageName))return "Module package mismatch";
-   if(trusted.signingInfo==null||installed.signingInfo==null)return "SigningInfo missing";
-   android.content.pm.Signature[] a=trusted.signingInfo.getApkContentsSigners(),b=installed.signingInfo.getApkContentsSigners();
+   android.content.pm.Signature[] a,b;
+   if(trusted.signingInfo!=null&&installed.signingInfo!=null){
+    a=trusted.signingInfo.getApkContentsSigners();
+    b=installed.signingInfo.getApkContentsSigners();
+   }else{
+    int legacy=android.content.pm.PackageManager.GET_SIGNATURES;
+    trusted=pm.getPackageArchiveInfo(modulePath,legacy);
+    installed=pm.getPackageInfo(CLIENT,legacy);
+    if(trusted==null||!CLIENT.equals(trusted.packageName))return "Legacy module archive invalid";
+    a=trusted.signatures;
+    b=installed.signatures;
+   }
    if(a==null||b==null||a.length!=1||b.length!=1)return "Unexpected signer count";
    java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
    return java.security.MessageDigest.isEqual(digest.digest(a[0].toByteArray()),digest.digest(b[0].toByteArray()))?null:"Signer mismatch";

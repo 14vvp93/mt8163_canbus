@@ -50,6 +50,15 @@ jobs:
               assert(n12_info_tx(copy,q,pulse,enqueue)==result && calls==1);
               assert(!memcmp(sent,copy,20));
             }
+            uint8_t text[20]={0x90,2,0,0,0,0,0,0,8,0,0,0xc0,'A'};
+            enqueue_result=1;calls=0;
+            assert(n12_trip_text_tx(text,1,enqueue)==1 && calls==1);
+            assert(!memcmp(sent+12,"TripCom",7) && text[12]=='A');
+            text[0]=0x91;text[11]=0x87;
+            assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent+12,"puter  ",7));
+            assert(n12_trip_text_tx(text,0,enqueue)==1 && !memcmp(sent,text,20));
+            text[0]=0x92;
+            assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent,text,20));
             N12KeyControl k={0};k.pulse=1;k.pulse_since=10;
             enqueue_result=0;assert(!n12_info_control_tx(&k,stock,1,20,enqueue) && !k.accepted);
             enqueue_result=1;assert(n12_info_control_tx(&k,stock,0,30,enqueue) && !k.accepted && sent[15]==0);

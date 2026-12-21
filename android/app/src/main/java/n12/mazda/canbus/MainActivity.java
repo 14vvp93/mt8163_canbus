@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
   if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch){append("BK session lost; stock monitoring continues");stockOnly=true;}});return;}
   StringBuilder out=new StringBuilder(), events=new StringBuilder();
   for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append("BK ").append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)).append("\n");previous[i]=b;}}
-  if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)append(changes.trim());});}}
+  if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)for(String line:changes.trim().split("\\n"))append(line);});}}
  };
  @Override public void onCreate(Bundle state){
   super.onCreate(state);setContentView(R.layout.main);ioThread.start();io=new android.os.Handler(ioThread.getLooper());
@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
  private void disconnect(){if(!live)return;append("Disconnected | "+liveDiagnostics);live=false;stockOnly=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});connect.setText(R.string.connect);render();}
  private static String row(int i,BkProtocol.Report r){String name;switch(i){case 0:name="Engine RAW";break;case 1:name="Coolant / fuel RAW";break;case 3:name="Doors / body RAW";break;default:name="CAN RAW";}String value=r==null?"—":hex(r.data);if(i==3&&r!=null)value+=" | mask "+Integer.toHexString(r.data[0]&240).toUpperCase(Locale.ROOT);return BkVehicleState.id(i)+"  "+name+"\n  "+value+"\n";}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.valueOf("0123456789ABCDEF".charAt((b&255)>>>4))+ "0123456789ABCDEF".charAt(b&15)+" ");return s.toString();}
- private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>32768)history.delete(0,history.length()-32768);log.setText(history);}
+ private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>262144){int cut=history.indexOf("\n",history.length()-262144);if(cut>=0)history.delete(0,cut+1); }log.setText(history.substring(Math.max(0,history.length()-32768)));}
  private void render(){updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}

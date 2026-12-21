@@ -55,7 +55,7 @@ static int valid_control(const uint8_t *p,unsigned n,int mode){
 }
 #endif
 static int control_op(uint8_t op,int qualified){
-  static const uint32_t limits[9]={500,500,2000,2000,2000,2000,2000,2000,2000};
+  static const uint32_t limits[9]={500,2500,2000,2000,2000,2000,2000,2000,2000};
   switch(op){
     case 1:return n12_trial_session_start(qualified,1,0xb1,limits);
     case 2:return n12_trial_session_keepalive(qualified,1);

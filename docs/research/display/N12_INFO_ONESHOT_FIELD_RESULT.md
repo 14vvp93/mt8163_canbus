@@ -1,0 +1,7 @@
+# INFO OneShot field result
+
+Owner APK #34, ignition ON, LCD entirely unresponsive (owner confirmed). At 19:17:52 host CMD06 P0=00 P1=80 write OK, release P1=00 at +205 ms write OK, actual scheduled delay 200 ms, no competing traced commands, dropped=0. Passive 10 s trace later recorded only CMD85 at +8895 ms. MARK unchanged. Bridge valid=3189 invalid=0 sequenceGaps=29 stale=140 rejectedFrames=0. 285=60 00 00; 400=00 25 FF FE 00 48 01 14. Host write is not decoder acceptance or physical CAN delivery.
+
+Existing pinned V0113 reverse evidence: see [wire lifecycle](N12_BK_INFO_WIRE_LIFECYCLE.md). D4 bit3 of 28F is selected by seen401 ? P1 bit7 : P0 bit6. The current native press has P0=0. Missing 401 latch is a hypothesis, not a field finding. The known short UART body retained-tail defect is not demonstrated as the cause of this clean host pulse. Current installed modified firmware may differ from pinned original. Do not inject 401 or blindly change CAN bits.
+
+Next: compare passive physical MS-CAN capture on parked vehicle ignition ON for working SimpleSoft and failing Raise, recording full 28F payload and cadence, 401 presence, 285/400 and display-related frames, with press/release markers and observed LCD page. Capture all IDs to avoid assuming 28F is the only relevant frame. If no sniffer available, first establish whether existing hardware can passively capture these IDs. Only after discriminating evidence prepare a minimal firmware patch and offline regression. No firmware or APK changes in this commit; cabin temperature and MT8163 Tools deferred.

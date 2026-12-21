@@ -13,6 +13,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZygoteInit {
  private static final String CLIENT="n12.mazda.canbus";
  private static String modulePath;
+ private static void log(String s){android.util.Log.i("MazdaBK",s);XposedBridge.log("MazdaBK: "+s); }
  @Override public void initZygote(StartupParam p){modulePath=p.modulePath;}
  private volatile IBinder callback;
  private volatile Object callbackService;
@@ -42,6 +43,8 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
  }
  @Override public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) throws Throwable {
   if(!"com.hcn.autocan".equals(lp.packageName))return;
+  log("Hook loading: "+lp.processName);
+  try {
   Handler handler=new Handler(Looper.getMainLooper());
   AutoCanLcd lcd=new AutoCanLcd(XposedHelpers.findClass("com.hcn.autocan.service.CanService",lp.classLoader),handler);
   Class<?> cb=XposedHelpers.findClass("com.hcn.autocan.aidl.ICustomDataCallBack",lp.classLoader);
@@ -49,7 +52,8 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
    XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService$MyBinderData",lp.classLoader,method,cb,new XC_MethodHook(){
     @Override protected void beforeHookedMethod(MethodHookParam p){
      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
-     if(!authorized(service))return;
+     if(!authorized(service)){log("Callback authorization rejected uid="+Binder.getCallingUid()+" modulePath="+(modulePath!=null));return;}
+     log("Callback "+method+" authorized");
      p.setResult(null);
      if(p.args[0]==null)return;
      IBinder b=(IBinder)XposedHelpers.callMethod(p.args[0],"asBinder");
@@ -118,6 +122,7 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
      byte[] body=BkBridge.controlBody((byte[])p.args[0]);
      if(!authorized(service)){
+      if(body!=null)log("BK authorization rejected uid="+Binder.getCallingUid());
       if(body!=null)p.setThrowable(new SecurityException("BK client not authorized"));
       return;
      }
@@ -126,13 +131,15 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
       try{
        if(body==null)throw new IllegalArgumentException("Invalid BK control");
        if(callbackService!=service||callback==null||!callback.isBinderAlive()||!ready(service))
-        throw new IllegalStateException("BK profile or callback unavailable");
+        throw new IllegalStateException("BK profile or callback unavailable: callback="+(callback!=null)+" sameService="+(callbackService==service)+" ready="+ready(service));
        if(body[5]==3)lcd.restore(service);
        if(!Boolean.TRUE.equals(XposedHelpers.callMethod(service,"sendData",body,body.length)))
         throw new IllegalStateException("BK send failed");
-      }catch(Throwable e){p.setThrowable(new IllegalStateException("BK control rejected: "+e.getMessage()));}
+      }catch(Throwable e){log("BK control rejected: "+e);p.setThrowable(new IllegalStateException("BK control rejected: "+e));}
      }
     }
    });
+  log("Hook installation complete");
+  } catch(Throwable e){log("Hook installation failed: "+e);XposedBridge.log(e);throw e;}
  }
 }

@@ -13,6 +13,9 @@ public final class AutoCanClient  {
  private final Consumer<Boolean> state;
  private final Handler handler;
  private IBinder remote;
+ private String failure="";
+ public String failure(){return failure;}
+ private boolean fail(String message){failure=message;android.util.Log.e("MazdaBK",message);return false;}
  private boolean bound;
  private ServiceConnection connection;
  private volatile int generation;
@@ -43,6 +46,7 @@ public final class AutoCanClient  {
  }
  public boolean connect(){
   if(bound)return true;
+  failure="";
   Intent i=new Intent("com.hcn.autocan.action.DATA_CTRL_SERVICE");
   i.setComponent(new ComponentName("com.hcn.autocan","com.hcn.autocan.service.CanService"));
   ServiceConnection c=new ServiceConnection(){
@@ -52,13 +56,14 @@ public final class AutoCanClient  {
    public void onNullBinding(ComponentName n){onServiceDisconnected(n);}
   };
   connection=c;
-  try{bound=context.bindService(i,c,Context.BIND_AUTO_CREATE);}catch(RuntimeException e){bound=false;}
-  if(!bound)connection=null;
+  try{bound=context.bindService(i,c,Context.BIND_AUTO_CREATE);}catch(RuntimeException e){bound=fail("bindService: "+e); }
+  if(!bound){connection=null;if(failure.isEmpty())fail("bindService returned false");}
   return bound;
  }
  private void connected(IBinder binder){
   if(!bound)return;
   remote=binder;callback=newCallback(++generation);
+  try{String descriptor=binder.getInterfaceDescriptor();android.util.Log.i("MazdaBK","Binder connected: "+descriptor);if(!SERVICE.equals(descriptor)){fail("Unexpected Binder: "+descriptor);close();return;}}catch(RemoteException e){fail("Binder descriptor: "+e);close();return;}
   if(!call(3,null,null)){close();return;}
   state.accept(true);
  }
@@ -69,14 +74,14 @@ public final class AutoCanClient  {
  }
  public boolean restoreLcd(){return call(1,null,BkLcd.RESTORE);}
  private boolean call(int code,byte[] frame,String value){
-  if(remote==null)return false;
+  if(remote==null)return fail("No Binder for transaction "+code);
   Parcel data=Parcel.obtain(),reply=Parcel.obtain();
   try{
    data.writeInterfaceToken(SERVICE);
    if(code==1)data.writeString(value);else if(code==2)data.writeByteArray(frame);else data.writeStrongBinder(callback);
-   if(!remote.transact(code,data,reply,0))return false;
-   reply.readException();return true;
-  }catch(RemoteException|RuntimeException e){return false;}
+   if(!remote.transact(code,data,reply,0))return fail("Binder transaction "+code+" returned false");
+   reply.readException();android.util.Log.i("MazdaBK","Binder transaction "+code+" accepted");return true;
+  }catch(RemoteException|RuntimeException e){return fail("Binder transaction "+code+": "+e); }
   finally{data.recycle();reply.recycle();}
  }
  public void close(){

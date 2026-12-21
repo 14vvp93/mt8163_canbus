@@ -54,10 +54,10 @@ public class MainActivity extends Activity {
    handler.post(()->{if(live&&e==epoch)append("STOCK RAW: "+hex(b));});
   },ready->{
    if(!live)return;
-   int e=epoch;if(!ready||!session.start(SystemClock.elapsedRealtime())){handler.post(()->{if(e==epoch){append("AutoCan binding or BK START failed");disconnect();}});}else handler.post(()->{if(e==epoch)append("BK START accepted; waiting for reports");});
+   int e=epoch;if(!ready||!session.start(SystemClock.elapsedRealtime())){handler.post(()->{if(e==epoch){append("AutoCan binding or BK START failed: "+client.failure());disconnect();}});}else handler.post(()->{if(e==epoch)append("BK START accepted; waiting for reports");});
   },io);
   session=new BkSession(client::send);
-  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed");disconnect();}});});});
+  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed: "+client.failure());disconnect();}});});});
   findViewById(R.id.mark).setOnClickListener(v->{String value=marker.getText().toString().trim();if(!value.isEmpty()){append("MARK: "+value);marker.setText("");}});
   findViewById(R.id.clear).setOnClickListener(v->{history.setLength(0);log.setText("");render();});
   findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+liveDiagnostics);startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});

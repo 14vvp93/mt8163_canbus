@@ -1,0 +1,3 @@
+# Owner AutoCan field test
+
+Owner APK 1.0.1.20260206, SHA256 2cbf0c096d4d93d12d2adb45bf39032c4bd0ff1a64a141b238d9d20d38f85f82. Decoded in public_worker research/owner-autocan-50818904576. CanService onBind, sendData(byte[],int), onUnpackData(int,byte,byte[],int), MyBinderData methods and transaction IDs 1–4 match tester assumptions. Field: UPG success, app boots, long MODE toggles media suppression, no BC page change; tester connect fails. Door decoder exception repeats every six seconds; exception type unknown. Added diagnostics without relaxing authorization or changing firmware. Root cause and physical recovery remain unverified.

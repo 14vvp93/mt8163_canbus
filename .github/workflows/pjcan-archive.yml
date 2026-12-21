@@ -85,7 +85,7 @@ jobs:
                   for hit in hits:
                       if hit[3]: print('hit',*hit)
                   # Only derived metadata and disassembly are saved; no upstream image is republished.
-                  if label in ('2023-02-11','2023-02-14','2022-12'):
+                  if label in ('2023-02-14',):
                       for i,(va,_,d) in enumerate(segs):
                           if 0x40000000<=va<0x40400000 or 0x42000000<=va<0x43000000:
                               Path('/tmp',f'pjcan-{label}-{i}-{va:x}.bin').write_bytes(d)
@@ -110,16 +110,27 @@ jobs:
           done
           python3 - <<'PY' | tee report/info-candidates.txt
           import pathlib,re
-          for path in sorted(pathlib.Path('/tmp').glob('pjcan-*.asm')):
-              s=path.read_text().splitlines()
+          for path in sorted(pathlib.Path('/tmp').glob('pjcan-*42000020.asm')):
               print('\n==',path.name)
-              # Match an immediate operand, not an instruction address or raw bytes.
-              for number in (655,1025,1075):
-                  pat=re.compile(r'(?:,\s*|\s)(?:'+str(number)+'|0x'+format(number,'x')+r')(?:\s|$)')
-                  hits=[i for i,line in enumerate(s) if '\t' in line and pat.search(line.split('\t')[-1].split('#')[0])]
-                  print('CAN ID candidate',hex(number),'matches',len(hits))
-                  for i in hits[:35 if number==655 else 5]:
-                      print('\n'.join(s[max(0,i-8):i+15]))
+              lines=path.read_text().splitlines()
+              ins=[(int(m.group(1),16),line) for line in lines if (m:=re.match(r'^([0-9a-f]+):',line))]
+              center=0x420039f2 if '02-14' in path.name else 0x420039cc
+              def show(a,b):
+                  for pc,line in ins:
+                      if a<=pc<b: print(line)
+              print('CONSTRUCTOR and nearby functions:')
+              show(center-0x90,center+0x258)
+              print('References to probable constructor area:')
+              for pc,line in ins:
+                  m=re.search(r'\b(?:jal|j)\s+0x([0-9a-f]+)',line)
+                  if m and center-0x90<=int(m.group(1),16)<center:
+                      print(line); show(pc-20,pc+24)
+              print('Candidate payload byte update sites in early application code:')
+              for pc,line in ins:
+                  if not 0x42002000<=pc<0x42010000: continue
+                  if re.search(r'\b(?:sb|lbu|lb)\s+\w+,10[0-3]\((?:a0|s0|s1|s2|a1|a2)\)',line):
+                      print(line)
+              print('Potential constructor registration and payload references done.')
           PY
       - uses: actions/upload-artifact@v6
         if: always()

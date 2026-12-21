@@ -50,6 +50,7 @@ def configure(fd, baud):
 def run(fd, image, write):
     buf = bytearray()
     def send(data):
+        print("TX", data.hex(" "), flush=True)
         while data:
             n = os.write(fd, data)
             if n <= 0:
@@ -58,18 +59,28 @@ def run(fd, image, write):
         termios.tcdrain(fd)
     def receive():
         if select.select([fd], [], [], .05)[0]:
-            buf.extend(os.read(fd, 4096))
+            data = os.read(fd, 4096)
+            if data:
+                print("RX", data.hex(" "), flush=True)
+                buf.extend(data)
         return list(packets(buf))
     configure(fd, termios.B19200)
+    print("Listening at 19200", flush=True)
+    until = time.monotonic() + 7
+    while time.monotonic() < until:
+        receive()
+    buf.clear()
     send(bytes.fromhex("d9 46 8c ee"))
     configure(fd, termios.B38400)
+    buf.clear()
+    print("Listening at 38400", flush=True)
     deadline = time.monotonic() + 5
     next_query = 0
     verified = False
     while time.monotonic() < deadline:
         if time.monotonic() >= next_query:
             send(frame(b"\x06"))
-            next_query = time.monotonic() + .2
+            next_query = time.monotonic() + 1
         for p in receive():
             if p[0] == 6 and p[1:].rstrip(b"\0") == VERSION:
                 verified = True

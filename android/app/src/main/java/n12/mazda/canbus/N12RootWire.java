@@ -5,6 +5,8 @@ import android.os.SystemClock;
 /** Root helper transport. Helper must own and restore the tty for its entire lifetime. */
 final class N12RootWire implements N12Update.Wire, Closeable {
  private final Process process;
+ private final java.util.concurrent.ExecutorService rpc=java.util.concurrent.Executors.newSingleThreadExecutor();
+ private boolean failed;
  private final DataInputStream in;
  private final DataOutputStream out;
  N12RootWire(String helper) throws IOException {
@@ -13,6 +15,11 @@ final class N12RootWire implements N12Update.Wire, Closeable {
   in=new DataInputStream(process.getInputStream());out=new DataOutputStream(process.getOutputStream());
  }
  private synchronized byte[] command(int op,byte[] data)throws IOException{
+  if(failed)throw new IOException("Transport closed");
+  java.util.concurrent.Future<byte[]> task=rpc.submit(()->exchange(op,data));
+  try{return task.get(op==4?30:5,java.util.concurrent.TimeUnit.SECONDS);}catch(Exception e){failed=true;task.cancel(true);process.destroy();throw new IOException("UART RPC failed: "+e,e);}
+ }
+ private byte[] exchange(int op,byte[] data)throws IOException{
   out.writeByte(op);out.writeShort(data.length);out.write(data);out.flush();
   int status=in.readUnsignedByte(),n=in.readUnsignedShort();
   if(n>4096)throw new IOException("Helper response size");
@@ -24,5 +31,5 @@ final class N12RootWire implements N12Update.Wire, Closeable {
  public void send(byte[] data)throws IOException{command(2,data);}
  public byte[] receive()throws IOException{return command(3,new byte[0]);}
  public long now(){return SystemClock.elapsedRealtime();}
- public void close()throws IOException{try{out.close();}finally{in.close();}}
+ public void close()throws IOException{rpc.shutdownNow();if(failed){process.destroy();return;}try{out.close();if(!process.waitFor(3,java.util.concurrent.TimeUnit.SECONDS)){process.destroy();throw new IOException("Helper exit timeout");}}catch(InterruptedException e){Thread.currentThread().interrupt();process.destroy();throw new IOException(e);}finally{in.close();}}
 }

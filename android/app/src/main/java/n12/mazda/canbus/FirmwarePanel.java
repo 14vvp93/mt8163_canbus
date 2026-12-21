@@ -10,6 +10,9 @@ final class FirmwarePanel {
  private final TextView status;
  private final Button check,update;
  private boolean verified;
+ private final ProgressBar progress;
+ private final TextView liveStatus;
+ void renderUpdate(){progress.setProgress(N12Service.percent);liveStatus.setText(N12Service.running?N12Service.journal:N12Service.saved(a));update.setEnabled(verified&&!N12Service.running);}
  private byte[] image;
  private String sha,filename,shaName;
  FirmwarePanel(Activity a,LinearLayout root){
@@ -18,14 +21,15 @@ final class FirmwarePanel {
   Button upg=new Button(a);upg.setText("SELECT UPG");root.addView(upg);upg.setOnClickListener(v->pick(901));
   Button digest=new Button(a);digest.setText("SELECT SHA-256");root.addView(digest);digest.setOnClickListener(v->pick(902));
   check=new Button(a);check.setText("VERIFY PACKAGE");root.addView(check);check.setEnabled(false);check.setOnClickListener(v->verify());
-  ProgressBar progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);root.addView(progress,new LinearLayout.LayoutParams(-1,24));
+  progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);root.addView(progress,new LinearLayout.LayoutParams(-1,24));
   status=new TextView(a);status.setTextColor(0xffc2cbd7);root.addView(status);status.setText("Select UPG and SHA-256");
   Button probe=new Button(a);probe.setText("TEST UART (NO WRITE)");root.addView(probe);
   probe.setOnClickListener(v->{probe.setEnabled(false);status.append("\nChecking root and UART ownership...");
    new Thread(()->{String result;try{N12Helper.probe(a.getApplicationContext());result="UART exclusive open OK; closed without writes";}catch(Exception e){result="UART test failed: "+e.getMessage();}final String message=result;a.runOnUiThread(()->{status.append("\n"+message);probe.setEnabled(true);});},"N12 probe").start();
   });
   update=new Button(a);update.setText("UPDATE (BENCH)");update.setEnabled(false);root.addView(update);update.setOnClickListener(v->confirm());
-  Button journal=new Button(a);journal.setText("UPDATE JOURNAL");root.addView(journal);journal.setOnClickListener(v->status.setText(N12Service.journal));
+  liveStatus=new TextView(a);liveStatus.setTextColor(0xffc2cbd7);root.addView(liveStatus);renderUpdate();
+  Button journal=new Button(a);journal.setText("UPDATE JOURNAL");root.addView(journal);journal.setOnClickListener(v->status.setText(N12Service.saved(a)));
  }
  private void confirm(){if(!verified||N12Service.running)return;new android.app.AlertDialog.Builder(a).setTitle("Bench firmware update").setMessage("Experimental. Stable power required. Stop AutoCan if UART is busy. Do not switch off ACC. Recovery is not guaranteed.").setNegativeButton("Cancel",null).setPositiveButton("Start",(d,w)->{if(N12Service.running)return;N12Service.running=true;byte[] selected=image.clone();String digest=sha;((MainActivity)a).prepareFirmware(()->{try{Intent i=new Intent(a,N12Service.class);i.putExtra("image",selected);i.putExtra("sha",digest);a.startForegroundService(i);status.setText("Update started. Use UPDATE JOURNAL.");}catch(Exception e){N12Service.running=false;status.setText(e.toString());}});}).show();}
  private void pick(int request){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,request);}

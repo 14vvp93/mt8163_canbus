@@ -58,6 +58,69 @@ jobs:
               if 0x42000020<=pc<0x42010000 and re.search(r'\b(?:sb|sh|sw|lbu|lhu)\s+\w+,(?:320|322|120|128|136)\((?:s0|s1|a0|a1)\)',line):
                   print(line)
           PY
+      - name: Confirm LCD scheduler timebase using RV32C
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages capstone==5.0.3
+          python3 - <<'PY' | tee report/timing.txt
+          import gzip, hashlib, struct, urllib.request
+          from capstone import Cs, CS_ARCH_RISCV, CS_MODE_RISCV32, CS_MODE_RISCVC
+          from capstone.riscv import RISCV_OP_IMM
+          u='https://raw.githubusercontent.com/PJ82RU/pjcan-app/31a93c391eff5b76d2fddcb2eb0950b2f61dd64c/docs/firmware/firmware.bin.gz'
+          b=gzip.decompress(urllib.request.urlopen(u,timeout=30).read())
+          assert hashlib.sha256(b).hexdigest()=='5c85d381492b5c342305707983cb7c0738ce9a26d325ff09a6e520102cac14e7'
+          seg=[]; p=24
+          for _ in range(b[1]):
+              a,n=struct.unpack_from('<II',b,p); p+=8
+              seg.append((a,b[p:p+n])); p+=n
+          md=Cs(CS_ARCH_RISCV,CS_MODE_RISCV32|CS_MODE_RISCVC)
+          md.detail=True
+          md.skipdata=True
+          def block(a,n):
+              for base,d in seg:
+                  if base<=a<base+len(d):
+                      return list(md.disasm(d[a-base:a-base+n],a))
+              return []
+          def branch(i):
+              if i.id and i.mnemonic in ('jal','j','c.jal','c.j') and i.operands[-1].type==RISCV_OP_IMM:
+                  return (i.address+i.operands[-1].imm)&0xffffffff
+              return None
+          def show(a,n):
+              print('\nBLOCK',hex(a))
+              for i in block(a,n):
+                  t=branch(i)
+                  print(f'{i.address:08x} {i.mnemonic:8} {i.op_str}'+(f' -> {t:08x}' if t is not None else ''))
+          for a,n in [(0x42001290,0xb0),(0x420013ae,0xa0),(0x42003c54,0x54),(0x4200f034,0x60)]:
+              show(a,n)
+          print('\nTimebase target and scheduler callers')
+          seen=set()
+          for a in (0x4200f034,0x420013ae):
+              for i in block(a,0x70):
+                  t=branch(i)
+                  if t is not None and not a<=t<a+0x70 and t not in seen:
+                      seen.add(t); show(t,0x60)
+                      if a==0x4200f034:
+                          for j in block(t,0x40):
+                              tt=branch(j)
+                              if tt is not None and tt not in seen and not t<=tt<t+0x40:
+                                  seen.add(tt); show(tt,0x70)
+          # Search exact RV32 JAL encoding at every aligned executable halfword.
+          targets={0x420013ae,0x4200f034}
+          for base,d in seg:
+              if not (0x42000000<=base<0x43000000 or 0x40370000<=base<0x40400000): continue
+              for off in range(0,len(d)-3,2):
+                  w=struct.unpack_from('<I',d,off)[0]
+                  if w&0x7f!=0x6f: continue
+                  imm=((w>>31)<<20)|(((w>>12)&255)<<12)|(((w>>20)&1)<<11)|(((w>>21)&1023)<<1)
+                  if imm&(1<<20): imm-=1<<21
+                  pc=base+off
+                  if pc+imm in targets:
+                      print('DIRECT CALL',hex(pc),'->',hex(pc+imm))
+                      if pc+imm==0x420013ae: show(pc-20,64)
+          # Resolve the timer function against Arduino ESP32 2.0.x wiring implementation
+          # where available. Binary instructions remain primary evidence.
+          PY
       - uses: actions/upload-artifact@v6
         if: always()
         with:

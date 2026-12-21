@@ -1,0 +1,28 @@
+name: INFO physical TX audit
+on:
+  push:
+    paths:
+      - '.github/workflows/info-tx-audit.yml'
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-arm-none-eabi
+          curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock.bin
+          echo '7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a  stock.bin' | sha256sum -c -
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08002800 --stop-address=0x08007d1c stock.bin > full.txt
+          for range in '0x08002d7c 0x08002db0' '0x08002ff4 0x08003030' '0x08004aa4 0x08004c40' '0x08007610 0x08007664'; do
+            read -r start end <<< "$range"
+            arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address="$start" --stop-address="$end" stock.bin
+          done | tee tx.txt
+          grep -Ei 'bl(x)?[[:space:]]+0?800(4bdc|2ff4|4aa4|4b48|2d7c)\b' full.txt | tee callers.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: info-tx-static-audit
+          path: |
+            tx.txt
+            callers.txt
+            full.txt

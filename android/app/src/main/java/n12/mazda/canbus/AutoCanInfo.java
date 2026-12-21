@@ -26,7 +26,8 @@ final class AutoCanInfo {
   if(ms!=100&&ms!=200&&ms!=500&&ms!=1000&&ms!=1500&&ms!=2000)throw new IllegalArgumentException("duration");
   if(busy||!AutoCanHook.ready(service))throw new IllegalStateException("Profile unavailable or test busy");
   Object testDecoder=XposedHelpers.getObjectField(service,"mBaseDecorder");
-  byte[] press={5,6,0,(byte)128};
+  // BK reference: D0 bit 5 plus gated D4 bit 3.
+  byte[] press={5,6,2,(byte)128};
   byte[] release={5,6,0,0};
   busy=true;
   if(!handler.postDelayed(()->{synchronized(service){try{
@@ -34,5 +35,6 @@ final class AutoCanInfo {
    XposedBridge.log("MazdaBK: INFO release UART="+ok);
   }finally{busy=false;}}},ms)){busy=false;throw new IllegalStateException("release scheduling failed");}
   if(!send(service,press))throw new IllegalStateException("press UART failed");
+  XposedBridge.log("MazdaBK: INFO candidate 06 02 80 UART=true duration="+ms);
  }
 }

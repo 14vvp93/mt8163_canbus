@@ -17,7 +17,7 @@ def frame(payload):
     body = bytes([0xd9, len(payload)]) + payload
     return b"\x2e" + body + bytes([~sum(body) & 255])
 
-def packets(buf):
+def packets(buf, ack=lambda data: None):
     while buf:
         if buf[0] != 0x2e:
             del buf[0]
@@ -32,8 +32,10 @@ def packets(buf):
             return
         p = bytes(buf[:n+4])
         if (sum(p[1:]) & 255) != 255:
+            ack(b"\xf0")
             del buf[0]
             continue
+        ack(b"\xff")
         del buf[:n+4]
         yield p[3:-1]
 
@@ -47,7 +49,7 @@ def configure(fd, baud):
     termios.tcsetattr(fd, termios.TCSANOW, a)
     termios.tcflush(fd, termios.TCIFLUSH)
 
-def run(fd, image, write):
+def run(fd, image, write, resume=False):
     buf = bytearray()
     def send(data):
         print("TX", data.hex(" "), flush=True)
@@ -63,25 +65,33 @@ def run(fd, image, write):
             if data:
                 print("RX", data.hex(" "), flush=True)
                 buf.extend(data)
-        return list(packets(buf))
-    configure(fd, termios.B19200)
-    print("Listening at 19200", flush=True)
-    until = time.monotonic() + 7
-    while time.monotonic() < until:
-        receive()
-    buf.clear()
-    send(bytes.fromhex("d9 46 8c ee"))
-    configure(fd, termios.B38400)
-    buf.clear()
-    print("Listening at 38400", flush=True)
+        return list(packets(buf, send))
+    if not resume:
+        configure(fd, termios.B19200)
+        print("Listening at 19200", flush=True)
+        until = time.monotonic() + 7
+        while time.monotonic() < until:
+            receive()
+        buf.clear()
+        send(bytes.fromhex("d9 46 8c ee"))
+        configure(fd, termios.B38400)
+        buf.clear()
+        print("Listening at 38400", flush=True)
+    else:
+        configure(fd, termios.B38400)
     deadline = time.monotonic() + 5
     next_query = 0
     verified = False
+    pending = []
     while time.monotonic() < deadline:
         if time.monotonic() >= next_query:
             send(frame(b"\x06"))
             next_query = time.monotonic() + 1
         for p in receive():
+            if resume and p == b"\x01" + MAGIC:
+                pending.append(p)
+                verified = True
+                break
             if p[0] == 0x86 and p[1:].rstrip(b"\0") == VERSION:
                 verified = True
                 break
@@ -89,18 +99,22 @@ def run(fd, image, write):
             break
     if not verified:
         raise RuntimeError("No verified live N12 IAP reply")
-    print("Verified N12 IAP", flush=True)
+    print("IAP handshake active" if resume else "Verified N12 IAP", flush=True)
     if not write:
         return
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + 20
     next_query = 0
     ready = False
+    last_offset = -1
+    last_advance = time.monotonic()
     covered = bytearray(len(image))
     while time.monotonic() < deadline:
         if not ready and time.monotonic() >= next_query:
             send(frame(b"\x01" + MAGIC))
             next_query = time.monotonic() + .2
-        for p in receive():
+        incoming = pending + receive()
+        pending.clear()
+        for p in incoming:
             cmd = p[0]
             if cmd == 1 and p[1:] == MAGIC:
                 if not ready:
@@ -113,6 +127,14 @@ def run(fd, image, write):
                 n, off = p[1], int.from_bytes(p[2:5], "big")
                 if not 1 <= n <= 64 or off+n > len(image):
                     raise RuntimeError("Invalid block range")
+                if off < last_offset:
+                    continue
+                if off > last_offset:
+                    last_offset = off
+                    last_advance = time.monotonic()
+                    print("UPG offset", off, "/", len(image), flush=True)
+                if time.monotonic() - last_advance > 15:
+                    raise RuntimeError("Block offset stalled")
                 send(frame(b"\x83" + p[2:5] + image[off:off+n]))
                 covered[off:off+n] = b"\x01"*n
                 deadline = time.monotonic() + 10
@@ -132,6 +154,7 @@ def main():
     ap.add_argument("--upg", type=Path)
     ap.add_argument("--sha256")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--resume", action="store_true")
     args = ap.parse_args()
     if os.geteuid() != 0:
         raise SystemExit("Root required")
@@ -154,7 +177,7 @@ def main():
     fd = os.open(PORT, os.O_RDWR | os.O_NOCTTY)
     old = termios.tcgetattr(fd)
     try:
-        run(fd, image, args.write)
+        run(fd, image, args.write, args.resume)
     finally:
         termios.tcsetattr(fd, termios.TCSANOW, old)
         os.close(fd)

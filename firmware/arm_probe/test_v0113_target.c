@@ -5,13 +5,16 @@
 #define N12_TARGET_TEST
 #include "v0113_session.c"
 #include "v0113_key_target.c"
+#include "v0113_uart_trial.c"
 static uint8_t mode=2,alt,cf=1,marker;
 static uint8_t record[20]={0x8f,2,0,0,0,0,0,0,8,0,0,0x80};
 static uint8_t text1[20]={0x90,2,0,0,0,0,0,0,8,0,0,0xc0,'A'};
 static uint8_t text2[20]={0x91,2,0,0,0,0,0,0,8,0,0,0x87,'B'};
 static uint8_t other[20]={0x92,2,0,0,0,0,0,0,8,0,0,0};
 static N12V0113TxView queue={0x20001008u,0,0,256};
-static unsigned installed,uart_count,media_count,can_count,stock_count;
+static unsigned installed,uart_count,media_count,can_count,stock_count,diag_count;
+static uint8_t last_diag[BK_WIRE_SIZE];
+static int diag_ok=1;
 static uint8_t stock_raw,stock_marker;
 static uint8_t media_log[4],can_byte,sent[20];
 static int can_ok=1;
@@ -37,11 +40,16 @@ int n12_target_test_send(uint8_t cmd,const uint8_t *p,unsigned n){
  media_log[media_count++]=*p;return 1;
 }
 int n12_target_test_can(const uint8_t *p){can_count++;can_byte=p[15];memcpy(sent,p,20);return can_ok;}
-static int enqueue_uart(void *u,const uint8_t *p,size_t n){
- assert(u==&queue && n==BK_WIRE_SIZE && p[0]==0xfc && p[2]==0xb1);uart_count++;return 1;
-}
-int n12_v0113_uart_trial(int qualified,const uint32_t limits[9],int negotiated,uint8_t cmd){
- return n12_v0113_foreground(qualified,&queue,limits,negotiated,cmd,enqueue_uart,&queue);
+int n12_v0113_stock_enqueue(volatile N12V0113TxView *u,const uint8_t *p,unsigned n){
+ assert(u==&queue && n==BK_WIRE_SIZE && p[0]==0xfc && p[1]==16 && p[2]==0xb1);
+ assert(p[3]=='B' && p[4]=='K' && p[5]==1);
+ uint8_t sum=0;for(unsigned i=1;i<16;i++)sum+=p[i];assert(p[16]==sum);
+ if((p[6]&127)>=9){
+  assert(p[6]>=0x89 && p[6]<=0x8e && !p[7]);
+  if(!diag_ok)return 0;
+  memcpy(last_diag,p,n);diag_count++;return 1;
+ }
+ uart_count++;return 1;
 }
 static void frame401(void){
  uint8_t r[20]={1,4};r[10]=1;n12_v0113_observe_record(r);
@@ -55,7 +63,7 @@ int main(void){
  frame401();
  if(!N12_FUNCTIONAL_TRIAL){
   assert(!n12_trial_rx(start,6));n12_trial_session_service();
-  assert(!session_active && !installed && !uart_count);
+  assert(!session_active && !installed && !uart_count && !diag_count);
   assert(n12_key_tx_bridge(record)==1 && can_byte==0);
   return 0;
  }
@@ -135,5 +143,27 @@ int main(void){
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
  assert(can_count==28);
+ /* Diagnostic frames exercise the real target UART function and FC encoding. */
+ assert(n12_trial_rx(start,6) && session_active);
+ diag_page=0;diag_at=n12_v0113_ticks;
+ unsigned before=diag_count;
+ for(unsigned i=0;i<8;i++)n12_key_diag[i]=0x10203040u+i;
+ for(unsigned i=0;i<2;i++)for(unsigned k=0;k<8;k++)n12_info_trace[i][k]=(uint8_t)(0x50+8*i+k);
+ advance(499);n12_trial_session_service();assert(diag_count==before);
+ advance(1);queue.write=1;n12_trial_session_service();assert(diag_count==before && !diag_page);
+ queue.read=1;diag_ok=0;n12_trial_session_service();assert(diag_count==before && !diag_page);
+ diag_ok=1;
+ for(unsigned page=0;page<6;page++){
+  assert(n12_trial_session_keepalive(1,1));
+  n12_trial_session_service();
+  assert(diag_count==before+page+1 && last_diag[6]==0x89+page && diag_page==(page+1)%6);
+  if(page<4){
+   for(unsigned i=0;i<2;i++)for(unsigned k=0;k<4;k++)
+    assert(last_diag[8+4*i+k]==(uint8_t)(n12_key_diag[2*page+i]>>(8*k)));
+  }else assert(!memcmp(last_diag+8,n12_info_trace[page-4],8));
+  n12_trial_session_service();assert(diag_count==before+page+1);
+  advance(500);
+ }
+ n12_trial_session_stop();n12_trial_session_service();assert(diag_count==before+6);
  return 0;
 }

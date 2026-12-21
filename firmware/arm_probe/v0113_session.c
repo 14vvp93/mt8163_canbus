@@ -20,7 +20,8 @@ static uint8_t session_command;
 static uint32_t session_last_contact;
 #define SESSION_TIMEOUT 3000u
 static uint32_t session_limits[9];
-#if !defined(N12_TARGET_TEST) && !defined(N12_SESSION_HOST_TEST)
+#ifndef N12_SESSION_HOST_TEST
+extern int n12_v0113_uart_diag(uint8_t,const uint8_t[8]);
 extern volatile uint32_t n12_key_diag[8];
 extern uint8_t n12_info_trace[2][8];
 static uint32_t diag_at;
@@ -28,15 +29,13 @@ static uint8_t diag_page;
 static void diag_poll(void){
  uint32_t now=n12_v0113_ticks;
  if((uint32_t)(now-diag_at)<500u)return;
- volatile N12V0113TxView *q=N12_RAM(N12V0113TxView,0x20000cfcu);
- if(((q->read-q->write-1u)&255u)<36u)return;
- uint8_t body[13]={'B','K',1,(uint8_t)(0x89u+diag_page),0};
- if(diag_page>=4){for(unsigned i=0;i<8;i++)body[5+i]=n12_info_trace[diag_page-4][i];}
+ uint8_t data[8];
+ if(diag_page>=4){for(unsigned i=0;i<8;i++)data[i]=n12_info_trace[diag_page-4][i];}
  else for(unsigned i=0;i<2;i++){
   uint32_t v=n12_key_diag[2u*diag_page+i];
-  for(unsigned k=0;k<4;k++)body[5+4*i+k]=(uint8_t)(v>>(8*k));
+  for(unsigned k=0;k<4;k++)data[4*i+k]=(uint8_t)(v>>(8*k));
  }
- if(N12_STOCK_SEND(0xb1,body,13)==1){diag_at=now;diag_page=(diag_page+1u)%6u;}
+ if(n12_v0113_uart_diag((uint8_t)(9u+diag_page),data)){diag_at=now;diag_page=(diag_page+1u)%6u;}
 }
 #endif
 void n12_trial_session_stop(void){
@@ -107,10 +106,10 @@ static void session_poll(int qualified,int mode){
   if(!session_check(qualified,mode))return;
   if((uint32_t)(n12_v0113_ticks-session_last_contact)>=SESSION_TIMEOUT){n12_trial_session_stop();return;}
   if(!n12_v0113_service()){n12_trial_session_stop();return;}
-  (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
-  #if !defined(N12_TARGET_TEST) && !defined(N12_SESSION_HOST_TEST)
+#ifndef N12_SESSION_HOST_TEST
   if(N12_FUNCTIONAL_TRIAL)diag_poll();
 #endif
+  (void)n12_v0113_uart_trial(1,session_limits,1,session_command);
   uint32_t now;
   if(!n12_v0113_context(&now))n12_trial_session_stop();
 }

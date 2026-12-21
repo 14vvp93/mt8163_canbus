@@ -17,3 +17,7 @@ Owner explicitly selects `TripComputer` (12 ASCII characters) instead of `Settin
 ## Owner LCD layout clarification
 
 The trip-computer values appear in the left field of the small LCD, separately from the center text (Settings on SimpleSoft, TripComputer on Raise). Keep the center label throughout active mode; NEXT/RESET affects INFO via 28F without relinquishing 290/291 text, and physical display behavior remains to be tested. The previous temporary entry-only label assumption is superseded.
+
+## Immediate manual exit (owner requirement)
+
+Long MODE enters TripComputer from normal mode. Short MODE while in TripComputer exits on release, consumes that press without issuing a media/source change, cancels pending INFO gestures, and restores normal steering media mapping and base center text. Long MODE while already active keeps it active. The 10-second inactivity timeout remains a fallback. PREV-long reset and NEXT-short advance are unchanged. No extra CAN command or Android dependency. Physical behavior remains unverified.

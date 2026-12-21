@@ -41,13 +41,15 @@ int main(void){
     s=(N12Gesture){0};s.mode=(uint8_t)mode;
     assert(!n12_gesture_bk_step(&s,key,0,1,1000,5000).action);
     unsigned expected=N12_G_NONE;
-    if(key==0x11&&age>=1000)expected=mode?N12_G_EXIT:N12_G_ENTER;
+    if(key==0x11&&mode)expected=age<1000?N12_G_EXIT:N12_G_NONE;
+    else if(key==0x11&&age>=1000)expected=N12_G_ENTER;
     else if(!mode||key>0x13)expected=N12_G_MEDIA;
     else if(key==0x12&&age>=1000)expected=N12_G_RESET;
     else if(key==0x13&&age<1000)expected=N12_G_NEXT;
     N12GestureAction a=n12_gesture_bk_step(&s,0,age,1,1000,5000);
     assert(a.action==expected);
     assert(a.raw==(expected==N12_G_MEDIA?key:0));
+    assert(s.mode==(expected==N12_G_ENTER?1u:expected==N12_G_EXIT?0u:mode));
    }
   }
  }

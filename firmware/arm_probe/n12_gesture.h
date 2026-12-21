@@ -21,7 +21,9 @@ static inline N12GestureAction n12_gesture_step_policy(N12Gesture *s,uint8_t raw
   uint32_t age=now-s->since;
   int long_press=age>=hold;
   s->last=now;
-  if(key==0x11&&long_press){s->mode=!s->mode;out.action=s->mode?N12_G_ENTER:N12_G_EXIT;}
+  if(key==0x11&&bk_policy&&s->mode){
+   if(!long_press){s->mode=0;out.action=N12_G_EXIT;}
+  }else if(key==0x11&&long_press){s->mode=!s->mode;out.action=s->mode?N12_G_ENTER:N12_G_EXIT;}
   else if(s->mode&&bk_policy&&key==0x12){if(long_press)out.action=N12_G_RESET;}
   else if(s->mode&&bk_policy&&key==0x13){if(!long_press)out.action=N12_G_NEXT;}
   else if(s->mode&&key==0x12&&!long_press)out.action=N12_G_PREV;

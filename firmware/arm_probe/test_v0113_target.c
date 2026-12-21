@@ -11,7 +11,8 @@ static uint8_t text1[20]={0x90,2,0,0,0,0,0,0,8,0,0,0xc0,'A'};
 static uint8_t text2[20]={0x91,2,0,0,0,0,0,0,8,0,0,0x87,'B'};
 static uint8_t other[20]={0x92,2,0,0,0,0,0,0,8,0,0,0};
 static N12V0113TxView queue={0x20001008u,0,0,256};
-static unsigned installed,uart_count,media_count,can_count;
+static unsigned installed,uart_count,media_count,can_count,stock_count;
+static uint8_t stock_raw,stock_marker;
 static uint8_t media_log[4],can_byte,sent[20];
 static int can_ok=1;
 void *n12_target_test_ram(uintptr_t address){
@@ -30,7 +31,7 @@ void *n12_target_test_ram(uintptr_t address){
 int n12_key_hook_target(uint32_t hook,int enable){
  assert(hook && installed!=(unsigned)enable);installed=enable;return 1;
 }
-void n12_target_test_stock(uint8_t raw,uint8_t key_marker){(void)raw;(void)key_marker;}
+void n12_target_test_stock(uint8_t raw,uint8_t key_marker){stock_count++;stock_raw=raw;stock_marker=key_marker;}
 int n12_target_test_send(uint8_t cmd,const uint8_t *p,unsigned n){
  assert(cmd==0x12 && n==1 && media_count<sizeof media_log);
  media_log[media_count++]=*p;return 1;
@@ -92,16 +93,25 @@ int main(void){
  n12_trial_session_service();assert(uart_count==1);
  alt=1;n12_trial_session_service();assert(!session_active && enabled && keys.gesture.mode);
  alt=0;frame401();
- key(0x11,1000);assert(!keys.gesture.mode);
+ key(0x11,1000);assert(keys.gesture.mode && !short_mode_pending && !media_count);
+ frame401();
+ key(0x13,100);key(0x13,100);assert(keys.pulse==1 && keys.pending==1);
+ key(0x11,100);assert(!keys.gesture.mode && !keys.pulse && !keys.pending && !keys.gap && !keys.accepted);
+ assert(!short_mode_pending && !media_count && !stock_count);
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
+ /* After exiting, the next PREV/NEXT go directly to the stock owner. */
+ callback(0x13,1);assert(stock_count==1 && stock_raw==0x13 && stock_marker==1);
+ callback(0x13,0);assert(stock_count==2 && stock_raw==0x13 && stock_marker==0);
+ key(0x12,100);assert(stock_count==4 && stock_raw==0x12 && stock_marker==0);
+ assert(!keys.pulse && !keys.pending);
  /* No UART space: no partially dispatched short MODE. Retry with room. */
  key(0x11,100);assert(short_mode_pending);
  queue.write=250;n12_trial_session_service();assert(!media_count && short_mode_pending);
  queue.read=250;n12_trial_session_service();
  assert(media_count==2 && media_log[0]==0x11 && !media_log[1] && !short_mode_pending);
- advance(1000);n12_trial_session_service();assert(!installed && !enabled);
+ advance(2000);n12_trial_session_service();assert(!installed && !enabled);
  frame401();n12_trial_session_service();assert(installed && enabled);
  /* RESET and idle expiry are independent of center-text ownership. */
  key(0x11,1000);assert(keys.gesture.mode);

@@ -141,6 +141,18 @@ jobs:
             n12_key_control_event(&delayed,0x11,1,11800,1,stock);
             n12_key_control_event(&delayed,0x11,0,11900,1,stock);
             assert(calls==before_short+2);
+            N12KeyControl timeout={0};
+            n12_key_control_event(&timeout,0x11,1,0,1,stock);
+            n12_key_control_event(&timeout,0x11,0,1000,1,stock);
+            assert(timeout.gesture.mode);
+            n12_key_control_tick(&timeout,10999,1,stock);
+            assert(timeout.gesture.mode);
+            n12_key_control_event(&timeout,0x13,1,10999,1,stock);
+            n12_key_control_event(&timeout,0x13,0,11010,1,stock);
+            n12_key_control_tick(&timeout,21009,1,stock);
+            assert(timeout.gesture.mode);
+            n12_key_control_tick(&timeout,21010,1,stock);
+            assert(!timeout.gesture.mode && !timeout.pulse && !timeout.pending);
             N12KeyControl stuck={0};
             n12_key_control_event(&stuck,0x13,1,100,1,stock);
             assert(!n12_key_control_tick(&stuck,5100,1,stock));

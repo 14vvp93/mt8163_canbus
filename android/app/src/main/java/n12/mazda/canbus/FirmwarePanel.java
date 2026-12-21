@@ -1,16 +1,39 @@
 package n12.mazda.canbus;
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.widget.*;
-import android.graphics.Color;
-import android.view.View;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 final class FirmwarePanel {
+ private final Activity a;
+ private final TextView status;
+ private final Button check;
+ private byte[] image;
+ private String sha,filename,shaName;
  FirmwarePanel(Activity a,LinearLayout root){
-  root.setPadding(12,12,12,12);
+  this.a=a;root.setPadding(12,12,12,12);
   TextView title=new TextView(a);title.setText("Raise RZ-MZD05 · N12");title.setTextSize(22);title.setTextColor(0xff91bdff);root.addView(title);
-  TextView status=new TextView(a);status.setText("Firmware updater — bench preparation");status.setTextColor(Color.WHITE);root.addView(status);
-  ProgressBar progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setProgress(0);root.addView(progress,new LinearLayout.LayoutParams(-1,24));
-  TextView log=new TextView(a);log.setText("UART: not opened\nPackage: not selected\nSHA-256: pending\nBootloader: not checked");log.setTextColor(0xffc2cbd7);log.setTypeface(android.graphics.Typeface.MONOSPACE);root.addView(log);
+  Button upg=new Button(a);upg.setText("SELECT UPG");root.addView(upg);upg.setOnClickListener(v->pick(901));
+  Button digest=new Button(a);digest.setText("SELECT SHA-256");root.addView(digest);digest.setOnClickListener(v->pick(902));
+  check=new Button(a);check.setText("VERIFY PACKAGE");root.addView(check);check.setEnabled(false);check.setOnClickListener(v->verify());
+  ProgressBar progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);root.addView(progress,new LinearLayout.LayoutParams(-1,24));
+  status=new TextView(a);status.setTextColor(0xffc2cbd7);root.addView(status);refresh();
   Button update=new Button(a);update.setText("UPDATE — NOT ENABLED");update.setEnabled(false);root.addView(update);
-  TextView warning=new TextView(a);warning.setText("Hardware writes remain disabled until transport validation.");warning.setTextColor(0xffe9b85e);root.addView(warning);
  }
+ private void pick(int request){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,request);}
+ private byte[] read(Uri uri,int max)throws IOException{
+  try(InputStream in=a.getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+   if(in==null)throw new IOException("Cannot open file");byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>max)throw new IOException("File too large");out.write(buf,0,n);}return out.toByteArray();
+  }
+ }
+ private String name(Uri uri)throws IOException{
+  try(android.database.Cursor c=a.getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){if(c!=null&&c.moveToFirst())return c.getString(0);}throw new IOException("File name unavailable");
+ }
+ void result(int request,int result,Intent data){
+  if(request!=901&&request!=902||result!=Activity.RESULT_OK||data==null||data.getData()==null)return;
+  try{Uri uri=data.getData();if(request==901){image=null;filename=null;String n=name(uri);if(!n.toLowerCase(java.util.Locale.ROOT).endsWith(".upg"))throw new IOException("Select UPG");image=read(uri,32768);filename=n;}else{sha=null;shaName=null;String[] parts=new String(read(uri,1024),StandardCharsets.US_ASCII).trim().split("\\s+",2);if(parts.length!=2||!parts[0].matches("[0-9a-fA-F]{64}"))throw new IOException("Invalid SHA manifest");sha=parts[0];shaName=parts[1].replaceFirst("^\\*","");}refresh();}catch(Exception e){refresh();status.append("\nError: "+e.getMessage());}
+ }
+ private void refresh(){check.setEnabled(image!=null&&sha!=null);status.setText("UPG: "+(filename==null?"—":filename)+"\nSHA: "+(shaName==null?"—":shaName)+"\nVerification: pending\nUART: closed");}
+ private void verify(){try{if(!filename.equals(shaName))throw new IOException("Manifest filename mismatch");N12Update.verify(image,sha,image.length);status.setText("UPG: "+filename+"\nSize: "+image.length+" bytes\nSHA-256: MATCH\nUART: closed (no writes)");}catch(Exception e){status.setText("Verification failed: "+e.getMessage());}}
 }

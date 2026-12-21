@@ -7,6 +7,8 @@ import java.util.Locale;
 public class MainActivity extends Activity {
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  private TextView table,log,status;
+ private FirmwarePanel firmwarePanel;
+ @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(firmwarePanel!=null)firmwarePanel.result(request,result,data);}
  private LinearLayout dashboard;
  private final TextView[][] fields=new TextView[9][];
  private static final String[][] LABELS={{"RPM*","Speed*","Pedal*","W1"},{"Coolant*","Fuel counter","B1"},{"Left indicator*","Right indicator*","Hazard phase*"},{"Front left","Front right*","Rear left*","Rear right*","Hatch*","Handbrake*","Reverse*","High beam*","A/C*","Outside*","Temp channels (raw)*"},{"Ignition*","Key/ACC*","PJCAN ACC candidate"},{"Instant*","Average*","Range*","Avg speed raw","Units raw"},{"Driver belt candidate*","Passenger belt candidate*"},{"Setpoint*","Fan*","AMB select","Fan field raw"},{"HVAC clutch/defrost candidate"}};
@@ -92,7 +94,7 @@ public class MainActivity extends Activity {
   section(right,"BODY",new int[]{3,2,6},new String[]{"433 · Doors / lights","265 · Indicators","460 · Restraint"});
   section(right,"CLIMATE",new int[]{7,8},new String[]{"2A0 · Climate","295 · HVAC"});
   android.view.View panel=findViewById(R.id.diagnostics),scroll=findViewById(R.id.dashboard_scroll);
-  LinearLayout firmware=findViewById(R.id.firmware); new FirmwarePanel(this,firmware);
+  LinearLayout firmware=findViewById(R.id.firmware); firmwarePanel=new FirmwarePanel(this,firmware);
   findViewById(R.id.tab_firmware).setOnClickListener(v->{scroll.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.GONE);firmware.setVisibility(android.view.View.VISIBLE);});
   findViewById(R.id.tab_data).setOnClickListener(v->{firmware.setVisibility(android.view.View.GONE);scroll.setVisibility(android.view.View.VISIBLE);panel.setVisibility(android.view.View.GONE);});
   findViewById(R.id.tab_diag).setOnClickListener(v->{firmware.setVisibility(android.view.View.GONE);scroll.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.VISIBLE);});

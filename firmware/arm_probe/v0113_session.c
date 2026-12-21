@@ -22,6 +22,7 @@ static uint32_t session_last_contact;
 static uint32_t session_limits[9];
 #if !defined(N12_TARGET_TEST) && !defined(N12_SESSION_HOST_TEST)
 extern volatile uint32_t n12_key_diag[8];
+extern uint8_t n12_info_trace[2][8];
 static uint32_t diag_at;
 static uint8_t diag_page;
 static void diag_poll(void){
@@ -30,11 +31,12 @@ static void diag_poll(void){
  volatile N12V0113TxView *q=N12_RAM(N12V0113TxView,0x20000cfcu);
  if(((q->read-q->write-1u)&255u)<36u)return;
  uint8_t body[13]={'B','K',1,(uint8_t)(0x89u+diag_page),0};
- for(unsigned i=0;i<2;i++){
+ if(diag_page>=4){for(unsigned i=0;i<8;i++)body[5+i]=n12_info_trace[diag_page-4][i];}
+ else for(unsigned i=0;i<2;i++){
   uint32_t v=n12_key_diag[2u*diag_page+i];
   for(unsigned k=0;k<4;k++)body[5+4*i+k]=(uint8_t)(v>>(8*k));
  }
- if(N12_STOCK_SEND(0xb1,body,13)==1){diag_at=now;diag_page=(diag_page+1u)&3u;}
+ if(N12_STOCK_SEND(0xb1,body,13)==1){diag_at=now;diag_page=(diag_page+1u)%6u;}
 }
 #endif
 void n12_trial_session_stop(void){

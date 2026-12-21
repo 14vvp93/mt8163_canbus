@@ -8,6 +8,13 @@ static N12KeyControl keys;
 static uint8_t enabled,qualified;
 /* SWD-readable trial counters; no extra CAN or UART traffic. */
 volatile uint32_t n12_key_diag[8];
+uint8_t n12_info_trace[2][8];
+static int trace_enqueue(const uint8_t *p){
+ int result=N12_STOCK_CAN(p);
+ if(result==1 && n12_info_base_low(p,20))for(unsigned i=0;i<8;i++)n12_info_trace[0][i]=p[11+i];
+ if(result==1 && (p[15]&8u))for(unsigned i=0;i<8;i++)n12_info_trace[1][i]=p[11+i];
+ return result;
+}
 /* Functional trial enables only source-qualified paths. Do not install. */
 #ifndef N12_FUNCTIONAL_TRIAL
 #define N12_FUNCTIONAL_TRIAL 0
@@ -86,7 +93,7 @@ int n12_key_tx_bridge(const uint8_t *record){
   return n12_trip_text_tx(record,1,enqueue);
  int phase=active && (keys.pulse||keys.gap) && !keys.accepted && n12_info_base_low(record,20);
  if(phase)n12_key_diag[5]++;
- int result=n12_info_control_tx(&keys,record,active,n12_v0113_ticks,enqueue);
+ int result=n12_info_control_tx(&keys,record,active,n12_v0113_ticks,active && n12_info_base_low(record,20)?trace_enqueue:enqueue);
  if(phase && result==1 && keys.accepted)n12_key_diag[6]++;
  if(phase && result!=1)n12_key_diag[7]++;
  return result;

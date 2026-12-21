@@ -5,9 +5,14 @@ public final class BkSession {
  private final Transport transport;
  private final BkStream stream=new BkStream();
  private final BkVehicleState state=new BkVehicleState();
- private final String[] keyDiag=new String[4];
+ private final String[] keyDiag=new String[6];
  public String diagnostics(){return state.diagnostics()+" rejectedFrames="+stream.rejected()+"\nINFO counters: "+java.util.Arrays.toString(keyDiag);}
  private void diag(BkProtocol.Report r){
+  if(r.slot>=13){
+   StringBuilder hex=new StringBuilder(r.slot==13?"28F low=":"28F high=");
+   for(byte v:r.data)hex.append(String.format(java.util.Locale.ROOT,"%02X ",v&255));
+   keyDiag[r.slot-9]=hex.toString();return;
+  }
   String[] names={"MODE/PREV","NEXT/blocked","hook/attempt","accepted/rejected"};
   java.nio.ByteBuffer b=java.nio.ByteBuffer.wrap(r.data).order(java.nio.ByteOrder.LITTLE_ENDIAN);
   keyDiag[r.slot-9]=names[r.slot-9]+"="+Integer.toUnsignedString(b.getInt())+"/"+Integer.toUnsignedString(b.getInt());

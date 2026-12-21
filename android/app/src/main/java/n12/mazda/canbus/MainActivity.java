@@ -8,6 +8,7 @@ public class MainActivity extends Activity {
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  private TextView table,log,status;
  private FirmwarePanel firmwarePanel;
+ void prepareFirmware(Runnable ready){disconnect();io.post(()->handler.post(ready));}
  @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(firmwarePanel!=null)firmwarePanel.result(request,result,data);}
  private LinearLayout dashboard;
  private final TextView[][] fields=new TextView[9][];
@@ -80,7 +81,7 @@ public class MainActivity extends Activity {
    if(!session.start(SystemClock.elapsedRealtime())){String error=client.failure();handler.post(()->{if(e==epoch){stockOnly=true;append("BK START failed; stock monitoring continues: "+error);}});}else handler.post(()->{if(e==epoch)append("BK START sent; waiting for reports");});
   },message->{int e=epoch;handler.post(()->{if(live&&e==epoch){append(message);append("Record observed LCD result with MARK: changed / unchanged");}});},io);
   session=new BkSession(client::send);
-  connect.setOnClickListener(v->{if(live){disconnect();return;}stockOnly=false;live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed: "+client.failure());disconnect();}});});});
+  connect.setOnClickListener(v->{if(N12Service.running){append("Firmware update active");return;}if(live){disconnect();return;}stockOnly=false;live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed: "+client.failure());disconnect();}});});});
   findViewById(R.id.mark).setOnClickListener(v->{String value=marker.getText().toString().trim();if(!value.isEmpty()){append("MARK: "+value);marker.setText("");}});
   findViewById(R.id.clear).setOnClickListener(v->{history.setLength(0);log.setText("");render();});
   findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+liveDiagnostics);startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});

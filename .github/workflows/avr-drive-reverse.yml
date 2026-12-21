@@ -1,0 +1,25 @@
+name: AVR Mazda BK reverse
+on:
+  push:
+    paths:
+      - 'research/avr/**'
+      - '.github/workflows/avr-drive-reverse.yml'
+  workflow_dispatch:
+jobs:
+  reverse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y binutils-avr
+      - run: |
+          mkdir -p report
+          avr-objcopy -I ihex -O binary research/avr/mazda3-drive.hex report/drive.bin
+          sha256sum report/drive.bin
+          avr-objdump -D -b binary -m avr5 report/drive.bin > report/disassembly.txt
+          strings -t x report/drive.bin > report/strings.txt
+          cat report/strings.txt
+          sed -n '/^ *60c:/,/^ *676:/p; /^ *720:/,/^ *85c:/p; /^ *d40:/,/^ *f50:/p' report/disassembly.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avr-drive-reverse
+          path: report/

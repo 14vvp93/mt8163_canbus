@@ -1,0 +1,113 @@
+name: PJCAN archival firmware analysis
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pjcan-archive.yml'
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and inspect historical public images
+        shell: bash
+        run: |
+          mkdir -p report
+          python3 - <<'PY' | tee report/summary.txt
+          import gzip, hashlib, math, re, struct, urllib.request
+          from collections import Counter
+          from pathlib import Path
+          root = 'https://raw.githubusercontent.com/PJ82RU/'
+          samples = [
+              ('2022-07', 'pjcan-app', 'ead8feb184abd79238bae1c1d8d0974ca33c7f47', 'firmware.bin.gz'),
+              ('2022-12', 'pjcan-app', '6e7b5e9bcdd2afc6509e5ac4972633d8af300509', 'firmware.bin.gz'),
+              ('2023-02-11', 'pjcan-app', '1c9e15803a648d82c6d545c7399dad5081847346', 'firmware.bin.gz'),
+              ('2023-02-14', 'pjcan-app', '31a93c391eff5b76d2fddcb2eb0950b2f61dd64c', 'firmware.bin.gz'),
+              ('2023-03', 'pjcan-app', '0bc6545b9186281180ca8eff2fb447379e0ba0e4', 'firmware.bin.enc'),
+              ('2026-04', 'pjcan41-app', 'dbf15f69982e989f232939dc061c540431c34e3e', 'firmware.bin.a541ee07282d074533df90aa1bb31e7e'),
+          ]
+          ids = [0x28f, 0x401, 0x433, 0x290, 0x291]
+          frames = [bytes.fromhex('80 00 00 00 '+x+' 00 00 00') for x in ['20','28','a0','a8']]
+          def entropy(b):
+              return -sum((n/len(b))*math.log2(n/len(b)) for n in Counter(b).values())
+          def get(url):
+              with urllib.request.urlopen(url, timeout=30) as f: return f.read()
+          def offsets(b, p):
+              return [m.start() for m in re.finditer(re.escape(p), b)]
+          for label, repo, ref, name in samples:
+              print('\n===',label,repo,ref,name,flush=True)
+              base = root+repo+'/'+ref+'/docs/firmware/'
+              try:
+                  raw = get(base+name)
+                  print('manifest:',get(base+'version.json').decode().strip())
+                  print('download bytes',len(raw),'sha256',hashlib.sha256(raw).hexdigest(),'header',raw[:32].hex(),'entropy',round(entropy(raw),5))
+                  b = gzip.decompress(raw) if raw.startswith(b'\x1f\x8b') else raw
+                  print('image bytes',len(b),'sha256',hashlib.sha256(b).hexdigest(),'header',b[:32].hex(),'entropy',round(entropy(b),5))
+                  if b[0] != 0xe9 or not 1 <= b[1] <= 16:
+                      print('No plausible ESP application image header; no code analysis attempted.')
+                      continue
+                  entry = struct.unpack_from('<I',b,4)[0]
+                  chip = struct.unpack_from('<H',b,12)[0]
+                  print('ESP header: segments',b[1],'entry',hex(entry),'chip_id',chip)
+                  p=24; segs=[]; checksum=0xef
+                  for i in range(b[1]):
+                      addr,n=struct.unpack_from('<II',b,p); p+=8
+                      if p+n>len(b): raise ValueError('invalid segment size')
+                      d=b[p:p+n]
+                      for v in d: checksum ^= v
+                      segs.append((addr,p,d))
+                      print('segment',i,hex(addr),'file',hex(p),'bytes',n)
+                      p+=n
+                  chk=p|15
+                  valid=chk<len(b) and b[chk]==checksum
+                  print('ESP checksum valid:',valid)
+                  if not valid: continue
+                  ddir=Path('report')/label
+                  ddir.mkdir(exist_ok=True)
+                  with (ddir/'strings.txt').open('w') as out:
+                      for va,off,d in segs:
+                          for m in re.finditer(rb'[ -~]{5,}',d):
+                              s=m.group().decode()
+                              out.write(f'{va+m.start():08x} {s}\n')
+                              if re.search(r'(?i)^(?:pjcan|mazda)|\b(?:trip computer|holdinfo|canbus|raise|simplesoft|esp-idf|onboard|info button)\b',s):
+                                  print('string',hex(va+m.start()),s[:150])
+                  hits=[]
+                  for va,off,d in segs:
+                      for can_id in ids:
+                          for pattern,kind in [(struct.pack('<I',can_id),'u32le'),(struct.pack('>I',can_id),'u32be')]:
+                              a=offsets(d,pattern)
+                              hits.append((kind,hex(can_id),hex(va),len(a),[hex(va+x) for x in a[:100]]))
+                      for frame in frames:
+                          a=offsets(d,frame)
+                          hits.append(('frame',frame.hex(),hex(va),len(a),[hex(va+x) for x in a[:100]]))
+                  for hit in hits:
+                      if hit[3]: print('hit',*hit)
+                  # Only derived metadata and disassembly are saved; no upstream image is republished.
+                  if label=='2023-02-14':
+                      for i,(va,_,d) in enumerate(segs):
+                          if 0x40000000<=va<0x40400000:
+                              Path('/tmp',f'pjcan-seg-{i}-{va:x}.bin').write_bytes(d)
+              except Exception as exc:
+                  print('ERROR',type(exc).__name__,str(exc))
+          PY
+      - name: Disassemble latest accessible archival executable segments
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-xtensa-lx106
+          shopt -s nullglob
+          for path in /tmp/pjcan-seg-*.bin; do
+            stem=$(basename "$path" .bin)
+            addr=${stem##*-}
+            xtensa-lx106-elf-objdump -D -b binary -m xtensa --adjust-vma=0x"$addr" "$path" > "report/$stem.asm"
+          done
+          # LX106 is a related Xtensa target; unsupported ESP32 instructions may be shown as data.
+          grep -Ein '(^|[^0-9a-f])(0x)?28f([^0-9a-f]|$)' report/*.asm | head -100 || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pjcan-archive-analysis
+          path: report/
+          retention-days: 14

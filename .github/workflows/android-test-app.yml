@@ -45,6 +45,7 @@ jobs:
       - name: Compile native UART helper
         run: |
           cc -std=c11 -Wall -Wextra -Werror android/native/n12_uart.c -o /tmp/n12_uart
+          python3 android/tests/n12_native_guard.py
           sdkmanager "ndk;27.2.12479018"
           NDK="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           mkdir -p android/app/src/main/assets

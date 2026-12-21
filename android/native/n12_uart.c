@@ -15,6 +15,19 @@
 static volatile sig_atomic_t stopped;
 static void stop(int sig){(void)sig;stopped=1;}
 static int all(int fd,void *p,size_t n,int wr){unsigned char *b=p;while(n&&!stopped){ssize_t k=wr?write(fd,b,n):read(fd,b,n);if(k<0&&errno==EINTR)continue;if(k<=0)return -1;b+=k;n-=k;}return n?-1:0;}
+static int uart_write(int fd,unsigned char *b,size_t n){
+ while(n&&!stopped){
+  struct pollfd p={fd,POLLOUT,0};int r=poll(&p,1,100);
+  if(r<0&&errno==EINTR)continue;
+  if(r<0||p.revents&(POLLERR|POLLHUP|POLLNVAL))return -1;
+  if(!r)continue;
+  ssize_t k=write(fd,b,n);
+  if(k<0&&(errno==EAGAIN||errno==EINTR))continue;
+  if(k<=0)return -1;
+  b+=k;n-=k;
+ }
+ return n||stopped?-1:tcdrain(fd);
+}
 static int reply(int status,const void *p,unsigned n){unsigned char h[]={status,n>>8,n};return all(1,h,3,1)||all(1,(void*)p,n,1);}
 static int fail(const char *s){return reply(1,s,strlen(s));}
 static int busy(void){
@@ -29,14 +42,15 @@ int main(void){
  if(geteuid()!=0){fail("Root required");return 1;}
  if(busy()){fail("UART busy or inaccessible");return 1;}
  fd=open("/dev/ttyS2",O_RDWR|O_NOCTTY|O_NONBLOCK);if(fd<0){fail("UART open failed");return 1;}
- if(ioctl(fd,TIOCEXCL)<0||busy()||tcgetattr(fd,&old)<0){fail("UART exclusive access failed");goto done;}saved=1;rc=0;
+ if(ioctl(fd,TIOCEXCL)<0){fail("UART exclusive access failed");close(fd);return 1;}
+ if(busy()||tcgetattr(fd,&old)<0){fail("UART exclusive access failed");goto done;}saved=1;rc=0;
  while(!stopped){alarm(10);if(all(0,h,3,0))break;
  unsigned n=(h[1]<<8)|h[2];if(n>sizeof b||all(0,b,n,0))break;
  if(h[0]==4&&n==0){if(reply(0,b,0))break;
  }else if(h[0]==1&&n==2){unsigned rate=(b[0]<<8)|b[1];if(rate!=19200&&rate!=38400){fail("Invalid baud");break;}
  struct termios t=old;cfmakeraw(&t);t.c_cflag=CS8|CREAD|CLOCAL;t.c_cc[VMIN]=0;t.c_cc[VTIME]=0;speed_t speed=rate==19200?B19200:B38400;
  if(cfsetispeed(&t,speed)||cfsetospeed(&t,speed)||tcsetattr(fd,TCSANOW,&t)||tcflush(fd,TCIFLUSH)){fail("UART configure failed");break;}if(reply(0,b,0))break;
- }else if(h[0]==2&&n>0){if(all(fd,b,n,1)||tcdrain(fd)){fail("UART write failed");break;}if(reply(0,b,0))break;
+ }else if(h[0]==2&&n>0){if(uart_write(fd,b,n)){fail("UART write failed");break;}if(reply(0,b,0))break;
  }else if(h[0]==3&&n==0){struct pollfd p={fd,POLLIN,0};int r=poll(&p,1,50);if(r<0||p.revents&(POLLERR|POLLHUP|POLLNVAL)){fail("UART poll failed");break;}ssize_t k=r?read(fd,b,sizeof b):0;if(k<0&&errno==EAGAIN)k=0;if(k<0){fail("UART read failed");break;}if(reply(0,b,k))break;
  }else{fail("Invalid RPC");break;}
  }

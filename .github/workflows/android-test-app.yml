@@ -35,6 +35,8 @@ jobs:
           javac -d /tmp/bk-tests android/app/src/main/java/n12/mazda/canbus/N12Update.java android/tests/N12UpdateTest.java
           java -cp /tmp/bk-tests n12.mazda.canbus.N12UpdateTest
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Compile native UART helper
         run: |
           cc -std=c11 -Wall -Wextra -Werror android/native/n12_uart.c -o /tmp/n12_uart

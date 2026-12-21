@@ -14,6 +14,7 @@ public final class BkVehicleState {
   return accept(r,now);
  }
  boolean accept(BkProtocol.Report r,long now){
+  if(r.slot>=9)return false;
   valid++;
   if(sequence==r.sequence){duplicates++;return false;}
   if(sequence>=0)gaps+=(r.sequence-sequence-1)&255;

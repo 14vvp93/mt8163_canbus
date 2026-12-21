@@ -1,0 +1,2 @@
+# INFO UART diagnostic trial
+B1 BK v1 fresh slots 9..12 carry pairs of little-endian uint32 counters, one page per 500 ticks, only during qualified active session and with UART queue headroom. Separate from vehicle sequence and freshness. Android diagnostics export includes latest pages. Host target test currently excludes actual diagnostic send; integration and physical validation pending. No actual CAN bus trace yet. Old Android ignores these reports as invalid. No CAN traffic added.

@@ -6,6 +6,8 @@ extern int n12_key_hook_target(uint32_t,int);
 extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
 static uint8_t enabled,qualified;
+/* SWD-readable trial counters; no extra CAN or UART traffic. */
+volatile uint32_t n12_key_diag[8];
 /* Functional trial enables only source-qualified paths. Do not install. */
 #ifndef N12_FUNCTIONAL_TRIAL
 #define N12_FUNCTIONAL_TRIAL 0
@@ -44,6 +46,8 @@ static void short_mode_service(void){
  short_mode_pending=0;
 }
 static void callback(uint8_t raw,uint8_t marker){
+ if(marker==1 && raw>=0x11 && raw<=0x13)n12_key_diag[raw-0x11]++;
+ if(!enabled || !gate())n12_key_diag[3]++;
  if(!enabled || !gate()){n12_key_control_stop(&keys,stock);stock(raw,marker);return;}
  n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,1,media);
 }
@@ -54,7 +58,7 @@ int n12_key_target_start(int authorized){
  n12_key_control_stop(&keys,stock);
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
  if(!n12_key_hook_target((uint32_t)(uintptr_t)callback,1)){qualified=0;return 0;}
- enabled=1;return 1;
+ enabled=1;n12_key_diag[4]++;return 1;
 }
 int n12_key_target_stop(void){
  qualified=0;
@@ -80,5 +84,10 @@ int n12_key_tx_bridge(const uint8_t *record){
     (record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u) ||
      record==(const uint8_t *)N12_RAM(uint8_t,0x200004c8u)))
   return n12_trip_text_tx(record,1,enqueue);
- return n12_info_control_tx(&keys,record,active,n12_v0113_ticks,enqueue);
+ int phase=active && (keys.pulse||keys.gap) && !keys.accepted && n12_info_base_low(record,20);
+ if(phase)n12_key_diag[5]++;
+ int result=n12_info_control_tx(&keys,record,active,n12_v0113_ticks,enqueue);
+ if(phase && result==1 && keys.accepted)n12_key_diag[6]++;
+ if(phase && result!=1)n12_key_diag[7]++;
+ return result;
 }

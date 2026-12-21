@@ -1,0 +1,2 @@
+# INFO diagnostic counters
+SWD symbol n12_key_diag: eight uint32 counters: MODE/PREV/NEXT marker 1 events, blocked callbacks, successful hook installations, eligible pending INFO phase enqueue attempts, accepted phases, rejected enqueues. Counters wrap and reset at boot. No extra CAN or UART traffic. Queue acceptance is not physical CAN ACK. Android export is not implemented; SWD access and linked RAM budget must be verified. No change to pulse policy.

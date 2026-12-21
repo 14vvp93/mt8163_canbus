@@ -8,3 +8,13 @@
 - Diagnostic app retains existing dashboard and known formulas, fixes misleading restraint bit0 to B1 bits5/6 (polarity unknown), exposes raw temperature magnitude/control pairs, adds separately marked ACC candidate, shows unavailable for 0xFF or wrap-range coolant, and rejects invalid slot lengths. Existing doors/ambient/motion labels and source assumptions otherwise unchanged. 2A0 and 3BA climate mappings, 38A and fuel calibration remain research; our BK 2A0 DLC4 does not support PJCAN B4 read. No new transmit requests.
 - Automatic builds validate active linked candidate and codec, but only publish integration audit, not flashable UPG. The existing bench export is gated on explicit manual recovery verification/approval, because owner backup is not yet an independently demonstrated restore. This is not a release/deployment.
 - Car validation still needed; parked passive 28F trace and actual page response remain decisive. Do not change several INFO variables at once.
+
+## Validation result
+
+Source commit [2e28888](https://github.com/14vvp93/mt8163_canbus/commit/2e28888d19ceb4c965ad46bda3b8579de72a4592). All four checks passed:
+- [Offline regression](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949390), including new C tests.
+- [V0113 integration](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949392), [audit artifact](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949392/artifacts/17469827469). Verified active link, image diff, container checks; bench upload skipped per recovery gate.
+- [Public BK replay](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949350).
+- [Android APK and protocol/decoder regression](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949386), [APK artifact](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949386/artifacts/17468742739).
+
+Software validation only; no vehicle or flash readback. New APK consumes existing B1 wire schema and can be used with previous firmware. New INFO trial has not been installed or vehicle-tested.

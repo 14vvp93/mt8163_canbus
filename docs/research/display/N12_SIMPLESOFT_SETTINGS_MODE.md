@@ -9,3 +9,7 @@ Firmware-first next steps: inspect existing ADC key route and 433/401 gates, the
 ## Automatic exit
 
 Owner additionally confirms automatic exit from Settings, estimated 5–10 seconds; exact duration and whether key activity restarts it are unknown. Candidate Raise policy: 10 seconds inactivity, restart on handled key, return to ordinary media mapping on expiry. This is a proposed behavior, not measured SimpleSoft timing. No firmware changes.
+
+## Raise LCD label
+
+Owner explicitly selects `TripComputer` (12 ASCII characters) instead of `Settings` for our Raise mode. Existing 7+5 text convention: 290 C0 + `TripCom`; 291 87 + `puter` + two spaces. Preserve SimpleSoft's observed Settings label in historical evidence. Restore previous display ownership on exit. Label transmission not implemented or hardware-tested yet.

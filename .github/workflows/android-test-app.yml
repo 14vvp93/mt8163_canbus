@@ -36,7 +36,9 @@ jobs:
           javac -d /tmp/bk-tests android/app/src/main/java/n12/mazda/canbus/N12Update.java android/tests/N12UpdateTest.java
           java -cp /tmp/bk-tests n12.mazda.canbus.N12UpdateTest
       - name: Python Java frame parity
-        run: python3 android/tests/n12_frame_parity.py
+        run: |
+          python3 android/tests/n12_frame_parity.py
+          python3 android/tests/n12_session_parity.py
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'

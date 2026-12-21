@@ -1,0 +1,2 @@
+# INFO gate field trial
+User reports native loader success, diagnostic data present, INFO/Trip Computer still unchanged. DATA display fix is separate. Isolate the unproven recurring 401 freshness gate: retain stock CF latch, authorization, marker guard, gesture timeouts, template and queue guards. No changes to pulse timing or D4 overlay. This does not remove the initial stock latch requirement. Physical validation pending; no deployment approval. If still failing, instrument actual callback and queue acceptance before further changes.

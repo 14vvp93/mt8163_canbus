@@ -13,11 +13,10 @@ static uint8_t enabled,qualified;
 static void stock(uint8_t raw,uint8_t marker){
  N12_STOCK_KEY(raw,marker);
 }
-extern int n12_v0113_info_fresh(void);
 static int gate(void){
- /* Stock UART06 INFO path uses CF alone; D0 is the legacy ADC inhibit
-  * and 433 is present on BK. Independent fresh 401 is mandatory. */
- return qualified && *N12_RAM(uint8_t,0x200003cfu) && n12_v0113_info_fresh();
+ /* Isolated bench trial: retain stock CF latch, remove unproven
+  * recurring 401 requirement. All TX and gesture guards remain. */
+ return qualified && *N12_RAM(uint8_t,0x200003cfu);
 }
 /* A short MODE must not go through stock 6f34 with its INFO gate set.
  * Defer a single press/release pair to the foreground UART owner. */

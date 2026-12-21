@@ -91,11 +91,11 @@ jobs:
               for i in block(a,n):
                   t=branch(i)
                   print(f'{i.address:08x} {i.mnemonic:8} {i.op_str}'+(f' -> {t:08x}' if t is not None else ''))
-          for a,n in [(0x42001290,0xb0),(0x420013ae,0xa0),(0x42003c54,0x54),(0x4200f034,0x60)]:
+          for a,n in [(0x42001290,0xb0),(0x420013ae,0xa0),(0x42003c54,0x54),(0x4200f034,0x60),(0x40382c66,0x80),(0x420080c8,0xe0),(0x4200829e,0x90),(0x42003992,0xb0),(0x42003cac,0x8c),(0x420031c4,0x90),(0x42003da2,0x28)]:
               show(a,n)
           print('\nTimebase target and scheduler callers')
           seen=set()
-          for a in (0x4200f034,0x420013ae):
+          for a in (0x4200f034,0x420013ae,0x420080d0,0x420031f0):
               for i in block(a,0x70):
                   t=branch(i)
                   if t is not None and not a<=t<a+0x70 and t not in seen:
@@ -106,7 +106,7 @@ jobs:
                               if tt is not None and tt not in seen and not t<=tt<t+0x40:
                                   seen.add(tt); show(tt,0x70)
           # Search exact RV32 JAL encoding at every aligned executable halfword.
-          targets={0x420013ae,0x4200f034}
+          targets={0x420013ae,0x4200f034,0x420031f0}
           for base,d in seg:
               if not (0x42000000<=base<0x43000000 or 0x40370000<=base<0x40400000): continue
               for off in range(0,len(d)-3,2):

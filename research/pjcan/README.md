@@ -68,3 +68,7 @@ No new N12 UPG was produced; this is reverse-engineering evidence, not a claim o
 - Previous [open INFO implementations](../../docs/research/display/N12_BK_INFO_OPEN_IMPLEMENTATIONS.md).
 
 All compute used GitHub Actions. Public upstream files were downloaded on ephemeral runners, not copied into this repository. Only derived reports were saved as Actions artifacts.
+
+## Scheduler timing follow-up (2026-12-22)
+
+[RV32C trace](https://github.com/14vvp93/mt8163_canbus/actions/runs/50919970917) corrects the old RV64 compressed-call decoding. The common scheduler object is 0x3fc934f0: registration calls at 0x42003c74/80/8c and service caller 0x42003202 use the same pointer. Scheduler calls 0x4200f034, whose wrapper passes 1000 to a second routine, consistent with Arduino millis() (not micros()). At 0x42001404 it calls send wrapper 0x420012f6 (argument 250), advances the frame pointer when return is nonzero, and on zero writes current time +60000 to object+0x30, terminating this pass. Thus 60000 is a conditional pause, not a verified normal LCD period. Separate receive-side deadline +10 at 0x42001420. Do not set Raise interval to 60ms based on this constant. Further audit of send result, timer implementation and caller pending.

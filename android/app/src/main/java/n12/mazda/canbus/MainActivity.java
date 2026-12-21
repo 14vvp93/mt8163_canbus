@@ -8,7 +8,8 @@ public class MainActivity extends Activity {
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  private TextView table,log,status;
  private LinearLayout dashboard;
- private final TextView[] values=new TextView[9];
+ private final TextView[][] fields=new TextView[9][];
+ private static final String[][] LABELS={{"RPM*","Speed*","Pedal*","W1"},{"Coolant*","Fuel counter","B1"},{"Left indicator*","Right indicator*","Hazard phase*"},{"Front left","Front right*","Rear left*","Rear right*","Hatch*","Handbrake*","Reverse*","High beam*","A/C*","Outside*","Temp channels (raw)*"},{"Ignition*","Key/ACC*","PJCAN ACC candidate"},{"Instant*","Average*","Range*","Avg speed raw","Units raw"},{"Driver belt candidate*","Passenger belt candidate*"},{"Setpoint*","Fan*","AMB select","Fan field raw"},{"HVAC clutch/defrost candidate"}};
  private volatile String[] decoded=new String[9];
  private final java.util.LinkedHashMap<Integer,byte[]> stockPrevious=new java.util.LinkedHashMap<>();
  private long stockLogAt;
@@ -94,12 +95,32 @@ public class MainActivity extends Activity {
   findViewById(R.id.tab_data).setOnClickListener(v->{scroll.setVisibility(android.view.View.VISIBLE);panel.setVisibility(android.view.View.GONE);});
   findViewById(R.id.tab_diag).setOnClickListener(v->{scroll.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.VISIBLE);});
  }
+ private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  private void section(LinearLayout col,String title,int[] slots,String[] labels){
-  TextView heading=new TextView(this);heading.setText(title);heading.setTextSize(18);heading.setTypeface(null,android.graphics.Typeface.BOLD);heading.setPadding(0,12,0,6);col.addView(heading);
+  TextView heading=new TextView(this);heading.setText(title);heading.setTextSize(14);heading.setTextColor(0xff91bdff);heading.setTypeface(null,android.graphics.Typeface.BOLD);heading.setPadding(0,dp(10),0,dp(6));col.addView(heading);
   for(int i=0;i<slots.length;i++){
-   TextView label=new TextView(this);label.setText(labels[i]);label.setTextSize(13);label.setTypeface(null,android.graphics.Typeface.BOLD);col.addView(label);
-   TextView value=new TextView(this);value.setTextSize(16);value.setPadding(8,4,0,8);col.addView(value);values[slots[i]]=value;
-   android.view.View line=new android.view.View(this);line.setBackgroundColor(0x40888888);col.addView(line,new LinearLayout.LayoutParams(-1,1));
+   int slot=slots[i];LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(10),dp(6),dp(10),dp(6));
+   android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(0xff1b222c);bg.setCornerRadius(dp(8));card.setBackground(bg);
+   LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(6);col.addView(card,cp);
+   TextView label=new TextView(this);label.setText(labels[i]);label.setTextSize(12);label.setTextColor(0xffaab8ca);card.addView(label);
+   fields[slot]=new TextView[LABELS[slot].length];
+   for(int j=0;j<LABELS[slot].length;j++){
+    LinearLayout line=new LinearLayout(this);line.setGravity(android.view.Gravity.CENTER_VERTICAL);card.addView(line,new LinearLayout.LayoutParams(-1,dp(26)));
+    TextView name=new TextView(this);name.setText(LABELS[slot][j]);name.setTextSize(13);name.setTextColor(0xffc2cbd7);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);line.addView(name,new LinearLayout.LayoutParams(0,-1,1));name.setGravity(android.view.Gravity.CENTER_VERTICAL);
+    TextView value=new TextView(this);value.setText("—");value.setTextSize(14);value.setTextColor(0xffedf3fa);value.setTypeface(android.graphics.Typeface.MONOSPACE);value.setSingleLine(true);value.setEllipsize(android.text.TextUtils.TruncateAt.END);value.setGravity(android.view.Gravity.RIGHT|android.view.Gravity.CENTER_VERTICAL);line.addView(value,new LinearLayout.LayoutParams(0,-1,1));fields[slot][j]=value;
+   }
+  }
+ }
+ private void renderFields(String[] data){
+  for(int i=0;i<fields.length;i++){
+   if(fields[i]==null)continue;
+   String raw=live&&!stockOnly?data[i]:null;
+   String[] parts=raw==null?new String[0]:raw.replace("\\n  "," | ").split(" \\\\| ");
+   for(int j=0;j<fields[i].length;j++){
+    String prefix=LABELS[i][j]+" ",value="—";
+    for(String part:parts)if(part.startsWith(prefix)){value=part.substring(prefix.length());break;}
+    if(!value.contentEquals(fields[i][j].getText()))fields[i][j].setText(value);
+   }
   }
  }
  private void updateLcd(){boolean enabled=live&&lcdReady&&!lcdBusy;lcdShow.setEnabled(enabled);lcdRestore.setEnabled(enabled);}
@@ -119,7 +140,7 @@ public class MainActivity extends Activity {
  private static String row(int i,BkProtocol.Report r){return BkVehicleState.id(i)+"  "+BkDecoded.describe(i,r==null?null:r.data)+"\n  "+(r==null?"—":hex(r.data))+"\n";}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.valueOf("0123456789ABCDEF".charAt((b&255)>>>4))+ "0123456789ABCDEF".charAt(b&15)+" ");return s.toString();}
  private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>262144){int cut=history.indexOf("\n",history.length()-262144);if(cut>=0)history.delete(0,cut+1); }log.setText(history.substring(Math.max(0,history.length()-32768)));}
- private void render(){String[] data=decoded;for(int i=0;i<9;i++)if(values[i]!=null){String v=live&&!stockOnly&&data[i]!=null?data[i]:"Unavailable";values[i].setText(v.replace(" | ","\n").replace("\n  ","\n"));}updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
+ private void render(){String[] data=decoded;renderFields(data);updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

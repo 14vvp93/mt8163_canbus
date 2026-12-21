@@ -26,6 +26,12 @@ public class N12UpdateTest {
   }
  }
  public static void main(String[] args)throws Exception{
+  if(args.length==1&&args[0].equals("frames")){
+   for(int n=1;n<=200;n++)for(int seed=0;seed<4;seed++){
+    byte[] p=new byte[n];for(int i=0;i<n;i++)p[i]=(byte)(i*37+seed*83+n);
+    System.out.println(java.util.HexFormat.of().formatHex(N12Update.frame(p)));
+   }return;
+  }
   new Random(12).nextBytes(image);StringBuilder s=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(image))s.append(String.format("%02x",b&255));sha=s.toString();
   for(int mode=0;mode<11;mode++){Fake f=new Fake(mode);boolean ok=false;try{new N12Update(f).run(image,mode==4?"bad":sha,image.length,mode==5,(stage,n,total)->{});ok=true;}catch(IOException expected){if(mode==0||mode==5||mode==6)throw expected;}
    boolean success=mode==0||mode==5||mode==6;

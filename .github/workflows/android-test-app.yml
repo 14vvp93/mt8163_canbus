@@ -38,7 +38,10 @@ jobs:
       - name: Python Java frame parity
         run: |
           python3 android/tests/n12_frame_parity.py
-          python3 android/tests/n12_session_parity.py
+          for size in 21920 27740 28800; do
+            python3 android/tests/n12_session_parity.py "$size"
+            python3 android/tests/n12_session_parity.py "$size" resume
+          done
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
@@ -46,6 +49,7 @@ jobs:
         run: |
           cc -std=c11 -Wall -Wextra -Werror android/native/n12_uart.c -o /tmp/n12_uart
           python3 android/tests/n12_native_guard.py
+          python3 android/tests/n12_native_pty.py
           sdkmanager "ndk;27.2.12479018"
           NDK="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           mkdir -p android/app/src/main/assets

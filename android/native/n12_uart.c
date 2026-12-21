@@ -12,6 +12,11 @@
 #include <stdlib.h>
 #include <sys/ioctl.h>
 #include <signal.h>
+#ifndef N12_TEST_TTY
+#define N12_TTY "/dev/ttyS2"
+#else
+#define N12_TTY N12_TEST_TTY
+#endif
 static volatile sig_atomic_t stopped;
 static void stop(int sig){(void)sig;stopped=1;}
 static int all(int fd,void *p,size_t n,int wr){unsigned char *b=p;while(n&&!stopped){ssize_t k=wr?write(fd,b,n):read(fd,b,n);if(k<0&&errno==EINTR)continue;if(k<=0)return -1;b+=k;n-=k;}return n?-1:0;}
@@ -30,20 +35,30 @@ static int uart_write(int fd,unsigned char *b,size_t n){
 }
 static int reply(int status,const void *p,unsigned n){unsigned char h[]={status,n>>8,n};return all(1,h,3,1)||all(1,(void*)p,n,1);}
 static int fail(const char *s){return reply(1,s,strlen(s));}
+#ifndef N12_TEST_TTY
 static int busy(void){
  DIR *d=opendir("/proc");if(!d)return 1;struct dirent *e;int found=0;
  while(!found&&(e=readdir(d))){char *end;long pid=strtol(e->d_name,&end,10);if(*end||pid<=0||pid==getpid())continue;
  char path[128];snprintf(path,sizeof path,"/proc/%ld/fd",pid);DIR *f=opendir(path);if(!f){if(errno==EACCES||errno==EPERM)found=1;continue;}struct dirent *x;
- while((x=readdir(f))){char *tail;strtol(x->d_name,&tail,10);if(*tail)continue;char link[192],target[256];snprintf(link,sizeof link,"%s/%.32s",path,x->d_name);ssize_t n=readlink(link,target,sizeof target-1);if(n>0){target[n]=0;if(!strcmp(target,"/dev/ttyS2")){found=1;break;}}}closedir(f);
+ while((x=readdir(f))){char *tail;strtol(x->d_name,&tail,10);if(*tail)continue;char link[192],target[256];snprintf(link,sizeof link,"%s/%.32s",path,x->d_name);ssize_t n=readlink(link,target,sizeof target-1);if(n>0){target[n]=0;if(!strcmp(target,N12_TTY)){found=1;break;}}}closedir(f);
  }closedir(d);return found;
 }
+#endif
 int main(void){
  signal(SIGPIPE,SIG_IGN);struct sigaction sa={0};sa.sa_handler=stop;sigemptyset(&sa.sa_mask);sigaction(SIGTERM,&sa,NULL);sigaction(SIGINT,&sa,NULL);sigaction(SIGALRM,&sa,NULL);int fd=-1,saved=0,rc=1;struct termios old;unsigned char h[3],b[4096];
+ #ifndef N12_TEST_TTY
  if(geteuid()!=0){fail("Root required");return 1;}
+#endif
+ #ifndef N12_TEST_TTY
  if(busy()){fail("UART busy or inaccessible");return 1;}
- fd=open("/dev/ttyS2",O_RDWR|O_NOCTTY|O_NONBLOCK);if(fd<0){fail("UART open failed");return 1;}
+#endif
+ fd=open(N12_TTY,O_RDWR|O_NOCTTY|O_NONBLOCK);if(fd<0){fail("UART open failed");return 1;}
  if(ioctl(fd,TIOCEXCL)<0){fail("UART exclusive access failed");close(fd);return 1;}
- if(busy()||tcgetattr(fd,&old)<0){fail("UART exclusive access failed");goto done;}saved=1;rc=0;
+ if(
+#ifndef N12_TEST_TTY
+ busy()||
+#endif
+ tcgetattr(fd,&old)<0){fail("UART exclusive access failed");goto done;}saved=1;rc=0;
  while(!stopped){alarm(10);if(all(0,h,3,0))break;
  unsigned n=(h[1]<<8)|h[2];if(n>sizeof b||all(0,b,n,0))break;
  if(h[0]==4&&n==0){if(reply(0,b,0))break;

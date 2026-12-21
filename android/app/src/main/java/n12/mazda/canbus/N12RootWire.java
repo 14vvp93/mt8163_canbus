@@ -15,7 +15,8 @@ final class N12RootWire implements N12Update.Wire, Closeable {
   in=new DataInputStream(process.getInputStream());out=new DataOutputStream(process.getOutputStream());
  }
  private synchronized byte[] command(int op,byte[] data)throws IOException{
-  if(failed)throw new IOException("Transport closed");
+  if(failed||rpc.isShutdown())throw new IOException("Transport closed");
+  if(data.length>4096)throw new IOException("RPC request size");
   java.util.concurrent.Future<byte[]> task=rpc.submit(()->exchange(op,data));
   try{return task.get(op==4?30:5,java.util.concurrent.TimeUnit.SECONDS);}catch(Exception e){failed=true;task.cancel(true);process.destroy();throw new IOException("UART RPC failed: "+e,e);}
  }

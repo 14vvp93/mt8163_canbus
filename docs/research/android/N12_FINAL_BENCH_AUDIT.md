@@ -1,0 +1,2 @@
+# Bench audit
+CI tests normal and resume parity at three variable sizes (21920, 27740, 28800), plus native PTY RPC and termios restore. Test-only compile macro bypasses root/ownership and selects PTY; production builds never define it. RPC request bounds and closed guard added. Physical UART, SELinux, root process cleanup, kernel drain stalls and power loss remain unverified. No deployment approval. First physical step is no-write probe, not flashing.

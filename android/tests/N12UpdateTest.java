@@ -33,10 +33,12 @@ public class N12UpdateTest {
     System.out.println(java.util.HexFormat.of().formatHex(N12Update.frame(p)));
    }return;
   }
-  if(args.length==1&&args[0].equals("session")){
+  if(args.length>=1&&args[0].equals("session")){
+   if(args.length>1)image=new byte[Integer.parseInt(args[1])];
+   boolean resume=args.length>2;
    for(int i=0;i<image.length;i++)image[i]=(byte)(i*37);
    String digest=java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(image));
-   Fake f=new Fake(0);f.trace=true;new N12Update(f).run(image,digest,image.length,false,(stage,n,total)->{});return;
+   Fake f=new Fake(resume?5:0);f.trace=true;new N12Update(f).run(image,digest,image.length,resume,(stage,n,total)->{});return;
   }
   new Random(12).nextBytes(image);StringBuilder s=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(image))s.append(String.format("%02x",b&255));sha=s.toString();
   for(int mode=0;mode<11;mode++){Fake f=new Fake(mode);boolean ok=false;try{new N12Update(f).run(image,mode==4?"bad":sha,image.length,mode==5,(stage,n,total)->{});ok=true;}catch(IOException expected){if(mode==0||mode==5||mode==6)throw expected;}

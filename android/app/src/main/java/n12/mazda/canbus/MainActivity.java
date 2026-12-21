@@ -7,6 +7,9 @@ import java.util.Locale;
 public class MainActivity extends Activity {
  private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  private TextView table,log,status;
+ private LinearLayout dashboard;
+ private final TextView[] values=new TextView[9];
+ private volatile String[] decoded=new String[9];
  private final java.util.LinkedHashMap<Integer,byte[]> stockPrevious=new java.util.LinkedHashMap<>();
  private long stockLogAt;
  private final byte[][] previous=new byte[9][];
@@ -32,9 +35,9 @@ public class MainActivity extends Activity {
   if(!session.isActive()){lcdReady=false;return;}
   session.tick(now);lcdReady=session.hasContact(now);
   if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch){append("BK session lost; stock monitoring continues");stockOnly=true;}});return;}
-  StringBuilder out=new StringBuilder(), events=new StringBuilder();
-  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append("BK ").append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)+" | "+BkDecoded.describe(i,b).replace("\n"," ")).append("\n");previous[i]=b;}}
-  if(live&&generation==epoch){liveTable="* Reference mapping; vehicle calibration pending\n"+out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)for(String line:changes.trim().split("\\n"))append(line);});}}
+  StringBuilder out=new StringBuilder(), events=new StringBuilder(); String[] next=new String[9];
+  for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); next[i]=BkDecoded.describe(i,r==null?null:r.data); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append("BK ").append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)+" | "+BkDecoded.describe(i,b).replace("\n"," ")).append("\n");previous[i]=b;}}
+  if(live&&generation==epoch){decoded=next;liveTable="* Reference mapping; vehicle calibration pending\n"+out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)for(String line:changes.trim().split("\\n"))append(line);});}}
  };
  @Override public void onCreate(Bundle state){
   super.onCreate(state);setContentView(R.layout.main);ioThread.start();io=new android.os.Handler(ioThread.getLooper());
@@ -52,6 +55,7 @@ public class MainActivity extends Activity {
     int e=epoch;io.post(()->{if(!live||e!=epoch)return;boolean ok=client.info(durations[i]);String result=ok?"press sent; release scheduled":client.failure();handler.post(()->{if(e==epoch)append("INFO "+choices[i]+": "+result);});});
    }).show();
   });
+  setupDashboard();
   updateLcd();
   client=new AutoCanClient(this,b->{if(live)session.accept(b,SystemClock.elapsedRealtime());},b->{
    if(!live)return;
@@ -71,6 +75,26 @@ public class MainActivity extends Activity {
   findViewById(R.id.clear).setOnClickListener(v->{history.setLength(0);log.setText("");render();});
   findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+liveDiagnostics);startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});
  }
+ private void setupDashboard(){
+  dashboard=findViewById(R.id.dashboard);
+  LinearLayout left=new LinearLayout(this),right=new LinearLayout(this);
+  for(LinearLayout col:new LinearLayout[]{left,right}){col.setOrientation(LinearLayout.VERTICAL);dashboard.addView(col,new LinearLayout.LayoutParams(0,-2,1));col.setPadding(8,0,8,0);}
+  section(left,"ENGINE / DRIVE",new int[]{0,1,4},new String[]{"201 · Engine","420 · Coolant / fuel","285 · Ignition"});
+  section(left,"TRIP COMPUTER",new int[]{5},new String[]{"400 · Trip"});
+  section(right,"BODY",new int[]{3,2,6},new String[]{"433 · Doors / lights","265 · Indicators","460 · Restraint"});
+  section(right,"CLIMATE",new int[]{7,8},new String[]{"2A0 · Climate","295 · HVAC"});
+  android.view.View panel=findViewById(R.id.diagnostics),scroll=findViewById(R.id.dashboard_scroll);
+  findViewById(R.id.tab_data).setOnClickListener(v->{scroll.setVisibility(android.view.View.VISIBLE);panel.setVisibility(android.view.View.GONE);});
+  findViewById(R.id.tab_diag).setOnClickListener(v->{scroll.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.VISIBLE);});
+ }
+ private void section(LinearLayout col,String title,int[] slots,String[] labels){
+  TextView heading=new TextView(this);heading.setText(title);heading.setTextSize(18);heading.setTypeface(null,android.graphics.Typeface.BOLD);heading.setPadding(0,12,0,6);col.addView(heading);
+  for(int i=0;i<slots.length;i++){
+   TextView label=new TextView(this);label.setText(labels[i]);label.setTextSize(13);label.setTypeface(null,android.graphics.Typeface.BOLD);col.addView(label);
+   TextView value=new TextView(this);value.setTextSize(16);value.setPadding(8,4,0,8);col.addView(value);values[slots[i]]=value;
+   android.view.View line=new android.view.View(this);line.setBackgroundColor(0x40888888);col.addView(line,new LinearLayout.LayoutParams(-1,1));
+  }
+ }
  private void updateLcd(){boolean enabled=live&&lcdReady&&!lcdBusy;lcdShow.setEnabled(enabled);lcdRestore.setEnabled(enabled);}
  private void lcdRequest(String value,boolean restore){
   if(!live||!lcdReady||lcdBusy)return;
@@ -84,11 +108,11 @@ public class MainActivity extends Activity {
    });
   });
  }
- private void disconnect(){if(!live)return;append("Disconnected | "+liveDiagnostics);live=false;stockOnly=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});connect.setText(R.string.connect);render();}
+ private void disconnect(){if(!live)return;append("Disconnected | "+liveDiagnostics);live=false;stockOnly=false;++epoch;liveTable="";decoded=new String[9];snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});connect.setText(R.string.connect);render();}
  private static String row(int i,BkProtocol.Report r){return BkVehicleState.id(i)+"  "+BkDecoded.describe(i,r==null?null:r.data)+"\n  "+(r==null?"—":hex(r.data))+"\n";}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.valueOf("0123456789ABCDEF".charAt((b&255)>>>4))+ "0123456789ABCDEF".charAt(b&15)+" ");return s.toString();}
  private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>262144){int cut=history.indexOf("\n",history.length()-262144);if(cut>=0)history.delete(0,cut+1); }log.setText(history.substring(Math.max(0,history.length()-32768)));}
- private void render(){updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
+ private void render(){String[] data=decoded;for(int i=0;i<9;i++)if(values[i]!=null){String v=live&&data[i]!=null?data[i]:"Unavailable";values[i].setText(v.replace(" | ","\n").replace("\n  ","\n"));}updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

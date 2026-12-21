@@ -91,6 +91,7 @@ int main(void){
  advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
  assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0 && keys.accepted);
  advance(200);n12_trial_session_service();assert(!keys.gap);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0x20);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
  /* RX shape and real qualified target polling. */
@@ -142,7 +143,7 @@ int main(void){
  assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
- assert(can_count==28);
+ assert(can_count==29);
  /* Diagnostic frames exercise the real target UART function and FC encoding. */
  assert(n12_trial_rx(start,6) && session_active);
  diag_page=0;diag_at=n12_v0113_ticks;

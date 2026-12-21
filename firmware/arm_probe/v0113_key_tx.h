@@ -29,12 +29,12 @@ static inline int n12_info_control_tx(N12KeyControl *keys,const uint8_t *record,
  if(!qualified || !keys->gesture.mode || !n12_info_record(record,20))return enqueue(record);
  uint8_t copy[20];
  for(unsigned i=0;i<11;i++)copy[i]=record[i];
- for(unsigned i=11;i<20;i++)copy[i]=0;
+ for(unsigned i=11;i<19;i++)copy[i]=0;
+ copy[19]=record[19];
  copy[11]=0x80;
- copy[15]=keys->pulse?0xa8:((keys->gap||keys->change)?0xa0:0x20);
+ copy[15]=keys->pulse?0xa8:(keys->gap?0xa0:0x20);
  int result=enqueue(copy);
  if(result==1){
-  if(keys->pulse||keys->gap)keys->change=1;
   n12_key_control_delivery(keys,now);
  }
  return result;

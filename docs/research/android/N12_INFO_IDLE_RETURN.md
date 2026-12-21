@@ -1,0 +1,2 @@
+# INFO idle return
+Correct persistent A0 after release: independent 28F D4 now 20 idle, A8 held, A0 release gap, then 20. Preserve record byte 19 (outside eight-byte CAN payload). Tests cover all 256 stock D4 values, repeated presses and real target bridge idle return. Existing scheduler, CF gate, timing and text behavior unchanged. This is MANYA-inspired, not verified SimpleSoft CAN output. Physical validation pending.

@@ -25,23 +25,18 @@ static inline int n12_trip_text_tx(const uint8_t *record,int active,N12CanEnqueu
  return enqueue(copy);
 }
 static inline int n12_info_control_tx(N12KeyControl *keys,const uint8_t *record,int qualified,uint32_t now,N12CanEnqueue enqueue){
- /* PJCAN-derived trial: D4 bit7 changes on accepted INFO press and release.
-  * Seed from the current stock record; repeated/rejected enqueues do not toggle.
-  * Bit0 of change marks a valid seed; bit7 holds the last accepted state.
-  * Other bits, other frames and the original RAM record are preserved. */
- int result;
- if(!keys->gesture.mode)keys->change=0;
- if(qualified && keys->gesture.mode && n12_info_base_low(record,20) && enqueue){
-  uint8_t copy[20];
-  for(unsigned i=0;i<20;i++)copy[i]=record[i];
-  uint8_t change=(keys->change&1u)?(keys->change&0x80u):(copy[15]&0x80u);
-  if((keys->pulse||keys->gap)&&!keys->accepted)change^=0x80u;
-  copy[15]=(uint8_t)((copy[15]&0x7fu)|change|0x20u|(keys->pulse?0x08u:0u));
-  result=enqueue(copy);
-  if(result==1)keys->change=(uint8_t)(change|1u);
- }else result=n12_info_tx(record,qualified,keys->pulse,enqueue);
- if(qualified && result==1 && n12_info_base_low(record,20))
+ if(!record || !enqueue)return 0;
+ if(!qualified || !keys->gesture.mode || !n12_info_record(record,20))return enqueue(record);
+ uint8_t copy[20];
+ for(unsigned i=0;i<11;i++)copy[i]=record[i];
+ for(unsigned i=11;i<20;i++)copy[i]=0;
+ copy[11]=0x80;
+ copy[15]=keys->pulse?0xa8:((keys->gap||keys->change)?0xa0:0x20);
+ int result=enqueue(copy);
+ if(result==1){
+  if(keys->pulse||keys->gap)keys->change=1;
   n12_key_control_delivery(keys,now);
+ }
  return result;
 }
 #endif

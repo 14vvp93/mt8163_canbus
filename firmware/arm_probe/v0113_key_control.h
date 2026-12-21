@@ -54,6 +54,7 @@ static inline int n12_key_control_tick(N12KeyControl *s,uint32_t now,int gate,N1
  if((s->pulse||s->gap) && !s->accepted && (uint32_t)(now-s->pulse_since)>=400u){
   /* If high was queued, wait for a real neutral queue acceptance before rearming. */
   s->pulse=s->pending=s->accepted=0;
+  s->gap=1;s->pulse_since=now;
   return 0;
  }
  if(s->pulse && s->accepted && (uint32_t)(now-s->pulse_since)>=(s->pulse==2?1500u:200u)){

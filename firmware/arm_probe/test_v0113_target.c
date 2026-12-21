@@ -72,15 +72,16 @@ int main(void){
  key(0x13,100);assert(keys.pulse==1);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
- /* A live stock INFO bit must not be counted as our overlay. */
- record[15]=8;assert(n12_key_tx_bridge(record)==1 && !keys.accepted && can_byte==8);
+ /* A live stock INFO bit must not affect our independent payload. */
+ can_ok=0;record[15]=8;assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xa8);
  record[15]=0x90;can_ok=0;
- assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xb8 && record[15]==0x90);
+ assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xa8 && record[15]==0x90);
  record[15]=0;
  assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xa8);
  can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==0xa8 && record[15]==0);
+ assert(!memcmp(sent+11,(uint8_t[]){0x80,0,0,0,0xa8,0,0,0},8));
  advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
- assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && keys.accepted);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0 && keys.accepted);
  advance(200);n12_trial_session_service();assert(!keys.gap);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
@@ -121,7 +122,7 @@ int main(void){
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
  assert(n12_key_tx_bridge(record)==1 && can_byte==0xa8);
  advance(1500);frame401();n12_trial_session_service();assert(keys.gap);
- assert(n12_key_tx_bridge(record)==1 && can_byte==0x20);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0);
  advance(8499);frame401();n12_trial_session_service();assert(keys.gesture.mode);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
  advance(1);n12_trial_session_service();assert(!keys.gesture.mode);

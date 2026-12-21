@@ -31,5 +31,5 @@ final class N12RootWire implements N12Update.Wire, Closeable {
  public void send(byte[] data)throws IOException{command(2,data);}
  public byte[] receive()throws IOException{return command(3,new byte[0]);}
  public long now(){return SystemClock.elapsedRealtime();}
- public void close()throws IOException{rpc.shutdownNow();if(failed){process.destroy();return;}try{out.close();if(!process.waitFor(3,java.util.concurrent.TimeUnit.SECONDS)){process.destroy();throw new IOException("Helper exit timeout");}}catch(InterruptedException e){Thread.currentThread().interrupt();process.destroy();throw new IOException(e);}finally{in.close();}}
+ public void close()throws IOException{rpc.shutdownNow();if(failed){process.destroy();return;}try{out.close();if(!process.waitFor(3,java.util.concurrent.TimeUnit.SECONDS)){process.destroy();throw new IOException("Helper exit timeout");}if(process.exitValue()!=0)throw new IOException("Helper exit "+process.exitValue());}catch(InterruptedException e){Thread.currentThread().interrupt();process.destroy();throw new IOException(e);}finally{in.close();}}
 }

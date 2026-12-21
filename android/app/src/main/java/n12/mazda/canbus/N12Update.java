@@ -36,8 +36,11 @@ public final class N12Update {
   byte[] p=new byte[data.length+1];p[0]=(byte)cmd;System.arraycopy(data,0,p,1,data.length);w.send(frame(p));
  }
  private byte[] packet()throws IOException{
+  byte[] buffered=parse();if(buffered!=null)return buffered;
   byte[] in=w.receive();if(in.length>4096)throw new IOException("RX overflow");
-  int old=buf.length;buf=Arrays.copyOf(buf,old+in.length);System.arraycopy(in,0,buf,old,in.length);
+  int old=buf.length;buf=Arrays.copyOf(buf,old+in.length);System.arraycopy(in,0,buf,old,in.length);return parse();
+ }
+ private byte[] parse()throws IOException{
   while(buf.length>0){
    if(buf[0]!=0x2e){drop(1);continue;}
    if(buf.length<3)return null;
@@ -56,14 +59,14 @@ public final class N12Update {
   for(int i=ID.length+1;i<p.length;i++)if(p[i]!=0)return false;return true;
  }
  public void run(byte[] image,String sha,int expectedSize,boolean resume,Progress progress)throws Exception{
-  image=image.clone();verify(image,sha,expectedSize);buf=new byte[0];
+  image=image.clone();verify(image,sha,expectedSize);buf=new byte[0];long absolute=w.now()+300000;
   if(!resume){w.baud(19200);long end=w.now()+7000;while(w.now()<end)packet();w.send(new byte[]{(byte)0xd9,0x46,(byte)0x8c,(byte)0xee});}
   w.baud(38400);buf=new byte[0];long end=w.now()+5000,next=0;byte[] pending=null;boolean verified=false;
   while(w.now()<end){if(w.now()>=next){send(6,new byte[0]);next=w.now()+1000;}byte[] p=packet();if(p!=null&&(identity(p)||(resume&&magic(p)))){verified=true;if(magic(p))pending=p;break;}}
   if(!verified)throw new IOException("No verified N12 IAP");
   progress.report("IAP handshake",0,image.length);
   BitSet covered=new BitSet(image.length);boolean ready=false;int last=-1;long advance=w.now();end=w.now()+20000;next=0;
-  while(w.now()<end){
+  while(w.now()<end&&w.now()<absolute){
    if(!ready&&w.now()>=next){send(1,MAGIC);next=w.now()+200;}
    byte[] p=pending!=null?pending:packet();pending=null;if(p==null)continue;
    int cmd=u(p[0]);

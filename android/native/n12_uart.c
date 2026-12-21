@@ -25,11 +25,11 @@ static int busy(void){
  }closedir(d);return found;
 }
 int main(void){
- signal(SIGPIPE,SIG_IGN);struct sigaction sa={0};sa.sa_handler=stop;sigemptyset(&sa.sa_mask);sigaction(SIGTERM,&sa,NULL);sigaction(SIGINT,&sa,NULL);sigaction(SIGALRM,&sa,NULL);int fd=-1,saved=0;struct termios old;unsigned char h[3],b[4096];
+ signal(SIGPIPE,SIG_IGN);struct sigaction sa={0};sa.sa_handler=stop;sigemptyset(&sa.sa_mask);sigaction(SIGTERM,&sa,NULL);sigaction(SIGINT,&sa,NULL);sigaction(SIGALRM,&sa,NULL);int fd=-1,saved=0,rc=1;struct termios old;unsigned char h[3],b[4096];
  if(geteuid()!=0){fail("Root required");return 1;}
  if(busy()){fail("UART busy or inaccessible");return 1;}
  fd=open("/dev/ttyS2",O_RDWR|O_NOCTTY|O_NONBLOCK);if(fd<0){fail("UART open failed");return 1;}
- if(ioctl(fd,TIOCEXCL)<0||busy()||tcgetattr(fd,&old)<0){fail("UART exclusive access failed");goto done;}saved=1;
+ if(ioctl(fd,TIOCEXCL)<0||busy()||tcgetattr(fd,&old)<0){fail("UART exclusive access failed");goto done;}saved=1;rc=0;
  while(!stopped){alarm(10);if(all(0,h,3,0))break;
  unsigned n=(h[1]<<8)|h[2];if(n>sizeof b||all(0,b,n,0))break;
  if(h[0]==4&&n==0){if(reply(0,b,0))break;
@@ -40,5 +40,5 @@ int main(void){
  }else if(h[0]==3&&n==0){struct pollfd p={fd,POLLIN,0};int r=poll(&p,1,50);if(r<0||p.revents&(POLLERR|POLLHUP|POLLNVAL)){fail("UART poll failed");break;}ssize_t k=r?read(fd,b,sizeof b):0;if(k<0&&errno==EAGAIN)k=0;if(k<0){fail("UART read failed");break;}if(reply(0,b,k))break;
  }else{fail("Invalid RPC");break;}
  }
- done:alarm(0);if(saved)tcsetattr(fd,TCSANOW,&old);ioctl(fd,TIOCNXCL);close(fd);return 0;
+ done:alarm(0);if(saved&&tcsetattr(fd,TCSANOW,&old)<0)rc=1;if(ioctl(fd,TIOCNXCL)<0)rc=1;close(fd);return stopped?1:rc;
 }

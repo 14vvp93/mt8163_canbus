@@ -29,6 +29,10 @@ jobs:
           java -cp /tmp/bk-tests BkVehicleStateTest
           java -cp /tmp/bk-tests BkInfoTraceTest
           java -cp /tmp/bk-tests n12.mazda.canbus.BkDecodedTest
+      - name: N12 updater regression
+        run: |
+          javac -d /tmp/bk-tests android/app/src/main/java/n12/mazda/canbus/N12Update.java android/tests/N12UpdateTest.java
+          java -cp /tmp/bk-tests n12.mazda.canbus.N12UpdateTest
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'

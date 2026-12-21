@@ -1,0 +1,24 @@
+name: Raise IAP diagnostic
+on:
+  push:
+    paths:
+      - 'tools/diagnostics/raise-iap.sh'
+      - '.github/workflows/raise-iap-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          dash -n tools/diagnostics/raise-iap.sh
+          mkdir -p dist
+          cp tools/diagnostics/raise-iap.sh dist/
+          cd dist
+          sha256sum raise-iap.sh > SHA256SUMS
+      - uses: actions/upload-artifact@v6
+        with:
+          name: raise-iap-diagnostic
+          path: dist/

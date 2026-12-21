@@ -13,24 +13,28 @@ final class AutoCanLcd {
  private static final String STATE="n12.mazda.canbus.lcd";
  private final Method send;
  private final Handler handler;
+ private final AutoCanInfo info;
  private static final class State {
   final Object decoder,manager;
   final BkLcdPulse pulse=new BkLcdPulse();
   State(Object decoder,Object manager){this.decoder=decoder;this.manager=manager;}
  }
- AutoCanLcd(Class<?> serviceClass,Handler handler){
-  this.handler=handler;
+ AutoCanLcd(Class<?> serviceClass,Handler handler,AutoCanInfo info){
+  this.handler=handler;this.info=info;
   send=XposedHelpers.findMethodExact(serviceClass,"sendData",byte[].class,int.class);
   XposedBridge.hookMethod(send,new XC_MethodReplacement(){
    @Override protected Object replaceHookedMethod(MethodHookParam p)throws Throwable{
     Object service=p.thisObject;
     synchronized(service){
      Object result;
+     long begin=android.os.SystemClock.elapsedRealtime();
      try{result=XposedBridge.invokeOriginalMethod(send,service,p.args);}
      catch(InvocationTargetException e){
+      capture(service,begin,(byte[])p.args[0],(Integer)p.args[1],false);
       try{State s=state(service);if(s!=null)s.pulse.stockWritten((byte[])p.args[0],(Integer)p.args[1],false);}catch(Throwable ignored){}
       throw e.getCause();
      }
+     capture(service,begin,(byte[])p.args[0],(Integer)p.args[1],Boolean.TRUE.equals(result));
      try{
       State s=state(service);
       if(s!=null)s.pulse.stockWritten((byte[])p.args[0],(Integer)p.args[1],Boolean.TRUE.equals(result));
@@ -56,9 +60,15 @@ final class AutoCanLcd {
   }
   return s;
  }
+ private void capture(Object service,long begin,byte[] body,int len,boolean ok){
+  try{info.capture(service,begin,android.os.SystemClock.elapsedRealtime(),body,len,ok);}
+  catch(Throwable e){Log.w("MazdaBK","INFO trace capture failed",e);}
+ }
  private boolean write(Object service,byte[] body){
-  try{return AutoCanHook.ready(service)&&Boolean.TRUE.equals(XposedBridge.invokeOriginalMethod(send,service,new Object[]{body,body.length}));}
+  long begin=android.os.SystemClock.elapsedRealtime();boolean ok=false;
+  try{ok=AutoCanHook.ready(service)&&Boolean.TRUE.equals(XposedBridge.invokeOriginalMethod(send,service,new Object[]{body,body.length}));return ok;}
   catch(Throwable e){Log.e("BK_LCD","UART write failed",e);return false;}
+  finally{capture(service,begin,body,body.length,ok);}
  }
  // Caller holds the service monitor.
  boolean command(Object service,String value){

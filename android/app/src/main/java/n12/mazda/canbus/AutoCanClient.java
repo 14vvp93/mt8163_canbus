@@ -11,6 +11,7 @@ public final class AutoCanClient  {
  private final Consumer<byte[]> receiver,stockReceiver;
  private final java.util.concurrent.atomic.AtomicBoolean stockPending=new java.util.concurrent.atomic.AtomicBoolean();
  private final Consumer<Boolean> state;
+ private final Consumer<String> traceReceiver;
  private final Handler handler;
  private IBinder remote;
  private volatile String failure="";
@@ -24,10 +25,16 @@ public final class AutoCanClient  {
  private Binder newCallback(final int epoch){return new Binder(){
   @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags)throws RemoteException{
    if(code==INTERFACE_TRANSACTION){if(reply!=null)reply.writeString(CALLBACK);return true;}
-   if(code!=2&&code!=5)return super.onTransact(code,data,reply,flags);
+   if(code!=2&&code!=5&&code!=6)return super.onTransact(code,data,reply,flags);
    data.enforceInterface(CALLBACK);
    String[] packages=context.getPackageManager().getPackagesForUid(Binder.getCallingUid());
    if(packages==null||!java.util.Arrays.asList(packages).contains("com.hcn.autocan"))return false;
+   if(code==6){
+    String message=data.readString();
+    if(message==null||message.length()>16000||epoch!=generation)return false;
+    handler.post(()->{if(remote!=null&&epoch==generation)traceReceiver.accept(message);});
+    if(reply!=null)reply.writeNoException();return true;
+   }
    byte[] raw=data.createByteArray();
    byte[] frame=code==2?BkBridge.report(raw,raw==null?0:raw.length):raw;
    if(code==5&&(frame==null||frame.length<2||frame.length>256))return false;
@@ -41,8 +48,8 @@ public final class AutoCanClient  {
    return true;
   }
  };}
- public AutoCanClient(Context context,Consumer<byte[]> receiver,Consumer<byte[]> stockReceiver,Consumer<Boolean> state,Handler handler){
-  this.handler=handler;this.context=context;this.receiver=receiver;this.stockReceiver=stockReceiver;this.state=state;
+ public AutoCanClient(Context context,Consumer<byte[]> receiver,Consumer<byte[]> stockReceiver,Consumer<Boolean> state,Consumer<String> traceReceiver,Handler handler){
+  this.handler=handler;this.context=context;this.receiver=receiver;this.stockReceiver=stockReceiver;this.state=state;this.traceReceiver=traceReceiver;
  }
  public boolean connect(){
   if(bound)return true;
@@ -74,6 +81,7 @@ public final class AutoCanClient  {
   return call(1,null,BkLcd.SET+text);
  }
  public boolean info(int ms){return call(1,null,"BK_INFO:"+ms);}
+ public boolean infoTrace(){return call(1,null,"BK_INFO_TRACE");}
  public boolean restoreLcd(){return call(1,null,BkLcd.RESTORE);}
  private boolean call(int code,byte[] frame,String value){
   if(remote==null)return fail("No Binder for transaction "+code);

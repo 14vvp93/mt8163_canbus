@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
   long now=SystemClock.elapsedRealtime();
   if(!session.isActive()){lcdReady=false;return;}
   session.tick(now);lcdReady=session.hasContact(now);
-  if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch){append("BK session lost; stock monitoring continues");stockOnly=true;}});return;}
+  if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch){append("BK session lost; stock monitoring continues");decoded=new String[9];liveTable="BK data unavailable";stockOnly=true;}});return;}
   StringBuilder out=new StringBuilder(), events=new StringBuilder(); String[] next=new String[9];
   for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); next[i]=BkDecoded.describe(i,r==null?null:r.data); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append("BK ").append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)+" | "+BkDecoded.describe(i,b).replace("\n"," ")).append("\n");previous[i]=b;}}
   if(live&&generation==epoch){decoded=next;liveTable="* Reference mapping; vehicle calibration pending\n"+out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)for(String line:changes.trim().split("\\n"))append(line);});}}
@@ -49,10 +49,17 @@ public class MainActivity extends Activity {
   lcdRestore.setOnClickListener(v->lcdRequest(null,true));
   findViewById(R.id.info_test).setOnClickListener(v->{
    if(!live||!lcdReady)return;
-   String[] choices={"100 ms","200 ms","500 ms","1000 ms","1500 ms","2000 ms"};
-   int[] durations={100,200,500,1000,1500,2000};
-   new android.app.AlertDialog.Builder(this).setTitle("INFO TEST").setItems(choices,(d,i)->{
-    int e=epoch;io.post(()->{if(!live||e!=epoch)return;boolean ok=client.info(durations[i]);String result=ok?"press sent; release scheduled":client.failure();handler.post(()->{if(e==epoch)append("INFO "+choices[i]+": "+result);});});
+   String[] choices={"Passive trace (10 s; use native INFO if available)","One short INFO (200 ms) + trace"};
+   new android.app.AlertDialog.Builder(this).setTitle("INFO DIAGNOSTICS — parked, ignition ON").setItems(choices,(d,i)->{
+    int e=epoch;io.post(()->{
+     long now=SystemClock.elapsedRealtime();
+     if(!live||e!=epoch||!session.hasContact(now))return;
+     BkProtocol.Report ignition=session.get(4,now),trip=session.get(5,now);
+     String context="285="+(ignition==null?"unavailable":hex(ignition.data))+" 400="+(trip==null?"unavailable":hex(trip.data));
+     boolean ok=i==0?client.infoTrace():client.info(200);
+     String result=ok?"trace started; await result":client.failure();
+     handler.post(()->{if(e==epoch)append("INFO "+choices[i]+": "+result+" | "+context);});
+    });
    }).show();
   });
   setupDashboard();
@@ -68,7 +75,7 @@ public class MainActivity extends Activity {
    if(!live)return;
    int e=epoch;if(!ready){String error=client.failure();handler.post(()->{if(e==epoch){append("AutoCan binding failed: "+error);disconnect();}});return;}
    if(!session.start(SystemClock.elapsedRealtime())){String error=client.failure();handler.post(()->{if(e==epoch){stockOnly=true;append("BK START failed; stock monitoring continues: "+error);}});}else handler.post(()->{if(e==epoch)append("BK START sent; waiting for reports");});
-  },io);
+  },message->{int e=epoch;handler.post(()->{if(live&&e==epoch){append(message);append("Record observed LCD result with MARK: changed / unchanged");}});},io);
   session=new BkSession(client::send);
   connect.setOnClickListener(v->{if(live){disconnect();return;}stockOnly=false;live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed: "+client.failure());disconnect();}});});});
   findViewById(R.id.mark).setOnClickListener(v->{String value=marker.getText().toString().trim();if(!value.isEmpty()){append("MARK: "+value);marker.setText("");}});
@@ -112,7 +119,7 @@ public class MainActivity extends Activity {
  private static String row(int i,BkProtocol.Report r){return BkVehicleState.id(i)+"  "+BkDecoded.describe(i,r==null?null:r.data)+"\n  "+(r==null?"—":hex(r.data))+"\n";}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.valueOf("0123456789ABCDEF".charAt((b&255)>>>4))+ "0123456789ABCDEF".charAt(b&15)+" ");return s.toString();}
  private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>262144){int cut=history.indexOf("\n",history.length()-262144);if(cut>=0)history.delete(0,cut+1); }log.setText(history.substring(Math.max(0,history.length()-32768)));}
- private void render(){String[] data=decoded;for(int i=0;i<9;i++)if(values[i]!=null){String v=live&&data[i]!=null?data[i]:"Unavailable";values[i].setText(v.replace(" | ","\n").replace("\n  ","\n"));}updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
+ private void render(){String[] data=decoded;for(int i=0;i<9;i++)if(values[i]!=null){String v=live&&!stockOnly&&data[i]!=null?data[i]:"Unavailable";values[i].setText(v.replace(" | ","\n").replace("\n  ","\n"));}updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

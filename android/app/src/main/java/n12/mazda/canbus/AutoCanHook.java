@@ -47,6 +47,15 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
    return java.security.MessageDigest.isEqual(digest.digest(a[0].toByteArray()),digest.digest(b[0].toByteArray()))?null:"Signer mismatch";
   }catch(Exception e){return "Authorization exception: "+e;}
  }
+ private void sendTrace(Object service,IBinder target,String message){
+  if(callbackService!=service||callback!=target||!target.isBinderAlive())return;
+  Parcel data=Parcel.obtain();
+  try{
+   data.writeInterfaceToken("com.hcn.autocan.aidl.ICustomDataCallBack");data.writeString(message);
+   target.transact(6,data,null,IBinder.FLAG_ONEWAY);
+  }catch(Throwable e){android.util.Log.w("MazdaBK","INFO trace callback failed",e);}
+  finally{data.recycle();}
+ }
  private boolean authorized(Object service){return authorizationError(service)==null;}
  static boolean ready(Object service){
   Object manager=XposedHelpers.callMethod(service,"getPacketManager");
@@ -61,10 +70,7 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
   try {
   Handler handler=new Handler(Looper.getMainLooper());
   AutoCanInfo info=new AutoCanInfo(handler);
-  XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService",lp.classLoader,"sendData",byte[].class,int.class,new XC_MethodHook(){
-   @Override protected void afterHookedMethod(MethodHookParam p){if(Boolean.TRUE.equals(p.getResult()))info.capture(p.thisObject,(byte[])p.args[0],(Integer)p.args[1]);}
-  });
-  AutoCanLcd lcd=new AutoCanLcd(XposedHelpers.findClass("com.hcn.autocan.service.CanService",lp.classLoader),handler);
+  AutoCanLcd lcd=new AutoCanLcd(XposedHelpers.findClass("com.hcn.autocan.service.CanService",lp.classLoader),handler,info);
   Class<?> cb=XposedHelpers.findClass("com.hcn.autocan.aidl.ICustomDataCallBack",lp.classLoader);
   for(String method:new String[]{"registerDataCallBack","unRegisterDataCallBack"}){
    XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService$MyBinderData",lp.classLoader,method,cb,new XC_MethodHook(){
@@ -130,12 +136,15 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
       if(callbackService!=service||callback==null){p.setThrowable(new SecurityException("BK callback missing"));return;}
       p.setThrowable(new IllegalStateException("BK_BRIDGE_PRESENT"));return;
      }
-     if(value!=null&&value.startsWith("BK_INFO:")){
+     if(value!=null&&(value.startsWith("BK_INFO:")||value.equals("BK_INFO_TRACE"))){
       Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
       p.setResult(null);
       synchronized(service){try{
        if(!authorized(service)||callbackService!=service||callback==null||!callback.isBinderAlive())throw new SecurityException("BK client unavailable");
-       info.pulse(service,Integer.parseInt(value.substring(8)));
+       IBinder target=callback;
+       java.util.function.Consumer<String> sink=message->sendTrace(service,target,message);
+       if(value.equals("BK_INFO_TRACE"))info.observe(service,sink);
+       else info.pulse(service,Integer.parseInt(value.substring(8)),sink);
       }catch(Throwable e){p.setThrowable(new IllegalStateException("INFO: "+e.getMessage()));}}
       return;
      }

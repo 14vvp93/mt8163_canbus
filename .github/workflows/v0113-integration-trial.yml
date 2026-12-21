@@ -1,6 +1,12 @@
 name: V0113 integration and bench UPG candidate
 on:
   workflow_dispatch:
+    inputs:
+      recovery_verified:
+        description: 'Independent recovery verified and bench export explicitly approved'
+        required: true
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -1052,6 +1058,7 @@ jobs:
             ${{ runner.temp }}/trial/
             !${{ runner.temp }}/trial/V0113-BK-BENCH.*
       - uses: actions/upload-artifact@v6
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.recovery_verified }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |

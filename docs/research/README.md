@@ -311,3 +311,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [V0113 package 9: functional trial activation](recovery/N12_V0113_PACKAGE9_FUNCTIONAL.md)
 
 - [Mazda3 BK 2007 consolidated HS/MS CAN reference and diagnostic boundaries](can/MAZDA3_BK_2007_CAN_REFERENCE.md)
+
+- [PJCAN-derived INFO trial and passive CAN decoder](display/N12_PJCAN_INTEGRATION.md)

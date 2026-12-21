@@ -3,7 +3,7 @@
 #include "n12_gesture.h"
 typedef struct {
  N12Gesture gesture;
- uint8_t raw,forwarded,pulse,pending,gap,quarantine,accepted;
+ uint8_t raw,forwarded,pulse,pending,gap,quarantine,accepted,change;
  uint32_t pulse_since,key_since;
 } N12KeyControl;
 typedef void (*N12KeyForward)(uint8_t,uint8_t);
@@ -31,7 +31,7 @@ static inline void n12_key_control_event(N12KeyControl *s,uint8_t raw,uint8_t ma
  }
  N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,10000);
  if(a.action==N12_G_MEDIA && a.raw==0x11){stock(raw,1);stock(raw,0);}
- if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=s->accepted=0;}
+ if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=s->accepted=s->change=0;}
  if(a.action==N12_G_NEXT||a.action==N12_G_RESET){
   uint8_t p=a.action==N12_G_RESET?2:1;
   if(!s->pulse&&!s->gap){s->pulse=p;s->pulse_since=now;s->accepted=0;}
@@ -50,7 +50,7 @@ static inline int n12_key_control_tick(N12KeyControl *s,uint32_t now,int gate,N1
   uint8_t held=s->raw;n12_key_control_stop(s,stock);s->quarantine=held;return 0;
  }
  N12GestureAction a=n12_gesture_bk_step(&s->gesture,s->raw,now,1,1000,10000);
- if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=s->accepted=0;return 0;}
+ if(a.action==N12_G_EXIT){s->pulse=s->pending=s->gap=s->accepted=s->change=0;return 0;}
  if((s->pulse||s->gap) && !s->accepted && (uint32_t)(now-s->pulse_since)>=400u){
   /* If high was queued, wait for a real neutral queue acceptance before rearming. */
   s->pulse=s->pending=s->accepted=0;

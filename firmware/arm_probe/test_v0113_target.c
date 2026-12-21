@@ -77,8 +77,8 @@ int main(void){
  record[15]=0x90;can_ok=0;
  assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xb8 && record[15]==0x90);
  record[15]=0;
- assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0x28);
- can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==0x28 && record[15]==0);
+ assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xa8);
+ can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==0xa8 && record[15]==0);
  advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
  assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && keys.accepted);
  advance(200);n12_trial_session_service();assert(!keys.gap);
@@ -118,7 +118,7 @@ int main(void){
  frame401();key(0x12,1000);assert(keys.pulse==2);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7));
  assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7));
- assert(n12_key_tx_bridge(record)==1 && can_byte==0x28);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0xa8);
  advance(1500);frame401();n12_trial_session_service();assert(keys.gap);
  assert(n12_key_tx_bridge(record)==1 && can_byte==0x20);
  advance(8499);frame401();n12_trial_session_service();assert(keys.gesture.mode);

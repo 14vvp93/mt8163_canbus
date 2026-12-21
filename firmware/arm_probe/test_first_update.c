@@ -50,6 +50,8 @@ int main(void){
  n12_first_reset(&s);
  frame(r,0x420,8);r[11]=130;
  assert(n12_first_observe(&s,r,20,0));
+ BkPjcanFields pj;
+ assert(n12_first_read_pjcan(&s,0,limits,&pj)&&pj.coolant_valid&&pj.coolant_c==90);
  assert(n12_first_service(&s,UINT32_MAX/2u));
  assert(n12_first_service(&s,UINT32_MAX/2u+1u));
  assert(n12_first_service(&s,UINT32_MAX-1u));

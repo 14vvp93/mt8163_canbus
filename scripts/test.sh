@@ -262,3 +262,8 @@ clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os
 clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -DN12_CORE_ONLY=1 -fstack-usage -I"$root/firmware/arm_probe" -c "$work/n12_scheduler_arm.c" -o "$work/n12_core_scheduler_arm.o"
 size "$work/n12_budget.o" "$work/n12_scheduler_arm.o" "$work/n12_core_budget.o" "$work/n12_core_scheduler_arm.o"
 cat "$work/n12_core_scheduler_arm.su"
+
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_v0113_info_change.c -o "$work/v0113_info_change"
+"$work/v0113_info_change"
+cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined firmware/arm_probe/test_bk_pjcan_fields.c -o "$work/bk_pjcan_fields"
+"$work/bk_pjcan_fields"

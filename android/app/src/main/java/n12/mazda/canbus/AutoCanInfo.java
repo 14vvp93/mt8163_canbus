@@ -24,11 +24,13 @@ final class AutoCanInfo {
  }
  void pulse(Object service,int ms){
   if(ms!=100&&ms!=200&&ms!=500&&ms!=1000&&ms!=1500&&ms!=2000)throw new IllegalArgumentException("duration");
-  if(busy||!AutoCanHook.ready(service)||owner!=service||baseline==null||decoder!=XposedHelpers.getObjectField(service,"mBaseDecorder")||(baseline[3]&128)!=0)throw new IllegalStateException("No released stock 06 baseline or test busy");
-  byte[] press=baseline.clone();press[3]|=(byte)128;
+  if(busy||!AutoCanHook.ready(service))throw new IllegalStateException("Profile unavailable or test busy");
+  Object testDecoder=XposedHelpers.getObjectField(service,"mBaseDecorder");
+  byte[] press={5,6,0,(byte)128};
+  byte[] release={5,6,0,0};
   busy=true;
   if(!handler.postDelayed(()->{synchronized(service){try{
-   boolean ok=AutoCanHook.ready(service)&&owner==service&&decoder==XposedHelpers.getObjectField(service,"mBaseDecorder")&&send(service,baseline.clone());
+   boolean ok=AutoCanHook.ready(service)&&testDecoder==XposedHelpers.getObjectField(service,"mBaseDecorder")&&send(service,release);
    XposedBridge.log("MazdaBK: INFO release UART="+ok);
   }finally{busy=false;}}},ms)){busy=false;throw new IllegalStateException("release scheduling failed");}
   if(!send(service,press))throw new IllegalStateException("press UART failed");

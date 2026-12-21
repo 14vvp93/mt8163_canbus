@@ -13,7 +13,7 @@ public final class AutoCanClient  {
  private final Consumer<Boolean> state;
  private final Handler handler;
  private IBinder remote;
- private String failure="";
+ private volatile String failure="";
  public String failure(){return failure;}
  private boolean fail(String message){failure=message;android.util.Log.e("MazdaBK",message);return false;}
  private boolean bound;
@@ -65,7 +65,8 @@ public final class AutoCanClient  {
   remote=binder;callback=newCallback(++generation);
   try{String descriptor=binder.getInterfaceDescriptor();android.util.Log.i("MazdaBK","Binder connected: "+descriptor);if(!SERVICE.equals(descriptor)){fail("Unexpected Binder: "+descriptor);close();return;}}catch(RemoteException e){fail("Binder descriptor: "+e);close();return;}
   if(!call(3,null,null)){close();return;}
-  state.accept(true);
+  if(call(1,null,"BK_BRIDGE_PROBE")||!failure.contains("BK_BRIDGE_PRESENT")){fail("Hook probe failed: "+failure);close();return;}
+  failure="";state.accept(true);
  }
  public boolean send(byte[] frame){return BkBridge.controlBody(frame)!=null&&call(2,frame,null);}
  public boolean showLcd(String text){
@@ -80,12 +81,14 @@ public final class AutoCanClient  {
    data.writeInterfaceToken(SERVICE);
    if(code==1)data.writeString(value);else if(code==2)data.writeByteArray(frame);else data.writeStrongBinder(callback);
    if(!remote.transact(code,data,reply,0))return fail("Binder transaction "+code+" returned false");
-   reply.readException();android.util.Log.i("MazdaBK","Binder transaction "+code+" accepted");return true;
+   reply.readException();return true;
   }catch(RemoteException|RuntimeException e){return fail("Binder transaction "+code+": "+e); }
   finally{data.recycle();reply.recycle();}
  }
  public void close(){
+  String prior=failure;
   if(remote!=null)call(4,null,null);
+  if(!prior.isEmpty())failure=prior;
   remote=null;callback=null;generation++;
   ServiceConnection c=connection;connection=null;
   if(bound){bound=false;try{context.unbindService(c);}catch(IllegalArgumentException ignored){}}

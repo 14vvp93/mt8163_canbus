@@ -6,8 +6,7 @@ public final class BkLcdPulse {
  private long generation;
  public void stockWritten(byte[] body,int len,boolean success){
   if(body==null||body.length<2||len<2||body[1]!=7)return;
-  reset();
-  if(success)overlay.observe(body,len);
+  if(success){reset();overlay.observe(body,len);}
  }
  public long show(String text,Writer writer){
   byte[] body=overlay.prepare(text);

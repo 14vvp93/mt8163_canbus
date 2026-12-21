@@ -12,7 +12,7 @@ public class MainActivity extends Activity {
  private final byte[][] previous=new byte[9][];
  private AutoCanClient client;
  private BkSession session;
- private volatile boolean live;
+ private volatile boolean live,stockOnly;
  private final android.os.HandlerThread ioThread=new android.os.HandlerThread("BK transport");
  private android.os.Handler io;
  private volatile String liveTable="";
@@ -24,14 +24,14 @@ public class MainActivity extends Activity {
  private volatile boolean lcdReady;
  private boolean lcdBusy;
  private final StringBuilder history=new StringBuilder();
- private final Runnable refresh=new Runnable(){public void run(){long now=SystemClock.elapsedRealtime();if(live){io.removeCallbacks(tick);io.post(tick);if(now-connectAt>=3000&&(snapshotAt==0||now-snapshotAt>=3000)){append("Timeout: no worker snapshot");disconnect();}}render();handler.postDelayed(this,500);}};
+ private final Runnable refresh=new Runnable(){public void run(){long now=SystemClock.elapsedRealtime();if(live){io.removeCallbacks(tick);io.post(tick);if(!stockOnly&&now-connectAt>=3000&&(snapshotAt==0||now-snapshotAt>=3000)){append("Timeout: no worker snapshot");disconnect();}}render();handler.postDelayed(this,500);}};
  private final Runnable tick=()->{
   if(!live)return;
   int generation=epoch;
   long now=SystemClock.elapsedRealtime();
   if(!session.isActive()){lcdReady=false;return;}
   session.tick(now);lcdReady=session.hasContact(now);
-  if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch){append("BK session lost");disconnect();}});return;}
+  if(!session.isActive()){int e=generation;handler.post(()->{if(e==epoch){append("BK session lost; stock monitoring continues");stockOnly=true;}});return;}
   StringBuilder out=new StringBuilder(), events=new StringBuilder();
   for(int i=0;i<9;i++){BkProtocol.Report r=session.get(i,now);out.append(row(i,r)); byte[] b=r==null?null:r.data; if(!java.util.Arrays.equals(previous[i],b)){events.append("BK ").append(BkVehicleState.id(i)).append(" ").append(b==null?"no data":hex(b)).append("\n");previous[i]=b;}}
   if(live&&generation==epoch){liveTable=out.toString();liveDiagnostics=session.diagnostics();snapshotAt=now;if(events.length()>0){String changes=events.toString();handler.post(()->{if(live&&generation==epoch)append(changes.trim());});}}
@@ -54,10 +54,11 @@ public class MainActivity extends Activity {
    handler.post(()->{if(live&&e==epoch)append("STOCK RAW: "+hex(b));});
   },ready->{
    if(!live)return;
-   int e=epoch;if(!ready||!session.start(SystemClock.elapsedRealtime())){handler.post(()->{if(e==epoch){append("AutoCan binding or BK START failed: "+client.failure());disconnect();}});}else handler.post(()->{if(e==epoch)append("BK START accepted; waiting for reports");});
+   int e=epoch;if(!ready){String error=client.failure();handler.post(()->{if(e==epoch){append("AutoCan binding failed: "+error);disconnect();}});return;}
+   if(!session.start(SystemClock.elapsedRealtime())){String error=client.failure();handler.post(()->{if(e==epoch){stockOnly=true;append("BK START failed; stock monitoring continues: "+error);}});}else handler.post(()->{if(e==epoch)append("BK START sent; waiting for reports");});
   },io);
   session=new BkSession(client::send);
-  connect.setOnClickListener(v->{if(live){disconnect();return;}live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed: "+client.failure());disconnect();}});});});
+  connect.setOnClickListener(v->{if(live){disconnect();return;}stockOnly=false;live=true;append("Connect requested");int e=++epoch;connectAt=SystemClock.elapsedRealtime();connect.setText(R.string.disconnect);io.post(()->{java.util.Arrays.fill(previous,null);stockPrevious.clear();stockLogAt=0;if(e==epoch&&!client.connect())handler.post(()->{if(e==epoch){append("AutoCan bind failed: "+client.failure());disconnect();}});});});
   findViewById(R.id.mark).setOnClickListener(v->{String value=marker.getText().toString().trim();if(!value.isEmpty()){append("MARK: "+value);marker.setText("");}});
   findViewById(R.id.clear).setOnClickListener(v->{history.setLength(0);log.setText("");render();});
   findViewById(R.id.export).setOnClickListener(v->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,history.toString()+"\n"+liveDiagnostics);startActivity(android.content.Intent.createChooser(i,getString(R.string.export)));});
@@ -75,11 +76,11 @@ public class MainActivity extends Activity {
    });
   });
  }
- private void disconnect(){if(!live)return;append("Disconnected | "+liveDiagnostics);live=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});connect.setText(R.string.connect);render();}
+ private void disconnect(){if(!live)return;append("Disconnected | "+liveDiagnostics);live=false;stockOnly=false;++epoch;liveTable="";snapshotAt=0;liveDiagnostics="";lcdReady=false;lcdBusy=false;io.removeCallbacks(tick);io.post(()->{session.stop();client.close();});connect.setText(R.string.connect);render();}
  private static String row(int i,BkProtocol.Report r){String name;switch(i){case 0:name="Engine RAW";break;case 1:name="Coolant / fuel RAW";break;case 3:name="Doors / body RAW";break;default:name="CAN RAW";}String value=r==null?"—":hex(r.data);if(i==3&&r!=null)value+=" | mask "+Integer.toHexString(r.data[0]&240).toUpperCase(Locale.ROOT);return BkVehicleState.id(i)+"  "+name+"\n  "+value+"\n";}
  private static String hex(byte[] data){StringBuilder s=new StringBuilder();for(byte b:data)s.append(String.valueOf("0123456789ABCDEF".charAt((b&255)>>>4))+ "0123456789ABCDEF".charAt(b&15)+" ");return s.toString();}
  private void append(String s){history.append(android.text.format.DateFormat.format("HH:mm:ss",System.currentTimeMillis())).append(" ").append(s).append('\n');if(history.length()>32768)history.delete(0,history.length()-32768);log.setText(history);}
- private void render(){updateLcd();status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
+ private void render(){updateLcd();if(stockOnly&&live)status.setText("STOCK ONLY");else status.setText(live?(lcdReady?R.string.connected:R.string.waiting):R.string.not_connected);if(live){table.setText(liveTable+"\n"+liveDiagnostics);return;}StringBuilder s=new StringBuilder();for(int i=0;i<9;i++){BkProtocol.Report r=null;s.append(row(i,r));}table.setText(s);}
  @Override protected void onStart(){super.onStart();handler.post(refresh);}
  @Override protected void onDestroy(){ioThread.quitSafely();super.onDestroy();}
  @Override protected void onStop(){handler.removeCallbacks(refresh);disconnect();super.onStop();}

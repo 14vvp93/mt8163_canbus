@@ -72,16 +72,16 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
    @Override protected void beforeHookedMethod(MethodHookParam p){
     try{
      IBinder b=callback;
-     if(b==null||callbackService!=p.thisObject||!b.isBinderAlive()||(Integer)p.args[0]!=0||!ready(p.thisObject))return;
+     if(b==null||callbackService!=p.thisObject||!b.isBinderAlive()||(Integer)p.args[0]!=0)return;
      byte[] frame=BkBridge.report((byte[])p.args[2],(Integer)p.args[3]);
      if(frame==null){
       byte[] raw=(byte[])p.args[2]; int len=(Integer)p.args[3];
       if(raw==null||len<2||len>256||len>raw.length||!stockPending.compareAndSet(false,true))return;
       byte[] stock=java.util.Arrays.copyOf(raw,len); Object service=p.thisObject;
       if(!handler.post(()->{try{
-       if(callback!=b||callbackService!=service||!ready(service))return;
+       if(callback!=b||callbackService!=service)return;
        Parcel data=Parcel.obtain();try{data.writeInterfaceToken("com.hcn.autocan.aidl.ICustomDataCallBack");data.writeByteArray(stock);b.transact(5,data,null,IBinder.FLAG_ONEWAY);}finally{data.recycle();}
-      }catch(Throwable ignored){}finally{stockPending.set(false);}}))stockPending.set(false);
+      }catch(Throwable e){android.util.Log.w("MazdaBK","Stock callback failed",e);}finally{stockPending.set(false);}}))stockPending.set(false);
       return;
      }
      if(!pending.compareAndSet(false,true))return;
@@ -97,13 +97,18 @@ public final class AutoCanHook implements IXposedHookLoadPackage, IXposedHookZyg
       }catch(Throwable e){if(callback==b)callback=null;}
       finally{pending.set(false);}
      }))pending.set(false);
-    }catch(Throwable ignored){}
+    }catch(Throwable e){android.util.Log.w("MazdaBK","RX hook failed",e);}
    }
   });
   XposedHelpers.findAndHookMethod("com.hcn.autocan.service.CanService$MyBinderData",lp.classLoader,
    "dataCtrlString",String.class,new XC_MethodHook(){
     @Override protected void beforeHookedMethod(MethodHookParam p){
      String value=(String)p.args[0];
+     if("BK_BRIDGE_PROBE".equals(value)){
+      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
+      if(!authorized(service)||callbackService!=service||callback==null){p.setThrowable(new SecurityException("BK probe unauthorized"));return;}
+      p.setThrowable(new IllegalStateException("BK_BRIDGE_PRESENT"));return;
+     }
      if(!AutoCanLcd.isCommand(value))return;
      Object service=XposedHelpers.callMethod(p.thisObject,"getCanService");
      p.setResult(null);

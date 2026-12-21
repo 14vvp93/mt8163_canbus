@@ -9,132 +9,58 @@ permissions:
 jobs:
   analyze:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
-      - name: Fetch and inspect historical public images
+      - name: Trace public PJCAN 4.0.0.63 RISC-V frame logic
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p report
-          python3 - <<'PY' | tee report/summary.txt
-          import gzip, hashlib, math, re, struct, urllib.request
-          from collections import Counter
-          from pathlib import Path
-          root = 'https://raw.githubusercontent.com/PJ82RU/'
-          samples = [
-              ('2022-07', 'pjcan-app', 'ead8feb184abd79238bae1c1d8d0974ca33c7f47', 'firmware.bin.gz'),
-              ('2022-12', 'pjcan-app', '6e7b5e9bcdd2afc6509e5ac4972633d8af300509', 'firmware.bin.gz'),
-              ('2023-02-11', 'pjcan-app', '1c9e15803a648d82c6d545c7399dad5081847346', 'firmware.bin.gz'),
-              ('2023-02-14', 'pjcan-app', '31a93c391eff5b76d2fddcb2eb0950b2f61dd64c', 'firmware.bin.gz'),
-              ('2023-03', 'pjcan-app', '0bc6545b9186281180ca8eff2fb447379e0ba0e4', 'firmware.bin.enc'),
-              ('2026-04', 'pjcan41-app', 'dbf15f69982e989f232939dc061c540431c34e3e', 'firmware.bin.a541ee07282d074533df90aa1bb31e7e'),
-          ]
-          ids = [0x28f, 0x401, 0x433, 0x290, 0x291]
-          frames = [bytes.fromhex('80 00 00 00 '+x+' 00 00 00') for x in ['20','28','a0','a8']]
-          def entropy(b):
-              return -sum((n/len(b))*math.log2(n/len(b)) for n in Counter(b).values())
-          def get(url):
-              with urllib.request.urlopen(url, timeout=30) as f: return f.read()
-          def offsets(b, p):
-              return [m.start() for m in re.finditer(re.escape(p), b)]
-          for label, repo, ref, name in samples:
-              print('\n===',label,repo,ref,name,flush=True)
-              base = root+repo+'/'+ref+'/docs/firmware/'
-              try:
-                  raw = get(base+name)
-                  print('manifest:',get(base+'version.json').decode().strip())
-                  print('download bytes',len(raw),'sha256',hashlib.sha256(raw).hexdigest(),'header',raw[:32].hex(),'entropy',round(entropy(raw),5))
-                  b = gzip.decompress(raw) if raw.startswith(b'\x1f\x8b') else raw
-                  print('image bytes',len(b),'sha256',hashlib.sha256(b).hexdigest(),'header',b[:32].hex(),'entropy',round(entropy(b),5))
-                  if b[0] != 0xe9 or not 1 <= b[1] <= 16:
-                      print('No plausible ESP application image header; no code analysis attempted.')
-                      continue
-                  entry = struct.unpack_from('<I',b,4)[0]
-                  chip = struct.unpack_from('<H',b,12)[0]
-                  print('ESP header: segments',b[1],'entry',hex(entry),'chip_id',chip)
-                  p=24; segs=[]; checksum=0xef
-                  for i in range(b[1]):
-                      addr,n=struct.unpack_from('<II',b,p); p+=8
-                      if p+n>len(b): raise ValueError('invalid segment size')
-                      d=b[p:p+n]
-                      for v in d: checksum ^= v
-                      segs.append((addr,p,d))
-                      print('segment',i,hex(addr),'file',hex(p),'bytes',n)
-                      p+=n
-                  chk=p|15
-                  valid=chk<len(b) and b[chk]==checksum
-                  print('ESP checksum valid:',valid)
-                  if not valid: continue
-                  ddir=Path('report')/label
-                  ddir.mkdir(exist_ok=True)
-                  with (ddir/'strings.txt').open('w') as out:
-                      for va,off,d in segs:
-                          for m in re.finditer(rb'[ -~]{5,}',d):
-                              s=m.group().decode()
-                              out.write(f'{va+m.start():08x} {s}\n')
-                              if re.search(r'(?i)^(?:pjcan|mazda)|\b(?:trip computer|holdinfo|canbus|raise|simplesoft|esp-idf|onboard|info button)\b',s):
-                                  print('string',hex(va+m.start()),s[:150])
-                  hits=[]
-                  for va,off,d in segs:
-                      for can_id in ids:
-                          for pattern,kind in [(struct.pack('<I',can_id),'u32le'),(struct.pack('>I',can_id),'u32be')]:
-                              a=offsets(d,pattern)
-                              hits.append((kind,hex(can_id),hex(va),len(a),[hex(va+x) for x in a[:100]]))
-                      for frame in frames:
-                          a=offsets(d,frame)
-                          hits.append(('frame',frame.hex(),hex(va),len(a),[hex(va+x) for x in a[:100]]))
-                  for hit in hits:
-                      if hit[3]: print('hit',*hit)
-                  # Only derived metadata and disassembly are saved; no upstream image is republished.
-                  if label in ('2023-02-14',):
-                      for i,(va,_,d) in enumerate(segs):
-                          if 0x40000000<=va<0x40400000 or 0x42000000<=va<0x43000000:
-                              Path('/tmp',f'pjcan-{label}-{i}-{va:x}.bin').write_bytes(d)
-              except Exception as exc:
-                  print('ERROR',type(exc).__name__,str(exc))
-          PY
-      - name: Disassemble ESP32-C3 RV32 code and extract candidate references
-        shell: bash
-        run: |
           sudo apt-get update -qq
-          sudo apt-get install -y binutils-riscv64-linux-gnu binutils-xtensa-lx106
-          shopt -s nullglob
-          for path in /tmp/pjcan-2023-*.bin; do
-            stem=$(basename "$path" .bin)
-            addr=${stem##*-}
-            riscv64-linux-gnu-objdump -D -b binary -m riscv:rv32 --adjust-vma=0x"$addr" "$path" > "/tmp/$stem.asm"
-          done
-          for path in /tmp/pjcan-2022-*.bin; do
-            stem=$(basename "$path" .bin)
-            addr=${stem##*-}
-            xtensa-lx106-elf-objdump -D -b binary -m xtensa --adjust-vma=0x"$addr" "$path" > "/tmp/$stem.asm"
-          done
-          python3 - <<'PY' | tee report/info-candidates.txt
-          import pathlib,re
-          for path in sorted(pathlib.Path('/tmp').glob('pjcan-*42000020.asm')):
-              print('\n==',path.name)
-              lines=path.read_text().splitlines()
-              ins=[(int(m.group(1),16),line) for line in lines if (m:=re.match(r'^([0-9a-f]+):',line))]
-              center=0x420039f2 if '02-14' in path.name else 0x420039cc
-              def show(a,b):
-                  for pc,line in ins:
-                      if a<=pc<b: print(line)
-              print('CONSTRUCTOR and nearby functions:')
-              show(center-0x90,center+0x258)
-              print('References to probable constructor area:')
+          sudo apt-get install -y binutils-riscv64-linux-gnu
+          python3 - <<'PY'
+          import gzip, hashlib, pathlib, struct, urllib.request
+          url='https://raw.githubusercontent.com/PJ82RU/pjcan-app/31a93c391eff5b76d2fddcb2eb0950b2f61dd64c/docs/firmware/firmware.bin.gz'
+          b=gzip.decompress(urllib.request.urlopen(url,timeout=30).read())
+          assert hashlib.sha256(b).hexdigest()=='5c85d381492b5c342305707983cb7c0738ce9a26d325ff09a6e520102cac14e7'
+          assert b[0]==0xe9 and b[12:14]==b'\x05\x00'
+          p=24
+          targets=[0x42003992,0x42003a44,0x42003a74,0x42003cfc]
+          for i in range(b[1]):
+              addr,n=struct.unpack_from('<II',b,p); p+=8
+              d=b[p:p+n]; p+=n
+              if 0x42000000<=addr<0x43000000:
+                  pathlib.Path('/tmp/pjcan-code.bin').write_bytes(d)
+              for x in targets:
+                  needle=struct.pack('<I',x)
+                  off=d.find(needle)
+                  while off>=0:
+                      print('pointer',hex(x),'at',hex(addr+off),'nearby words',[(hex(addr+k),hex(struct.unpack_from('<I',d,k)[0])) for k in range(max(0,off-24),min(len(d)-3,off+32),4)])
+                      off=d.find(needle,off+1)
+          PY
+          riscv64-linux-gnu-objdump -D -b binary -m riscv:rv32 --adjust-vma=0x42000020 /tmp/pjcan-code.bin >/tmp/pjcan.asm
+          python3 - <<'PY' | tee report/info-trace.txt
+          import re,pathlib
+          lines=pathlib.Path('/tmp/pjcan.asm').read_text().splitlines()
+          ins=[(int(m.group(1),16),line) for line in lines if (m:=re.match(r'^([0-9a-f]+):',line))]
+          def show(a,b): 
+              print('\n--',hex(a),hex(b))
               for pc,line in ins:
-                  m=re.search(r'\b(?:jal|j)\s+0x([0-9a-f]+)',line)
-                  if m and center-0x90<=int(m.group(1),16)<center:
-                      print(line); show(pc-20,pc+24)
-              print('Candidate payload byte update sites in early application code:')
-              for pc,line in ins:
-                  if not 0x42002000<=pc<0x42010000: continue
-                  if re.search(r'\b(?:sb|lbu|lb)\s+\w+,10[0-3]\((?:a0|s0|s1|s2|a1|a2)\)',line):
-                      print(line)
-              print('Potential constructor registration and payload references done.')
+                  if a<=pc<b: print(line)
+          for a,b in [(0x42003948,0x42003976),(0x42003992,0x42003a48),(0x42003bba,0x42003e30),(0x42002df0,0x42003020)]:
+              show(a,b)
+          print('\nDirect calls to LCD initializer / mapper / config reader:')
+          for pc,line in ins:
+              if re.search(r'\b(?:jal|j)\s+0x4200(?:3992|3a44|3a74|3cfc)\b',line):
+                  show(pc-22,pc+26)
+          print('\nPotential LCD configuration access and frame timing in early code:')
+          for pc,line in ins:
+              if 0x42000020<=pc<0x42010000 and re.search(r'\b(?:sb|sh|sw|lbu|lhu)\s+\w+,(?:320|322|120|128|136)\((?:s0|s1|a0|a1)\)',line):
+                  print(line)
           PY
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: pjcan-archive-analysis
+          name: pjcan-info-trace
           path: report/
           retention-days: 14

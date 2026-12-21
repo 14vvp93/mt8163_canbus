@@ -15,6 +15,7 @@ final class FirmwarePanel {
  void renderUpdate(){progress.setProgress(N12Service.percent);liveStatus.setText(N12Service.running?N12Service.journal:N12Service.saved(a));update.setEnabled(verified&&!N12Service.running&&(!N12Service.pending(a)||N12Service.recovery(a,sha)));update.setText(N12Service.pending(a)?"RECOVERY (BENCH)":"UPDATE (BENCH)");}
  private byte[] image;
  private String sha,filename,shaName;
+ private int expectedSize(){return image!=null&&(image.length==27484||image.length==27740)?image.length:0;}
  FirmwarePanel(Activity a,LinearLayout root){
   this.a=a;root.setPadding(12,12,12,12);
   TextView title=new TextView(a);title.setText("Raise RZ-MZD05 · N12");title.setTextSize(22);title.setTextColor(0xff91bdff);root.addView(title);
@@ -46,5 +47,5 @@ final class FirmwarePanel {
   try{Uri uri=data.getData();if(request==901){image=null;filename=null;String n=name(uri);if(!n.toLowerCase(java.util.Locale.ROOT).endsWith(".upg"))throw new IOException("Select UPG");image=read(uri,32768);filename=n;}else{sha=null;shaName=null;String[] parts=new String(read(uri,1024),StandardCharsets.US_ASCII).trim().split("\\s+",2);if(parts.length!=2||!parts[0].matches("[0-9a-fA-F]{64}"))throw new IOException("Invalid SHA manifest");sha=parts[0];shaName=parts[1].replaceFirst("^\\*","");}refresh();}catch(Exception e){refresh();status.append("\nError: "+e.getMessage());}
  }
  private void refresh(){verified=false;update.setEnabled(false);check.setEnabled(image!=null&&sha!=null);status.setText("UPG: "+(filename==null?"—":filename)+"\nSHA: "+(shaName==null?"—":shaName)+"\nVerification: pending\nUART: closed");}
- private void verify(){verified=false;update.setEnabled(false);try{if(!filename.equals(shaName))throw new IOException("Manifest filename mismatch");N12Update.verify(image,sha,image.length);verified=true;update.setEnabled(true);status.setText("UPG: "+filename+"\nSize: "+image.length+" bytes\nSHA-256: MATCH\nUART: closed (no writes)");}catch(Exception e){status.setText("Verification failed: "+e.getMessage());}}
+ private void verify(){verified=false;update.setEnabled(false);try{if(!filename.equals(shaName))throw new IOException("Manifest filename mismatch");N12Update.verify(image,sha,expectedSize());verified=true;renderUpdate();status.setText("UPG: "+filename+"\nSize: "+image.length+" bytes\nSHA-256: MATCH\nUART: closed (no writes)");}catch(Exception e){status.setText("Verification failed: "+e.getMessage());}}
 }

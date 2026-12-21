@@ -1,0 +1,2 @@
+# Package guard
+Android UI and service now restrict size to 27484 or 27740, matching the original Python source allowlist. Other generated sizes intentionally rejected until independently qualified metadata support is added. SHA and filename checks remain. This is not authenticity or target verification. Fix UI recovery enablement and avoid secondary journal failure masking original error. CI #53/#325 passed before these changes.

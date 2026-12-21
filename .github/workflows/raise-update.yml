@@ -16,8 +16,8 @@ jobs:
           m=runpy.run_path('tools/diagnostics/raise-update.py')
           assert m['frame'](b'\x06').hex() == '2ed901061f'
           assert m['frame'](b'\x01'+m['MAGIC']).hex() == '2ed905015e6aea87e7'
-          p=bytes.fromhex('2e6915064941502d525a2d30302d303030322d4e313200006e')
-          assert list(m['packets'](bytearray(p)))[0][1:].rstrip(b'\0') == m['VERSION']
+          p=bytes.fromhex('2e6915864941502d525a2d30302d303030322d4e31320000ee')
+          assert list(m['packets'](bytearray(p)))[0] == b'\x86' + m['VERSION'] + b'\0\0'
           PY
       - uses: actions/upload-artifact@v6
         with:

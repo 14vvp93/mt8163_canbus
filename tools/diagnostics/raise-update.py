@@ -82,7 +82,7 @@ def run(fd, image, write):
             send(frame(b"\x06"))
             next_query = time.monotonic() + 1
         for p in receive():
-            if p[0] == 6 and p[1:].rstrip(b"\0") == VERSION:
+            if p[0] == 0x86 and p[1:].rstrip(b"\0") == VERSION:
                 verified = True
                 break
         if verified:

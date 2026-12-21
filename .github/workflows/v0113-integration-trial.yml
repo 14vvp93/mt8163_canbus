@@ -1057,8 +1057,38 @@ jobs:
           path: |
             ${{ runner.temp }}/trial/
             !${{ runner.temp }}/trial/V0113-BK-BENCH.*
+      # The exact parent + commit message permits only this explicitly requested
+      # unqualified bench export; no assertion of physical recovery.
+      - name: Verify requested bench package and matching updater
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '5eb8b24932dd0cf92714cc34cafff1b2273e5cd1' && github.event.head_commit.message == 'Export user-requested PJCAN INFO bench candidate once') }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/trial"
+          sha256sum -c V0113-BK-BENCH.sha256
+          python3 - <<'PY'
+          import ast, hashlib, json, os
+          from pathlib import Path
+          p = Path('V0113-BK-BENCH.upg')
+          n = p.stat().st_size
+          assert 128 + (0x7d1c - 0x2800) < n <= 128 + (0x9800 - 0x2800)
+          assert n % 4 == 0
+          source = (Path(os.environ['GITHUB_WORKSPACE']) / 'tools/diagnostics/raise-update.py').read_text()
+          anchor = 'if len(image) not in (27484, 27740):'
+          assert source.count(anchor) == 1
+          sizes = tuple(sorted({27484, 27740, n}))
+          updater = source.replace(anchor, f'if len(image) not in {sizes}:')
+          ast.parse(updater)
+          Path('update.py').write_text(updater)
+          status = json.loads(Path('FINAL_CANDIDATE_STATUS.json').read_text())
+          assert status['deploymentApproved'] is False and status['physicalRecoveryVerified'] is False
+          info = dict(size=n, sha256=hashlib.sha256(p.read_bytes()).hexdigest(),
+                      acceptedUpdaterSizes=sizes, physicalRecoveryVerified=False,
+                      deploymentApproved=False, sourceCommit=os.environ['GITHUB_SHA'])
+          Path('PACKAGE_INFO.json').write_text(json.dumps(info, indent=2)+'\n')
+          print('Verified bench UPG:', json.dumps(info))
+          PY
       - uses: actions/upload-artifact@v6
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.recovery_verified }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '5eb8b24932dd0cf92714cc34cafff1b2273e5cd1' && github.event.head_commit.message == 'Export user-requested PJCAN INFO bench candidate once') }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |
@@ -1066,3 +1096,5 @@ jobs:
             ${{ runner.temp }}/trial/V0113-BK-BENCH.sha256
             ${{ runner.temp }}/trial/FINAL_CANDIDATE_STATUS.json
             ${{ runner.temp }}/trial/DEPLOYMENT_BLOCKED.txt
+            ${{ runner.temp }}/trial/update.py
+            ${{ runner.temp }}/trial/PACKAGE_INFO.json

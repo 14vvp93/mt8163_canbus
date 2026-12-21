@@ -18,3 +18,7 @@ Source commit [2e28888](https://github.com/14vvp93/mt8163_canbus/commit/2e28888d
 - [Android APK and protocol/decoder regression](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949386), [APK artifact](https://github.com/14vvp93/mt8163_canbus/actions/runs/50873949386/artifacts/17468742739).
 
 Software validation only; no vehicle or flash readback. New APK consumes existing B1 wire schema and can be used with previous firmware. New INFO trial has not been installed or vehicle-tested.
+
+## Owner-requested individual bench export
+
+The owner explicitly requested the UPG after being informed that recovery had not been independently qualified. Export only this source-tested bench candidate; do not mark physical recovery or production deployment approved. The one-off workflow condition pins the parent commit and exact request commit message. A normal push stays audit-only. The package includes an updater copied from the current repository and restricted to the exact generated UPG length plus the two previously supported lengths, along with the matching SHA-256 manifest, package info and deployment-blocked status. No changes to firmware logic in the export batch; no hardware operation.

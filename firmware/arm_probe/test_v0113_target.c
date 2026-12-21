@@ -7,9 +7,12 @@
 #include "v0113_key_target.c"
 static uint8_t mode=2,alt,cf=1,marker;
 static uint8_t record[20]={0x8f,2,0,0,0,0,0,0,8,0,0,0x80};
+static uint8_t text1[20]={0x90,2,0,0,0,0,0,0,8,0,0,0xc0,'A'};
+static uint8_t text2[20]={0x91,2,0,0,0,0,0,0,8,0,0,0x87,'B'};
+static uint8_t other[20]={0x92,2,0,0,0,0,0,0,8,0,0,0};
 static N12V0113TxView queue={0x20001008u,0,0,256};
 static unsigned installed,uart_count,media_count,can_count;
-static uint8_t media_log[4],can_byte;
+static uint8_t media_log[4],can_byte,sent[20];
 static int can_ok=1;
 void *n12_target_test_ram(uintptr_t address){
  switch(address){
@@ -19,6 +22,8 @@ void *n12_target_test_ram(uintptr_t address){
  case 0x200003d2u:return &marker;
  case 0x20000cfcu:return &queue;
  case 0x200004a0u:return record;
+ case 0x200004b4u:return text1;
+ case 0x200004c8u:return text2;
  default:assert(0);return 0;
  }
 }
@@ -30,7 +35,7 @@ int n12_target_test_send(uint8_t cmd,const uint8_t *p,unsigned n){
  assert(cmd==0x12 && n==1 && media_count<sizeof media_log);
  media_log[media_count++]=*p;return 1;
 }
-int n12_target_test_can(const uint8_t *p){can_count++;can_byte=p[15];return can_ok;}
+int n12_target_test_can(const uint8_t *p){can_count++;can_byte=p[15];memcpy(sent,p,20);return can_ok;}
 static int enqueue_uart(void *u,const uint8_t *p,size_t n){
  assert(u==&queue && n==BK_WIRE_SIZE && p[0]==0xfc && p[2]==0xb1);uart_count++;return 1;
 }
@@ -57,14 +62,24 @@ int main(void){
  mode=1;marker=1;n12_trial_session_service();assert(!installed);
  marker=0;n12_trial_session_service();assert(installed && enabled && !session_active);
  assert(!n12_trial_rx(start,6));
- key(0x11,1000);assert(keys.gesture.mode && !media_count);
- key(0x13,100);assert(keys.pulse==1);
+ assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
+ key(0x11,1000);assert(keys.gesture.mode && keys.label && !media_count);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && record[15]==0);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"TripCom",7) && text1[12]=='A');
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent+12,"puter  ",7) && text2[12]=='B');
+ assert(n12_key_tx_bridge(other)==1 && !memcmp(sent,other,20));
+ key(0x13,100);assert(keys.pulse==1 && !keys.label);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
  /* A live stock INFO bit must not be counted as our overlay. */
- record[15]=8;assert(n12_key_tx_bridge(record)==1 && !keys.accepted);record[15]=0;
- can_ok=0;assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==8);
- can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==8 && record[15]==0);
+ record[15]=8;assert(n12_key_tx_bridge(record)==1 && !keys.accepted && can_byte==8);
+ record[15]=0x90;can_ok=0;
+ assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0xb8 && record[15]==0x90);
+ record[15]=0;
+ assert(!n12_key_tx_bridge(record) && !keys.accepted && can_byte==0x28);
+ can_ok=1;assert(n12_key_tx_bridge(record)==1 && keys.accepted && can_byte==0x28 && record[15]==0);
  advance(200);n12_trial_session_service();assert(keys.gap && !keys.pulse);
- assert(n12_key_tx_bridge(record)==1 && can_byte==0 && keys.accepted);
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && keys.accepted);
  advance(200);n12_trial_session_service();assert(!keys.gap);
  /* RX shape and real qualified target polling. */
  mode=2;
@@ -75,7 +90,8 @@ int main(void){
  n12_trial_session_service();assert(uart_count==1);
  alt=1;n12_trial_session_service();assert(!session_active && enabled && keys.gesture.mode);
  alt=0;frame401();
- key(0x11,1000);assert(!keys.gesture.mode);
+ key(0x11,1000);assert(!keys.gesture.mode && !keys.label);
+ assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
  /* No UART space: no partially dispatched short MODE. Retry with room. */
  key(0x11,100);assert(short_mode_pending);
  queue.write=250;n12_trial_session_service();assert(!media_count && short_mode_pending);
@@ -84,6 +100,7 @@ int main(void){
  advance(1000);n12_trial_session_service();assert(!installed && !enabled);
  frame401();n12_trial_session_service();assert(installed && enabled);
  cf=0;n12_trial_session_service();assert(!installed && !enabled);
- assert(can_count==4);
+ assert(n12_key_tx_bridge(record)==1 && !memcmp(sent,record,20));
+ assert(can_count==14);
  return 0;
 }

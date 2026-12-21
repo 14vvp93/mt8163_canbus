@@ -25,7 +25,15 @@ static inline int n12_trip_text_tx(const uint8_t *record,int active,N12CanEnqueu
  return enqueue(copy);
 }
 static inline int n12_info_control_tx(N12KeyControl *keys,const uint8_t *record,int qualified,uint32_t now,N12CanEnqueue enqueue){
- int result=n12_info_tx(record,qualified,keys->pulse,enqueue);
+ /* BK source-matched trial: radio-face idle 20, INFO 28, release 20.
+  * During the local mode only; preserve other bits and never modify stock RAM. */
+ int result;
+ if(qualified && keys->gesture.mode && n12_info_base_low(record,20) && enqueue){
+  uint8_t copy[20];
+  for(unsigned i=0;i<20;i++)copy[i]=record[i];
+  copy[15]|=(uint8_t)(0x20u|(keys->pulse?0x08u:0u));
+  result=enqueue(copy);
+ }else result=n12_info_tx(record,qualified,keys->pulse,enqueue);
  if(qualified && result==1 && n12_info_base_low(record,20))
   n12_key_control_delivery(keys,now);
  return result;

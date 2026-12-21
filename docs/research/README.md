@@ -45,6 +45,8 @@ Imported evidence is historical, not a current implementation claim. Original re
 
 ## Display
 
+- [BK INFO baseline and entry text trial](display/N12_BK_INFO_BASELINE_TRIAL.md)
+
 - [Mazda3 BK global LCD protocol, INFO correction and factory diagnostics](display/MAZDA3_BK_LCD_GLOBAL_RESEARCH.md)
 - [BK short INFO owner APK and 401 wire lifecycle](display/N12_BK_INFO_WIRE_LIFECYCLE.md)
 

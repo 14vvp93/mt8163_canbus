@@ -1,0 +1,7 @@
+# Bounded autonomous LCD scheduler
+
+2026-12-22. Owner asked to follow PJCAN scheduling architecture after [archive timing audit](../../../research/pjcan/README.md), not to copy its unbounded frame loop. PJCAN 4.0.0.63 initializes each frame period to zero; its 250 is send timeout, 60000 is conditional error backoff. Previous #123 integration, #343 offline, #85 replay passed; archival timing #6–8 passed.
+
+Trial: one foreground 100-tick cycle (stock nominal Raise rate, NOT measured PJCAN). Queue 28F first (priority for INFO release), then qualified 290 and 291 with TripComputer text. Do not catch up missed cycles. Suppress each exact stock descriptor only after its autonomous accepted enqueue; if text enqueue fails, return its ownership to stock, retry next cycle. Invalid record, gate loss, timeout and mode exit restore stock; no new CAN IDs. Source-matched PJCAN A0/28/A0 and clock flags unchanged. Hold INFO for at least 250 ticks (normally 300 at 100-tick boundaries), RESET 1000 ticks, independently of number of accepted repeats. Preserve retry/deadline and release priority. No physical TX acknowledgement or native page-switch guarantee. Source CI only; recovery and explicit export qualification remain required.
+
+Regression: timing across wrap, retries and starvation, no catchup, held and release, text per-ID accepted arbitration and fallback, native stock outside mode, untouched record templates, host independence, gate loss and timeout. 

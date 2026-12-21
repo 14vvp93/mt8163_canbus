@@ -27,22 +27,23 @@ int main(void){
   ok=1;step(&s,record,t+20,0xa0);assert(s.owner);
   n12_info_request(&s,N12_G_NEXT);
   unsigned before=calls;
-  assert(n12_info_service(&s,1,t+269,record,enqueue)&&calls==before);
-  ok=0;step(&s,record,t+270,0x28);assert(!s.high&&s.remaining==1);
-  assert(n12_info_service(&s,1,t+271,record,enqueue)&&calls==before+1);
-  ok=1;step(&s,record,t+290,0x28);assert(s.high&&!s.remaining);
+  assert(n12_info_service(&s,1,t+119,record,enqueue)&&calls==before);
+  ok=0;step(&s,record,t+120,0x28);assert(!s.high&&s.remaining==1);
+  assert(n12_info_service(&s,1,t+121,record,enqueue)&&calls==before+1);
+  ok=1;step(&s,record,t+140,0x28);assert(s.high&&s.remaining==1);
   n12_info_request(&s,N12_G_RESET);
-  ok=0;step(&s,record,t+540,0xa0);assert(s.high);
-  ok=1;step(&s,record,t+560,0xa0);assert(!s.high);
-  step(&s,record,t+810,0xa0);
-  for(unsigned i=0;i<4;i++)step(&s,record,t+1060+i*250,0x28);
-  step(&s,record,t+2060,0xa0);
-  step(&s,record,t+2310,0xa0);
+  step(&s,record,t+240,0x28);step(&s,record,t+340,0x28);
+  ok=0;step(&s,record,t+440,0xa0);assert(s.high);
+  ok=1;step(&s,record,t+460,0xa0);assert(!s.high);
+  step(&s,record,t+560,0xa0);
+  for(unsigned i=0;i<10;i++)step(&s,record,t+660+i*100,0x28);
+  step(&s,record,t+1660,0xa0);
+  step(&s,record,t+1760,0xa0);
   assert(!memcmp(record,original,20));
-  n12_info_request(&s,N12_G_NEXT);step(&s,record,t+2560,0x28);
+  n12_info_request(&s,N12_G_NEXT);step(&s,record,t+1860,0x28);
   /* Exit before scheduled release, even when the first attempt fails. */
-  ok=0;assert(n12_info_service(&s,0,t+2561,record,enqueue));payload(0xa0);assert(s.owner);
-  ok=1;assert(n12_info_service(&s,0,t+2581,record,enqueue));payload(0xa0);assert(!s.owner);
+  ok=0;assert(n12_info_service(&s,0,t+1861,record,enqueue));payload(0xa0);assert(s.owner);
+  ok=1;assert(n12_info_service(&s,0,t+1881,record,enqueue));payload(0xa0);assert(!s.owner);
   before=calls;assert(n12_info_service(&s,0,t+3000,record,enqueue)&&calls==before);
   /* Failed initial neutral cannot acquire ownership or send a press. */
   ok=0;n12_info_request(&s,N12_G_NEXT);
@@ -50,13 +51,13 @@ int main(void){
   assert(!n12_info_service(&s,1,4500,record,enqueue));assert(!s.owner&&!s.pending);
   /* Failed press deadline drops the queued action without replay. */
   ok=1;step(&s,record,5000,0xa0);
-  n12_info_request(&s,N12_G_NEXT);ok=0;step(&s,record,5250,0x28);
-  assert(!n12_info_service(&s,1,5750,record,enqueue));assert(!s.owner&&!s.high);
+  n12_info_request(&s,N12_G_NEXT);ok=0;step(&s,record,5100,0x28);
+  assert(!n12_info_service(&s,1,5600,record,enqueue));assert(!s.owner&&!s.high);
   /* A partial reset with queue starvation gets a neutral, not another high. */
   ok=1;step(&s,record,6000,0xa0);
-  n12_info_request(&s,N12_G_RESET);step(&s,record,6250,0x28);
-  ok=0;step(&s,record,6500,0x28);
-  ok=1;step(&s,record,7000,0xa0);assert(!s.high&&!s.remaining);
+  n12_info_request(&s,N12_G_RESET);step(&s,record,6100,0x28);
+  ok=0;step(&s,record,6200,0x28);
+  ok=1;step(&s,record,6700,0xa0);assert(!s.high&&!s.remaining);
   /* Malformed metadata never enters the stock queue. */
   record[8]=7;before=calls;
   assert(!n12_info_service(&s,1,7250,record,enqueue)&&calls==before&&!s.owner);

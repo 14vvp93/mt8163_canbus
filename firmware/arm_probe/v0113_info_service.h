@@ -1,9 +1,9 @@
 #ifndef V0113_INFO_SERVICE_H
 #define V0113_INFO_SERVICE_H
 #include "v0113_key_tx.h"
-/* One foreground owner. PJCAN-style CHANGE edges with retained 250-tick cadence, not a captured SimpleSoft
+/* One foreground owner. PJCAN-style CHANGE edges with bounded 100-tick cadence, not a captured SimpleSoft
  * waveform. Never write live stock RAM or call the CAN peripheral directly. */
-enum {N12_INFO_PERIOD=250,N12_INFO_RETRY=20,N12_INFO_DEADLINE=500};
+enum {N12_INFO_PERIOD=100,N12_INFO_SHORT=250,N12_INFO_LONG=1000,N12_INFO_RETRY=20,N12_INFO_DEADLINE=500};
 typedef struct {
  uint32_t due,attempt,high_since;
  uint8_t running,owner,ready,high,remaining,pending,closing;
@@ -34,7 +34,7 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
   s->running=1;s->due=now;s->attempt=now-N12_INFO_RETRY;
  }
  if((int32_t)(now-s->due)<0)return 1;
- /* Do not extend a partial reset indefinitely when the queue is congested. */
+ /* Force release on prolonged queue congestion, independently of cadence. */
  if(s->high && s->remaining && ((uint32_t)(now-s->high_since)>=1250u ||
      (uint32_t)(now-s->due)>=N12_INFO_DEADLINE)){
   s->remaining=s->pending=0;s->due=now;
@@ -51,7 +51,8 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
  }
  /* CHANGE (bit 7) toggles on press and release, not on repeats.
   * PJCAN constructor idle seed 0xA0. */
- uint8_t press=s->remaining!=0;
+ uint8_t press=s->remaining && (!s->high || (uint32_t)(now-s->high_since)<
+     (s->remaining==1?N12_INFO_SHORT:N12_INFO_LONG));
  uint8_t d4=press?0x28:0xa0;
  uint8_t copy[20];
  for(unsigned i=0;i<11;i++)copy[i]=record[i];
@@ -62,9 +63,9 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
  s->owner=1;s->due=now+N12_INFO_PERIOD;
  if(press){
   if(!s->high)s->high_since=now;
-  s->high=1;s->remaining--;
+  s->high=1;
  }else if(s->high){
-  s->high=0;s->ready=0;
+  s->high=0;s->remaining=0;s->ready=0;
   if(s->closing)n12_info_stop(s);
  }else s->ready=1;
  return 1;

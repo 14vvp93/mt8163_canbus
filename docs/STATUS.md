@@ -333,3 +333,5 @@ Owner requested this specific experimental PJCAN INFO UPG. One-time bench packag
 [PJCAN initial state trial](research/display/N12_PJCAN_INITIAL_STATE.md): #122 integration, #342 offline and #84 replay passed. Normalize qualified stock 28F startup CHANGE and clock format; autonomous A0/28/A0. New CI pending; no export/deployment.
 
 [PJCAN scheduler timing](../research/pjcan/README.md): d6a6610 integration #123, offline #343 and replay #85 passed. Previous archive shows deadline increment 0xEA60=60000; targeted RV32C timebase/caller recheck pending. No Raise firmware changes.
+
+[Bounded LCD scheduler](research/display/N12_PJCAN_LCD_SCHEDULER.md): archive timing #6–8 passed; 100-tick grouped scheduler, independent 250/1000-tick INFO holds, per-ID text arbitration. New CI pending; no deployment.

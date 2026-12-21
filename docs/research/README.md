@@ -319,3 +319,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [PJCAN edges with autonomous sender](display/N12_PJCAN_AUTONOMOUS_EDGES.md)
 
 - [PJCAN initial state trial](display/N12_PJCAN_INITIAL_STATE.md)
+
+- [Bounded PJCAN-style LCD scheduler](display/N12_PJCAN_LCD_SCHEDULER.md)

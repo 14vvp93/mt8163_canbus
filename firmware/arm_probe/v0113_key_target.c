@@ -6,7 +6,7 @@ extern int n12_key_hook_target(uint32_t,int);
 extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
 static N12InfoService info;
-static uint8_t enabled,qualified,seeded,change_xor;
+static uint8_t enabled,qualified,seeded,change_xor,text_owner;
 /* SWD-readable trial counters; no extra CAN or UART traffic. */
 volatile uint32_t n12_key_diag[8];
 uint8_t n12_info_trace[2][8];
@@ -19,6 +19,16 @@ static int trace_enqueue(const uint8_t *p){
  if(phase){
   n12_key_diag[result==1?6:7]++;
   if(result==1)for(unsigned i=0;i<8;i++)n12_info_trace[(p[15]&8u)!=0][i]=p[11+i];
+ }
+ /* After each accepted 28F, schedule the two text records once. A rejected
+  * or unqualified text record falls back to stock until next cycle. */
+ if(result==1 && keys.gesture.mode){
+  text_owner=0;
+  for(unsigned i=0;i<2;i++){
+   const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*i);
+   if(n12_trip_text_record(r) && r[0]==0x90u+i &&
+      n12_trip_text_tx(r,1,N12_STOCK_CAN)==1)text_owner|=(uint8_t)(1u<<i);
+  }
  }
  return result;
 }
@@ -75,7 +85,7 @@ int n12_key_target_start(int authorized){
  enabled=1;n12_key_diag[4]++;return 1;
 }
 int n12_key_target_stop(void){
- qualified=seeded=change_xor=0;
+ qualified=seeded=change_xor=text_owner=0;
  n12_info_stop(&info);
  short_mode_pending=0;
  n12_key_control_stop(&keys,stock);
@@ -91,12 +101,13 @@ void n12_key_autonomous_service(void){
  if(!n12_info_service(&info,keys.gesture.mode,n12_v0113_ticks,
     (const uint8_t *)N12_RAM(uint8_t,0x200004a0u),trace_enqueue))
   n12_key_control_stop(&keys,stock);
+ if(!info.owner || !keys.gesture.mode)text_owner=0;
  short_mode_service();
 }
 int n12_key_tx_bridge(const uint8_t *record){
  N12CanEnqueue enqueue=N12_STOCK_CAN;
  /* Stock scheduler still owns every other CAN record. A qualified 28F is
-  * consumed locally only after our foreground neutral was accepted. */
+  * consumed locally only after its foreground enqueue was accepted. */
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() &&
     record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u) && n12_info_record(record,20)){
   if(info.owner)return 1;
@@ -114,8 +125,8 @@ int n12_key_tx_bridge(const uint8_t *record){
  }
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && record &&
     (record[0]==0x90 || record[0]==0x91) &&
-    (record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u) ||
-     record==(const uint8_t *)N12_RAM(uint8_t,0x200004c8u)))
-  return n12_trip_text_tx(record,1,enqueue);
+    record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*(record[0]-0x90u)))
+  return (info.owner && n12_trip_text_record(record) &&
+          (text_owner&(1u<<(record[0]-0x90u))))?1:n12_trip_text_tx(record,1,enqueue);
  return enqueue(record);
 }

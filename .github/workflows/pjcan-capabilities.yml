@@ -1,0 +1,120 @@
+name: PJCAN capability reverse audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pjcan-capabilities.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Extract verified public firmware and inspect RX, TX and data paths
+        shell: bash
+        run: |
+          python3 -m venv /tmp/pj-env
+          /tmp/pj-env/bin/pip -q install capstone==5.0.3
+          mkdir -p report
+          /tmp/pj-env/bin/python - <<'PY' | tee report/can-audit.txt
+          import gzip,hashlib,re,struct,urllib.request,pathlib
+          from collections import defaultdict
+          from capstone import Cs,CS_ARCH_RISCV,CS_MODE_RISCV32,CS_MODE_RISCVC
+          src='https://raw.githubusercontent.com/PJ82RU/pjcan-app/'
+          versions=[
+            ('4.0.0.62','1c9e15803a648d82c6d545c7399dad5081847346','3f724e0cffc7d08677b51b58fa26f18a6df9bffb64ce6a165b476a7995a12bf7'),
+            ('4.0.0.63','31a93c391eff5b76d2fddcb2eb0950b2f61dd64c','5c85d381492b5c342305707983cb7c0738ce9a26d325ff09a6e520102cac14e7')]
+          known={0x023,0x086,0x190,0x200,0x201,0x205,0x265,0x285,0x28f,0x290,0x291,0x295,0x2a0,0x39e,0x3f3,0x400,0x401,0x420,0x430,0x433,0x43e,0x445,0x460,0x470,0x482,0x48b,0x4f3,0x4f4,0x4fa,0x501,0x511,0x79d}
+          cs=Cs(CS_ARCH_RISCV,CS_MODE_RISCV32|CS_MODE_RISCVC)
+          cs.skipdata=True
+          def fmt(i): return '%08x %-12s %s'%(i.address,i.mnemonic,i.op_str)
+          def imm(s):
+              try:return int(s,0)
+              except ValueError:return None
+          def operands(i):return [x.strip() for x in i.op_str.split(',')]
+          def load_const(i):
+              p=operands(i)
+              if i.mnemonic in ('li','c.li') and len(p)==2:return p[0],imm(p[1])
+              if i.mnemonic=='addi' and len(p)==3 and p[1] in ('zero','x0'):return p[0],imm(p[2])
+              return None,None
+          def target(i):
+              # RV32 B-type immediate is relative to the current PC.
+              if len(i.bytes)==4 and i.bytes[0]&0x7f==0x63:
+                  w=int.from_bytes(i.bytes,'little')
+                  n=((w>>31)&1)<<12 | ((w>>7)&1)<<11 | ((w>>25)&63)<<5 | ((w>>8)&15)<<1
+                  return i.address+n-(8192 if n&4096 else 0)
+              return None
+          for v,ref,sha in versions:
+              b=gzip.decompress(urllib.request.urlopen(src+ref+'/docs/firmware/firmware.bin.gz',timeout=30).read())
+              assert hashlib.sha256(b).hexdigest()==sha
+              print('\n=== PJCAN',v,sha)
+              p=24;code=None;segs=[]
+              for _ in range(b[1]):
+                  addr,size=struct.unpack_from('<II',b,p);p+=8
+                  d=b[p:p+size];p+=size;segs.append((addr,d))
+                  if 0x42000000<=addr<0x43000000:base,code=addr,d
+              assert code is not None
+              # Main application area; scan all executable flash additionally for known immediate comparisons.
+              allins=list(cs.disasm(code,base))
+              early=[i for i in allins if i.address<0x42010000]
+              print('Decoded',len(allins),'instructions/data; app-prefix',len(early))
+              def region(a,n):
+                  start=a-base
+                  if 0<=start<len(code):
+                      print('\nRegion',hex(a),n)
+                      for i in cs.disasm(code[start:start+n],a):print(fmt(i))
+              records=[]
+              for j,i in enumerate(allins):
+                  reg,val=load_const(i)
+                  if val is None or not (0x100<=val<=0x7ff):continue
+                  for k in allins[j+1:j+5]:
+                      ops=operands(k)
+                      if k.mnemonic in ('beq','bne','bltu','bgeu','blt','bge') and reg in ops[:2]:
+                          if i.address<0x42010000 or val in known:
+                              records.append((i.address,val,k.address,k.mnemonic,target(k),reg))
+                          break
+                      if k.mnemonic in ('ret','j','jal','jalr','c.j','c.jal','c.jr','c.jalr'):break
+              print('APP PREFIX compare candidates (includes non-CAN constants):')
+              for pc,val,br,m,t,reg in records:
+                  if pc<0x42010000:print(f'{pc:08x} imm={val:03x} {reg} {m}@{br:08x} target={t:08x}' if t else f'{pc:08x} imm={val:03x} {reg} {m}')
+              print('Known-ID compare counts in full executable:')
+              for k in sorted(known):
+                  a=[x for x in records if x[1]==k]
+                  if a: print(f'{k:03x}:',len(a),[hex(x[0]) for x in a[:20]])
+              # Cluster candidate IDs; local application comparisons with two or more recognizable vehicle IDs.
+              prefixes=defaultdict(list)
+              for x in records:
+                  if x[0]<0x42010000:prefixes[x[0]//0x100].append(x)
+              print('Potential vehicle dispatch clusters and branch targets:')
+              for group,items in sorted(prefixes.items()):
+                  if len({x[1] for x in items}&known)>=2:
+                      print(hex(group*0x100),[(hex(x[0]),hex(x[1]),x[3],hex(x[4]) if x[4] else None) for x in items])
+              if v=='4.0.0.63':
+                  # Inspect direct compare pairs in the main app range. Limit to near matches while retaining context.
+                  for pc,val,br,m,t,reg in records:
+                      if pc>=0x42009000 or val not in known:continue
+                      print(f'\nID candidate {val:03x} at {pc:08x}, {m}, target {t}')
+                      region(pc,36)
+                      if m=='beq' and t and base<=t<0x42010000:region(t,80)
+                      if m=='bne':region(br+4,48)
+                  # Firmware strings with explicit project diagnostics; omit library strings.
+                  print('\nProject data strings:')
+                  for addr,d in segs:
+                      if not 0x3c000000<=addr<0x3d000000:continue
+                      for match in re.finditer(rb'[ -~]{5,}',d[:0x6000]):
+                          s=match.group().decode()
+                          if re.search(r'(?i)can|mazda|lcd|climat|sensor|button|fuel|engine|boot|temperature|bose|teyes|uart|door|speed|clock|rpm',s) and len(s)<200:
+                              print(hex(addr+match.start()),s)
+                  # Reliable raw-decode windows around LCD and scheduling/receive logic from first pass.
+                  for a,n in [(0x420013ae,0x124),(0x42003bba,0x100),(0x42003d88,0x90)]:
+                      region(a,n)
+                  # Store compact address-indexed disassembly of app prefix for follow-up (not original firmware).
+                  pathlib.Path('report/app-prefix.txt').write_text('\n'.join(fmt(i) for i in early))
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pjcan-capability-audit
+          path: report/
+          retention-days: 14

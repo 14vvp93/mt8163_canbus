@@ -33,6 +33,21 @@ bool mtf_can_silent(can_io *io)
     return wait_bit(io,MSTS,1,false);
 }
 
+/* Bank zero, standard data frames only; ID mask accepts all standard IDs.
+ * Must be called with CAN in initialization mode and TX isolated. */
+void mtf_can_filter(can_io *io)
+{
+    io->write(io->ctx,0x200,io->read(io->ctx,0x200)|1u);
+    io->write(io->ctx,0x21c,io->read(io->ctx,0x21c)&~1u);
+    io->write(io->ctx,0x204,io->read(io->ctx,0x204)&~1u);
+    io->write(io->ctx,0x20c,io->read(io->ctx,0x20c)|1u);
+    io->write(io->ctx,0x214,io->read(io->ctx,0x214)&~1u);
+    io->write(io->ctx,0x240,0u);
+    io->write(io->ctx,0x244,6u);
+    io->write(io->ctx,0x21c,io->read(io->ctx,0x21c)|1u);
+    io->write(io->ctx,0x200,io->read(io->ctx,0x200)&~1u);
+}
+
 bool mtf_can_receive(can_io *io, uint16_t *id, uint8_t *len, uint8_t data[8])
 {
     if (!(io->read(io->ctx,RF0)&3u)) return false;
@@ -51,7 +66,7 @@ bool mtf_can_receive(can_io *io, uint16_t *id, uint8_t *len, uint8_t data[8])
 
 #ifdef MTF_CAN_TEST
 #include <assert.h>
-typedef struct { uint32_t r[128]; bool ack; } mock;
+typedef struct { uint32_t r[160]; bool ack; } mock;
 static uint32_t rd(void *p,unsigned a){return ((mock*)p)->r[a/4];}
 static void wr(void *p,unsigned a,uint32_t v){
     mock *m=p; m->r[a/4]=v;
@@ -63,6 +78,8 @@ int main(void){
     m.ack=true;
     assert(mtf_can_silent(&io));
     assert(m.r[BTR/4]==0x803c0007u);
+    mtf_can_filter(&io);
+    assert(m.r[0x244/4]==6 && (m.r[0x21c/4]&1));
     uint16_t id; uint8_t len,d[8];
     assert(!mtf_can_receive(&io,&id,&len,d));
     m.r[RF0/4]=1; m.r[RX0/4]=0x401u<<21;

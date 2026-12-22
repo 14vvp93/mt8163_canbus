@@ -18,3 +18,7 @@ jobs:
           /tmp/mtf-test
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_CAN_TEST firmware/minimal_trip/can.c -o /tmp/mtf-can-test
           /tmp/mtf-can-test
+      - name: Cross compile independent startup (not flashable)
+        run: |
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -fno-builtin -Os -nostdlib -fuse-ld=lld -Wl,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c -o /tmp/mtf.elf
+          readelf -h -l -S /tmp/mtf.elf

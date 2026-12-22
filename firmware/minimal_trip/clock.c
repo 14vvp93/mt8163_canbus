@@ -23,6 +23,8 @@ bool mtf_clock36(clock_io *io)
  cfg=(cfg&0xf8ffc000u);
  cfg=(cfg&0xf7c0ffffu)|0x70400u;
  io->write(io->ctx,4,cfg);
+ /* V0113 0x08006e04: clear PLLHSIPRE before enabling PLL. */
+ io->write(io->ctx,0x40,io->read(io->ctx,0x40)&~3u);
  io->write(io->ctx,0,io->read(io->ctx,0)|(1u<<24));
  if(!wait(io,0,1u<<25,1u<<25)) return false;
  io->write(io->ctx,4,(io->read(io->ctx,4)&~3u)|3u);

@@ -1,0 +1,13 @@
+# Архівний CAN/EATC/PJCAN — 10 документів
+Source pinned public_worker 8794b5ec1453aa452e69715e7d7fa41903d7782c, artifacts/AutoCan/research. All ten fetched fully.
+- MAZDA_PROTOCOL_COMPARISON: AutoCAN41.0.1.20260427 Mazda14 IDs37,12326–12329,14011–14012; Raise mixed1870/1871/1873/1874/1891/1921/1979/1980/6481/6482/6756; old1876/1877. UART16 LE speed/100 and RPM inferred, signed aget-byte DEX confirmed multiply256 not unsigned. UART24 D0 bit0 gate, bits2..7 hood/trunk/RL/RR/FL/FR. MODE key11->285->314 not INFO. SimpleSoft default2E/38400 not measured. FD40 doors distinct FC40 trip.
+- RAISE_BK_CABIN_SENSOR_DIAGNOSTIC_EVIDENCE: B1251 open/B1253 short, U0140/U0155/U0184/U0516. No numeric BK DID.
+- RAISE_BK_EATC_DIAGNOSTIC_COVERAGE: Autel2.22 p27 EATC live data EU/general ZJ2003–06 and Z6/LF2007 other market; CanDo11.30 p124 2006 LF no live data. FORScan discovery not sensor support. No exact target request.
+- RAISE_PJCAN_ALTERNATIVE_CABIN_SOURCE: BL433 D2/D6 raw/4+3.5 tentative; BK D2=08 constant gives5.5 without reference; Raise ignores D2. Later decoded archive supersedes early no plaintext statement.
+- RAISE_PJCAN_BK_TEMPERATURE_GATING: BK/BL/CX7_REST UI, independent isIn/isOut, bitset order not independently validated.
+- RAISE_PJCAN_BINARY_AUDIT: 4.1.7.243 1187840B SHA c1746c63f749211308bd57d024724b187781ebfe9885c34294567584101446e6 entropy7.999833, not cipher identification.
+- RAISE_PJCAN_COMPARISON: API91 engine25B, B1 movement9B, C1 sensors1B, D1 temperature; these not CAN. Manuals unavailable in historical review. Later old gzip firmware decoded separately.
+- RAISE_PJCAN_CORPUS_AUDIT: five protected-looking images1134592–1187840B entropy7.999826–7.999865 no repeated aligned16B blocks. Not proof of cipher.
+- RAISE_PJCAN_SCANNER_AND_BK_DIAGNOSTIC_MAP: API06 count+16*21=337B, API07 enabled/shutdown default5 unknown unit. Poll500ms nominal32 records/s not lossless. UI treats timestamp ms but actual device units unknown, export omits DLC/direction, cloud batches30. IC DataLogger ODO COUNT/TACH/SPEEDOMETER/ECT_GAUGE/CCNT_HE/NUMKEYS not passive IDs. Generic EATC733 configuration candidate not verified request address. No guessed requests.
+- RAISE_PJCAN_TEMPERATURE_PROTOCOL: API D1 new3B flags+signed int8 in/out for major>=4 AND minor>=1 AND build>=2; old4B signed int16, outside/10 valid, inside not marked valid. D3 view. IV and encrypted chunks<=496, device decrypt suggested not proven cipher.
+Conclusion: archive adds UART profile distinctions, door gate and diagnostic coverage; no new verified native BC switching or cabin PID. No new firmware/APK changes or live tests. Global audit count remains provisional.

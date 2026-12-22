@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   protocol:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - name: Compile and test protocol core
@@ -33,8 +33,22 @@ jobs:
         run: |
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -fno-builtin -Os -nostdlib -fuse-ld=lld -Wl,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c -o /tmp/mtf.elf
           readelf -h -l -S /tmp/mtf.elf
-      - name: Install ARM compiler
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Restore ARM toolchain packages
+        id: arm-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/arm-debs
+          key: arm-gcc-newlib-ubuntu2404-amd64-v1
+      - name: Install cached ARM compiler
+        run: |
+          mkdir -p ~/.cache/arm-debs
+          if [ "${{ steps.arm-cache.outputs.cache-hit }}" != true ]; then
+            sudo apt-get update
+            sudo apt-get install -y --download-only --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+            cp /var/cache/apt/archives/*.deb ~/.cache/arm-debs/
+          fi
+          sudo dpkg -i ~/.cache/arm-debs/*.deb
+          arm-none-eabi-gcc --version
       - name: Build integrated engineering images
         run: |
           mkdir -p /tmp/mtf-build
@@ -52,6 +66,7 @@ jobs:
           name: engineering-images-not-for-flashing
           path: /tmp/mtf-build/
       - name: Extract stock ADC initialization evidence
+        if: github.event_name == 'workflow_dispatch'
         run: |
           node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {fromLog} from "./tools/reverse/recover.mjs"; import {decodeImage} from "./tools/reverse/whole_image_codec.mjs"; writeFileSync("/tmp/stock.bin",decodeImage(Uint8Array.from(fromLog(readFileSync("tools/reverse/evidence/n12-original-dump.txt","utf8")))))'
           arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x2de --stop-address=0x52c /tmp/stock.bin

@@ -20,15 +20,20 @@ static void stop(void){for(;;) __asm volatile("nop");}
 void mtf_main(void)
 {
  /* Fail closed unless stock PLL and bus divisors are present. */
- if((mmread(0,0x40021004u)&0x003f3ffcu)!=0x0007040cu) {
+ if((mmread(0,0x40021004u)&0x003f07fcu)!=0x0007040cu) {
   /* Conservative flash wait states before increasing HCLK. */
   mmwrite(0,0x40022000u,(mmread(0,0x40022000u)&~7u)|2u);
   if(!mtf_clock36(&clockbus)) stop();
  }
- mmwrite(0,0x40021018u,mmread(0,0x40021018u)|0x204u);
+ mmwrite(0,0x40021018u,mmread(0,0x40021018u)|0x4u);
  mmwrite(0,0x4002101cu,mmread(0,0x4002101cu)|0x02000000u);
- if(!mtf_board_adc_init(&board)) stop();
+ /* V0113 0x4d0 -> 0x43fc, 0x2e8, 0x43a4. */
+ field(&board,0x40021014u,0x1000u,0x1000u);
+ field(&board,0x4002102cu,0x1f0u,0);
+ field(&board,0x4002102cu,0xfu,7);
+ field(&board,0x4002102cu,0x3f000u,0x27000u);
  mtf_board_pins(&board);
+ if(!mtf_board_adc_init(&board)) stop();
  if(!mtf_can_silent(&can)) stop();
  /* Active TX deliberately gated until board qualification. */
 #ifdef MTF_ENABLE_TX

@@ -4,7 +4,7 @@
 typedef bool (*mtf_tx)(void *,uint16_t,const uint8_t *,uint8_t);
 typedef struct {
  mtf_app app;
- uint32_t due;
+ uint32_t due, group_since;
  uint8_t index, count;
  uint16_t ids[4];
  uint8_t data[4][8];
@@ -48,9 +48,22 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
   mtf_app_tick(&s->app,now);
   if(s->started && (int32_t)(now-s->due)<0) return;
   s->started=true; s->due=now+mtf_period(&s->app.trip);
-  mtf_group(s);
+  mtf_group(s); s->group_since=now;
  }
- if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) return;
+ if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) {
+  if((uint32_t)(now-s->group_since)>=80u) {
+   s->count=0;
+   s->app.trip.remaining=0;
+   s->app.trip.release=true;
+   s->app.trip.active=false;
+   if(s->app.trip.change) {
+    s->app.trip.selected=(uint8_t)((s->app.trip.selected+1u)%COUNT);
+    s->app.trip.change=false;
+   }
+   s->app.trip.clock=false;
+  }
+  return;
+ }
  if(++s->index==s->count) {
   s->count=0; mtf_sent(&s->app.trip);
  }
@@ -75,6 +88,11 @@ int main(void)
  assert(!s.count && t.n==4 && t.id[0]==0x28f && t.id[3]==0x292);
  mtf_service_step(&s,211,send,&t); assert(t.n==4);
  mtf_service_step(&s,212,send,&t); assert(t.n==5);
+ mtf_service failed={0}; t.ready=false;
+ mtf_service_step(&failed,0,send,&t);
+ mtf_service_step(&failed,80,send,&t);
+ assert(!failed.count && !failed.app.trip.active);
+ assert(mtf_service_input(&failed,0x16,1,81));
  return 0;
 }
 #endif

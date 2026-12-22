@@ -29,6 +29,8 @@ final class FirmwareFeed {
    if(m.getInt("schema")!=1||!m.getString("target").equals("RZ-MZD05-N12")||!m.getString("channel").equals("test")||!m.getBoolean("ci_passed"))throw new IOException("Incompatible manifest");
    String name=m.getString("name"),sha=m.getString("sha256");int size=m.getInt("size");
    if(name.contains("..")||!name.matches("[A-Za-z0-9_.-]+\\.upg")||!sha.matches("[a-fA-F0-9]{64}")||size<640||size>28800)throw new IOException("Invalid package metadata");
+   if(FirmwareVersion.number(m.getString("version"))<0)continue;
+   if(!m.getString("version").equals(FirmwareVersion.fromName(name)))throw new IOException("Version filename mismatch");
    byte[] image=get(base+name,28800);N12Update.verify(image,sha,size);
    return new Package(image,sha,name,m.getString("version"));
   }throw new IOException("No published test firmware");

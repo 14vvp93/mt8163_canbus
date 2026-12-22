@@ -1,2 +1,4 @@
 # Firmware versioning
 Public versions use MAJOR.MINOR.PATCH, starting at 0.0.1, then 0.0.2, etc. Release 0.0.1 is unchanged V101 DIS experimental firmware. Internal historical source names remain. Manifest version is a string. Physical qualification pending.
+
+Decimal carry: 0.0.9 -> 0.1.0 -> ... -> 0.9.9 -> 1.0.0. CI rejects changed bytes under a published version and skips identical republication. APK blocks same/older known versions and identical hashes using the last loader-confirmed update on this head unit; this is not physical device identification. Unknown local filenames cannot establish version. Recovery is exempt for the pending matching hash. External flashing or adapter replacement invalidates the local record.

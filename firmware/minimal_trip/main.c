@@ -37,6 +37,9 @@ void mtf_main(void)
  field(&board,0x4002102cu,0x1f0u,0);
  field(&board,0x4002102cu,0xfu,7);
  field(&board,0x4002102cu,0x3f000u,0x27000u);
+ /* Stock CAN reset: 0x08003fde toggles RCC APB1 reset bit 25. */
+ field(&board,0x40021010u,0x02000000u,0x02000000u);
+ field(&board,0x40021010u,0x02000000u,0);
  mtf_board_pins(&board);
  adc_available=mtf_board_adc_init(&board);
  /* Active TX deliberately gated until board qualification. */

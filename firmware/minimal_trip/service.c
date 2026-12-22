@@ -4,12 +4,12 @@
 typedef bool (*mtf_tx)(void *,uint16_t,const uint8_t *,uint8_t);
 typedef struct {
  mtf_app app;
- uint32_t due, group_since, quiet_until;
- bool quiet;
+ uint32_t due, group_since;
  uint8_t index, count;
  uint16_t ids[4];
  uint8_t data[4][8];
  bool started;
+ uint8_t dis_phase;
 } mtf_service;
 static void mtf_group(mtf_service *s)
 {
@@ -21,14 +21,7 @@ static void mtf_group(mtf_service *s)
   char label[13]; mtf_label(&s->app.trip,label);
   b[0]=0x85; memcpy(b+1,label+5,7);
  }
- if(s->app.trip.remaining || s->app.trip.release) {
-  s->quiet=true; s->quiet_until=s->group_since+2000u;
- }
- if(s->quiet && !s->app.trip.change) {
-  s->ids[0]=0x28f; memcpy(s->data[0],c,8); s->count=1; s->index=0;
-  return;
- }
- bool text_first=p==1 || p==2 || p==5;
+ bool text_first=p==1 || p==2;
  s->ids[0]=text_first?0x290:0x28f;
  s->ids[1]=text_first?0x291:0x290;
  s->ids[2]=text_first?0x28f:0x291;
@@ -52,12 +45,19 @@ bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
 void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
 {
  if(!tx) return;
+ /* Cold-start experiment: two acknowledged neutral frames before LCD traffic. */
+ if(s->dis_phase<2) {
+  if(s->dis_phase && (int32_t)(now-s->due)<0) return;
+  uint8_t d[8]={0x80,0,0,0,0x20,0,0,0};
+  if(s->dis_phase) d[4]=0xa0;
+  if(tx(ctx,0x28f,d,8)) { s->dis_phase++; s->due=now+212u; s->started=true; }
+  return;
+ }
  if(!s->count) {
   mtf_app_tick(&s->app,now);
   if(s->started && (int32_t)(now-s->due)<0) return;
   s->started=true; s->due=now+mtf_period(&s->app.trip);
-  if(s->app.trip.change || (s->quiet && (int32_t)(now-s->quiet_until)>=0)) s->quiet=false;
-  s->group_since=now; mtf_group(s);
+  mtf_group(s); s->group_since=now;
  }
  if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) {
   if((uint32_t)(now-s->group_since)>=80u) {
@@ -86,7 +86,14 @@ static bool send(void *ctx,uint16_t id,const uint8_t *data,uint8_t len)
 }
 int main(void)
 {
- mtf_service s={0}; test_tx t={0};
+ mtf_service startup={0}; test_tx t={0};
+ t.ready=true;
+ mtf_service_step(&startup,0,send,&t);
+ assert(startup.dis_phase==1 && t.n==1);
+ mtf_service_step(&startup,211,send,&t); assert(t.n==1);
+ mtf_service_step(&startup,212,send,&t); assert(startup.dis_phase==2 && t.n==2);
+ t.n=0; t.ready=false;
+ mtf_service s={.dis_phase=2};
  mtf_service_step(&s,0,send,&t);
  assert(s.count==4 && s.index==0);
  assert(!mtf_service_input(&s,0x16,1,0));
@@ -95,7 +102,7 @@ int main(void)
  assert(!s.count && t.n==4 && t.id[0]==0x28f && t.id[3]==0x292);
  mtf_service_step(&s,211,send,&t); assert(t.n==4);
  mtf_service_step(&s,212,send,&t); assert(t.n==5);
- mtf_service failed={0}; t.ready=false;
+ mtf_service failed={.dis_phase=2}; t.ready=false;
  mtf_service_step(&failed,0,send,&t);
  mtf_service_step(&failed,80,send,&t);
  assert(!failed.count && !failed.app.trip.active);

@@ -34,14 +34,14 @@ jobs:
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -fno-builtin -Os -nostdlib -fuse-ld=lld -Wl,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c -o /tmp/mtf.elf
           readelf -h -l -S /tmp/mtf.elf
       - name: Install ARM compiler
-        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
       - name: Build integrated engineering images
         run: |
           mkdir -p /tmp/mtf-build
           for mode in passive active; do
             flags=""
             if [ "$mode" = active ]; then flags="-DMTF_ENABLE_TX"; fi
-            arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -DMTF_INTEGRATED $flags -nostartfiles -Wl,--gc-sections,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c firmware/minimal_trip/main.c -o /tmp/mtf-build/$mode.elf
+            arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -DMTF_INTEGRATED $flags -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c firmware/minimal_trip/main.c -o /tmp/mtf-build/$mode.elf
             arm-none-eabi-size /tmp/mtf-build/$mode.elf
             arm-none-eabi-objcopy -O binary /tmp/mtf-build/$mode.elf /tmp/mtf-build/$mode.bin
           done

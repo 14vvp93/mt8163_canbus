@@ -1,0 +1,12 @@
+# V0113 — ревізія десяти документів інтеграції
+- [Autonomous INFO](N12_V0113_AUTONOMOUS_INFO.md): independent of HU/UART session; stock call08007636->08004BDC, selector8 record200004A0; single enqueue, non28F unchanged.
+- [Bench acceptance](N12_V0113_BENCH_ACCEPTANCE.md): historical CI50664300552,49 symbols,187 SP instructions, flash4828/6144 BSS228/2048; selected frame sums144/32/48 not worst case. Physical recovery not established in this checkpoint.
+- [Final candidate](N12_V0113_FINAL_CANDIDATE.md): CI50660095497, 12-byte text three spaces Mazda four spaces, ten changed literal bytes, Welcome preserved; six hook allowlist and bootloader equality. Historical nonflashable gate, not current release status.
+- [Integration trial](N12_V0113_INTEGRATION_TRIAL_REPORT.md): CI50630140886, five hooks CAN08002D26 timer0800705C startup08007AC8 foreground08007720 UART08003572; flash3924+16 BSS188, simulation only.
+- [Package10](N12_V0113_PACKAGE10_OPTIMIZATION.md): flash5612->4828 B, BSS228, reserve1316/1820 not stack; ADC4/10 confirmed static; reuse stock07 text writer.
+- [Package11](N12_V0113_PACKAGE11_LCD_CONTRACT.md): FD0F07 +12 ASCII +sum, latest stock text restore, no proven lease on disconnect; no competing UART.
+- [Package6](N12_V0113_PACKAGE6_CHECKPOINT.md): historical B0 dispatcher 07 B0 42 4B 01 action sum, B1 FC10 B1 42 4B 01 slot/fresh seq payload8 sum over bytes1..15; nine slots201/420/265/433/285/400/460/2A0/295, 5Hz max, timeout3000 ticks, passive RX then; later field reports supersede activation status.
+- [Package7](N12_V0113_PACKAGE7_CHECKPOINT.md): six hooks,4064+16 flash,4051 changed bytes, six simulated restored pages, resource-only5180/220; neutral200 ticks, telemetry100 ticks historical candidate.
+- [Package8](N12_V0113_PACKAGE8_CHECKPOINT.md): N32G432CB128KiB/32KiB, C8 24KiB SRAM; candidate20003000..20003800, stock MSP200026A8 gap2392; geometry not ownership. Resource5220/220, selected frames64/144/40/40 not total.
+- [UART trial](N12_V0113_UART_TRIAL.md): descriptor20000CFC backing20001008 capacity256, enqueue Thumb08005505, empty queue recheck, synchronous foreground only, historical ABI qualification pending.
+All ten original documents read. Historical checkpoints not current firmware status; no new tests or firmware modifications. Full review incomplete.

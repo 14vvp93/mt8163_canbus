@@ -9,15 +9,17 @@ final class FirmwarePanel {
  private final Activity a;
  private final TextView status;
  private final Button check,update;
- private boolean verified;
+ private boolean verified, downloading;
+ private final Button online;
  private final ProgressBar progress;
  private final TextView liveStatus;
- void renderUpdate(){progress.setProgress(N12Service.percent);liveStatus.setText(N12Service.running?N12Service.journal:N12Service.saved(a));update.setEnabled(verified&&!N12Service.running&&(!N12Service.pending(a)||N12Service.recovery(a,sha)));update.setText(N12Service.pending(a)?"RECOVERY (BENCH)":"UPDATE (BENCH)");}
+ void renderUpdate(){progress.setProgress(N12Service.percent);liveStatus.setText(N12Service.running?N12Service.journal:N12Service.saved(a));update.setEnabled(verified&&!downloading&&!N12Service.running&&(!N12Service.pending(a)||N12Service.recovery(a,sha)));update.setText(N12Service.pending(a)?"RECOVERY (BENCH)":"UPDATE (BENCH)");}
  private byte[] image;
  private String sha,filename,shaName;
  FirmwarePanel(Activity a,LinearLayout root){
-  this.a=a;root.setPadding(12,12,12,12);
+  this.a=a; ScrollView scroll=new ScrollView(a); root.addView(scroll,new LinearLayout.LayoutParams(-1,-1)); LinearLayout body=new LinearLayout(a);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body);root=body;root.setPadding(12,12,12,12);
   TextView title=new TextView(a);title.setText("Raise RZ-MZD05 · N12");title.setTextSize(22);title.setTextColor(0xff91bdff);root.addView(title);
+  online=new Button(a);online.setText("CHECK GITHUB (TEST FIRMWARE)");root.addView(online);online.setOnClickListener(v->download());
   Button upg=new Button(a);upg.setText("SELECT UPG");root.addView(upg);upg.setOnClickListener(v->pick(901));
   Button digest=new Button(a);digest.setText("SELECT SHA-256");root.addView(digest);digest.setOnClickListener(v->pick(902));
   check=new Button(a);check.setText("VERIFY PACKAGE");root.addView(check);check.setEnabled(false);check.setOnClickListener(v->verify());
@@ -31,7 +33,7 @@ final class FirmwarePanel {
   liveStatus=new TextView(a);liveStatus.setTextColor(0xffc2cbd7);root.addView(liveStatus);renderUpdate();
   Button journal=new Button(a);journal.setText("UPDATE JOURNAL");root.addView(journal);journal.setOnClickListener(v->new android.app.AlertDialog.Builder(a).setTitle("Update journal").setMessage(N12Service.history(a)).setPositiveButton("Close",null).show());
  }
- private void confirm(){if(!verified||N12Service.running)return;boolean resume=N12Service.pending(a);if(resume&&!N12Service.recovery(a,sha))return;new android.app.AlertDialog.Builder(a).setTitle(resume?"Recover interrupted update":"Bench firmware update").setMessage("Experimental. Stable power required. Stop AutoCan if UART is busy. Do not switch off ACC. Recovery is not guaranteed.").setNegativeButton("Cancel",null).setPositiveButton("Start",(d,w)->{if(N12Service.running)return;N12Service.running=true;byte[] selected=image.clone();String digest=sha;((MainActivity)a).prepareFirmware(()->{try{Intent i=new Intent(a,N12Service.class);i.putExtra("image",selected);i.putExtra("sha",digest);i.putExtra("resume",resume);a.startForegroundService(i);status.setText("Update started. Use UPDATE JOURNAL.");}catch(Exception e){N12Service.running=false;status.setText(e.toString());}});}).show();}
+ private void confirm(){if(!verified||downloading||N12Service.running)return;boolean resume=N12Service.pending(a);if(resume&&!N12Service.recovery(a,sha))return;new android.app.AlertDialog.Builder(a).setTitle(resume?"Recover interrupted update":"Bench firmware update").setMessage("Experimental. Stable power required. Stop AutoCan if UART is busy. Do not switch off ACC. Recovery is not guaranteed.").setNegativeButton("Cancel",null).setPositiveButton("Start",(d,w)->{if(N12Service.running)return;N12Service.running=true;byte[] selected=image.clone();String digest=sha;((MainActivity)a).prepareFirmware(()->{try{Intent i=new Intent(a,N12Service.class);i.putExtra("image",selected);i.putExtra("sha",digest);i.putExtra("resume",resume);a.startForegroundService(i);status.setText("Update started. Use UPDATE JOURNAL.");}catch(Exception e){N12Service.running=false;status.setText(e.toString());}});}).show();}
  private void pick(int request){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,request);}
  private byte[] read(Uri uri,int max)throws IOException{
   try(InputStream in=a.getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){
@@ -42,8 +44,13 @@ final class FirmwarePanel {
   try(android.database.Cursor c=a.getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){if(c!=null&&c.moveToFirst())return c.getString(0);}throw new IOException("File name unavailable");
  }
  void result(int request,int result,Intent data){
+  if(downloading)return;
   if(request!=901&&request!=902||result!=Activity.RESULT_OK||data==null||data.getData()==null)return;
   try{Uri uri=data.getData();if(request==901){image=null;filename=null;String n=name(uri);if(!n.toLowerCase(java.util.Locale.ROOT).endsWith(".upg"))throw new IOException("Select UPG");image=read(uri,32768);filename=n;}else{sha=null;shaName=null;String[] parts=new String(read(uri,1024),StandardCharsets.US_ASCII).trim().split("\\s+",2);if(parts.length!=2||!parts[0].matches("[0-9a-fA-F]{64}"))throw new IOException("Invalid SHA manifest");sha=parts[0];shaName=parts[1].replaceFirst("^\\*","");}refresh();}catch(Exception e){refresh();status.append("\nError: "+e.getMessage());}
+ }
+ private void download(){
+  if(downloading||N12Service.running)return;downloading=true;verified=false;online.setEnabled(false);check.setEnabled(false);renderUpdate();status.setText("Checking GitHub test channel...");
+  new Thread(()->{try{FirmwareFeed.Package pkg=FirmwareFeed.latest();a.runOnUiThread(()->{image=pkg.image;sha=pkg.sha;filename=shaName=pkg.name;downloading=false;online.setEnabled(true);refresh();verify();status.append("\n"+pkg.version+" · CI passed · physical test unconfirmed");});}catch(Exception e){a.runOnUiThread(()->{downloading=false;online.setEnabled(true);image=null;sha=null;filename=shaName=null;refresh();status.append("\nGitHub: "+e.getMessage());});}},"Firmware download").start();
  }
  private void refresh(){verified=false;update.setEnabled(false);check.setEnabled(image!=null&&sha!=null);status.setText("UPG: "+(filename==null?"—":filename)+"\nSHA: "+(shaName==null?"—":shaName)+"\nVerification: pending\nUART: closed");}
  private void verify(){verified=false;update.setEnabled(false);try{if(!filename.equals(shaName))throw new IOException("Manifest filename mismatch");N12Update.verify(image,sha,image.length);verified=true;renderUpdate();status.setText("UPG: "+filename+"\nSize: "+image.length+" bytes\nSHA-256: MATCH\nUART: closed (no writes)");}catch(Exception e){status.setText("Verification failed: "+e.getMessage());}}

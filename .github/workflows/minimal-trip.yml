@@ -6,7 +6,7 @@ on:
       - '.github/workflows/minimal-trip.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   protocol:
     runs-on: ubuntu-24.04
@@ -67,6 +67,19 @@ jobs:
         with:
           name: Minimal-Trip-V101-DIS-test
           path: /tmp/mtf-release/
+      - name: Publish verified experimental firmware
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/mtf-release
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path("Minimal_Trip_V101_DIS.upg")
+          b=p.read_bytes()
+          pathlib.Path("manifest.json").write_text(json.dumps(dict(schema=1,target="RZ-MZD05-N12",version="V101 DIS",channel="test",ci_passed=True,field_verified=False,commit=os.environ["GITHUB_SHA"],name=p.name,size=len(b),sha256=hashlib.sha256(b).hexdigest())))
+          PY
+          gh release create "firmware-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "V101 DIS test" --notes "CI verified; physical test unconfirmed" manifest.json Minimal_Trip_V101_DIS.upg Minimal_Trip_V101_DIS.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: V100-build-evidence

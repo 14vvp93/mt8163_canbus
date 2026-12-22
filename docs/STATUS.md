@@ -355,3 +355,6 @@ CI #141: offline #368 and public replay #98 passed; target host regressions pass
 ## Minimal Trip V003
 
 V001/V002 flashed but LCD stayed blank. V003 switches to original V0113 reset/scatter/clock/ADC/CAN initialization with a minimal custom foreground; see [V003 design and evidence](research/hardware/MINIMAL_TRIP_V003.md). Build and physical acceptance are distinct gates. No other features added.
+
+## GitHub firmware feed
+Experimental release publishing and Android download/size/SHA checks added; CI and physical verification pending. Existing UART update and recovery gates retained. Public GitHub access required. Stable channel, persistent archive and device version detection not implemented.

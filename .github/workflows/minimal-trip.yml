@@ -60,7 +60,7 @@ jobs:
             arm-none-eabi-objcopy -O binary /tmp/mtf-build/$mode.elf /tmp/mtf-build/$mode.bin
           done
       - name: Verify UPG candidate offline
-        run: node firmware/minimal_trip/package.mjs /tmp/mtf-build/active.bin /tmp/mtf-build/active.upg.candidate
+        run: node firmware/minimal_trip/package.mjs /tmp/mtf-build/active.bin /tmp/mtf-build/active.candidate
       - uses: actions/upload-artifact@v4
         with:
           name: engineering-images-not-for-flashing

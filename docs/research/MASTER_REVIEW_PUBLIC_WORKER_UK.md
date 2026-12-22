@@ -1,0 +1,11 @@
+# public_worker — пакет 1
+Inventory: 79 md/txt/rst paths. Six files read completely, eleven exact SHA duplicates identified (temp/mt8163_tools-development/docs/ mirrors docs/): ARCHITECTURE, BLUETOOTH_BINDER_CONTRACTS, PROJECT_COMPREHENSIVE_SUMMARY, SOURCE_INFO_FIRMWARE_ANALYSIS, hooks/LSPOSED, modules/accessory/ANALYSIS and BLUETOOTH_SERVICE, modules/events/ANALYSIS, modules/voltage/ANALYSIS, LSPOSED and SYSTEM_SERVER. Duplicate content still requires canonical review where relevant.
+## Read
+- artifacts/AutoCanUpgrade/README.md: static JADX/APKtool, smali authoritative.
+- artifacts/AutoCanUpgrade/reports/ANALYSIS_UK.md: MT8163 ttyS2, fallback38400 not runtime19200, RX512/ring1024; Raise folder raise (not rise), SimpleSoft simpplesoft .UPDE. Startup deletes /mnt/sdcard/raise before scan; first matching filename substring, no model validation. Handler4 idle1000ms not error. D9/69 complement checksum, report selector02 conflicts with earlier archived DEX08, retain version distinction; block BE24, no Android signature validation. Later loader audit resolves additive integrity. No new live update.
+- artifacts/AutoCanUpgrade/reports/APK_CONTENTS.txt: 20 archive entries, classes.dex633216 bytes.
+- artifacts/AutoCanUpgrade/reports/HANDLER_INDEX.txt: generated index of queue idle/send paths, not independent evidence.
+- docs/hooks/LSPOSED.md: system_server McuService.onBattery subCmd3 unsigned param0/10; after-hook preserves stock low voltage logic, offset applied to field. MCU packet not proven CAN voltage.
+- artifacts/framework/README.md: generated report run44771655098, no semantic findings.
+## Remaining
+Large framework MCU report (5.45MB), raw strings (20.14MB), VDEX dependencies (4.40MB), logcats and generated indexes require targeted CAN extraction; not marked read. Bluetooth/media/audio excluded from report scope, but mixed documents need relevant-section review. No firmware changes. Six read + eleven duplicate paths identified, not seventeen new unique reads. Full audit incomplete.

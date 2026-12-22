@@ -17,7 +17,7 @@ typedef struct {
 
 static bool wait_bit(can_io *io, unsigned reg, uint32_t mask, bool set)
 {
-    for (unsigned i=0;i<10000;i++)
+    for (unsigned i=0;i<65535;i++)
         if (!!(io->read(io->ctx,reg)&mask)==set) return true;
     return false;
 }
@@ -28,6 +28,8 @@ static bool mtf_can_mode(can_io *io,bool active)
 {
     io->write(io->ctx,MCTRL,(io->read(io->ctx,MCTRL)&~2u)|1u);
     if (!wait_bit(io,MSTS,1,true)) return false;
+    /* V0113 0x08004724: flags 6..11 = 0,0,0,1,0,1. */
+    io->write(io->ctx,MCTRL,(io->read(io->ctx,MCTRL)&~0xfcu)|0x14u);
     io->write(io->ctx,BTR,active?0x003c0007u:0x803c0007u);
     io->write(io->ctx,MCTRL,io->read(io->ctx,MCTRL)&~1u);
     return wait_bit(io,MSTS,1,false);
@@ -117,6 +119,7 @@ int main(void){
     m.ack=true;
     assert(mtf_can_silent(&io));
     assert(m.r[BTR/4]==0x803c0007u);
+    assert((m.r[MCTRL/4]&0xfcu)==0x14u);
     mtf_can_filter(&io);
     assert(m.r[0x244/4]==6 && (m.r[0x21c/4]&1));
     uint16_t id; uint8_t len,d[8];

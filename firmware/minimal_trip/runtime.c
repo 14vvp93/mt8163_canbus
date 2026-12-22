@@ -34,4 +34,9 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
   ++r->head; --r->count;
  }
  mtf_service_step(&r->service,now,runtime_tx,r);
+ /* A discarded group must never credit its mailbox to the next group. */
+ if(!r->service.count && r->tx.pending && !r->tx.aborting) {
+  r->tx.io->write(r->tx.io->ctx,8,0x80u);
+  r->tx.aborting=true;
+ }
 }

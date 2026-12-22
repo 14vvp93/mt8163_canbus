@@ -18,10 +18,10 @@ static const profile profiles[] = {
  {"SS SLOW",250,0x20,0x28,0x20,0x80,0x10}
 };
 enum { COUNT=sizeof profiles/sizeof profiles[0] };
-typedef enum { MODE_LONG, MODE_SHORT, NEXT, PREV_LONG, MUTE_LONG } key;
+typedef enum { MODE_LONG, MODE_SHORT, NEXT, NEXT_LONG, PREV_LONG, MUTE_LONG } key;
 typedef struct {
  uint8_t selected, remaining;
- bool active, release, change;
+ bool active, release, change, clock;
  uint32_t last;
 } trip_state;
 /* Zero initialized state. Events are debounced and emitted once per hold.
@@ -35,11 +35,12 @@ void mtf_key(trip_state *s,key k,uint32_t now)
   return;
  }
  if(s->change || s->release || s->remaining) return;
+ if(k==PREV_LONG) { s->clock=true; s->remaining=1; s->last=now; return; }
  if(k==MODE_LONG) s->active=true;
  if(!s->active) return;
  s->last=now;
  if(k==NEXT) s->remaining=1;
- if(k==PREV_LONG) s->remaining=(uint8_t)((1000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
+ if(k==NEXT_LONG) s->remaining=(uint8_t)((1000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
 }
 void mtf_timeout(trip_state *s,uint32_t now)
 {
@@ -58,16 +59,16 @@ void mtf_payload(const trip_state *s,uint8_t out[8])
 {
  const profile *p=&profiles[s->selected];
  memset(out,0,8);
- out[0]=s->remaining?p->d0high:0x80;
- out[4]=s->remaining?p->high:s->release?p->release:s->active?p->idle:0xa0;
- out[7]=s->remaining?p->d7high:0;
+ out[0]=s->remaining && !s->clock?p->d0high:0x80;
+ out[4]=s->remaining?(s->clock?0x30:p->high):s->release?(s->clock?(s->active?0x20:0xa0):p->release):s->active?p->idle:0xa0;
+ out[7]=s->remaining?(s->clock?0x08:p->d7high):0;
 }
 /* Advance only after successful transmission of the generated payload. */
 void mtf_sent(trip_state *s)
 {
  if(s->remaining) {
   if(--s->remaining==0) s->release=true;
- } else if(s->release) s->release=false;
+ } else if(s->release) { s->release=false; s->clock=false; }
  if(s->change && !s->remaining && !s->release) {
   s->selected=(uint8_t)((s->selected+1u)%COUNT);
   s->change=false;
@@ -92,7 +93,7 @@ int main(void)
   assert(!s.active);
  }
  assert(s.selected==0);
- mtf_key(&s,MODE_LONG,0); mtf_key(&s,PREV_LONG,1);
+ mtf_key(&s,MODE_LONG,0); mtf_key(&s,NEXT_LONG,1);
  assert(s.remaining==5);
  mtf_key(&s,MUTE_LONG,2);
  assert(s.release && s.selected==0);
@@ -100,6 +101,10 @@ int main(void)
  mtf_sent(&s); assert(s.selected==1 && !s.active);
  mtf_key(&s,MODE_LONG,100); mtf_timeout(&s,10100);
  assert(!s.active);
+ mtf_key(&s,PREV_LONG,10200); mtf_payload(&s,d);
+ assert(d[4]==0x30 && d[7]==8);
+ mtf_sent(&s); mtf_payload(&s,d); assert(d[4]==0xa0);
+ mtf_sent(&s); assert(!s.clock);
  return 0;
 }
 #endif

@@ -111,6 +111,10 @@ int n12_key_tx_bridge(const uint8_t *record){
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() &&
     record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u) && n12_info_record(record,20)){
   if(info.owner)return 1;
+  if(record[11]==0x80 && !(record[15]&0x18u)){
+   uint8_t copy[20];for(unsigned i=0;i<20;i++)copy[i]=record[i];
+   copy[15]=0xa0;copy[18]=0;return enqueue(copy);
+  }
   return enqueue(record);
  }
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && record &&

@@ -16,13 +16,15 @@ static inline void n12_info_request(N12InfoService *s,uint8_t action){
  if(!s->pending && !s->closing){
   if(action==N12_G_NEXT)s->pending=1;
   if(action==N12_G_RESET)s->pending=4;
+  if(action==N12_G_PREV)s->pending=2;
+  if(action==N12_G_CLOCK_LONG)s->pending=5;
  }
 }
 /* Return zero on qualification/queue deadline failure. Owner becomes true
  * only after first successful neutral enqueue; then suppress just stock 28F.
  * Each accepted frame sets the next due time (no burst/catch-up). */
 static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const uint8_t *record,N12CanEnqueue enqueue){
- if(!mode && !s->high){n12_info_stop(s);return 1;}
+ if(!mode && !s->owner && !s->high){n12_info_stop(s);return 1;}
  if(!n12_info_record(record,20)||!enqueue){n12_info_stop(s);return 0;}
  if(!mode){
   s->pending=0;
@@ -50,12 +52,13 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
  }
  /* Captured menu neutral and INFO payload. */
  uint8_t press=s->remaining && (!s->high || (uint32_t)(now-s->high_since)<
-     (s->remaining==1?N12_INFO_SHORT:N12_INFO_LONG));
- uint8_t d4=press?0x28:(mode?0x20:0xa0);
+     (s->remaining<4?N12_INFO_SHORT:N12_INFO_LONG));
+ uint8_t clock=s->remaining==2 || s->remaining==5;
+ uint8_t d4=press?(clock?0x30:0x28):(mode?0x20:0xa0);
  uint8_t copy[20];
  for(unsigned i=0;i<11;i++)copy[i]=record[i];
  for(unsigned i=11;i<19;i++)copy[i]=0;
- copy[11]=0x80;copy[15]=d4;copy[18]=press?0x10:0;copy[19]=record[19];
+ copy[11]=0x80;copy[15]=d4;copy[18]=press?(clock?0x08:0x10):0;copy[19]=record[19];
  s->attempt=now;
  if(enqueue(copy)!=1)return 1;
  s->owner=1;s->due=now+N12_INFO_PERIOD;
@@ -65,7 +68,8 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
  }else if(s->high){
   s->high=0;s->remaining=0;s->ready=0;
   if(s->closing)n12_info_stop(s);
- }else s->ready=1;
+ }else if(s->closing)n12_info_stop(s);
+ else s->ready=1;
  return 1;
 }
 #endif

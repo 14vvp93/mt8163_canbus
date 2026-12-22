@@ -1,9 +1,9 @@
 # Mazda 3 BK — зведений звіт CANBUS та бортового комп'ютера
-22.12.2026. Ціль: BK 2007 ZJ-VE 1.4 MTX, автоматичний клімат, MT8163 Android 9, Raise RZ-MZD05. Статус: зведення ключових документів, не завершена суцільна ревізія кожного файла. Перевірено дерева п'яти репозиторіїв, ключові документи та попередні результати. Схеми, PCB, сторонні BIN виключені. Не є OEM DBC.
+22.12.2026. Ціль: BK 2007 ZJ-VE 1.4 MTX, автоматичний клімат, MT8163 Android 9, Raise RZ-MZD05. Статус: фінальна консолідація поточного погодженого обсягу; не суцільне читання кожного файла. Перевірено дерева п'яти репозиторіїв, ключові документи та попередні результати. Схеми, PCB, сторонні BIN виключені. Не є OEM DBC.
 
 ## 1. Репозиторії
-- [mt8163_canbus](https://github.com/14vvp93/mt8163_canbus): основна база; [архітектура](ARCHITECTURE.md), [статус](STATUS.md), [дослідження](research/README.md). 328 текстових матеріалів у дереві на момент інвентаризації, включно з нерелевантними.
-- [public_worker](https://github.com/14vvp93/public_worker): 79 текстових матеріалів; історичний аналіз, міграція [MIGRATION](MIGRATION.md); [AutoCanUpgrade](https://github.com/14vvp93/public_worker/blob/main/artifacts/AutoCanUpgrade/reports/ANALYSIS_UK.md). Не дублювати перенесені дослідження.
+- [mt8163_canbus](https://github.com/14vvp93/mt8163_canbus): основна база; [архітектура](ARCHITECTURE.md), [статус](STATUS.md), [дослідження](research/README.md). 331 Markdown першоджерело у фінальній звірці, включно з нерелевантними.
+- [public_worker](https://github.com/14vvp93/public_worker): 83 текстові матеріали у фінальній інвентаризації; історичний аналіз, міграція [MIGRATION](MIGRATION.md); [AutoCanUpgrade](https://github.com/14vvp93/public_worker/blob/main/artifacts/AutoCanUpgrade/reports/ANALYSIS_UK.md). Не дублювати перенесені дослідження.
 - [mt8163_esp32](https://github.com/14vvp93/mt8163_esp32): пасивний сніфер, 125/500 кбіт/с, USB, CSV, маркери, лічильники втрат. README містить історичні Wi-Fi інструкції; актуальна USB-only версія має чергу 4096, старий опис 1024 не слід вважати актуальним. Маркер не дорівнює фізичній події, час хоста не дорівнює часу шини.
 - mt8163_tools та mt8163_launcher і їх копії виключено за вказівкою власника.
 
@@ -88,12 +88,12 @@ Stock Raise recovered RX dispatch 15 IDs: 086,285,2A0,39E,3F3,400,401,433,43E,44
 Android тестер і dashboard — окремий шлях; показувати raw, decoded, unavailable, freshness. [Stable dashboard](research/android/BK_STABLE_DASHBOARD.md). Не видавати demo launcher за live CAN. AutoCANUpgrade MT8163 /dev/ttyS2, fallback baud 38400; це шлях updater, не доказ усіх runtime налаштувань. Updater може видаляти /mnt/sdcard/raise перед пошуком. Не змішувати IAP D9/69 з runtime FC/FD.
 
 ## 10. План без повторів
-1. Отримати результат [розширеного startup audit](https://github.com/14vvp93/mt8163_canbus/actions/runs/51123191053), перевірити 58C та перехідні 50C, перші 401/28F, 400, маркери і втрати. Відсутність у неповному записі не доводить відсутність на шині.
+1. Врахувати вже отриманий результат [розширеного startup audit](https://github.com/14vvp93/mt8163_canbus/actions/runs/51123191053), перевірити 58C та перехідні 50C, перші 401/28F, 400, маркери і втрати. Відсутність у неповному записі не доводить відсутність на шині.
 2. Перевірити актуальний CI startup trial, точний deployed commit та фізичний результат; не повторювати steady-state 50C.
 3. Порівняти початковий стан DIS і повний press/release, 401/400 feedback. Підтвердити джерело кадрів, не вводити 501/511/58C без доказів.
 4. Пасивний декодер: розширити перевіреними 201/265/285/400/420/433/2A0, invalid/stale, raw unknown. Калібрувати спірні поля.
 5. Зберігати таблицю фізичних результатів і CI окремо; один новий фактор на тест.
-6. Завершити суцільну ревізію всіх релевантних документів, включно з повними історичними матеріалами public_worker та останніми CI. Цей звіт не стверджує, що кожен з 328+79 матеріалів прочитано повністю.
+6. Не повторювати архівний аудит без конкретної нової гіпотези. Власник погодив припинення аналізу 12 великих залишкових файлів public_worker.
 
 ## 11. Висновок
 Найсильніший доказ: Raise вже відтворював чотири 28F SimpleSoft, але дисплей залишався в іншому стані. Це підтримує пошук передумов/ініціалізації, не доводить конкретну відсутню команду. XLSX корисний як каталог, а не незалежне підтвердження BL-подібних startup повідомлень. 400 дає альтернативний пасивний шлях відображення БК в Android. Прошивка та апаратні налаштування цим звітом не змінені.
@@ -107,7 +107,7 @@ Android тестер і dashboard — окремий шлях; показува�
 - PJCAN scanner06 337B,16 records,500ms poll, not lossless. D1 API temperature not CAN ID. No confirmed BK cabin DID; BL formula raw/4+3.5 not calibrated.
 - Stock code classification100%, candidate code93.01%,300 unknown-only contexts. CAN buffers512 each UART RX512 TX256. No semantic closure or guaranteed malformed-input safety.
 - Migration178 files includes code/JSON,20 excluded; pinned source dedup only, current hashes not rechecked. Ten excluded CAN/EATC/PJCAN archive documents reviewed separately.
-- public_worker five mixed documents screened by relevant terms, not full reads; MANIFEST-SUMMARY returned404. No new firmware or hardware work.
+- public_worker five mixed documents screened by relevant terms, not full reads; MANIFEST-SUMMARY спочатку повернув404, згодом прочитаний за правильним шляхом; CONTROL_CAR_CLIMATE permission не доказ CAN реалізації. No new firmware or hardware work.
 
 ## 14. Індекс пакетних звітів (33)
 - [MASTER_REVIEW_ARCHITECTURE_UK.md](research/MASTER_REVIEW_ARCHITECTURE_UK.md)
@@ -144,4 +144,42 @@ Android тестер і dashboard — окремий шлях; показува�
 - [MASTER_REVIEW_V0113_INTEGRATION_UK.md](research/recovery/MASTER_REVIEW_V0113_INTEGRATION_UK.md)
 - [MASTER_REVIEW_UK.md](../research/pjcan/MASTER_REVIEW_UK.md)
 
-Індекс перевірено за поточним деревом main. Це кількість звітів, не унікальних першоджерел. Загальний лічильник прочитаних документів залишається попереднім; точний ledger та залишок релевантних матеріалів ще не звірено. Не позначати аудит завершеним.
+Індекс перевірено за поточним деревом main. Це кількість звітів, не унікальних першоджерел. Реєстри нижче визначають межі завершеної консолідації; точна кількість повністю прочитаних унікальних першоджерел не встановлена.
+
+## 15. Остаточна звірка обсягу
+- [Основний реєстр](research/AUDIT_LEDGER_RECONCILIATION.md): 331 Markdown, 304 згадки за назвами, 27 без збігів. [Рішення щодо 27](research/AUDIT_LEDGER_RESIDUAL_SCOPE.md): 3 повністю, 3 частково, 21 виключено за тематикою назви. Збіги не доказ читання.
+- [public_worker](research/AUDIT_LEDGER_PUBLIC_WORKER.md): 83 текстові файли, 12 повністю, 5 частково, 11 SHA-дублікатів, 43 виключено, 12 відкладено за погодженням власника. Не вважати останні прочитаними.
+- [ESP32](research/MASTER_REVIEW_ESP32_SCOPE_UK.md): 3 релевантні документи, 5 виключено. Архівна міграція 178 файлів не дорівнює 178 документам.
+
+## 16. Доповнення до каталогу та межі доказів
+| ID | Відоме зі штатного Raise або зовнішнього джерела | Межа |
+|---|---|---|
+|086|арифметика modulo65536(7744−10*raw), selector1 correction8192|фізичні одиниці невідомі|
+|39E|D2 bit7 fallback reverse до433|не переносити GH автоматично|
+|3F0|штатний запит service, запис200004F0|не INFO|
+|3F3|UART31 staging|семантика часткова|
+|43E|D4 bits4/5/2/3 -> flags7/6/5/4; bit3 OR D4.0/D5.7; bit2 D4.1|не всі фізичні назви відомі|
+|445|UART33/32, F(0)=FF else x−1|не БК команда|
+|470|00/30/31/08, UART12|не MODE/PREV/NEXT|
+|482/48B|маски налаштувань|фізичні назви не встановлені|
+|480/489/49A|UART83 породжує CAN DLC8|не LCD|
+|79D|D0 bit2 reverse candidate, PC13 gate|фізична полярність невідома|
+|7FF|зареєстрований no-op|не телеметрія|
+|423|Mazda6 GH speed/RPM/coolant|не BK|
+|38A/3BA|PJCAN registered / shared climate|не підтверджено для BK|
+
+400: FFFE unavailable; 270F у Raise capture не трактувати як достовірну витрату. 433 D2/D6 cabin/ambient кандидати, D2=08 постійний у BK evidence; не підміняти cabin значенням ambient. 420 D1 distance і D2 fuel scale не калібровані. 460 belt flags PJCAN D1 bits5/6 лише кандидати. 28F D4.7 change/content, не доведений DIS enable. 292 constant не команда з установленою семантикою.
+
+## 17. Матриця доказів та стратегія Raise
+| Факт | Статус |
+|---|---|
+|SimpleSoft перемикає штатний БК на цільовому авто|фізичний результат власника|
+|Raise відтворює чотири 28F SimpleSoft, CLOCK працює|лог + фізичний результат|
+|Короткий INFO Raise не перемикає БК при ON|фізичний результат|
+|Окремий 50C і групування 292 вирішують проблему|спростовано для випробуваних варіантів|
+|DIS ON окрема команда|не встановлено|
+|PJCAN локальний mapper без401 gate|статичний доказ, перенесення не допомогло|
+|ADC selector4 відповідає ladder BK|статична модель, не wiring proof|
+|V0112 backup дві однакові копії|документована перевірка, restore не доведено|
+
+Рішення: залишити V0113 stock-preserving базою; не починати з нуля. Розділити штатний DIS і Android пасивний БК. Для DIS пріоритет — зіставлення повного стану від wake до першого успішного короткого INFO, з точним deployed commit, 401/400 feedback та встановленням джерела кадрів. Не додавати невідомі CAN ID і не повторювати вже невдалі варіанти. Для Android — пасивні 201/400/420/433/265/285/2A0, raw + freshness, окремі профілі UART. Фізичний тест тільки після перевірки CI та одного визначеного нового фактора. Ця стратегія є рекомендацією, не новим фізичним результатом.

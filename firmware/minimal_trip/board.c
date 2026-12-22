@@ -3,8 +3,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 typedef struct {
- uint32_t (*read)(void *,uint32_t);
- void (*write)(void *,uint32_t,uint32_t);
+ uint32_t (*read)(void *,unsigned);
+ void (*write)(void *,unsigned,uint32_t);
  void *ctx;
 } board_io;
 #define GPIOA 0x40010800u

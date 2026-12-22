@@ -321,3 +321,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [PJCAN initial state trial](display/N12_PJCAN_INITIAL_STATE.md)
 
 - [Bounded PJCAN-style LCD scheduler](display/N12_PJCAN_LCD_SCHEDULER.md)
+
+- [Owner Raise vs working SimpleSoft CAN capture](display/N12_RAISE_OWNER_CAPTURE.md)

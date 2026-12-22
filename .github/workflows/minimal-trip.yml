@@ -29,6 +29,8 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -c firmware/minimal_trip/clock.c -o /tmp/mtf-clock.o
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_CAN_TEST firmware/minimal_trip/can.c -o /tmp/mtf-can-test
           /tmp/mtf-can-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_V004_TEST firmware/minimal_trip/v004.c -o /tmp/mtf-v004
+          /tmp/mtf-v004
       - name: Cross compile independent startup (not flashable)
         run: |
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -fno-builtin -Os -nostdlib -fuse-ld=lld -Wl,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c -o /tmp/mtf.elf
@@ -49,23 +51,23 @@ jobs:
           fi
           sudo dpkg -i ~/.cache/arm-debs/*.deb
           arm-none-eabi-gcc --version
-      - name: Build stock-initialized V003 foreground
+      - name: Build stock-initialized V004 foreground
         run: |
           mkdir -p /tmp/mtf-build /tmp/mtf-release
-          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v003.ld,-Map,/tmp/mtf-build/v003.map firmware/minimal_trip/v003.c -o /tmp/mtf-build/v003.elf
-          arm-none-eabi-size /tmp/mtf-build/v003.elf
-          arm-none-eabi-objcopy -O binary /tmp/mtf-build/v003.elf /tmp/mtf-build/v003.bin
-          arm-none-eabi-objdump -d /tmp/mtf-build/v003.elf > /tmp/mtf-build/v003-disassembly.txt
-          node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v003.bin /tmp/mtf-build/v003-app.bin
-          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v003-app.bin /tmp/mtf-release/Minimal_Trip_V003.upg
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v004.ld,-Map,/tmp/mtf-build/v004.map firmware/minimal_trip/v004.c -o /tmp/mtf-build/v004.elf
+          arm-none-eabi-size /tmp/mtf-build/v004.elf
+          arm-none-eabi-objcopy -O binary /tmp/mtf-build/v004.elf /tmp/mtf-build/v004.bin
+          arm-none-eabi-objdump -d /tmp/mtf-build/v004.elf > /tmp/mtf-build/v004-disassembly.txt
+          node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v004.bin /tmp/mtf-build/v004-app.bin
+          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v004-app.bin /tmp/mtf-release/Minimal_Trip_V004.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_V003.upg > Minimal_Trip_V003.upg.sha256
-          sha256sum -c Minimal_Trip_V003.upg.sha256
+          sha256sum Minimal_Trip_V004.upg > Minimal_Trip_V004.upg.sha256
+          sha256sum -c Minimal_Trip_V004.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-V003-test
+          name: Minimal-Trip-V004-test
           path: /tmp/mtf-release/
       - uses: actions/upload-artifact@v4
         with:
-          name: V003-build-evidence
+          name: V004-build-evidence
           path: /tmp/mtf-build/

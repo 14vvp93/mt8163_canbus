@@ -13,6 +13,7 @@ WATCH = ['28F','290','291','292','400','401','433','501','50C','511','285']
 def read(path):
     raw = gzip.decompress(path.read_bytes()) if path.suffix == '.gz' else path.read_bytes()
     rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
+    markers = [r for r in rows if r.get('kind') == 'marker']
     rows = [r for r in rows if r.get('kind','frame') == 'frame']
     if not rows: raise ValueError(path)
     dev = 'host_utc' not in rows[0]
@@ -26,6 +27,16 @@ def read(path):
     gaps = sum(int(b[seq]) != int(a[seq])+1 for a,b in zip(rows,rows[1:]))
     print('\nCAPTURE',path.name,'sha',hashlib.sha256(raw).hexdigest(),'frames',len(rows),'seconds',round(timestamp(rows[-1])-t0,3),'gaps',gaps,'device',dev)
     if dev: print('export bus_error_counter',rows[-1].get('bus_errors_at_export'))
+    if markers and not dev:
+        boundaries = sorted((timestamp(m)-t0, m.get('note','')) for m in markers if m.get('host_utc'))
+        boundaries.insert(0, (float('-inf'), 'before first marker'))
+        for i, (start, label) in enumerate(boundaries):
+            end = boundaries[i+1][0] if i+1 < len(boundaries) else float('inf')
+            print('MARKER PHASE', start, end, label)
+            for k in WATCH:
+                samples = [(t,p) for t,p in groups[k] if start <= t < end]
+                if samples:
+                    print(k, len(samples), dict(collections.Counter(p for t,p in samples)))
     return groups
 def runs(rows):
     out = []

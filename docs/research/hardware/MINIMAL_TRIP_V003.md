@@ -1,0 +1,9 @@
+# Minimal Trip V003 — stock-backed hardware initialization
+
+V001 and V002 were accepted by IAP but produced a blank LCD and no visible button response. Their independently authored startup had an unjustified stack top of 0x20008000. V0113 uses 0x200026A8; this is an important discrepancy, not proof of the physical failure cause.
+
+V003 keeps the decoded original V0113 application bytes, including vector table, reset entry 0x0800295D, SystemInit 0x08006FA4, scatter-loader and original stack. Only the original main pointer at 0x08002954 is replaced with the new minimal foreground at 0x08008000. Original application main and unrelated features are unreachable through this entry. Stock code remains in flash, not a fully independent binary. The bootloader is not included in the update.
+
+Stock routines retained: first board setup 0x080062FE (first call in main); CAN setup 0x08002DCC (125 selector); ADC clock, GPIO and calibration 0x08002C50; ADC conversion/classification 0x08006CE4 (channel 4, raw sample at 0x20001114). ADC bins, profile state machine, gesture handling and display service remain the tested minimal core. Polling CAN TX and SysTick are deliberate custom choices; stock IRQ traffic and foreground are not running. Stock ADC calibration and conversion can block as in the original. No UART, Android, doors, climate or telemetry service.
+
+Evidence: [stock disassembly audit](https://github.com/14vvp93/mt8163_canbus/actions/runs/51159541288), N12_ADC_KEY_STATE.md, RAISE_CLOCK_CAN_TIMING_VERIFIED.md. Build verifies source vectors and patched literal, immutable stock prefix, payload placement, linker RAM boundary, original UPG reproduction and new UPG encode/decode consistency. Physical startup, CAN acknowledgement and LCD response remain unverified. Use only as the authorized engineering test with original recovery available.

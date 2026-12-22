@@ -49,39 +49,23 @@ jobs:
           fi
           sudo dpkg -i ~/.cache/arm-debs/*.deb
           arm-none-eabi-gcc --version
-      - name: Build integrated engineering images
+      - name: Build stock-initialized V003 foreground
         run: |
-          mkdir -p /tmp/mtf-build
-          for mode in passive active; do
-            flags=""
-            if [ "$mode" = active ]; then flags="-DMTF_ENABLE_TX"; fi
-            arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -DMTF_INTEGRATED $flags -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c firmware/minimal_trip/main.c -o /tmp/mtf-build/$mode.elf
-            arm-none-eabi-size /tmp/mtf-build/$mode.elf
-            arm-none-eabi-objcopy -O binary /tmp/mtf-build/$mode.elf /tmp/mtf-build/$mode.bin
-          done
-      - name: Verify UPG candidate offline
-        run: node firmware/minimal_trip/package.mjs /tmp/mtf-build/active.bin /tmp/mtf-build/active.candidate
-      - uses: actions/upload-artifact@v4
-        with:
-          name: engineering-images-not-for-flashing
-          path: /tmp/mtf-build/
-      - name: Prepare V002 test update and SHA-256
-        run: |
-          mkdir -p /tmp/mtf-release
-          cp /tmp/mtf-build/active.candidate /tmp/mtf-release/Minimal_Trip_V002.upg
+          mkdir -p /tmp/mtf-build /tmp/mtf-release
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v003.ld,-Map,/tmp/mtf-build/v003.map firmware/minimal_trip/v003.c -o /tmp/mtf-build/v003.elf
+          arm-none-eabi-size /tmp/mtf-build/v003.elf
+          arm-none-eabi-objcopy -O binary /tmp/mtf-build/v003.elf /tmp/mtf-build/v003.bin
+          arm-none-eabi-objdump -d /tmp/mtf-build/v003.elf > /tmp/mtf-build/v003-disassembly.txt
+          node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v003.bin /tmp/mtf-build/v003-app.bin
+          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v003-app.bin /tmp/mtf-release/Minimal_Trip_V003.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_V002.upg > Minimal_Trip_V002.upg.sha256
-          sha256sum -c Minimal_Trip_V002.upg.sha256
+          sha256sum Minimal_Trip_V003.upg > Minimal_Trip_V003.upg.sha256
+          sha256sum -c Minimal_Trip_V003.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-V002-test
+          name: Minimal-Trip-V003-test
           path: /tmp/mtf-release/
-      - name: Extract stock ADC initialization evidence
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {fromLog} from "./tools/reverse/recover.mjs"; import {decodeImage} from "./tools/reverse/whole_image_codec.mjs"; writeFileSync("/tmp/stock.bin",decodeImage(Uint8Array.from(fromLog(readFileSync("tools/reverse/evidence/n12-original-dump.txt","utf8")))))'
-          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x2de --stop-address=0x52c /tmp/stock.bin
-          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x4824 --stop-address=0x4900 /tmp/stock.bin
-          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x5004 --stop-address=0x5040 /tmp/stock.bin
-          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x4380 --stop-address=0x4474 /tmp/stock.bin
-          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x2e8 --stop-address=0x324 /tmp/stock.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: V003-build-evidence
+          path: /tmp/mtf-build/

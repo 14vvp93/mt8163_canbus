@@ -327,3 +327,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Multi-capture state/source audit and qualified 292 group trial](display/N12_BK_LCD_GROUP_TRIAL.md)
 
 - [LCD startup and Settings sequence trial](display/N12_BK_LCD_STARTUP_TRIAL.md)
+
+- [Minimal Trip V003 stock initialization](hardware/MINIMAL_TRIP_V003.md)

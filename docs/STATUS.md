@@ -350,3 +350,8 @@ Direct comparison complete: [Raise/SimpleSoft evidence](research/display/N12_RAI
 [LCD startup and Settings sequence](research/display/N12_BK_LCD_STARTUP_TRIAL.md): preceding beef1e90 offline and public replay passed; integration failed before active link on stale group-count assertion. Startup clear, 20/A0 transition and ordering regression added; fixed-size link and CI pending. No physical qualification.
 
 CI #141: offline #368 and public replay #98 passed; target host regressions passed (including startup and menu ordering), then active link failed at 236 bytes over the fixed 6144-byte region. Enable per-function/data sections and garbage collection for the active link, keeping explicit roots for all six stock hook destinations and all previously required symbols. No source behavior or size boundary changed; rerun all validation.
+
+
+## Minimal Trip V003
+
+V001/V002 flashed but LCD stayed blank. V003 switches to original V0113 reset/scatter/clock/ADC/CAN initialization with a minimal custom foreground; see [V003 design and evidence](research/hardware/MINIMAL_TRIP_V003.md). Build and physical acceptance are distinct gates. No other features added.

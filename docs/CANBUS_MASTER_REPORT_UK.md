@@ -5,8 +5,7 @@
 - [mt8163_canbus](https://github.com/14vvp93/mt8163_canbus): основна база; [архітектура](ARCHITECTURE.md), [статус](STATUS.md), [дослідження](research/README.md). 328 текстових матеріалів у дереві на момент інвентаризації, включно з нерелевантними.
 - [public_worker](https://github.com/14vvp93/public_worker): 79 текстових матеріалів; історичний аналіз, міграція [MIGRATION](MIGRATION.md); [AutoCanUpgrade](https://github.com/14vvp93/public_worker/blob/main/artifacts/AutoCanUpgrade/reports/ANALYSIS_UK.md). Не дублювати перенесені дослідження.
 - [mt8163_esp32](https://github.com/14vvp93/mt8163_esp32): пасивний сніфер, 125/500 кбіт/с, USB, CSV, маркери, лічильники втрат. README містить історичні Wi-Fi інструкції; актуальна USB-only версія має чергу 4096, старий опис 1024 не слід вважати актуальним. Маркер не дорівнює фізичній події, час хоста не дорівнює часу шини.
-- [mt8163_tools](https://github.com/14vvp93/mt8163_tools): приватний, README порожній; готова CAN інтеграція не підтверджена документацією.
-- [mt8163_launcher](https://github.com/14vvp93/mt8163_launcher): CAN не підключений, швидкість/RPM демонстраційні; не джерело реальних сигналів.
+- mt8163_tools та mt8163_launcher і їх копії виключено за вказівкою власника.
 
 ## 2. Архітектура і стратегія
 Зберігати штатний bootloader та функціональність Raise V0113, V0112 резервна копія. Нативний COBS/CRC16 UART 19200 — довгостроковий окремий кандидат, не штатний протокол. Не змішувати CAN ID та UART ID. Єдине володіння UART, обмежені черги, контроль свіжості, невідоме/застаріле не перетворювати на нуль. Стендові тести не дорівнюють фізичній перевірці.
@@ -30,7 +29,7 @@ D0 перший байт, U(i,j)=256*Di+Dj. Позначення: джерело
 |400|8|середня швидкість, миттєва/середня витрата, запас ходу|
 |401|1|стан LCD/БК/годинника, не команда INFO|
 |420|8|D0−40 ОЖ, D2 циклічний паливний лічильник, масштаб 0.1/0.2 мл спірний; D1 відстань 0.2м за XLSX не підтверджено|
-|433|8|двері D0 high nibble, hatch08 кандидат; D3 ручник01/реверс02/high beam40; температура складніша|
+|433|8|двері D0 bits7..4 двері, hatch08 кандидат; D3 ручник01/реверс02/high beam40; температура складніша|
 |460|8|ремінь/стан систем кандидат, полярність невідома|
 |4F0|6|конфігурація/ідентифікація кандидат|
 |4F3/4F4|8|частини VIN, не показувати без потреби|
@@ -98,3 +97,51 @@ Android тестер і dashboard — окремий шлях; показува�
 
 ## 11. Висновок
 Найсильніший доказ: Raise вже відтворював чотири 28F SimpleSoft, але дисплей залишався в іншому стані. Це підтримує пошук передумов/ініціалізації, не доводить конкретну відсутню команду. XLSX корисний як каталог, а не незалежне підтвердження BL-подібних startup повідомлень. 400 дає альтернативний пасивний шлях відображення БК в Android. Прошивка та апаратні налаштування цим звітом не змінені.
+
+## 12. Перевірений результат розширеного аудиту записів
+[CI 51123191053](https://github.com/14vvp93/mt8163_canbus/actions/runs/51123191053) success. Вісім записів, з них чотири дуже короткі (7/35/19/11 кадрів). Три довгі SimpleSoft: 13961/7583/5397 кадрів, 50C відповідно134/71/51, медіани619.68/619.45/618.39мс. Усі256 payload110200; 0C0100/010200 відсутні. 58C відсутній у всіх восьми записах. Raise latest5098 кадрів без50C. Це не доводить відсутність при електричному startup поза записом. Clock capture132/134 найближчих501 мають110200, не доказ спільного передавача. Не повторювати ізольований steady-state50C як нову гіпотезу.
+
+## 13. Доповнення після ревізії
+- ADC selector4 bins112–379 VOL-,380–751 VOL+,752–1218 scan,1219–1822 preset,1823–2463 MODE,2464–3086 mute,3087–4095 idle. Модель1кОм не фізичне вимірювання BK. CAN470 тільки00/30/31/08, не MODE/PREV/NEXT.
+- SimpleSoft Mazda14 UART16 speed/RPM candidate,20 keys,24 doors with D0 bit0 gate; Raise Old12 keys,40 doors/trip depending framing,21 climate,27 ambient. Не змішувати профілі. Door gate не доведена причина відсутності дверей.
+- PJCAN scanner06 337B,16 records,500ms poll, not lossless. D1 API temperature not CAN ID. No confirmed BK cabin DID; BL formula raw/4+3.5 not calibrated.
+- Stock code classification100%, candidate code93.01%,300 unknown-only contexts. CAN buffers512 each UART RX512 TX256. No semantic closure or guaranteed malformed-input safety.
+- Migration178 files includes code/JSON,20 excluded; pinned source dedup only, current hashes not rechecked. Ten excluded CAN/EATC/PJCAN archive documents reviewed separately.
+- public_worker five mixed documents screened by relevant terms, not full reads; MANIFEST-SUMMARY returned404. No new firmware or hardware work.
+
+## 14. Індекс пакетних звітів (33)
+- [MASTER_REVIEW_ARCHITECTURE_UK.md](research/MASTER_REVIEW_ARCHITECTURE_UK.md)
+- [MASTER_REVIEW_ARCHIVED_CAN_UK.md](research/MASTER_REVIEW_ARCHIVED_CAN_UK.md)
+- [MASTER_REVIEW_ESP32_SCOPE_UK.md](research/MASTER_REVIEW_ESP32_SCOPE_UK.md)
+- [MASTER_REVIEW_MIGRATION_UK.md](research/MASTER_REVIEW_MIGRATION_UK.md)
+- [MASTER_REVIEW_PUBLIC_WORKER_UK.md](research/MASTER_REVIEW_PUBLIC_WORKER_UK.md)
+- [MASTER_REVIEW_STATUS_UK.md](research/MASTER_REVIEW_STATUS_UK.md)
+- [MASTER_REVIEW_ANDROID_BRIDGE_UK.md](research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md)
+- [MASTER_REVIEW_ANDROID_FIELD_UK.md](research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md)
+- [MASTER_REVIEW_BK_REFERENCE_UK.md](research/can/MASTER_REVIEW_BK_REFERENCE_UK.md)
+- [MASTER_REVIEW_CAN_HANDLERS_UK.md](research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md)
+- [MASTER_REVIEW_CAN_TRANSPORT_UK.md](research/can/MASTER_REVIEW_CAN_TRANSPORT_UK.md)
+- [MASTER_REVIEW_TELEMETRY_UK.md](research/can/MASTER_REVIEW_TELEMETRY_UK.md)
+- [MASTER_REVIEW_CLIMATE_SPI_UK.md](research/display/MASTER_REVIEW_CLIMATE_SPI_UK.md)
+- [MASTER_REVIEW_HVAC_COMPOSITION_UK.md](research/display/MASTER_REVIEW_HVAC_COMPOSITION_UK.md)
+- [MASTER_REVIEW_LCD_ADDENDUM_UK.md](research/display/MASTER_REVIEW_LCD_ADDENDUM_UK.md)
+- [MASTER_REVIEW_LCD_SOURCES_UK.md](research/display/MASTER_REVIEW_LCD_SOURCES_UK.md)
+- [MASTER_REVIEW_NATIVE_BC_UK.md](research/display/MASTER_REVIEW_NATIVE_BC_UK.md)
+- [MASTER_REVIEW_PJCAN_UK.md](research/display/MASTER_REVIEW_PJCAN_UK.md)
+- [MASTER_REVIEW_STARTUP_UK.md](research/display/MASTER_REVIEW_STARTUP_UK.md)
+- [MASTER_REVIEW_STOCK_RENDER_UK.md](research/display/MASTER_REVIEW_STOCK_RENDER_UK.md)
+- [MASTER_REVIEW_CAN_CLOCK_IRQ_UK.md](research/hardware/MASTER_REVIEW_CAN_CLOCK_IRQ_UK.md)
+- [MASTER_REVIEW_SERVICE_AVR_UK.md](research/protocol/MASTER_REVIEW_SERVICE_AVR_UK.md)
+- [MASTER_REVIEW_UART_UK.md](research/protocol/MASTER_REVIEW_UART_UK.md)
+- [MASTER_REVIEW_IAP_UK.md](research/recovery/MASTER_REVIEW_IAP_UK.md)
+- [MASTER_REVIEW_KEY_TRANSPORT_UK.md](research/recovery/MASTER_REVIEW_KEY_TRANSPORT_UK.md)
+- [MASTER_REVIEW_RELIABILITY_UK.md](research/recovery/MASTER_REVIEW_RELIABILITY_UK.md)
+- [MASTER_REVIEW_RESIDUAL_REFERENCE_UK.md](research/recovery/MASTER_REVIEW_RESIDUAL_REFERENCE_UK.md)
+- [MASTER_REVIEW_RUNTIME_UK.md](research/recovery/MASTER_REVIEW_RUNTIME_UK.md)
+- [MASTER_REVIEW_STATIC_RUNS_UK.md](research/recovery/MASTER_REVIEW_STATIC_RUNS_UK.md)
+- [MASTER_REVIEW_UPDATER_BOUNDARY_UK.md](research/recovery/MASTER_REVIEW_UPDATER_BOUNDARY_UK.md)
+- [MASTER_REVIEW_V0113_FOUNDATIONS_UK.md](research/recovery/MASTER_REVIEW_V0113_FOUNDATIONS_UK.md)
+- [MASTER_REVIEW_V0113_INTEGRATION_UK.md](research/recovery/MASTER_REVIEW_V0113_INTEGRATION_UK.md)
+- [MASTER_REVIEW_UK.md](../research/pjcan/MASTER_REVIEW_UK.md)
+
+Індекс перевірено за поточним деревом main. Це кількість звітів, не унікальних першоджерел. Загальний лічильник прочитаних документів залишається попереднім; точний ledger та залишок релевантних матеріалів ще не звірено. Не позначати аудит завершеним.

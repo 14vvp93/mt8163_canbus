@@ -1,0 +1,3 @@
+# SimpleSoft observed steering menu (2026-12-22)
+
+Owner observation, not inferred from CAN payloads. Long MODE enters Settings while still held. Raise label remains TripComputer. In Settings NEXT switches trip computer readings; long PREV enters 12/24 Clock. NEXT toggles 12/24; PREV advances to Hour Adjust. NEXT increments hours; PREV advances to minute adjustment. NEXT increments minutes; PREV returns to Settings. Owner also describes PREV in Settings as entering clock; whether short PREV alone suffices needs clarification. Exact hold thresholds, reset gesture, exit gesture and minute screen literal not established by this report. Correlate with physical CAN capture before implementing. No firmware changes.

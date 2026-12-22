@@ -61,7 +61,7 @@ jobs:
             assert(n12_trip_text_tx(text,1,enqueue)==1 && calls==1);
             assert(!memcmp(sent+12,"TripCom",7) && text[12]=='A');
             text[0]=0x91;text[11]=0x87;
-            assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent+12,"puter  ",7));
+            assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent+12,"puter\0\0",7));
             assert(n12_trip_text_tx(text,0,enqueue)==1 && !memcmp(sent,text,20));
             text[0]=0x92;
             assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent,text,20));
@@ -92,7 +92,7 @@ jobs:
             n12_key_control_event(&s,0x13,1,1300,1,stock);
             assert(n12_key_control_event(&s,0x13,0,1400,1,stock)==N12_G_NEXT);
             n12_key_control_event(&s,0x12,1,1500,1,stock);
-            assert(n12_key_control_event(&s,0x12,0,2500,1,stock)==N12_G_RESET);
+            assert(n12_key_control_event(&s,0x12,0,2500,1,stock)==N12_G_CLOCK_LONG);
             n12_key_control_event(&s,0x11,1,2600,1,stock);
             assert(n12_key_control_event(&s,0x11,0,2700,1,stock)==N12_G_EXIT && !s.gesture.mode);
             assert(calls==2);

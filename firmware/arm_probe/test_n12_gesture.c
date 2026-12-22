@@ -44,8 +44,8 @@ int main(void){
     if(key==0x11&&mode)expected=age<1000?N12_G_EXIT:N12_G_NONE;
     else if(key==0x11&&age>=1000)expected=N12_G_ENTER;
     else if(!mode||key>0x13)expected=N12_G_MEDIA;
-    else if(key==0x12&&age>=1000)expected=N12_G_RESET;
-    else if(key==0x13&&age<1000)expected=N12_G_NEXT;
+    else if(key==0x12)expected=age>=1000?N12_G_CLOCK_LONG:N12_G_PREV;
+    else if(key==0x13)expected=age>=1000?N12_G_RESET:N12_G_NEXT;
     N12GestureAction a=n12_gesture_bk_step(&s,0,age,1,1000,5000);
     assert(a.action==expected);
     assert(a.raw==(expected==N12_G_MEDIA?key:0));

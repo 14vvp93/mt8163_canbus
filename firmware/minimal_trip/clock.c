@@ -17,7 +17,14 @@ static bool wait(clock_io *io,unsigned reg,uint32_t mask,uint32_t value)
 bool mtf_clock36(clock_io *io)
 {
  uint32_t cfg=io->read(io->ctx,4);
- if((cfg&0xcu)!=0 || (io->read(io->ctx,0)&(1u<<24))) return false;
+ /* Normalize loader clock state: switch to ready HSI before stopping PLL. */
+ io->write(io->ctx,0,io->read(io->ctx,0)|1u);
+ if(!wait(io,0,2u,2u)) return false;
+ io->write(io->ctx,4,cfg&~3u);
+ if(!wait(io,4,12u,0)) return false;
+ io->write(io->ctx,0,io->read(io->ctx,0)&~(1u<<24));
+ if(!wait(io,0,1u<<25,0)) return false;
+ cfg=io->read(io->ctx,4);
  io->write(io->ctx,0,io->read(io->ctx,0)|(1u<<16));
  if(!wait(io,0,1u<<17,1u<<17)) return false;
  cfg=(cfg&0xf8ffc000u);

@@ -14,3 +14,6 @@ Only OEM trip display control on MS-CAN 125 kbit/s. No Android telemetry, UART p
 
 ## Status
 Specification only. No compiled or flashable firmware yet. Physical recovery remains unverified. Work through GitHub Actions; keep prior firmware untouched.
+
+## Autonomous application scope
+No runtime head-unit UART, Android application, media forwarding or unrelated telemetry. Preserve stock bootloader for updates only. MODE long enters, short exits; NEXT short advances, long resets; PREV long invokes CLOCK regardless of MODE; MUTE held 2 s cycles eight profiles. LCD label is 12 characters including 0/1 state. Selector 4 ADC bins are reused from N12_ADC_KEY_STATE.md; sample every 10 ms with 50 ms debounce. Physical ADC setup and board integration remain pending. All testing through GitHub Actions.

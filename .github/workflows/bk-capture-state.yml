@@ -1,0 +1,38 @@
+name: BK capture state and source audit
+on:
+  push:
+    paths:
+      - 'research/captures/20261222-*.csv.gz'
+      - 'tools/reverse/audit_bk_capture_state.py'
+      - '.github/workflows/bk-capture-state.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/reverse/audit_bk_capture_state.py
+      - name: Audit previously recovered stock TX records and receive IDs
+        run: |
+          node tools/reverse/prepare_full_analysis.mjs tools/reverse/evidence/n12-original-dump.txt
+          python3 - <<'PY'
+          import json, pathlib, struct
+          r=pathlib.Path('local/reverse/ram.bin').read_bytes()
+          inv=json.loads(pathlib.Path('local/reverse/inventory.json').read_text())
+          tx=json.loads(pathlib.Path('docs/research/recovery/N12_TX_RUN9.json').read_text())
+          def record(o):
+              return r[o:o+20].hex(' ')
+          for o in [0x4a0,0x4b4,0x4c8,0x4dc,0x4f0]:
+              print('stock record',hex(0x20000000+o),record(o))
+          print('CAN RX IDs',[hex(v['id']) for v in inv['dispatch'] if v['kind']=='can'])
+          for site in tx:
+              if site['kind'].startswith('CAN'):
+                  args=[c['args'][0] for key in ('contexts','tail_contexts') for c in site[key]]
+                  print('TX',hex(site['offset']),site['kind'],[hex(a) if a is not None else '?' for a in sorted(set(args),key=lambda a:(a is None,a or 0))])
+          for ident in [0x501,0x50c,0x511]:
+              candidates=[hex(0x20000000+o) for o in range(len(r)-19) if struct.unpack_from('<I',r,o)[0]==ident and r[o+4:o+8]==bytes(4) and 0<r[o+8]<=8 and r[o+9:o+11]==bytes(2)]
+              print('candidate initialized TX descriptors',hex(ident),candidates)
+          PY

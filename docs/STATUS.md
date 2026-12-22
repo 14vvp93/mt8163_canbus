@@ -342,3 +342,5 @@ Owner requested this specific experimental PJCAN INFO UPG. One-time bench packag
 [Raise owner capture results](research/display/N12_RAISE_OWNER_CAPTURE.md): 28F payloads and long/short INFO delivery confirmed, ignition ON, no change in 400; direct SimpleSoft reset comparison pending. Capture audit and offline regression passed. No firmware changes.
 
 Direct comparison complete: [Raise/SimpleSoft evidence](research/display/N12_RAISE_OWNER_CAPTURE.md#direct-comparison-with-working-simplesoft-reset); extra 50C, different 501/511 and 401, 292 cadence mismatch, 295 matches. Both workflows passed. Unknown frame meanings not assigned; no firmware change.
+
+[Multi-capture state/source audit](../.github/workflows/bk-capture-state.yml): archived six earlier owner captures losslessly; correlate 50C/501/511 with control frames, 401 state and LCD group phase; cross-check recovered original descriptor and CAN dispatch evidence. Pending CI. No runtime changes or CAN transmission.

@@ -88,8 +88,19 @@ int n12_key_target_stop(void){
  if(!n12_key_hook_target((uint32_t)(uintptr_t)callback,0))return 0;
  enabled=0;return 1;
 }
+/* Isolated radio-presence hypothesis; no changes to other CAN IDs. */
+static uint32_t radio_due;
+static uint8_t radio_active;
+static void radio_service(uint32_t now,int ready){
+ if(!ready){radio_active=0;return;}
+ if(radio_active && (int32_t)(now-radio_due)<0)return;
+ const uint8_t record[20]={0x0c,5,0,0,0,0,0,0,3,0,0,0x11,2,0};
+ radio_active=1;
+ radio_due=now+(N12_STOCK_CAN(record)==1?620u:20u);
+}
 void n12_key_autonomous_service(void){
  if(!N12_FUNCTIONAL_TRIAL)return;
+ radio_service(n12_v0113_ticks,*N12_RAM(uint8_t,0x200003cfu) && !*N12_RAM(uint8_t,0x200003b6u));
  if(!enabled){(void)n12_key_target_start(1);return;}
  if(!gate()){(void)n12_key_target_stop();return;}
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);

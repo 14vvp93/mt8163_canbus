@@ -1,0 +1,3 @@
+# Isolated 50C radio-presence trial
+
+Add standard data frame 50C DLC3 110200 through stock enqueue every 620 scheduler ticks, retry after 20 ticks on rejection, no catch-up bursts. Functional trial only; starts after stock 401 presence latch and stops while alternate mode is active. This is not verified ACC detection: latch may persist and first transmission may be later than SimpleSoft. No changes to existing LCD, INFO/CLOCK, 501/511 or 2.5-second cap. Test descriptor, cadence, wrap, rejection and gate reset. Sender attribution and causal effect remain unproven; bench candidate only. CI pending; no export yet.

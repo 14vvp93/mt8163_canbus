@@ -115,5 +115,15 @@ int main(void){
  n12_trial_session_service();assert(uart_count==1 && !diag_count);
  alt=1;n12_trial_session_service();assert(!session_active && enabled);alt=0;
  cf=0;n12_trial_session_service();assert(!installed && !enabled && !info.owner);
+ /* Isolated cadence, rejection, gate loss and wrap tests. */
+ radio_active=0;unsigned count=can_count;
+ radio_service(0xfffffff0u,1);
+ assert(can_count==count+1 && sent[0]==0x0c && sent[1]==5 && sent[8]==3 && sent[11]==0x11 && sent[12]==2 && sent[13]==0);
+ radio_service(603u,1);assert(can_count==count+1);
+ radio_service(604u,1);assert(can_count==count+2);
+ radio_service(605u,0);radio_service(606u,1);assert(can_count==count+3);
+ can_ok=0;radio_service(1226u,1);assert(can_count==count+4);
+ radio_service(1245u,1);assert(can_count==count+4);
+ can_ok=1;radio_service(1246u,1);assert(can_count==count+5);
  return 0;
 }

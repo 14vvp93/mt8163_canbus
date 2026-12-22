@@ -21,11 +21,12 @@ static bool board_wait(board_io *b,uint32_t a,uint32_t mask,uint32_t v)
 }
 void mtf_board_pins(board_io *b)
 {
- /* PA3 analog; PA11/12 AF1, no pulls, push-pull. */
+ /* V0113 0x08002e28: PA11 input, PA12 AF1 output. */
  field(b,GPIOA+0x0c,(3u<<6)|(3u<<22)|(3u<<24),0);
  field(b,GPIOA+4,(1u<<11)|(1u<<12),0);
  field(b,GPIOA+0x24,(15u<<12)|(15u<<16),(1u<<12)|(1u<<16));
- field(b,GPIOA,(3u<<6)|(3u<<22)|(3u<<24),(3u<<6)|(2u<<22)|(2u<<24));
+ field(b,GPIOA+0x2c,3u<<24,1u<<24);
+ field(b,GPIOA,(3u<<6)|(3u<<22)|(3u<<24),(3u<<6)|(2u<<24));
 }
 bool mtf_board_adc_init(board_io *b)
 {

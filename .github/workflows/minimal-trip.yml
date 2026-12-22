@@ -65,16 +65,16 @@ jobs:
         with:
           name: engineering-images-not-for-flashing
           path: /tmp/mtf-build/
-      - name: Prepare V001 test update and SHA-256
+      - name: Prepare V002 test update and SHA-256
         run: |
           mkdir -p /tmp/mtf-release
-          cp /tmp/mtf-build/active.candidate /tmp/mtf-release/Minimal_Trip_V001.upg
+          cp /tmp/mtf-build/active.candidate /tmp/mtf-release/Minimal_Trip_V002.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_V001.upg > Minimal_Trip_V001.upg.sha256
-          sha256sum -c Minimal_Trip_V001.upg.sha256
+          sha256sum Minimal_Trip_V002.upg > Minimal_Trip_V002.upg.sha256
+          sha256sum -c Minimal_Trip_V002.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-V001-test
+          name: Minimal-Trip-V002-test
           path: /tmp/mtf-release/
       - name: Extract stock ADC initialization evidence
         if: github.event_name == 'workflow_dispatch'

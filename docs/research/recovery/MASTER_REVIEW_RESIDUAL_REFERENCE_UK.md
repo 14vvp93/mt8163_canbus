@@ -1,0 +1,11 @@
+# Залишковий аудит і Mazda6 — 10 документів
+- N12_RESIDUAL_RUN13: 19272 code candidates +1208 literal gap bytes, 240 remaining of20720,98.84% classification only. AC8 mode1 retry phase1..3 threshold100, exception7D; mode2 64B stack buffer, no established length guard.
+- N12_RESIDUAL_RUN14: remaining240=190 zero fill+16 self-loop+18 wrapper+16 copy routine; all classified, not semantic closure. AC8 arguments10 scheduled/0 foreground support nominal100ms retries. Stock CAN RX/TX512 each, UART RX512/TX256, not frame capacities.
+- N12_REVISION_EVIDENCE: pinned reference V0113 full SHA7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a, tags offsets4001/7B74; owner SRAM V0112 and matching debug IDs support family not exact part.
+- N12_STOCK_DEFECT_AUDIT: triage metrics not proof of defects.
+- N12_STORAGE_JOURNAL and RAISE_FLASH_PERSISTENCE: 64 slots stride64, programmed52 bytes, four compared bytes, markers5A5A5A5A/A5A5A5A5, sum first48, descending valid scan. UART84 save caller34FE. Journal overlaps update marker at slot32, preserve; no physical power-loss proof.
+- RAISE_FLASH_READ_XREF: fixed metadata read paths and journal copy, not arbitrary CAN or flash export.
+- N12_OFFLINE_CONSOLIDATION: historical BSS1244/text9502, step256->112 ADC128->56 LCD288->152 UART144->56 static frames, not maximum stack. Later physical backup supersedes missing-backup note.
+- N12_FIRST_UART_WRITE: owner27484-byte update stalled offset128 without ACK; resumed FF ACK, loader85 success reported, no independent flash readback.
+- N12_MAZDA6_REFERENCE_AUDIT: GH 423 speed raw/RPM BE2..3 /4/coolant D4-40, not BK verified;39E reverse candidate. GH 290 C0/29187 padded20/2920000000020000000, 100ms burst20ms spacing, clock28F D4=10 D7=04/10/08,40104 clock ACK not INFO. GH ADC measured ~991ohm, thresholds100/336/716/1200/1781/2435/3128, min of channels, not BK qualification. GH custom UART31 namespace incompatible by assumption; Flyaudio Binder9/5/6 not MT8163. GH TPMS active720/728 not BK scope. Reference code partial UART enqueue and pulse counter advancing on failed CAN enqueue are cautions. External repo review is historical and not a new exhaustive source audit.
+Ten documents read, no new hardware or firmware work. Unique global count pending reconciliation.

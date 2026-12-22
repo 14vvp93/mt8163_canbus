@@ -1,0 +1,19 @@
+name: Archived INFO response audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/reverse/audit_info_response_windows.py'
+      - '.github/workflows/info-response-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/reverse/audit_info_response_windows.py > info-response.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: info-response-windows
+          path: info-response.txt

@@ -1,0 +1,2 @@
+# INFO-only investigation after trial 142
+Physical result: trip switching still fails; stock functions remain available; greeting leaves lo. Do not request another capture or export another UPG on this evidence alone. Compare archived command/response windows across adapters, including surrounding neutral frames and 401/400 transitions. This audit is observational, not a proof of causality. The existing 2.5-second hold cap remains unchanged. Next candidate must isolate INFO from greeting and menu-text experiments. No production firmware changes in this commit.

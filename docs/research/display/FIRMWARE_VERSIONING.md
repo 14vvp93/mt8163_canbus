@@ -1,0 +1,2 @@
+# Firmware versioning
+Owner requested three-digit public versions starting at 001. Release 001 is the unchanged V101 DIS experimental firmware (startup 20 to A0). Future public versions increment 002, 003, etc. Internal historical source filenames are retained. GitHub test release tags identify individual CI builds; manifest version is a string preserving leading zeros. Physical qualification remains pending.

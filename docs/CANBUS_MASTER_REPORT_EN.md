@@ -32,6 +32,39 @@ MS-CAN: 125 kbit/s, OBD pins 3/11. HS-CAN: 500 kbit/s, pins 6/14. Do not transfe
 
 Physical observations, capture evidence, static analysis and hypotheses are distinct. Historical CI passes do not establish current deployment or hardware correctness. All 33 review reports are included below, with original source links and blob identifiers. Historical repetitions are retained to preserve evidence; this is not a claim that every underlying repository file was fully read. The 12 remaining large public_worker files were deferred by agreement. Tools and launcher repositories are excluded. The Ukrainian master remains unchanged.
 
+## Comparative display protocol
+
+| Implementation | D4 idle / INFO / CLOCK | Nominal interval |
+|---|---|---|
+| Nano 2018 | A0 / A8 / B0 | 250 ms |
+| FREE | A0 / A8 / B0 | 250 ms |
+| STM32 2019–2024 | A0 / A8 / B0 | 250 ms |
+| MANYA | 20 normal; A8/A0 pulse | 250 ms |
+| chencaidy STM32 | 20 / 28 | ~102 ms |
+| NRoach/subnebula | 20 / 28 / 30 | 100 ms |
+| SimpleSoft | A0 outside, 20 menu, 28/30 | ~212–215 ms |
+| Raise | Trial-dependent | ~108–200 ms |
+
+The three long SimpleSoft captures contain 134, 71 and 51 frames of 0x50C, all payload 110200. Median intervals are 619.68, 619.45 and 618.39 ms. Neither 0C0100 nor 010200 occurs in those captures; 0x58C is absent from all eight audited captures. This does not rule out electrical startup traffic outside recording windows. See [capture audit](https://github.com/14vvp93/mt8163_canbus/actions/runs/51123191053).
+
+## Implementation priorities
+
+1. Preserve the stock bootloader and V0113 functionality; retain the V0112 backup.
+2. Compare wake-to-first-successful-INFO state, including 0x401/400 feedback and sender attribution.
+3. Verify the exact deployed commit and current CI before testing one new factor.
+4. Develop passive Android telemetry independently, with raw values, freshness and explicit unavailable states.
+5. Do not repeat isolated 0x50C, 0x292 grouping or matching 0x28F as new hypotheses.
+
+## Audit accounting
+
+| Source | Inventory | Limitation |
+|---|---:|---|
+| mt8163_canbus | 331 Markdown paths | 304 name matches, not full-read proof; 27 classified separately |
+| public_worker | 83 text files | 12 full, 5 partial, 11 duplicates, 43 excluded, 12 deferred |
+| mt8163_esp32 | 3 relevant documents | 5 excluded |
+
+[Ukrainian master and original executive synthesis](CANBUS_MASTER_REPORT_UK.md) · [Main audit ledger](research/AUDIT_LEDGER_RECONCILIATION.md) · [Archive ledger](research/AUDIT_LEDGER_PUBLIC_WORKER.md)
+
 ## Navigation
 
 - [1. Architecture and project rules](#1-architecture-and-project-rules)
@@ -429,7 +462,7 @@ Partial review, not completion of all repositories. Sources below were fully rea
 
 ### Stock behavior
 - [N12_CAN_LCD_TEMPLATES](https://github.com/14vvp93/mt8163_canbus/blob/main/docs/research/display/N12_CAN_LCD_TEMPLATES.md): cold RAM 28F=8000000000000000, 290=C052616973652054, 291=8765636820202020, 292=0000002000000000. In later captures 292=0000000020000000; do not equate cold templates with runtime. TX record 20 bytes, DLC at +8, payload +11; RX ABI differs. UART00/07 text, 06/26 control, ADC47B4 gated INFO. Complete closure of indirect writers is not established.
-- [N12_BK_INFO_WIRE_LIFECYCLE](https://github.com/14vvp93/mt8163_canbus/blob/main/docs/research/display/N12_BK_INFO_WIRE_LIFECYCLE.md): custom AutoCAN native INFO body 05 06 00 80 / 05 06 00 00. LEN04 stereo body 04 06 P0 retains previous P1 in the persistent output record; verified static defect, not an established cause of BC failure. D4.bit3 = seen401 ? P1.bit7 : P0.bit6. P0.bit6 також D7.bit4; P0.bit1 MD IN. 401 latch does not establish freshness. ADC MODE gate seen401 && !seen433.
+- [N12_BK_INFO_WIRE_LIFECYCLE](https://github.com/14vvp93/mt8163_canbus/blob/main/docs/research/display/N12_BK_INFO_WIRE_LIFECYCLE.md): custom AutoCAN native INFO body 05 06 00 80 / 05 06 00 00. LEN04 stereo body 04 06 P0 retains previous P1 in the persistent output record; verified static defect, not an established cause of BC failure. D4.bit3 = seen401 ? P1.bit7 : P0.bit6. P0.bit6 also D7.bit4; P0.bit1 MD IN. 401 latch does not establish freshness. ADC MODE gate seen401 && !seen433.
 - [N12_BK_INFO_GATES](https://github.com/14vvp93/mt8163_canbus/blob/main/docs/research/display/N12_BK_INFO_GATES.md): separate opt-in host gate, default unchanged. Arbitration candidate, not proof of stock behavior.
 - [N12_INFO_ONESHOT_FIELD_RESULT](https://github.com/14vvp93/mt8163_canbus/blob/main/docs/research/display/N12_INFO_ONESHOT_FIELD_RESULT.md): ON, 205ms actual host release, no competing traced command, LCD no response; host write not CAN delivery. 285=600000, 400=0025FFFE00480114.
 - [N12_BK_INFO_BASELINE_TRIAL](https://github.com/14vvp93/mt8163_canbus/blob/main/docs/research/display/N12_BK_INFO_BASELINE_TRIAL.md): 20/28/20 candidate only in qualified local mode, label center independent from left trip field; long MODE enter, short MODE exit, 10s timeout. Physical qualification not established by this document.

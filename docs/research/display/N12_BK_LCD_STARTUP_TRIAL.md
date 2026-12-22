@@ -12,3 +12,5 @@ New bounded experiment:
 - Owner requested this specific bench experiment; one-time export remains explicitly marked unqualified. Physical restore and native page change not verified. No deployment claim or hardware operations.
 
 CI pending. The 150-tick delay is a candidate schedule measured from first accepted eligible 28F, not a proven ACC timestamp. 
+
+CI #141: offline #368 and public replay #98 passed; target host regressions passed (including startup and menu ordering), then active link failed at 236 bytes over the fixed 6144-byte region. Enable per-function/data sections and garbage collection for the active link, keeping explicit roots for all six stock hook destinations and all previously required symbols. No source behavior or size boundary changed; rerun all validation.

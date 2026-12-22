@@ -79,7 +79,7 @@ void mtf_sent(trip_state *s)
 int main(void)
 {
  trip_state s={0}; char label[13]; uint8_t d[8];
- mtf_payload(&s,d); assert(d[4]==0x20 && d[7]==0);
+ mtf_payload(&s,d); assert(d[4]==0xa0 && d[7]==0);
  for(unsigned i=0;i<COUNT;i++) {
   assert(s.selected==i);
   mtf_key(&s,MODE_LONG,0);

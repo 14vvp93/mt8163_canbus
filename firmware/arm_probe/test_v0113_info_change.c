@@ -13,13 +13,13 @@ int main(void){
  uint32_t t=UINT32_MAX-100;
  ok=0;step(&s,r,t,1,0x20,0);assert(!s.owner);
  ok=1;step(&s,r,t+20,1,0x20,0);assert(s.owner);
- s.pending=s.held=6;step(&s,r,t+220,1,0x28,0x10);
- for(unsigned j=1;j<10;j++)step(&s,r,t+220+j*200,1,0x28,0x10);
- s.held=0;step(&s,r,t+2220,1,0x20,0);
- step(&s,r,t+2420,1,0x20,0);
- s.pending=7;step(&s,r,t+2620,1,0x30,8);
- step(&s,r,t+2820,1,0x20,0);
- step(&s,r,t+2821,0,0xa0,0);assert(!s.owner);
+ s.pending=s.held=6;step(&s,r,t+20+N12_INFO_PERIOD,1,0x28,0x10);
+ for(unsigned j=1;j<10;j++)step(&s,r,t+20+(j+1)*N12_INFO_PERIOD,1,0x28,0x10);
+ s.held=0;step(&s,r,t+20+11*N12_INFO_PERIOD,1,0x20,0);
+ step(&s,r,t+20+12*N12_INFO_PERIOD,1,0x20,0);
+ s.pending=7;step(&s,r,t+20+13*N12_INFO_PERIOD,1,0x30,8);
+ step(&s,r,t+20+14*N12_INFO_PERIOD,1,0x20,0);
+ step(&s,r,t+21+14*N12_INFO_PERIOD,0,0xa0,0);assert(!s.owner);
  assert(r[15]==i);
  }
  return 0;

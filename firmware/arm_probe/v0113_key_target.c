@@ -7,21 +7,19 @@ extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
 static N12InfoService info;
 static uint8_t enabled,qualified,text_owner;
-static int trace_enqueue(const uint8_t *p){
- int result;
- /* After accepted 28F, group 290/291 and the qualified unchanged 292.
-  * Rejected or unqualified records fall back to stock until next cycle. */
- if(keys.gesture.mode){
-  text_owner=0;
-  for(unsigned i=0;i<2;i++){
-   const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*i);
-   if(n12_trip_text_record(r) && r[0]==0x90u+i &&
-      n12_trip_text_tx(r,1,N12_STOCK_CAN)==1)text_owner|=(uint8_t)(1u<<i);
-  }
-  const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004dcu);
-  if(n12_lcd_292_record(r) && N12_STOCK_CAN(r)==1)text_owner|=4u;
+static void group_text(void){
+ text_owner=0;
+ for(unsigned i=0;i<2;i++){
+  const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*i);
+  if(n12_trip_text_record(r) && r[0]==0x90u+i &&
+     n12_trip_text_tx(r,1,N12_STOCK_CAN)==1)text_owner|=1u<<i;
  }
- result=N12_STOCK_CAN(p);
+ const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004dcu);
+ if(n12_lcd_292_record(r) && N12_STOCK_CAN(r)==1)text_owner|=4u;
+}
+static int trace_enqueue(const uint8_t *p){
+ if(keys.gesture.mode)group_text();
+ int result=N12_STOCK_CAN(p);
  if(result!=1)text_owner=0;
  return result;
 }
@@ -109,10 +107,7 @@ void n12_key_autonomous_service(void){
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
  if(!keys.raw)info.held=0;
  if(keys.gesture.mode && !info.running && !text_owner){
-  for(unsigned i=0;i<2;i++){
-   const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*i);
-   if(n12_trip_text_tx(r,1,N12_STOCK_CAN)==1)text_owner|=1u<<i;
-  }
+  group_text();
   info.due=n12_v0113_ticks+400u;
   info.running=1;
  }

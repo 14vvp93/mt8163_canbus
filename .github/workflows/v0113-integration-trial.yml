@@ -978,7 +978,7 @@ jobs:
       # The exact parent + commit message permits only this explicitly requested
       # unqualified bench export; no assertion of physical recovery.
       - name: Verify requested bench package and matching updater
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '008d96f4b1c7d5302659791d323118b5533f1103' && github.event.head_commit.message == 'Export LCD sequence experiment') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'ece69df165ce66dec41e4046a103e428c5dff205' && github.event.head_commit.message == 'Export compact LCD sequence trial') }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/trial"
@@ -1006,7 +1006,7 @@ jobs:
           print('Verified bench UPG:', json.dumps(info))
           PY
       - uses: actions/upload-artifact@v6
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '008d96f4b1c7d5302659791d323118b5533f1103' && github.event.head_commit.message == 'Export LCD sequence experiment') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'ece69df165ce66dec41e4046a103e428c5dff205' && github.event.head_commit.message == 'Export compact LCD sequence trial') }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |

@@ -78,8 +78,9 @@ bool mtf_can_send(can_tx *t,uint16_t id,const uint8_t *d,uint8_t n,uint32_t now)
  if(t->pending) {
   if(status&1u) {
    io->write(io->ctx,8,1u);
+   bool ok=!t->aborting && !!(status&2u);
    t->pending=t->aborting=false;
-   return !!(status&2u);
+   return ok;
   }
   if(!t->aborting && (uint32_t)(now-t->since)>=20u) {
    io->write(io->ctx,8,0x80u); t->aborting=true;
@@ -128,6 +129,14 @@ int main(void){
     assert(!mtf_can_send(&t,0x28f,d,8,0));
     assert(t.pending && m.r[0x180/4]==((0x28fu<<21)|1u));
     m.r[2]=3; assert(mtf_can_send(&t,0x28f,d,8,1));
+    assert(!t.pending);
+    m.r[2]=1u<<26;
+    assert(!mtf_can_send(&t,0x28f,d,8,10));
+    m.r[2]=0;
+    assert(!mtf_can_send(&t,0x28f,d,8,30));
+    assert(t.aborting && m.r[2]==0x80);
+    m.r[2]=3;
+    assert(!mtf_can_send(&t,0x290,d,8,90));
     assert(!t.pending);
     return 0;
 }

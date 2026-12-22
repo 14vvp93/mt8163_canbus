@@ -411,3 +411,251 @@ Static historical findings, no new hardware tests or firmware changes. Full cros
 ### Boundary
 No new physical tests, firmware changes or CAN transmissions. Historical evidence only. Full cross-repository review incomplete.
 
+
+---
+
+## 18.12. docs/research/can/MASTER_REVIEW_TELEMETRY_UK.md
+
+Джерело blob: `36212213b47f368b0baf3b73bf257662f159d091`
+
+## Ревізія телеметрії та CAN моделей
+9 нових повністю прочитаних документів.
+- [Source boundary](RAISE_BK_SOURCE_BOUNDARY_REVIEW.md): OEM HS fuel level/distance/injection, MS ambient/RPM/speed/coolant/trip; no numeric IDs in chart. Madox 2006 AU AT, HS4F2 odometer candidate, high beam and binary occupancy; Polish 2007 diesel confirms28F/290/291/400 without radio. Simulator460 D1 A1 vs A0 candidate only, wrong265 DLC. Drive2 inaccessible.
+- [Trip crosscheck](RAISE_BK_TRIP_COMPUTER_CROSSCHECK.md): subnebula/Nroach 125kbps, 201 BE RPM/speed100,265 bits5/6,285 bit5,400 four BE words,420 D0 abs(raw-40) flawed, D2 modulo counter conflicting0.1/0.2mL,433 door/handbrake/reverse. 65536 arithmetic tests not calibration. PJCan PDF inaccessible in historical pass.
+- [MS crosscheck](RAISE_MS_CAN_TELEMETRY_CROSSCHECK.md): exact15 stock IDs;201/265/295/420/460 absent; OEM confirms signal existence not IDs; no cabin mapping. Prior accept-all candidate.
+- [Capability](RAISE_CAPABILITY_MAP.md): 14 functional handlers+7FF BX LR; 3F3->31 confirmed six-byte compare/copy, corrects earlier candidate. 482/48B->41 gated B6/E2. 285 sets latch C4 and ED bit7 if high nibble>=40. UART RX12 entries00/06/07/26/83/84/85/90/97/D9/E0/E2. Earlier ESP recommendation superseded.
+- [Strategy](RAISE_ENHANCED_STRATEGY.md): owner-approved revision2 independent N12 application and Android service, original reference/recovery, static bounded C, single TX owner, listen-only bringup, verified TX allowlist, unknown GPIO untouched. No AutoCAN removal until parity/rollback. Historical blockers not current status. No automatic APK builds.
+- [ARM probe](RAISE_ARM_TELEMETRY_PROBE.md): 201/420/265 DLC8/8/2,27B state,262252 checks,131072 combinations,210B ARM text, stack16/24/0, no ARM execution, no freshness.
+- [433 probe](RAISE_STATUS_PROBE_433.md): 36B state,262275 checks.
+- [Extended](RAISE_EXTENDED_PROBE.md): seven IDs201/420/265/433/285/400/460,63B,262356 checks.
+- [Host model](RAISE_TELEMETRY_HOST_MODEL.md): synthetic700..702 only,200ms cadence,1000ms freshness, empty queue/stock priority, wrap expiry fix,10183 deterministic checks,300000 randomized assertions historical uncommitted harness, one hour9600 offers/8400 skips,12B assumed wire6.25ms, no actual UART.
+### Previously fully read but not yet indexed (13)
+- [Body sources](N12_BK_BODY_SOURCES.md): independent433/43E timestamps/disagreement, DLC8/6..8,8192 combinations, no inferred trunk; later removed hot path.
+- [Dispatch consolidation](N12_BK_DISPATCH_CONSOLIDATION.md): compact slot+1/shared freshness,18432 passive and18432 stock acceptance cases,15 handlers,7FF no-op.
+- [Door arbitration](N12_BK_DOOR_ARBITRATION.md): 433 high nibble last writer,43E D4 bits4/5/2/3->7/6/5/4, D4 bit0 OR D5 bit7->3,D4 bit1->2;433 retains extras,400 bit0 only;32768 combinations.
+- [Motion freshness](N12_BK_MOTION_FRESHNESS.md):1086 frames201,344 unique,RPM636..1946,speed zero,65536 BE tests, synthetic1388=50km/h not measured.
+- [Mixed replay](N12_BK_MIXED_REPLAY.md):20000 synthetic records, shared model not original binary, no real timing.
+- [Public replay](N12_BK_PUBLIC_REPLAY.md):14292 MS frames seven sessions,216 VIN frames zeroed, ordinal ticks.
+- [Raw signals](N12_BK_RAW_SIGNALS.md):201 second word15124..19804,420 D1=9E,433 D2=08, counter920 zero/158 one/1 two/1 wrap, no new physical semantics.
+- [Recovery observer](N12_BK_RECOVERY_OBSERVER.md): ordered validated records before release, fault clears,201 no UART writes, no new TX.
+- [Replay coverage](N12_BK_REPLAY_COVERAGE.md): CI49079521447/49079521493,29088 matching UART bytes public,97634 synthetic, BSS1344/text10114;3535 short401 rejected then corrected.
+- [Short401](N12_BK_SHORT_401.md): stock zero-fill beyond DLC, CF latch,ED bit6 from D3 bit1; DLC1..8 accepted, absent D3 clears flag, DLC0 rejected conservatively;524288 combinations.
+- [Typed snapshot](N12_BK_TYPED_SNAPSHOT.md): nine sources, per-source freshness, stale zero/mask, lifecycle RUN/no CAN fault/drop,512 masks.
+- [Compact probe](RAISE_BK_COMPACT_PROBE.md): nine IDs,58B state, no initial freshness.
+- [Integrated probe](RAISE_BK_INTEGRATED_PROBE.md):100B state, nine sources, historical prototype.
+### Boundary
+22 sources indexed here, 9 newly read and 13 previously read. No firmware changes or new tests. Full cross-repository review incomplete.
+
+
+---
+
+## 18.13. docs/research/display/MASTER_REVIEW_CLIMATE_SPI_UK.md
+
+Джерело blob: `60e12e27872437630e5523b046e7dcd6448741d5`
+
+## Ревізія SimpleSoft, клімату та SPI
+Часткова ревізія загального звіту; 11 джерел прочитано повністю.
+- [SimpleSoft firmware discovery](N12_SIMPLESOFT_FIRMWARE_DISCOVERY.md): RP5-MZ-002/MZ-SS-06 XP, V2.20.007CYN, K0090, DC20250910. Exact firmware unavailable. Owner updater /simpplesoft/, .UPDE, blocks <=64, unsigned sum, no observed host decryption; 08002000 declaration not proof MCU/base. No cross-flash.
+- [Settings mode](N12_SIMPLESOFT_SETTINGS_MODE.md): owner long MODE Settings, NEXT page, long NEXT reset, autoexit estimated5–10s; Raise TripComputer label center, left trip field separate; long MODE enter, short MODE exit on release, 10s candidate timeout, PREV-long reset historical policy.
+- [Implementation](N12_SIMPLESOFT_IMPLEMENTATION.md): historical stage2 NEXT SET D4/D7=28/10, PREV CLOCK=30/08, one frame or2s, 200 ticks, exit A0/00, release-triggered then superseded by live keys. No physical threshold proof.
+- [Climate source](N12_CLIMATE_SOURCE.md): t=10*(D1>>4)+(D1&15), raw=FE if !(D3&78hex), else (2*t+!!(D2&38hex)) mod256; no stock BCD validation. AMB D0 bit1; 433 C2=((D5&3)*64+(D6>>2)+40) mod256. Positive-only overlay C2=101..149 conservative candidate.
+- [Ambient read](N12_BK_AMBIENT_READ.md): x=D5&3,y=D6>>2; CD=(64*x+2*y-40) mod256 dependent on C2, not independent sensor. Signed candidate C2-100; stock SPI raw=(2*C2-200) mod256. Fan=max(0,((D3>>3)&15)-1). Airflow code mapping 10/18/08/48/40 to logical1..5; physical labels unknown. Freshness/DLC validation.
+- [Signed ambient](N12_AMBIENT_SIGNED.md): -20 D8,-10 EC,-1 FE,0 00,+20 28; collision confirmed in SPI arithmetic, not physical CAN LCD. Logical middle segment first slot 2000114B bit0, second bit2, third bit1. Signed layout opt-in unqualified, decimal -9..49 or integer -40..49. 196608 layout cases.
+- [Temperature renderer](N12_TEMPERATURE_RENDERER.md): raw1..253 glyph indices raw/20,(raw/2)%10,(5*(raw%10))%10; FE blank,00 selectors14/10/11,FF14/12/13 (LO/HI candidates). Table 3F 18 76 7C 59 6D 6F 38 7F 7D 07 4E 5B 18 00 04. No signed handling. 65536 tests.
+- [HVAC indicators](N12_HVAC_INDICATORS.md): D0 bits6/4/2 -> A1 bits7/2/0; airflow ((D2&5)<<4)|((D3>>4)&8) -> A1 field 10->08,18->18,08->10,48->50,40->40; preserve unknown. Fan segments thresholds1..7. Fan0 retains indicator8.4. 524288 state and1048576 indicator cases, physical symbols unverified.
+- [SPI model](N12_SPI_MODEL.md): selectors2/5/8 command80 text,3/6/9 command90 indicators,4/7/10 command00 segments, each14-byte payload; bounded TXE/RXNE poll and fault latch, no physical driver.
+- [SPI trace](N12_SPI_TRACE.md): selector1 command49 aux3 bytes, selector11 reset/no transfer; logical GPIO/delay sequence not physical levels or microseconds. Supersedes unresolved selector1 in earlier model.
+- [SPI cadence](N12_SPI_CADENCE.md): nominal50ms event,11 events=550ms cycle, mode bit7 inhibit, event coalescing possible. Aux initial 0C0602. Estimated SCK140625Hz assuming PCLK2=36MHz, mode3, 139 bytes/cycle, ideal7.91ms clock-only. Not measured. Corrected UART06 mapping P0 bit5 -> D4 mask10,D7 mask04; bit6 -> D4 mask08,D7 mask10. INFO shares bit6, not bit5.
+### Boundary
+All tests and static results are historical. SPI destination and physical symbols not established. No firmware change. This is not completion of full cross-repository review.
+
+
+---
+
+## 18.14. docs/research/display/MASTER_REVIEW_HVAC_COMPOSITION_UK.md
+
+Джерело blob: `a2e3b048a76b4002d918917bb839df1668be1383`
+
+## Ревізія HVAC та композиції LCD
+12 повністю прочитаних документів; RAISE_DISPLAY_TX_XREF.md отримано з обрізаним виводом, не зараховано.
+- [HVAC source](RAISE_BK_HVAC_SOURCE_FOLLOWUP.md): OEM MS ambient/PJB, RPM/speed/coolant/IC, no cabin broadcast listed; 295 clutch BK report vs BL defrost, unresolved.
+- [2A0 full](RAISE_CAN_2A0_CLIMATE_FULL.md): A=200003FC B=20001164; D0 bit6 A1.7/inverse B0.5, bit4 A1.2/B0.3, bit2 A1.0/B0.6; fan max(0,((D3>>3)&15)-1); AMB D0 bit1 selects C2; airflow ((D2&5)<<4)|((D3>>4)&8), codes10/18/08/48/40 -> B1 1..5, unmatched retain; B3/B4 t>=60?t-60:2*t-30+!!(D2&38), modulo256; later climate source closes BA.
+- [Climate temperature](RAISE_CLIMATE_TEMPERATURE.md): generic old FD21 flags, setpoint raw/2+15 C or raw+60 F, FF unavailable; FD27 raw/2-40. Mixed AMB signedness provisional. Optional second port not confirmed. No actual cabin.
+- [TX callers](RAISE_CLIMATE_TX_CALLERS.md): fixed FD28 helper real, no established caller after direct/cross-block/pointer scans; not proof of dead code. A->A+4 change candidate maps A1 flags to C7, no UART call.
+- [SPI](RAISE_DISPLAY_SPI.md): TXE/RXNE polling no timeout, command+14 bytes, GPIO masks04/10/40, raw delay counts not microseconds; later clock report supersedes unknown frequency.
+- [Host hook](RAISE_DISPLAY_UART_HOST_HOOK.md): LEN15 ID07 12 ASCII padded20; MAZDA 3 BK example FD0F074D415A4441203320424B2020C3; synchronized existing service update guard; old decoder array17 differs.
+- [HVAC audit](RAISE_HVAC_SENSOR_AND_DISPLAY_AUDIT.md): EATC local cabin/evap/solar/actuator inputs; no validated PID. AMB renderer (2*C2-200)&255 vs BA setpoint; FE/00/FF special; no UART forwarding proven.
+- [Gestures](RAISE_VEHICLE_STATE_AND_GESTURES.md): historical host model independent snapshots age, no expiry;1200/10000/5000ms proposed, release classification,1042 assertions; long NEXT historical not current desired PREV.
+- [Config keys](N12_CONFIGURABLE_KEYS.md): opaque IDs<=128, release-confirmed media action, defaults1200/5000/5000, cancellation on missing release/gate loss,20008 boundary cases; historical INFO NEXT reset.
+- [Digit model](N12_DIGIT_MODEL.md): four slots,262144 cases, preserve unrelated bits, selector10 bit6,11..255 blank, distinct temperature renderer.
+- [Composition](N12_LCD_COMPOSITION.md): ordered2A0 DLC4/433 DLC8, independent inclusive2000ms freshness policy, seed A1 invalidated on expiry, missing AMB independent, qualified fresh base, no TX.
+- [LCD service](N12_LCD_SERVICE.md): event EA bit2, EC bit7 alternate inhibits, nominal CAN100ms phases20/40/60/80 for290/291/292/28F; SPI50ms event550ms cycle, joint1100ms; one snapshot per due call, loss resets phases/history, no catchup,110000 ticks4400 CAN/2000 SPI candidates. Historical offline model.
+No firmware changes or new physical tests. Full review incomplete. TX_XREF needs separate paginated reading.
+
+
+---
+
+## 18.15. docs/research/display/MASTER_REVIEW_LCD_ADDENDUM_UK.md
+
+Джерело blob: `00fcc50dac998061d0cd4864a67ebd329b0c3ccd`
+
+## Доповнення до CANBUS MASTER REPORT — ревізія LCD/INFO
+Статус: часткова ревізія, не завершення всіх репозиторіїв. Джерела нижче прочитані повністю у двох останніх пакетах.
+
+### Штатна поведінка
+- [N12_CAN_LCD_TEMPLATES](N12_CAN_LCD_TEMPLATES.md): cold RAM 28F=8000000000000000, 290=C052616973652054, 291=8765636820202020, 292=0000002000000000. У пізніх логах 292=0000000020000000; не ототожнювати cold template з runtime. TX record 20 bytes, DLC at +8, payload +11; RX ABI інший. UART00/07 text, 06/26 control, ADC47B4 gated INFO. Повна closure непрямих writers не доведена.
+- [N12_BK_INFO_WIRE_LIFECYCLE](N12_BK_INFO_WIRE_LIFECYCLE.md): власний AutoCAN native INFO body 05 06 00 80 / 05 06 00 00. LEN04 stereo body 04 06 P0 залишає попередній P1 у persistent output record; verified static defect, не доведена причина BC failure. D4.bit3 = seen401 ? P1.bit7 : P0.bit6. P0.bit6 також D7.bit4; P0.bit1 MD IN. 401 latch не freshness. ADC MODE gate seen401 && !seen433.
+- [N12_BK_INFO_GATES](N12_BK_INFO_GATES.md): окремий opt-in host gate, default unchanged. Arbitration candidate, не stock proof.
+- [N12_INFO_ONESHOT_FIELD_RESULT](N12_INFO_ONESHOT_FIELD_RESULT.md): ON, 205ms actual host release, no competing traced command, LCD no response; host write not CAN delivery. 285=600000, 400=0025FFFE00480114.
+- [N12_BK_INFO_BASELINE_TRIAL](N12_BK_INFO_BASELINE_TRIAL.md): 20/28/20 candidate only in qualified local mode, label center independent from left trip field; long MODE enter, short MODE exit, 10s timeout. Physical qualification not established by this document.
+- [N12_INFO_ONLY_RESTART](N12_INFO_ONLY_RESTART.md): trial142 failed BC, greeting leaves lo; isolate INFO, no repeat blind export.
+- [N12_BK_PREV_RESET_EVIDENCE](N12_BK_PREV_RESET_EVIDENCE.md): local counter five modes, no verified native PREV; no four-forward emulation. RESET only qualified average speed/consumption, receiver behavior not proof of accepted Raise command.
+
+### Моделі жестів та планувальника
+- [N12_BK_FIRMWARE_GESTURES](N12_BK_FIRMWARE_GESTURES.md): ADC4 11 MODE,12 PREV,13 NEXT candidates; direction unverified; 1000/5000 test ticks; release actions, neutral after cancel.
+- [N12_BK_GESTURE_SHADOW](N12_BK_GESTURE_SHADOW.md): diagnostic mailbox latest only, stock UART unchanged.
+- [N12_BK_GESTURE_EXCLUSIVE](N12_BK_GESTURE_EXCLUSIVE.md): sole ADC4, neutral, 433 and qualified host gate; paired media on release changes hold/repeat semantics, experimental.
+- [N12_BK_GESTURE_EDGES](N12_BK_GESTURE_EDGES.md): consume new edge once, mailbox diagnostic; 512 synthetic sessions.
+- [N12_BK_INFO_PULSE](N12_BK_INFO_PULSE.md): NEXT only, high 200 ticks from first authorized candidate, neutral gap100 from low; busy discarded, no wire ACK.
+- [N12_BK_INFO_INTEGRATION](N12_BK_INFO_INTEGRATION.md): 100 scenarios, UART backpressure, forced phase7 not real cadence.
+- [N12_BK_INFO_DEADLINE](N12_BK_INFO_DEADLINE.md): 400 ticks to first high and from high to low, all ten initial phases tested; fault cannot guarantee neutral delivery.
+- [N12_BK_SCHEDULER_INFO](N12_BK_SCHEDULER_INFO.md): synthetic full scheduler with 433/2A0, two high candidates, low after200, starvation fault.
+- [N12_BK_INFO_OUTCOMES](N12_BK_INFO_OUTCOMES.md): accepted/completed/busy/canceled/expired counters, completed means candidate authorization only.
+- [N12_BK_RESET_MODEL](N12_BK_RESET_MODEL.md): long hold1500, deadline1800, start400, gap100; abstract RESET, not deployed.
+- [N12_SIMPLESOFT_LIVE_KEYS](N12_SIMPLESOFT_LIVE_KEYS.md): NEXT/PREV SET/CLOCK on press, retain while held, cap2500, at least one accepted high; integration test migration pending in that historical document.
+
+### Локальний SPI LCD
+- [N12_NUMERIC_SOURCE_CLOSURE](N12_NUMERIC_SOURCE_CLOSURE.md): mode0 UART85 hours/minutes; mode1 CAN400 ((D2&63)<<8)|D3; mode2 ((D4&63)<<8)|D5; mode3 ((D6&7)<<8)|D7; mode4 D1, unit D0&1. Thresholds 10000/10000/2000/253. Physical scale not calibrated. Separate SPI renderer, not CAN28F.
+- [N12_BK_LOCAL_PAGE](N12_BK_LOCAL_PAGE.md): bidirectional local wrap, freshness, 262144 combinations; no receiver page observation.
+- [N12_BK_TRIP_PAGE](N12_BK_TRIP_PAGE.md): external fresh page observation required for abstract RESET; no producer; 400 cannot establish selected page.
+- [N12_BK_NUMERIC_RENDER](N12_BK_NUMERIC_RENDER.md): recovered segment masks and leading zero rules, 70144 combinations, physical labels unknown.
+- [N12_BK_LOCAL_LCD](N12_BK_LOCAL_LCD.md): numeric overlay on qualified base, stale leaves base intact.
+- [N12_BK_LOCAL_CLOCK](N12_BK_LOCAL_CLOCK.md): valid atomic hour/minute pair differs from stock independent retention; NEXT/PREV local wrap, RESET unexecuted.
+- [N12_BK_SCHEDULER_LOCAL](N12_BK_SCHEDULER_LOCAL.md): exclusive local vs pulse route, SPI only, clock freshness60000 and blink500/500 engineering settings.
+- [N12_BK_SHARED_RENDER](N12_BK_SHARED_RENDER.md): shared renderer, 368640 patterns; no measured RAM reduction claimed.
+- [N12_BK_SINGLE_SNAPSHOT](N12_BK_SINGLE_SNAPSHOT.md): one 74-byte snapshot instead of duplicate, 14080 patterns; object BSS1408/text11406, stack frames88/240 not total.
+- [N12_BK_LCD_TEXT_OWNERSHIP](N12_BK_LCD_TEXT_OWNERSHIP.md): text-only disable restores current base, preserves INFO/control/climate; empty enabled string blanks; 3328 cases. INFO and control share D4 bit3.
+
+### Висновок
+Локальна SPI модель не є доказом перемикання штатного LCD. Відрізняти host write, candidate authorization, enqueue, physical CAN TX та receiver response. Не повторювати trial142, native short INFO, 292 grouping або steady 50C як нові гіпотези. Усі наведені CI результати історичні; актуальний deployed build потребує окремої перевірки. Прошивку не змінено.
+
+
+---
+
+## 18.16. docs/research/display/MASTER_REVIEW_LCD_SOURCES_UK.md
+
+Джерело blob: `3f93dfe5c710cfe94965c4749c562adcd78a0ba5`
+
+## LCD: завершення ревізії джерел
+Три документи прочитано повністю.
+- [Global research](MAZDA3_BK_LCD_GLOBAL_RESEARCH.md): OEM ON required, INFO hold>=1.5s rounds clock on release; short INFO advances DIS, CLOCK returns time; reset average consumption/speed. Owner 06 00 80 2000ms clock rounding consistent with INFO, 06 02 80 MD IN rejected. Toronto stock captures C0/C1 first byte, D3 00/22/18 punctuation/context not universal media enum, D4 08 INFO/10 CLOCK/80 event candidate, D7=03. Madox YeYuS corroboration, no separate steering CAN ID. Text C0/87 7+5, alternate85 5+7 report, competing owners cause tearing. OEM view cadence2/60/60/10s, current below5km/h dashes, average reset blank~60s, range refuel threshold~20L. US/Imperial mpg constants235.214583/282.480936. March2005 facelift LCD moved to MS-CAN, earlier chart not identical. LCD I/O check01 CAN,02 peer ACU/EATC/HEC,03 segments,04 TNS physical input. Steering ladder ohms VOL-51..56 VOL+140..154 SCAN286..315 PRESET534..589 MODE985..1080 MUTE1940..2130 released4800..5290; not ADC voltages. Mazda5 38A/3BA/39F sibling only; HS4EA vs4EC cruise trim-specific; 20F brake pressure and205 D2 mask40 candidate; m3scan named PIDs not numeric IDs. No full verified target DBC. Historical proposed short test superseded by later failed trials.
+- [Sunrekax](N12_DROPBOX_SUNREKAX_COMPARISON.md): Nano idle80 00 00 00 A0 00 00 00, INFO A8 CLOCK B0, INFO2 D0=81; FREE INFO D0=A0 CLOCK=C0; STM32 D1=10 idle/20 INFO CLOCK, INFO2 D1=00 early/10 later. All125kbps elapsed>250ms, Nano/STM28F then290/291, FREE reverse, C0/87. STM idle D1 dynamic10/20/00. UART FD052640006B INFO,8000AB INFO2,20004B CLOCK,00002B release, not Raise equivalence. No separate DIS enable or local401 gate. Source not physical validation.
+- [TX cross references](RAISE_DISPLAY_TX_XREF.md): all30490 characters reviewed in three contiguous slices. Raw candidate disassembly with repeated windows, not full dataflow. 05FC queue2000081C consumer converts at061C and sends at0626 to40006400; 1084 sends record200004F0 (later identified3F0), after counter>5 UART40 and conditional32/33. 2E0E text fill spaces, 2F6C second text writer copies to SPI2000113A and RAM2000045E max12, NUL->space. 2E60/2FF4 control bit mapping P0 bits5/6->D4 10/08 and D7 04/10, bit7->D7 08, bits0..4->D0 40/20/10/04/02; P1 bit7 latch and modulo5 mode gated CF. 3564 clock validates hours<24/minutes<60. 4E90 scheduler counter2/4/6/8 records290/291/292/28F reset10. 4EE4 event flags consumed individually. 52BC UART67 register snapshot candidate unrelated to BC. Later ABI/scheduler reports supersede early interpretations. No new firmware or physical tests.
+Full cross-repository review incomplete.
+
+---
+
+## 18.17. docs/research/display/MASTER_REVIEW_NATIVE_BC_UK.md
+
+Джерело blob: `7ee8a4d708e64d2cc04e3db90212727054cf191a`
+
+## Ревізія штатного БК: відкриті реалізації та фізичні логи
+7 документів прочитано повністю.
+- [Open implementations](N12_BK_INFO_OPEN_IMPLEMENTATIONS.md): MANYA Nano MCP2515 125kbps,250ms,290/291/28F,20/A8/A0/20, one high NEXT/four reset, C0/85 overlap; chencaidy F072 125kbps ~102ms,20/28/20, immediate UART edges, RX433 only, C0/85, bitfield serialization inferred; NRoach/subnebula100ms one redraw28 then20,28F/290/291 C0/87, falling edge, same lineage. No401 gate in these TX paths. No universal D4 bit80 enable. PJCAN protected images not decrypted. Drive2 inaccessible. Historical Raise cold20/28/20,200/1500 ticks, CF+fresh401, accepted enqueue not bus ACK.
+- [SimpleSoft bench](N12_SIMPLESOFT_BENCH.md): ceb0bc8 CI51078080999/51078081023/51078081391 passed,292/295 stock,2500 cap, bench only.
+- [Capture2](N12_SIMPLESOFT_CAPTURE2.md):13961 frames82.693704s20 IDs125kbps, host time/no errors accounting. 28F D4/D7 A0/00=67,20/00=314,28/10=28,30/08=17. Settings9.204345 blank19.564044 Settings23.158479; A0->20 at9.554462/23.624733,20->A0 at19.561166. 291=8720202020200000,292=0000000020000000. 426 each28F/290/291/292 median211.976/211.522/210.806/211.130ms;295/2A0 414 each. CLOCK32.228458..34.141614 ten frames, neutral34.275208,40104->0D33.788317. SET40.588869/43.682629 two frames each,09 then0D. CLOCK45.892553/57.140911/60.885590/74.059326;0D->08 at60.908722. SET series64.943431..71.863345,08/0C and28/2C. 401 counts04:1093,08:498,09:443,0D:433,0C:181,28:14,2C:15 median31.6465ms. Physical gestures not independently timestamped.
+- [Gestures](N12_SIMPLESOFT_GESTURES.md): long MODE enters Settings while held, NEXT trip, long PREV12/24 Clock, NEXT toggle, PREV Hour Adjust, NEXT increment, PREV minute, NEXT increment, PREV Settings. Short PREV/threshold/exit uncertain.
+- [Reset](N12_SIMPLESOFT_RESET_CAPTURE.md):5397 frames32.000214s20 IDs; A0/00 35,20/00 86,28/10 42. INFO runs6.727700..6.815008(1),8.327254..10.227853(10),10.450858..10.501803(1),11.528236..12.705674(6),13.735615..16.321163(13),16.667372..16.716978(1),17.595683..19.540551(10). 400 initial0000FFFE00480110 ->0000FFFEFFFE0110 at9.834147 ->00FEFFFEFFFE0110 at15.233781. 40124->AC9.811635,2C->6415.211498. Reset ~1.4–1.5s not exact threshold. Owner long NEXT vs desired Raise long PREV.
+- [Raise owner capture](N12_RAISE_OWNER_CAPTURE.md):5098 frames29.007412s19 IDs ON, SHA4f16aeeb92bd8f60e1c381b98127af38b7752ed739f0d20147ae667f3cd79f5b. Same four SS28F payloads counts28/89/29/13 median196.6ms. Five short INFO4.824..7.226 no401 change; CLOCK7.816..9.616 ten frames 0C->05 at9.367, later05/01; long INFO22.821..25.243 thirteen frames release25.533,40100 from20.267 then08 at25.537. 400 constant0000FFFE270F0110 290 frames. Mazda/TripComputer text,292 same bytes but97.73 vs SS216ms;295198.18 vs199.47. SS50C51 median618.39ms absent Raise;501/511 cycling vs constant; SS40100/04/24/AC/28/2C/64/20 and two400 changes. CI51082841133/51082841363/51083328905/51083328847 passed. Raw research/captures/raise-20261222-latest.csv and simplesoft-20261222-reset.csv. Sender unknown.
+- [Field result](N12_TRIPCOMPUTER_FIELD_RESULT.md): V0113 #107 c186b7c UPG27740 SHA fcc9146af5e9f3522c5bfafef0de66dd51b7cf4c6af4278446ac0b6194adfd90, owner successful update/reflash no independent readback. Long MODE on release enters, short exits,10s timeout, NEXT music suppression works, ON native page fails. Preserve working routing. Queue acceptance not physical CAN ACK.
+### Conclusion
+Matching INFO bytes alone already failed; group292 and isolated50C trials also failed per startup review. Receiver state and sender attribution unresolved. No new firmware changes or physical tests. Full cross-repository review incomplete.
+
+
+---
+
+## 18.18. docs/research/display/MASTER_REVIEW_PJCAN_UK.md
+
+Джерело blob: `61c5ee74c356d7897d6f79ce72f757c00e95f5d3`
+
+## Ревізія PJCAN, INFO та штатних кнопок
+Частина повної ревізії; 8 документів прочитано повністю.
+- [N12_PJCAN_INTEGRATION](N12_PJCAN_INTEGRATION.md): XOR D4 bit7 on accepted press/release only, seeds20/A0, preserve D7; 200/1500 ticks, gap200. Four CI passed at 2e28888, physical unqualified at document date. Passive PJCAN fields 420/265/433/285/460; restraint polarity unknown, raw temperature controls, 2A0 DLC4 cannot supply PJCAN B4.
+- [N12_PJCAN_AUTONOMOUS_EDGES](N12_PJCAN_AUTONOMOUS_EDGES.md): field #121 03dae49 failed native page change, 35/35 accepted queue attempts, last A8/A0, no bus ACK. Candidate 20/A8/20 at250 ticks, D7=00, not full PJCAN.
+- [N12_PJCAN_INITIAL_STATE](N12_PJCAN_INITIAL_STATE.md): owner confirms factory DIS activated and SimpleSoft works. Constructor 80000000A0000003, candidate A0/28/A0 with D7 03/05; clock fallback unverified. #122 software passed, physical not verified in document.
+- [N12_PJCAN_LCD_SCHEDULER](N12_PJCAN_LCD_SCHEDULER.md): archive periods zero; 250 send timeout, 60000 conditional error backoff, not cadence. Candidate 100-tick foreground 28F then290/291, per-ID accepted ownership, no catchup, INFO >=250 ticks, RESET1000. Not physical proof.
+- [N12_INFO_FIELD_FAILURE](N12_INFO_FIELD_FAILURE.md): stock selector counter8 sends28F, resets10; 10-tick flag nominal100ms. Queue copies20 bytes, returns1 success,0 full; CI50820932048. Deadline/ABI alone not explanation.
+- [N12_INFO_FOREGROUND_OWNER](N12_INFO_FOREGROUND_OWNER.md): MANYA-derived foreground independent of stock selector, first neutral accepted before ownership; 250 ticks, NEXT one A8 then A0 then20, RESET four A8 then A0 then20. One queued action, no catchup, release retry20 up to500, partial reset ceiling1250; queue acceptance not physical delivery. Gate CF retained, no recurring401 requirement in this historical candidate.
+- [N12_INFO_HOST_TRACE](N12_INFO_HOST_TRACE.md): synchronized CanService.sendData success only stream write. 10s passive trace 64 events, CMD06/26/07/85, 200ms native pulse release scheduled after write, profile change guard. Old 9-ID bridge cannot observe28F/401. No invented telemetry.
+- [N12_STOCK_KEY_ROUTE](N12_STOCK_KEY_ROUTE.md): 470 D6 bits1..2 maps 0/30/31/08, not MODE/PREV/NEXT. Alternate callback47B4 checks CF && !D0, MODE11 sets28F D4 bit3, release clears; otherwise UART12. Indirect callback evidence supersedes direct branch scan; corrected ADC selector4, selector10 telephone/voice, nine tables and43 callbacks. Physical direction still requires verification.
+### Conclusions
+Do not repeat #121 or native short pulse blindly. Separate source timing, queue authorization, bus transmission and receiver response. PJCAN period unknown; no universal DIS activation command established. Historical CI status not current deployment status. Firmware unchanged.
+
+
+---
+
+## 18.19. docs/research/display/MASTER_REVIEW_STARTUP_UK.md
+
+Джерело blob: `d1580a7a78e8dd1eec0479f8dae5a789134cf96a`
+
+## Ревізія запуску LCD та радіоприсутності
+6 документів прочитано повністю.
+- [50C freshness](N12_50C_FRESHNESS.md): independent RX401 age<500 ticks, stop stale/alternate, resume fresh;620 cadence/20 retry/2500 cap unchanged. Experimental not ACC proof.
+- [50C trial](N12_50C_TRIAL.md): DLC3 110200 stock enqueue every620 ticks, retry20 no catchup, initial401 latch and alternate mode guard. Sender/causality unproven.
+- [LCD group trial](N12_BK_LCD_GROUP_TRIAL.md): runs51084559575/51084559655/51084559767 passed; six gzip captures, four short device-clock captures0.053..0.202s cannot establish absence. SS43.829/82.694/32s,50C71/134/51 median619.45/619.68/618.39ms. Nearest501110200 251/256 not attribution. Raise vs SS first median next2901.19/1.22,2912.40/3.63,29258.31/7.40ms; SS clock2929.07,reset5.21. 292 within20ms33/159 Raise vs247/271,381/426,151/163 SS. Exact stock292 record at200004DC;200004F0 is3F0 not50C. Group trial ownership only after accepted enqueue, exact pointer/payload, fallback and exit restore. Physical BC failure documented later.
+- [Marked cold start](N12_MARKED_COLD_START.md): SS501/511/50C554/433/191 vs Raise468/475/0. SS50C median618.101ms. Both501/511 cycle preignition, Raise constant110200/010200 after ON, SS retains cycles. Raise ignition markers22.251/112.360s, SS25.547s. Raise40100 first mode/switch later08, SS00/04/20/24. 28F median215.370 SS vs108.318 Raise mixed phases. Raise first28F6.468s three D4=00 thenA0 at6.770; SS20 before ACC marker8.764. Manual markers/host batching, sender unknown, raw latest not archived in that commit. Group trial failed.
+- [Radio power](N12_RADIO_POWER_50C.md): BL sheet labels50C0C0100/010200/110200 radio states,300ms BL not BK;511 transitions and58C candidate. BK2005 log501110200/511010200 no50C. OEM DIS DTC U0184 audio,U0164 HVAC,U0181 cluster,U2516 CAN. Radio presence hypothesis not causal proof.
+- [Startup trial](N12_BK_LCD_STARTUP_TRIAL.md): owner44 50C median623ms first after401,501/511 more SS-like, short INFO still fails401. Candidate first eligible neutral28F D4=20, after150 ticks clear290/291 only Hello, laterA0, rearm gate shutdown; Setting,400tick pre-entry,212tick menu cadence retained. CI141 offline368/public98/host regressions pass, active link236 bytes over6144; GC explicit six hook roots proposed. Historical status, not current build claim.
+### Conclusion
+Do not repeat grouping or isolated50C as proven fixes. Sender attribution, startup state and native BC response remain unresolved. No new tests or firmware changes. Full cross-repository review incomplete.
+
+
+---
+
+## 18.20. docs/research/display/MASTER_REVIEW_STOCK_RENDER_UK.md
+
+Джерело blob: `9d3254e1d36dffeee65c331a8994c4c34f151d74`
+
+## Ревізія штатного INFO, цифр та SPI
+7 документів прочитано повністю. Джерело V0113 N12 SHA256 263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074, FW_DUMP145308428072.
+- [INFO CAN reset](RAISE_INFO_CAN_RESET.md): TX record28F at200004A0 DLC+8 data+11, D4 bit3 at200004AF. RX401 handler27E0 sets CF and ED bit6 from D3 bit1. UART06 P1 bit7 press latch CE, gated output. No duration reset branch. Stock selector2/4/6/8 sends290/291/292/28F. OEM US manual short INFO changes page, >1s resets average consumption/speed, not range/current; EU applicability unverified. Later owner SS captures corroborate hold reset.
+- [INFO modes](RAISE_INFO_DISPLAY_MODES.md): counter C1 modes0..4, mode0 BB/BC hours/minutes, mode1 E8 u16, mode2 D6 u16, mode3 D8 u16, mode4 C8 u8 and C9 indicator. Thresholds10000/10000/2000/253. Local rendering not proof of native receiver page. 433 C2/CD not directly read.
+- [Mode control](RAISE_INFO_MODE_CONTROL.md): stock06 P1 bit7 increments C1 modulo5 once per press, CE latch, CF gate controls D4 bit3; no decrement or hold reset branch. AutoCAN old12 raw11 MODE,12->88,13->87; mixed12->87,13->88,1200ms long timer for seek, not MODE. Generic MODE long key314 not INFO. Early owner observations superseded by marked SS gestures; no four-pulse PREV assumption.
+- [Mode sources](RAISE_INFO_MODE_SOURCES.md): CAN400 mode1 ((D2&63)<<8)+D3, mode2 ((D4&63)<<8)+D5, mode3 ((D6&7)<<8)+D7, mode4 D1, indicator D0&1. UART40 D4 mask1F differs from local3F. UART85 P0&7F<24 hours, P1<60 minutes, invalid retains individual old value. All five producers closed.
+- [Digits](RAISE_DISPLAY_DIGITS.md): LUT3F18767C596D6F387F7D. Helpers16B8/176C base20001148 bits0..6 offsets1,4,6,5,2,0,3 bit4/3 respectively;1C00 base20001156 offsets2.0,3.3,0.4,0.3,2.2,2.1,2.3;1C7C offsets1.0,2.4,0.1,0.0,1.2,1.1,1.3. Selector>9 clears except10 retains one segment;15 blank. Physical locations unknown.
+- [Segment transport](RAISE_SEGMENT_TRANSPORT.md): selector2/5/8 buffer2000113A cmd80,3/6/9 buffer20001156 cmd90,4/7/10 buffer20001148 cmd00; 14-byte buffers, common41A4 GPIOA byte loop. Selector1 separate, >10 reset. Later SPI trace closes unresolved blocks. Not CAN TX or proof of physical destination.
+- [SPI init](RAISE_SPI_INITIALIZATION.md): GPIOA masks20/80/40/10/04; SPI1 base40013000, CR1 reset assumption033F then037F, master8bit MSB mode3 software NSS PCLK/256, CRC polynomial7, preserved CRC bits. Later cadence report estimates140625Hz, not measured. Exact physical pins/controller unverified.
+### Conclusion
+Local five-mode counter, SPI segments and native CAN display feedback are distinct. No new firmware changes or tests. Full cross-repository review incomplete.
+
+
+---
+
+## 18.21. docs/research/hardware/MASTER_REVIEW_CAN_CLOCK_IRQ_UK.md
+
+Джерело blob: `76ad1df701d79ffb43d2346fe8c1b346e922fe15`
+
+## CAN, clock, IRQ — ревізія 8 документів
+- [Clock](RAISE_CLOCK_CAN_TIMING_VERIFIED.md): HSE24MHz /2 *3=36MHz SYSCLK, APB1 18MHz APB2 36MHz, fallback4MHz not fully traced. BTR003C0007, prescaler8, BS1=13 BS2=4 SJW1,125kbps sample77.78%. Bank0 zero ID/mask FIFO0 32bit initial accept-all, runtime not proven. TIM4 PSC359 ARR99 nominal1ms, coalescing. USART BRR753 calculated.
+- [Init](RAISE_N12_INIT_BOUNDARY.md): CAN40006400 USART140013800 TIM440000800; bounded init/sleep handshake, silent-only candidate, no unknown GPIO or TX. Historical mock limitations.
+- [IRQ](RAISE_N12_IRQ_AUDIT.md): CAN TX/RX0/RX1/SCE53/54/55/56, TIM4 30 USART1 37, vector index IRQ+16; RX0 offset2178 SCE2264 TIM448C8 UART4C50 structural candidates. IRQ20 USB_HP not CAN. Four priority bits.
+- [Checkpoint](RAISE_N12_OFFLINE_CHECKPOINT.md): historical CI47801290020/47801600328/47773405792 success; logs not inspected, index failure followed by success. G435 family map not exact identity; later physical backup identifies G432 reference.
+- [Semantics](RAISE_N12_REGISTER_SEMANTICS.md): SDK CAN init clears sleep, FIFO release OR vs direct write candidate, flag clear direct, TXE/timer semantics pending at that checkpoint. CI47885753216/47885929890/47885929917 mocks only.
+- [MCU](RAISE_N32_MCU_IDENTIFICATION.md): SDK fingerprints N32G43x/L40x/L43x, RCC masks and GPIO layout distinguish STM32F1; SPI PA5/7 AF0, PA6 output not MISO, physical roles unknown. Later exact reference identification supersedes family-only status.
+- [UART](RAISE_N32_UART_DRIVER.md): initialized RAM20000506=19200, USART1 PA9/10 AF4, RX pull-up, 8N1 no flow control, RXDNE0525, IRQ37; SDK divider match, runtime baud writes not established here. CAN driver offsets1FA4/208C/21D4/2324/23C8.
+- [Vehicle outputs](RAISE_VEHICLE_OUTPUT_PATHS.md): 433 D3 bit1 -> EB2,39E D2 bit7 fallback before433,79D D0 bit2 -> EB2 and immediate PC13 gated EC7; 285 high nibble>=4 -> ED7,401 D3 bit1 -> ED6 distinct. PB0 set on41st invocation after counter40, clear immediate; other writers exist. No physical ACC/reverse mapping or polarity established. 524288 narrow flag assertions historical. Do not inject79D. No PCB/pinout research performed in this review.
+Eight documents fully reviewed. No new tests or firmware changes. Scope limited to CAN and relevant peripheral behavior; full audit incomplete.
+
+---
+
+## 18.22. docs/research/protocol/MASTER_REVIEW_SERVICE_AVR_UK.md
+
+Джерело blob: `ab23724c4ec4fb402bf0c0ba4adbeb492c4ace69`
+
+## UART service та AVR — ревізія п'яти документів
+- [First vehicle](N12_FIRST_BK_VEHICLE_TEST.md): 2219 valid reports, 3 sequence gaps, zero invalid/stale/duplicates/rejected. Stationary engine running; 201 RPM word03DE->0636, second around4000; 420 D0 4D->5A, D2–3 wrap at00FF. Observed201/420/433/285/2A0/295, no positive evidence265/400/460 in export. 2500ms freshness trial not bus period. Custom LCD works, INFO fails. Log retention262144 chars, visible32768, bounded change log not raw capture.
+- [Owner AutoCAN](OWNER_AUTOCAN_FIELD.md): APK1.0.1.20260206 SHA256 2cbf0c096d4d93d12d2adb45bf39032c4bd0ff1a64a141b238d9d20d38f85f82; Binder transactions1–4 matched. UPG success reported, MODE suppression works, BC fails, tester connection fails, door exception every6s type unknown. Historical failure superseded by later bridge tests.
+- [Service](RAISE_SERVICE_COMMANDS.md): 90/ D9 service responses69 contain version and candidate metadata, not generic CAN RX. 97 flags later traced in separate audit; not proven raw sniffer. Guarded reset path software reset, bootloader absent, exact marker semantics unknown. Do not invoke live.
+- [UART commands](RAISE_UART_COMMANDS.md): 12 entries 00 text clear,06 keys,07 text,26 flags,83 vehicle settings,84 EQ,85 clock,90 request, E0 candidate no-op, E2 model,97/D9 service. 85 hour P0&7F<24 minute<60, 90 P0=31 returns6-byte EQ; E2 stores model and flag. FD additive sum, INFO press FD050600808B release FD050600000B. Clock10:17 example FD05850A11A2 (corrected checksum: original A5 erroneous). EQ FD049031C2 (corrected original C5). No symmetry assumed.
+- [AVR](../../../research/avr/ANALYSIS.md): CI50831642752, binary SHA256 2a29efa886d90de7884ba745837a19c85493afc3861b8037cb86c164b1142130; >=251ms 290/291/28F, neutral80000000A0000000, clock C0000000B0000000, INFO A0000000A8000000. Static not vehicle capture. Raise P0 bits0..4 -> D0 masks40/20/10/04/02; bit5 D4 10 D7 04, bit6 D4 08 D7 10, bit7 D7 08; P1 bit7 overrides gated D4 08. 06 02 80 physically MD IN, rejected; 06 00 80 long rounded clock consistent with OEM INFO. Do not repeat. Later short INFO and exact SS frame trials failed.
+No new firmware or physical experiments. Five full documents reviewed; cross-repository audit incomplete.

@@ -338,3 +338,5 @@ Owner requested this specific experimental PJCAN INFO UPG. One-time bench packag
 
 
 [Owner Raise capture audit](../research/captures/raise-20261222-latest.csv): owner reports working clock settings, no trip-page advance, and long NEXT rounds/resets clock. Raw capture archived; automated frame-by-frame audit pending. No firmware changes.
+
+[Raise owner capture results](research/display/N12_RAISE_OWNER_CAPTURE.md): 28F payloads and long/short INFO delivery confirmed, ignition ON, no change in 400; direct SimpleSoft reset comparison pending. Capture audit and offline regression passed. No firmware changes.

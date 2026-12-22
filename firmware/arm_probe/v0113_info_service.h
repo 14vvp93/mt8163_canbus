@@ -5,14 +5,11 @@
 enum {N12_INFO_PERIOD=200,N12_INFO_SHORT=100,N12_INFO_LONG=2000,N12_INFO_RETRY=20,N12_INFO_DEADLINE=500};
 typedef struct {
  uint32_t due,attempt,high_since;
- uint8_t running,owner,ready,high,remaining,pending,closing;
+ uint8_t running,owner,ready,high,remaining,pending,closing,held;
 } N12InfoService;
-/* PJCAN clock format flags are complementary. Use the qualified stock
- * 12-hour indication if present; otherwise default to 24-hour (03). */
-static inline uint8_t n12_info_clock(uint8_t d7){return (d7&6u)==4u?5u:3u;}
 static inline void n12_info_stop(N12InfoService *s){*s=(N12InfoService){0};}
 static inline void n12_info_request(N12InfoService *s,uint8_t action){
- if(action==N12_G_EXIT){s->pending=0;if(!s->high)n12_info_stop(s);return;}
+ if(action==N12_G_EXIT){s->pending=s->held=0;return;}
  if(!s->pending && !s->closing){
   if(action==N12_G_NEXT)s->pending=1;
   if(action==N12_G_RESET)s->pending=4;
@@ -52,8 +49,8 @@ static inline int n12_info_service(N12InfoService *s,int mode,uint32_t now,const
  }
  /* Captured menu neutral and INFO payload. */
  uint8_t press=s->remaining && (!s->high || (uint32_t)(now-s->high_since)<
-     (s->remaining<4?N12_INFO_SHORT:N12_INFO_LONG));
- uint8_t clock=s->remaining==2 || s->remaining==5;
+     (s->remaining>=6?(s->held==s->remaining?2500u:0u):(s->remaining<4?N12_INFO_SHORT:N12_INFO_LONG)));
+ uint8_t clock=s->remaining==2 || s->remaining==5 || s->remaining==7;
  uint8_t d4=press?(clock?0x30:0x28):(mode?0x20:0xa0);
  uint8_t copy[20];
  for(unsigned i=0;i<11;i++)copy[i]=record[i];

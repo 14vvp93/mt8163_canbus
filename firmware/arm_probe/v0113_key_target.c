@@ -7,19 +7,8 @@ extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
 static N12InfoService info;
 static uint8_t enabled,qualified,text_owner;
-/* SWD-readable trial counters; no extra CAN or UART traffic. */
-volatile uint32_t n12_key_diag[8];
-uint8_t n12_info_trace[2][8];
 static int trace_enqueue(const uint8_t *p){
- /* A release now has the same bytes as idle; classify before service
-  * commits its accepted high/low state. */
- int phase=(p[15]&8u)!=0 || info.high;
- if(phase)n12_key_diag[5]++;
  int result=N12_STOCK_CAN(p);
- if(phase){
-  n12_key_diag[result==1?6:7]++;
-  if(result==1)for(unsigned i=0;i<8;i++)n12_info_trace[(p[15]&8u)!=0][i]=p[11+i];
- }
  /* After each accepted 28F, schedule the two text records once. A rejected
   * or unqualified text record falls back to stock until next cycle. */
  if(result==1 && keys.gesture.mode){
@@ -70,10 +59,14 @@ static void short_mode_service(void){
  short_mode_pending=0;
 }
 static void callback(uint8_t raw,uint8_t marker){
- if(marker==1 && raw>=0x11 && raw<=0x13)n12_key_diag[raw-0x11]++;
- if(!enabled || !gate())n12_key_diag[3]++;
  if(!enabled || !gate()){n12_key_control_stop(&keys,stock);stock(raw,marker);return;}
- n12_info_request(&info,n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,1,media));
+ uint8_t was=keys.gesture.mode;
+ uint8_t action=n12_key_control_event(&keys,raw,marker,n12_v0113_ticks,1,media);
+ if(was && (raw==0x12 || raw==0x13)){
+  uint8_t held=raw==0x12?7:6;
+  if(marker && keys.raw==raw && !info.held){info.held=held;if(!info.pending)info.pending=held;}
+  if(!marker && info.held==held)info.held=0;
+ }else n12_info_request(&info,action);
 }
 int n12_key_target_start(int authorized){
  if(!N12_FUNCTIONAL_TRIAL || !authorized || enabled)return 0;
@@ -82,7 +75,7 @@ int n12_key_target_start(int authorized){
  n12_key_control_stop(&keys,stock);
  n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
  if(!n12_key_hook_target((uint32_t)(uintptr_t)callback,1)){qualified=0;return 0;}
- enabled=1;n12_key_diag[4]++;return 1;
+ enabled=1;return 1;
 }
 int n12_key_target_stop(void){
  qualified=text_owner=0;
@@ -98,6 +91,7 @@ void n12_key_autonomous_service(void){
  if(!enabled){(void)n12_key_target_start(1);return;}
  if(!gate()){(void)n12_key_target_stop();return;}
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
+ if(!keys.raw)info.held=0;
  if(!n12_info_service(&info,keys.gesture.mode,n12_v0113_ticks,
     (const uint8_t *)N12_RAM(uint8_t,0x200004a0u),trace_enqueue))
   n12_key_control_stop(&keys,stock);

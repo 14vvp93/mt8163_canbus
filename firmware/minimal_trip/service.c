@@ -1,0 +1,80 @@
+/* Board callback must report actual successful TX, not mailbox acceptance.
+ * One foreground owner; call repeatedly with monotonic milliseconds. */
+#include "app.c"
+typedef bool (*mtf_tx)(void *,uint16_t,const uint8_t *,uint8_t);
+typedef struct {
+ mtf_app app;
+ uint32_t due;
+ uint8_t index, count;
+ uint16_t ids[4];
+ uint8_t data[4][8];
+ bool started;
+} mtf_service;
+static void mtf_group(mtf_service *s)
+{
+ uint8_t a[8],b[8],c[8];
+ mtf_lcd(&s->app,a,b); mtf_payload(&s->app.trip,c);
+ unsigned p=s->app.trip.selected;
+ /* C0/85 overlap variants need the last seven characters. */
+ if(p==1 || p==4) {
+  char label[13]; mtf_label(&s->app.trip,label);
+  b[0]=0x85; memcpy(b+1,label+5,7);
+ }
+ bool text_first=p==1 || p==2;
+ s->ids[0]=text_first?0x290:0x28f;
+ s->ids[1]=text_first?0x291:0x290;
+ s->ids[2]=text_first?0x28f:0x291;
+ memcpy(s->data[0],text_first?a:c,8);
+ memcpy(s->data[1],text_first?b:a,8);
+ memcpy(s->data[2],text_first?c:b,8);
+ s->count=3;
+ if(p==0 || p==6 || p==7) {
+  s->ids[3]=0x292;
+  memset(s->data[3],0,8); s->data[3][4]=0x20;
+  s->count=4;
+ }
+ s->index=0;
+}
+/* Events must be delivered only between groups to preserve pulse accounting. */
+bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
+{
+ if(s->count) return false;
+ mtf_input(&s->app,raw,marker,now); return true;
+}
+void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
+{
+ if(!tx) return;
+ if(!s->count) {
+  mtf_app_tick(&s->app,now);
+  if(s->started && (int32_t)(now-s->due)<0) return;
+  s->started=true; s->due=now+mtf_period(&s->app.trip);
+  mtf_group(s);
+ }
+ if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) return;
+ if(++s->index==s->count) {
+  s->count=0; mtf_sent(&s->app.trip);
+ }
+}
+#ifdef MTF_SERVICE_TEST
+#include <assert.h>
+typedef struct { unsigned n; bool ready; uint16_t id[8]; } test_tx;
+static bool send(void *ctx,uint16_t id,const uint8_t *data,uint8_t len)
+{
+ test_tx *t=ctx; assert(data && len==8);
+ if(!t->ready) return false;
+ t->id[t->n++]=id; return true;
+}
+int main(void)
+{
+ mtf_service s={0}; test_tx t={0};
+ mtf_service_step(&s,0,send,&t);
+ assert(s.count==4 && s.index==0);
+ assert(!mtf_service_input(&s,0x16,1,0));
+ t.ready=true;
+ for(unsigned i=0;i<4;i++) mtf_service_step(&s,i,send,&t);
+ assert(!s.count && t.n==4 && t.id[0]==0x28f && t.id[3]==0x292);
+ mtf_service_step(&s,211,send,&t); assert(t.n==4);
+ mtf_service_step(&s,212,send,&t); assert(t.n==5);
+ return 0;
+}
+#endif

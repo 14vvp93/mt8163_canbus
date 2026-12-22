@@ -9,8 +9,8 @@ static N12InfoService info;
 static uint8_t enabled,qualified,text_owner;
 static int trace_enqueue(const uint8_t *p){
  int result=N12_STOCK_CAN(p);
- /* After each accepted 28F, schedule the two text records once. A rejected
-  * or unqualified text record falls back to stock until next cycle. */
+ /* After accepted 28F, group 290/291 and the qualified unchanged 292.
+  * Rejected or unqualified records fall back to stock until next cycle. */
  if(result==1 && keys.gesture.mode){
   text_owner=0;
   for(unsigned i=0;i<2;i++){
@@ -18,6 +18,8 @@ static int trace_enqueue(const uint8_t *p){
    if(n12_trip_text_record(r) && r[0]==0x90u+i &&
       n12_trip_text_tx(r,1,N12_STOCK_CAN)==1)text_owner|=(uint8_t)(1u<<i);
   }
+  const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004dcu);
+  if(n12_lcd_292_record(r) && N12_STOCK_CAN(r)==1)text_owner|=4u;
  }
  return result;
 }
@@ -100,7 +102,7 @@ void n12_key_autonomous_service(void){
 }
 int n12_key_tx_bridge(const uint8_t *record){
  N12CanEnqueue enqueue=N12_STOCK_CAN;
- /* Stock scheduler still owns every other CAN record. A qualified 28F is
+ /* Stock scheduler still owns every non-LCD record. A qualified 28F is
   * consumed locally only after its foreground enqueue was accepted. */
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() &&
     record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u) && n12_info_record(record,20)){
@@ -116,5 +118,8 @@ int n12_key_tx_bridge(const uint8_t *record){
     record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*(record[0]-0x90u)))
   return (info.owner && n12_trip_text_record(record) &&
           (text_owner&(1u<<(record[0]-0x90u))))?1:n12_trip_text_tx(record,1,enqueue);
+ if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && info.owner &&
+    (text_owner&4u) && record==(const uint8_t *)N12_RAM(uint8_t,0x200004dcu) &&
+    n12_lcd_292_record(record))return 1;
  return enqueue(record);
 }

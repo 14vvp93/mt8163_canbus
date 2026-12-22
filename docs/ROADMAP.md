@@ -83,3 +83,5 @@ Manual exit: long MODE enters TripComputer, short MODE exits locally without a m
 [PJCAN initial state trial](research/display/N12_PJCAN_INITIAL_STATE.md): qualify startup and both clock-format values in CI; verify actual physical 28F and LCD response after recovery/export gates.
 
 [Bounded LCD scheduler](research/display/N12_PJCAN_LCD_SCHEDULER.md): qualify 28F/290/291 ownership and hold/release tests, then compare physical parked LCD and bus timing after recovery gates.
+
+[292 grouping trial](research/display/N12_BK_LCD_GROUP_TRIAL.md): qualify all source CI; preserve working clock commands; test only the changed group after recovery/export authorization. Do not synthesize unidentified IDs.

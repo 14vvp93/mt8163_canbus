@@ -18,6 +18,15 @@ static inline int n12_trip_text_record(const uint8_t *record){
  for(unsigned i=2;i<8;i++)if(record[i])return 0;
  return record[11]==(record[0]==0x90?0xc0:0x87);
 }
+/* The only qualified 292 group record is the captured stock payload.
+ * Never replace or suppress other 292 payloads. */
+static inline int n12_lcd_292_record(const uint8_t *record){
+ if(!record || record[0]!=0x92 || record[1]!=2 ||
+    record[8]!=8 || record[9] || record[10])return 0;
+ for(unsigned i=2;i<8;i++)if(record[i])return 0;
+ for(unsigned i=11;i<19;i++)if(record[i]!=(i==15?0x20:0))return 0;
+ return 1;
+}
 /* Overlay only the stock text payload, preserving metadata and current base. */
 static inline int n12_trip_text_tx(const uint8_t *record,int active,N12CanEnqueue enqueue){
  if(!record || !enqueue)return 0;

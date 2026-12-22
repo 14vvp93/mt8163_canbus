@@ -344,3 +344,5 @@ Owner requested this specific experimental PJCAN INFO UPG. One-time bench packag
 Direct comparison complete: [Raise/SimpleSoft evidence](research/display/N12_RAISE_OWNER_CAPTURE.md#direct-comparison-with-working-simplesoft-reset); extra 50C, different 501/511 and 401, 292 cadence mismatch, 295 matches. Both workflows passed. Unknown frame meanings not assigned; no firmware change.
 
 [Multi-capture state/source audit](../.github/workflows/bk-capture-state.yml): archived six earlier owner captures losslessly; correlate 50C/501/511 with control frames, 401 state and LCD group phase; cross-check recovered original descriptor and CAN dispatch evidence. Pending CI. No runtime changes or CAN transmission.
+
+[Multi-capture group trial](research/display/N12_BK_LCD_GROUP_TRIAL.md): source audit, offline and integration passed. Periodic 50C/501/511 unqualified; direct 292 group mismatch confirmed in three SimpleSoft captures. Add exact unchanged 292 to active group with per-record accepted ownership. Source regression pending; no deployment.

@@ -11,6 +11,7 @@ static uint8_t record[20]={0x8f,2,0,0,0,0,0,0,8,0,0,0x80};
 static uint8_t text1[20]={0x90,2,0,0,0,0,0,0,8,0,0,0xc0,'A'};
 static uint8_t text2[20]={0x91,2,0,0,0,0,0,0,8,0,0,0x87,'B'};
 static uint8_t other[20]={0x92,2,0,0,0,0,0,0,8,0,0,0};
+static uint8_t lcd292[20]={0x92,2,0,0,0,0,0,0,8,0,0,0,0,0,0,0x20};
 static N12V0113TxView queue={0x20001008u,0,0,256};
 static unsigned installed,uart_count,media_count,can_count,stock_count,diag_count;
 static uint8_t stock_raw,stock_marker;
@@ -18,6 +19,8 @@ static uint8_t media_log[4],can_byte,sent[20];
 static int can_ok=1,text_fail;
 static uint8_t last28[20],last_text[2][20];
 static unsigned text_count[2];
+static unsigned group292_count;
+static uint8_t last292[20];
 void *n12_target_test_ram(uintptr_t address){
  switch(address){
  case 0x20000504u:return &mode;
@@ -28,6 +31,7 @@ void *n12_target_test_ram(uintptr_t address){
  case 0x200004a0u:return record;
  case 0x200004b4u:return text1;
  case 0x200004c8u:return text2;
+ case 0x200004dcu:return lcd292;
  default:assert(0);return 0;
  }
 }
@@ -43,6 +47,7 @@ int n12_target_test_can(const uint8_t *p){
  can_count++;memcpy(sent,p,20);
  if(p[0]==0x8f){can_byte=p[15];memcpy(last28,p,20);}
  if(p[0]==0x90 || p[0]==0x91){unsigned i=p[0]-0x90;text_count[i]++;memcpy(last_text[i],p,20);if(text_fail==p[0])return 0;}
+ if(p[0]==0x92){group292_count++;memcpy(last292,p,20);if(text_fail==0x92)return 0;}
  return can_ok;
 }
 int n12_v0113_stock_enqueue(volatile N12V0113TxView *u,const uint8_t *p,unsigned n){
@@ -78,23 +83,33 @@ int main(void){
  marker=0;n12_trial_session_service();assert(installed && enabled);
  assert(!n12_trial_rx(start,6));
  assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0 && sent[18]==0);
+ assert(n12_key_tx_bridge(lcd292)==1 && group292_count==1);
  callback(0x11,1);advance(1000);n12_trial_session_service();
  assert(keys.gesture.mode && info.owner && can_byte==0x20);
  callback(0x11,0);
- assert(text_owner==3 && !memcmp(last_text[1]+12,"puter\0\0",7));
+ assert(text_owner==7 && !memcmp(last_text[1]+12,"puter\0\0",7));
  unsigned before_can=can_count;
  assert(n12_key_tx_bridge(record)==1 && can_count==before_can);
+ assert(group292_count==2 && !memcmp(last292,lcd292,20));
+ assert(n12_key_tx_bridge(lcd292)==1 && can_count==before_can);
+ /* Different descriptor address or changed payload must never be suppressed. */
+ assert(n12_key_tx_bridge(other)==1 && can_count==before_can+1);
+ lcd292[15]=0x21;assert(n12_key_tx_bridge(lcd292)==1 && sent[15]==0x21);lcd292[15]=0x20;
  callback(0x13,1);advance(200);n12_trial_session_service();
  assert(info.high && can_byte==0x28 && last28[18]==0x10);
  for(unsigned i=0;i<9;i++){advance(200);n12_trial_session_service();assert(can_byte==0x28);}
- callback(0x13,0);advance(200);n12_trial_session_service();assert(!info.high && can_byte==0x20);
- advance(200);n12_trial_session_service();
+ text_fail=0x92;
+ callback(0x13,0);advance(200);n12_trial_session_service();assert(!info.high && can_byte==0x20 && !(text_owner&4u));
+ text_fail=0;before_can=can_count;
+ assert(n12_key_tx_bridge(lcd292)==1 && can_count==before_can+1);
+ advance(200);n12_trial_session_service();assert(text_owner&4u);
  callback(0x12,1);callback(0x12,0);advance(200);n12_trial_session_service();
  assert(info.high && can_byte==0x30 && last28[18]==8);
  advance(200);n12_trial_session_service();assert(!info.high && can_byte==0x20);
  key(0x11,100);n12_trial_session_service();assert(!keys.gesture.mode && !info.owner && can_byte==0xa0);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(other)==1 && !memcmp(sent,other,20));
+ assert(n12_key_tx_bridge(lcd292)==1 && !memcmp(sent,lcd292,20));
  mode=2;assert(!n12_trial_rx(start,7));assert(n12_trial_rx(start,6));
  uint8_t r[20]={1,2};r[10]=8;n12_v0113_observe_record(r);
  n12_trial_session_service();assert(uart_count==1 && !diag_count);

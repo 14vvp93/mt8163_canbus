@@ -1,0 +1,9 @@
+# Межі CANBOX updater та штатного образу
+Six documents read:
+- N12_ANDROID_UPDATER: Java phase1 bounded reads, drained writes, exclusive UART, explicit resume, SHA and coverage; historical no UI superseded.
+- RAISE_ANDROID_UPDATER: archived APK SHA86ab50bd0752ed3b19ffa65d2afb809b4fc5305e0b5e2dd91ecd26e590cd40da; 4096-byte file reads, unchanged UPG payload, adapter-directed BE24 offset and length, complement checksum excludes header. Historical ttyMT1 branch vs later actual ttyS2 evidence; 38400 update distinct from19200 runtime. No host authentication identified.
+- RAISE_AUTOUPDATE_ENTRYPOINT: AutoUpdate delegates com.hcn.canupgrade.AutoCanUpgradeActivity, separate com.hcn.mcuupgrade. No codec in traced delegation.
+- N12_FULL_REVERSE_PLAN: original21916 bytes SHA263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074; initialized RAM1524 from433 compressed bytes. Initial3618 candidate starts later7769, then later runs supersede. Cold A1/CF/mode zero, aux0C0602. No automatic runtime reseed. ADC source correction selector4.
+- RAISE_FULL_IMAGE_REVIEW: 343 blocks roundtrip; embedded VW identity not selected baud. Climate routine1E08 compares/copies and maps status, no direct UART TX; CD consumer unresolved. CAN consumer560 zero fills and calls52C, later observer confirmed. Early header unknown superseded by metadata studies.
+- N12_RECOVERY_DECISION: historical candidate MCU shortlist and unknown loader superseded by owner backup and reference evidence; restore remains unverified. UPG not complete backup.
+Scope decision: remaining purely SWD/RDP/PCB/UPG packaging and generated disassembly listings excluded from CAN/BC semantic report, not claimed read. Relevant updater/runtime boundaries retained. No firmware changes. Global unique ledger still pending.

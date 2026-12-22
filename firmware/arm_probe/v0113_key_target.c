@@ -95,7 +95,7 @@ static uint8_t radio_active;
 static void radio_service(uint32_t now,int ready){
  if(!ready){radio_active=0;return;}
  if(radio_active && (int32_t)(now-radio_due)<0)return;
- const uint8_t record[20]={0x0c,5,0,0,0,0,0,0,3,0,0,0x11,2,0};
+ static const uint8_t record[20]={0x0c,5,0,0,0,0,0,0,3,0,0,0x11,2,0};
  radio_active=1;
  radio_due=now+(N12_STOCK_CAN(record)==1?620u:20u);
 }

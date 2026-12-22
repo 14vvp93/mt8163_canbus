@@ -29,11 +29,16 @@ void mtf_board_pins(board_io *b)
 }
 bool mtf_board_adc_init(board_io *b)
 {
- field(b,ADC4+8,0x000e0001u,0x000e0001u);
+ /* Stock 0x414: configure before enabling ADC. */
+ field(b,ADC4+4,~0xfff0feffu,0);
+ field(b,ADC4+8,~0xfff1f7fdu,0x000e0000u);
  field(b,ADC4+0x2c,15u<<20,0);
+ field(b,ADC4+8,1,1);
  if(!board_wait(b,ADC4+0x58,0x20,0x20)) return false;
- field(b,ADC4+8,4,4);
- return board_wait(b,ADC4+8,4,0);
+ if(!b->read(b->ctx,ADC4+0x54)) field(b,ADC4+8,4,4);
+ for(unsigned i=0;i<100000;i++)
+  if(!(b->read(b->ctx,ADC4+8)&4) || b->read(b->ctx,ADC4+0x54)) return true;
+ return false;
 }
 bool mtf_board_adc_read(void *ctx,uint16_t *value)
 {

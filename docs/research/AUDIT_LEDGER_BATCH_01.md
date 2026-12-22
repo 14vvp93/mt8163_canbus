@@ -1,0 +1,76 @@
+# Audit ledger batch 01
+Source-name matches only; not proof of full reading. Generic names such as README require manual verification. Unmatched sources will be reconciled after all batches.
+
+- AGENTS.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md
+- README.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_ESP32_SCOPE_UK.md, docs/research/MASTER_REVIEW_PUBLIC_WORKER_UK.md, docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md
+- android/README.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_ESP32_SCOPE_UK.md, docs/research/MASTER_REVIEW_PUBLIC_WORKER_UK.md, docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md
+- docs/ARCHITECTURE.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_PUBLIC_WORKER_UK.md
+- docs/MIGRATION.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_MIGRATION_UK.md
+- docs/ROADMAP.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md
+- docs/STATUS.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_MIGRATION_UK.md, docs/research/MASTER_REVIEW_STATUS_UK.md
+- docs/research/README.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_ESP32_SCOPE_UK.md, docs/research/MASTER_REVIEW_PUBLIC_WORKER_UK.md, docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md
+- docs/research/android/AUTOCAN_CUSTOM_BINDER_CONTRACT.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/BK_CABIN_TEMPERATURE.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/BK_DATA_RENDER_FIX.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/BK_STABLE_DASHBOARD.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_BASIC_TESTER.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_BINDER_CLIENT.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_BRIDGE_BOUNDARY.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_BRIDGE_RX.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_BRIDGE_TX.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_LCD_BODY.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_LCD_LIVE.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_LCD_OVERLAY.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_LIVE_UI.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_RECONNECT.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_SIGNATURE.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_STATE_WIRING.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_STOCK_RAW.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_TESTER_HANDOFF.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_TEST_MARKERS.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_TRANSPORT_THREAD.md → docs/research/android/MASTER_REVIEW_ANDROID_BRIDGE_UK.md
+- docs/research/android/N12_ANDROID_VEHICLE_STATE.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_BENCH_SERVICE.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_DASHBOARD.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_DECODED_TEST_APK.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_FAULT_REGRESSION.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_FINAL_BENCH_AUDIT.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_FIRMWARE_PANEL.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_FRAME_PARITY.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_INFO_COUNTERS.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_INFO_GATE_FIELD_TRIAL.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_INFO_IDLE_RETURN.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_INFO_INDEPENDENT_PAYLOAD.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_INFO_TX_SNAPSHOT.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_INFO_UART_DIAG.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_INFO_UART_FIELD_TEST.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_JAVA_KEYS.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_NATIVE_AUDIT.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_PACKAGE_GUARD.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_PYTHON_PARITY_AUDIT.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_RECOVERY.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_SECOND_VEHICLE_TEST.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_SESSION_PARITY.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_SIMPLESOFT_10501_UART.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_UART_PROBE.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/N12_UPDATE_GUARDS.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/RAISE_AUTOCAN_REPLACEMENT_AUDIT.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/RAISE_FC_DEX_BRANCH_VERIFIED.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/RAISE_FC_EXTENSION_HOST_BOUNDARY.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/RAISE_INDEPENDENT_UART_PARSER.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/RAISE_MT8163_INTEGRATION_AUDIT.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/android/RAISE_STOCK_HOST_DECODER.md → docs/research/android/MASTER_REVIEW_ANDROID_FIELD_UK.md
+- docs/research/can/DROPBOX_MAZDA3_XLSX.md → docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md
+- docs/research/can/MAZDA3_BK_2007_CAN_REFERENCE.md → docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md
+- docs/research/can/RAISE_CAN_086_39E_3F3_482.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- docs/research/can/RAISE_CAN_2A0_79D.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- docs/research/can/RAISE_CAN_433_43E_445.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- docs/research/can/RAISE_CAN_433_FIELD_DEPENDENCY.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- docs/research/can/RAISE_CAN_433_NUMERIC_TRACE.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- docs/research/can/RAISE_CAN_470_CLOCK.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- docs/research/can/RAISE_CAN_48B_SETTINGS.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- docs/research/can/RAISE_SPEED_RPM.md → docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md
+- docs/research/display/N12_CLIMATE_SOURCE.md → docs/research/can/MASTER_REVIEW_CAN_HANDLERS_UK.md
+- research/avr/ANALYSIS.md → docs/research/MASTER_REVIEW_PUBLIC_WORKER_UK.md
+- research/pjcan/README.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_ESP32_SCOPE_UK.md, docs/research/MASTER_REVIEW_PUBLIC_WORKER_UK.md, docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md
+- tools/reverse/README.md → docs/research/MASTER_REVIEW_ARCHITECTURE_UK.md, docs/research/MASTER_REVIEW_ESP32_SCOPE_UK.md, docs/research/MASTER_REVIEW_PUBLIC_WORKER_UK.md, docs/research/can/MASTER_REVIEW_BK_REFERENCE_UK.md

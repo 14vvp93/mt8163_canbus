@@ -18,6 +18,8 @@ jobs:
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --stop-address=0x08002800 stock.bin > audit/loader.txt
           grep -in -C 18 -E '#132([^0-9]|$)|#0x84([^0-9a-f]|$)' audit/loader.txt | tee audit/error-candidates.txt || true
           grep -in -C 8 -E '08002800|08002780|#21788|#21804|#20480|#16384' audit/loader.txt | tee audit/bounds-candidates.txt || true
+          grep -in -C 30 -E 'bl[[:space:]]+0x8001b5c|b(\.w|\.n)?[[:space:]]+0x8001b5c' audit/loader.txt | tee audit/error-callers.txt
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08001b5c --stop-address=0x08002400 stock.bin | tee audit/iap-region.txt
       - uses: actions/upload-artifact@v4
         with:
           name: iap-disassembly

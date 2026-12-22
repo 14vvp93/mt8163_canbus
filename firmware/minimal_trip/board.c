@@ -30,12 +30,15 @@ void mtf_board_pins(board_io *b)
 bool mtf_board_adc_init(board_io *b)
 {
  /* Stock 0x414: configure before enabling ADC. */
+ field(b,ADC4+0x60,0x28,0x28);
  field(b,ADC4+4,~0xfff0feffu,0);
  field(b,ADC4+8,~0xfff1f7fdu,0x000e0000u);
  field(b,ADC4+0x2c,15u<<20,0);
  field(b,ADC4+8,1,1);
+ for(volatile unsigned i=0;i<511;i++) {}
  if(!board_wait(b,ADC4+0x58,0x20,0x20)) return false;
  if(!b->read(b->ctx,ADC4+0x54)) field(b,ADC4+8,4,4);
+ for(volatile unsigned i=0;i<511;i++) {}
  for(unsigned i=0;i<100000;i++)
   if(!(b->read(b->ctx,ADC4+8)&4) || b->read(b->ctx,ADC4+0x54)) return true;
  return false;

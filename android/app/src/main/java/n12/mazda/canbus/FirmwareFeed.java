@@ -21,6 +21,7 @@ final class FirmwareFeed {
  }
  static Package latest()throws Exception{
   JSONArray releases=new JSONArray(new String(get("https://api.github.com/repos/"+REPO+"/releases?per_page=30",524288),StandardCharsets.UTF_8));
+  JSONObject best=null;String bestBase=null;int highest=-1;
   for(int i=0;i<releases.length();i++){
    JSONObject r=releases.getJSONObject(i);String tag=r.getString("tag_name");
    if(r.getBoolean("draft")||!r.getBoolean("prerelease")||!tag.matches("firmware-test-[0-9]+-[0-9]+"))continue;
@@ -31,8 +32,7 @@ final class FirmwareFeed {
    if(name.contains("..")||!name.matches("[A-Za-z0-9_.-]+\\.upg")||!sha.matches("[a-fA-F0-9]{64}")||size<640||size>28800)throw new IOException("Invalid package metadata");
    if(FirmwareVersion.number(m.getString("version"))<0)continue;
    if(!m.getString("version").equals(FirmwareVersion.fromName(name)))throw new IOException("Version filename mismatch");
-   byte[] image=get(base+name,28800);N12Update.verify(image,sha,size);
-   return new Package(image,sha,name,m.getString("version"));
-  }throw new IOException("No published test firmware");
+   int n=FirmwareVersion.number(m.getString("version"));if(n>highest){highest=n;best=m;bestBase=base;}
+  }if(best==null)throw new IOException("No published test firmware");String name=best.getString("name"),sha=best.getString("sha256");byte[] image=get(bestBase+name,28800);N12Update.verify(image,sha,best.getInt("size"));return new Package(image,sha,name,best.getString("version"));
  }
 }

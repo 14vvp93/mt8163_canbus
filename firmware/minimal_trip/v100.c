@@ -5,6 +5,31 @@
 #define STOCK_VOID(a) ((void (*)(void))(uintptr_t)((a)|1u))
 #define STOCK_ARG(a) ((void (*)(uint32_t))(uintptr_t)((a)|1u))
 #define ADC 0x40020800u
+#define UART 0x40013800u
+#ifndef MTF_VERSION
+#define MTF_VERSION "0.0.2"
+#endif
+/* Read-only, polled UART; no waiting and no CAN or IAP actions. */
+typedef struct { unsigned rx,tx; uint32_t last; } version_state;
+static void version_step(version_state *v,uint32_t now)
+{
+ static const char query[]="!N12VER?";
+ static const char reply[]="!N12VER=" MTF_VERSION "\n";
+ if(v->rx && now-v->last>100u) v->rx=0;
+ uint32_t flags=REG(UART);
+ if(flags&0x2fu){
+  unsigned ch=REG(UART+4)&255u;
+  if(flags&15u) v->rx=0;
+  else if(ch==(unsigned)query[v->rx]){
+   v->last=now;
+   if(++v->rx==sizeof(query)-1){v->rx=0;if(!v->tx)v->tx=1;}
+  }else v->rx=ch=='!'?1:0;
+ }
+ if(v->tx && (flags&0x80u)){
+  REG(UART+4)=(unsigned)reply[v->tx-1];
+  if(++v->tx==sizeof(reply))v->tx=0;
+ }
+}
 
 static uint32_t mmread(void *ctx,unsigned off)
 {
@@ -75,6 +100,7 @@ void v100_main(void)
  if((REG(0x40021004u)&0x003f07fcu)!=0x0007040cu ||
     REG(0x4000641cu)!=0x003c0007u || (REG(0x40006404u)&1u)) stop();
  /* Nothing is stored outside original RAM; working state is on stock stack. */
+ version_state version={0};
  mtf_runtime runtime={0};
  can_io can={mmread,mmwrite,(void *)0x40006400u};
  runtime.tx.io=&can;
@@ -91,6 +117,7 @@ void v100_main(void)
   /* Drain the accepted stock filter FIFO without forwarding vehicle data. */
   if(REG(0x4000640cu)&3u) REG(0x4000640cu)=32u;
   if((int32_t)(now-wd_due)>=0) { wd_due=now+10; watchdog_service(); }
+  version_step(&version,now);
   mtf_runtime_step(&runtime,now,read_keys,0);
  }
 }

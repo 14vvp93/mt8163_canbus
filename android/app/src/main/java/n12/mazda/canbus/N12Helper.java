@@ -5,9 +5,16 @@ import java.io.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 final class N12Helper {
  private static final AtomicBoolean busy=new AtomicBoolean();
- static void probe(Context context)throws Exception{run(context,null,null,false,()->{},null);}
+ static String version(Context context)throws Exception{return run(context,null,null,false,()->{},null,"",true);}
+ static void probe(Context context)throws Exception{run(context,null,null,false,()->{},null,"",false);}
+ private static String query(N12RootWire wire)throws IOException{
+  wire.baud(19200);wire.send("!N12VER?".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+  StringBuilder rx=new StringBuilder();long end=wire.now()+1500;
+  while(wire.now()<end){rx.append(new String(wire.receive(),java.nio.charset.StandardCharsets.US_ASCII));java.util.regex.Matcher m=java.util.regex.Pattern.compile("!N12VER=([0-9]\\.[0-9]\\.[0-9])\\n").matcher(rx);if(m.find())return m.group(1);if(rx.length()>4096)rx.delete(0,rx.length()-32);}
+  return "";
+ }
  interface BeforeWrite{void run()throws IOException;}
- static void run(Context context,byte[] image,String sha,boolean resume,BeforeWrite before,N12Update.Progress progress)throws Exception{
+ static String run(Context context,byte[] image,String sha,boolean resume,BeforeWrite before,N12Update.Progress progress,String candidate,boolean readVersion)throws Exception{
   if(!busy.compareAndSet(false,true))throw new IOException("Probe already running");
   try{
    String asset=null;for(String abi:Build.SUPPORTED_ABIS){if(abi.equals("armeabi-v7a")){asset="n12_uart_arm";break;}if(abi.equals("arm64-v8a")){asset="n12_uart_arm64";break;}}
@@ -15,7 +22,7 @@ final class N12Helper {
    File helper=new File(context.getFilesDir(),"n12_uart");
    try(InputStream in=context.getAssets().open(asset);FileOutputStream out=new FileOutputStream(helper)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
    if(!helper.setExecutable(true,true))throw new IOException("Cannot make helper executable");
-   try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){wire.probe();if(image!=null){before.run();new N12Update(wire).run(image,sha,image.length,resume,progress);}}
+   try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){wire.probe();if(readVersion)return query(wire);if(image!=null){if(!resume){String actual=query(wire);if(!FirmwareVersion.newer(candidate,actual))throw new IOException("Same or older firmware");}N12Update.verify(image,sha,image.length);before.run();new N12Update(wire).run(image,sha,image.length,resume,progress);wire.baud(19200);android.os.SystemClock.sleep(1500);return query(wire);}return "";}
   }finally{busy.set(false);}
  }
 }

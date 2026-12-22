@@ -25,7 +25,7 @@ public final class N12Update {
   for(int i=1;i<b.length-1;i++)sum+=u(b[i]);b[b.length-1]=(byte)~sum;return b;
  }
  public static void verify(byte[] image,String sha,int expectedSize) throws Exception {
-  if(image.length!=expectedSize||image.length<=128+0x7d1c-0x2800||image.length>128+0x9800-0x2800||image.length%4!=0)throw new IOException("UPG size");
+  if(image.length!=expectedSize||image.length<128+512||image.length>128+0x9800-0x2800||image.length%4!=0)throw new IOException("UPG size");
   StringBuilder s=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(image))s.append(String.format(java.util.Locale.ROOT,"%02x",u(b)));
   if(!s.toString().equalsIgnoreCase(sha))throw new IOException("SHA256 mismatch");
  }

@@ -22,7 +22,7 @@ final class N12Helper {
    File helper=new File(context.getFilesDir(),"n12_uart");
    try(InputStream in=context.getAssets().open(asset);FileOutputStream out=new FileOutputStream(helper)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
    if(!helper.setExecutable(true,true))throw new IOException("Cannot make helper executable");
-   try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){wire.probe();if(readVersion)return query(wire);if(image!=null){if(!resume){String actual=query(wire);if(!FirmwareVersion.newer(candidate,actual))throw new IOException("Same or older firmware");}N12Update.verify(image,sha,image.length);before.run();new N12Update(wire).run(image,sha,image.length,resume,progress);wire.baud(19200);android.os.SystemClock.sleep(1500);return query(wire);}return "";}
+   try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){wire.probe();if(readVersion)return query(wire);if(image!=null){if(!resume){String actual=query(wire);if(!FirmwareVersion.newer(candidate,actual))throw new IOException("Same or older firmware");}N12Update.verify(image,sha,image.length);before.run();new N12Update(wire).run(image,sha,image.length,resume,progress);try{android.os.SystemClock.sleep(1500);return query(wire);}catch(IOException e){return "";}}return "";}
   }finally{busy.set(false);}
  }
 }

@@ -1,0 +1,2 @@
+# Protocol follow-up
+Owner confirmed LCD, buttons and all eight profile selections work; INFO and CLOCK fail. Hardware unchanged. Restore SimpleSoft outside-menu A0, 2 s CLOCK candidate from capture, MANYA four-frame reset, AVR CLOCK payload, PJCAN conditional edge pair and D7=05 (assumed format flag clear), STM32 neutral. Suppress text during commands and 2 s after release as an experimental policy, not a verified original behavior. Full reference parity and physical validation not established.

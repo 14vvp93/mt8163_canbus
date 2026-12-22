@@ -4,7 +4,8 @@
 typedef bool (*mtf_tx)(void *,uint16_t,const uint8_t *,uint8_t);
 typedef struct {
  mtf_app app;
- uint32_t due, group_since;
+ uint32_t due, group_since, quiet_until;
+ bool quiet;
  uint8_t index, count;
  uint16_t ids[4];
  uint8_t data[4][8];
@@ -20,7 +21,14 @@ static void mtf_group(mtf_service *s)
   char label[13]; mtf_label(&s->app.trip,label);
   b[0]=0x85; memcpy(b+1,label+5,7);
  }
- bool text_first=p==1 || p==2;
+ if(s->app.trip.remaining || s->app.trip.release) {
+  s->quiet=true; s->quiet_until=s->group_since+2000u;
+ }
+ if(s->quiet && !s->app.trip.change) {
+  s->ids[0]=0x28f; memcpy(s->data[0],c,8); s->count=1; s->index=0;
+  return;
+ }
+ bool text_first=p==1 || p==2 || p==5;
  s->ids[0]=text_first?0x290:0x28f;
  s->ids[1]=text_first?0x291:0x290;
  s->ids[2]=text_first?0x28f:0x291;
@@ -48,7 +56,8 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
   mtf_app_tick(&s->app,now);
   if(s->started && (int32_t)(now-s->due)<0) return;
   s->started=true; s->due=now+mtf_period(&s->app.trip);
-  mtf_group(s); s->group_since=now;
+  if(s->app.trip.change || (s->quiet && (int32_t)(now-s->quiet_until)>=0)) s->quiet=false;
+  s->group_since=now; mtf_group(s);
  }
  if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) {
   if((uint32_t)(now-s->group_since)>=80u) {

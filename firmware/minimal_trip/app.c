@@ -63,11 +63,12 @@ int main(void)
  mtf_app_tick(&a,3500); mtf_input(&a,0x16,0,3600);
  mtf_sent(&a.trip); assert(a.trip.selected==1);
  mtf_input(&a,0x12,1,4000); mtf_input(&a,0x12,0,5100);
- assert(a.trip.clock && a.trip.remaining==1);
- mtf_sent(&a.trip); mtf_sent(&a.trip);
+ assert(a.trip.clock && a.trip.remaining==8);
+ while(a.trip.remaining) mtf_sent(&a.trip);
+ mtf_sent(&a.trip);
  mtf_input(&a,0x11,1,5200); mtf_input(&a,0x11,0,6300);
  mtf_input(&a,0x13,1,6400); mtf_input(&a,0x13,0,7500);
- assert(a.trip.remaining==8 && !a.trip.clock);
+ assert(a.trip.remaining==4 && !a.trip.clock);
  return 0;
 }
 #endif

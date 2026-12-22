@@ -59,13 +59,13 @@ jobs:
           arm-none-eabi-objcopy -O binary /tmp/mtf-build/v100.elf /tmp/mtf-build/v100.bin
           arm-none-eabi-objdump -d /tmp/mtf-build/v100.elf > /tmp/mtf-build/v100-disassembly.txt
           node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v100.bin /tmp/mtf-build/v100-app.bin
-          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_V100.upg
+          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_V100_protocol.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_V100.upg > Minimal_Trip_V100.upg.sha256
-          sha256sum -c Minimal_Trip_V100.upg.sha256
+          sha256sum Minimal_Trip_V100_protocol.upg > Minimal_Trip_V100_protocol.upg.sha256
+          sha256sum -c Minimal_Trip_V100_protocol.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-V100-test
+          name: Minimal-Trip-V100-protocol-test
           path: /tmp/mtf-release/
       - uses: actions/upload-artifact@v4
         with:

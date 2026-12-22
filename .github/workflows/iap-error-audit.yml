@@ -21,7 +21,7 @@ jobs:
           grep -in -C 30 -E 'bl[[:space:]]+0x8001b5c|b(\.w|\.n)?[[:space:]]+0x8001b5c' audit/loader.txt | tee audit/error-callers.txt
           arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=0x08001b5c --stop-address=0x08002400 stock.bin | tee audit/iap-region.txt
           # Application offsets in existing reports are relative to 0x08002800.
-          for range in 2c00:3000 2e00:3050 3000:3100 46a0:49c0 6b80:71d0 77c0:79a0; do
+          for range in 2800:2900 2c00:3100 3200:3340 3fde:4000 46a0:49c0 632c:6496 6a90:6ad0 6d80:6e64 6fa4:7050 77c0:79a0; do
             start=${range%:*}; end=${range#*:}
             arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=$((0x08000000+0x$start)) --stop-address=$((0x08000000+0x$end)) stock.bin | tee audit/app-$start.txt
           done

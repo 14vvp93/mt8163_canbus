@@ -17,5 +17,9 @@ void Reset_Handler(void)
     for(uint32_t *p=&_sbss;p<&_ebss;) *p++=0;
     const uint32_t *src=&_sidata;
     for(uint32_t *p=&_sdata;p<&_edata;) *p++=*src++;
+#ifdef MTF_INTEGRATED
+    extern void mtf_main(void);
+    mtf_main();
+#endif
     halt();
 }

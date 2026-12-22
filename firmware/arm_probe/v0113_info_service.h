@@ -2,7 +2,7 @@
 #define V0113_INFO_SERVICE_H
 #include "v0113_key_tx.h"
 /* Captured SimpleSoft INFO waveform; bounded foreground owner. */
-enum {N12_INFO_PERIOD=200,N12_INFO_SHORT=100,N12_INFO_LONG=2000,N12_INFO_RETRY=20,N12_INFO_DEADLINE=500};
+enum {N12_INFO_PERIOD=212,N12_INFO_SHORT=100,N12_INFO_LONG=2000,N12_INFO_RETRY=20,N12_INFO_DEADLINE=500};
 typedef struct {
  uint32_t due,attempt,high_since;
  uint8_t running,owner,ready,high,remaining,pending,closing,held;

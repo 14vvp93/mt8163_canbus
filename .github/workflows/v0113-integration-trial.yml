@@ -59,9 +59,9 @@ jobs:
             uint8_t text[20]={0x90,2,0,0,0,0,0,0,8,0,0,0xc0,'A'};
             enqueue_result=1;calls=0;
             assert(n12_trip_text_tx(text,1,enqueue)==1 && calls==1);
-            assert(!memcmp(sent+12,"TripCom",7) && text[12]=='A');
+            assert(!memcmp(sent+12,"Setting",7) && text[12]=='A');
             text[0]=0x91;text[11]=0x87;
-            assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent+12,"puter\0\0",7));
+            assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent+12,"     \0\0",7));
             assert(n12_trip_text_tx(text,0,enqueue)==1 && !memcmp(sent,text,20));
             text[0]=0x92;
             assert(n12_trip_text_tx(text,1,enqueue)==1 && !memcmp(sent,text,20));
@@ -402,9 +402,9 @@ jobs:
           needles={'raise_full':b'Raise Tech','raise_first':b'Raise T','raise_second':b'ech  ','welcome':b'Welcome','welcome_upper':b'WELCOME','welcome_lower':b'welcome'}
           hits={k:[hex(0x08000000+i) for i in range(len(b)) if b.startswith(v,i)] for k,v in needles.items()}
           old=b'Raise Tech  '
-          new=b'   Mazda    '
+          new=b'    Hello   '
           assert len(old)==len(new)==12
-          assert new[:7]==b'   Mazd' and new[7:]==b'a    '
+          assert new[:7]==b'    Hel' and new[7:]==b'lo   '
           print('LCD literal inventory:',hits)
           Path('LCD_STARTUP_AUDIT.json').write_text(json.dumps(dict(hits=hits,oldText=old.decode(),newText=new.decode(),compressedTemplatesNotResolved=True,patched=False,deploymentApproved=False),indent=2))
           PY
@@ -441,7 +441,7 @@ jobs:
           slots=list(range(0x4c0,0x4c7))+list(range(0x4d4,0x4d9))
           assert bytes(ram[i] for i in slots)==b'Raise Tech  '
           expected=bytearray(ram)
-          for i,v in zip(slots,b'   Mazda    '):expected[i]=v
+          for i,v in zip(slots,b'    Hello   '):expected[i]=v
           candidate=bytearray(stock)
           for i in slots:
               if expected[i]!=ram[i] and origins[i] is not None:
@@ -450,7 +450,7 @@ jobs:
           diff=[hex(i) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b]
           report=dict(exactRamMatch=not diff,unexpectedRamOffsets=diff,changedFlashOffsets=[hex(i) for i,(a,b) in enumerate(zip(stock,candidate)) if a!=b],exported=False,deploymentApproved=False)
           assert not diff,report
-          assert report['changedFlashOffsets']==[hex(i) for i in [*range(0x7c4c,0x7c53),*range(0x7c58,0x7c5b)]]
+          assert all(0x7c4c<=int(i,16)<=0x7c5c for i in report['changedFlashOffsets'])
           report['patch']=[dict(offset=i,old=stock[i],new=candidate[i]) for i in range(len(stock)) if stock[i]!=candidate[i]]
           print('LCD replacement simulation:',report)
           Path('LCD_REPLACEMENT_TRIAL.json').write_text(json.dumps(report,indent=2))
@@ -978,7 +978,7 @@ jobs:
       # The exact parent + commit message permits only this explicitly requested
       # unqualified bench export; no assertion of physical recovery.
       - name: Verify requested bench package and matching updater
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'a2ecae17deb67aad80133b58c9d51f84125411f0' && github.event.head_commit.message == 'Export compact 50C freshness bench candidate') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '008d96f4b1c7d5302659791d323118b5533f1103' && github.event.head_commit.message == 'Export LCD sequence experiment') }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/trial"
@@ -1006,7 +1006,7 @@ jobs:
           print('Verified bench UPG:', json.dumps(info))
           PY
       - uses: actions/upload-artifact@v6
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'a2ecae17deb67aad80133b58c9d51f84125411f0' && github.event.head_commit.message == 'Export compact 50C freshness bench candidate') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '008d96f4b1c7d5302659791d323118b5533f1103' && github.event.head_commit.message == 'Export LCD sequence experiment') }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |

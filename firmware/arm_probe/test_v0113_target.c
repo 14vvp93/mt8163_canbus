@@ -85,9 +85,10 @@ int main(void){
  assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0 && sent[18]==0);
  assert(n12_key_tx_bridge(lcd292)==1 && group292_count==1);
  callback(0x11,1);advance(1000);n12_trial_session_service();
- assert(keys.gesture.mode && info.owner && can_byte==0x20);
+ assert(keys.gesture.mode && !info.owner);
+ advance(400);n12_trial_session_service();assert(info.owner && can_byte==0x20);
  callback(0x11,0);
- assert(text_owner==7 && !memcmp(last_text[1]+12,"puter\0\0",7));
+ assert(text_owner==7 && !memcmp(last_text[1]+12,"     \0\0",7));
  unsigned before_can=can_count;
  assert(n12_key_tx_bridge(record)==1 && can_count==before_can);
  assert(group292_count==2 && !memcmp(last292,lcd292,20));
@@ -95,17 +96,17 @@ int main(void){
  /* Different descriptor address or changed payload must never be suppressed. */
  assert(n12_key_tx_bridge(other)==1 && can_count==before_can+1);
  lcd292[15]=0x21;assert(n12_key_tx_bridge(lcd292)==1 && sent[15]==0x21);lcd292[15]=0x20;
- callback(0x13,1);advance(200);n12_trial_session_service();
+ callback(0x13,1);advance(212);n12_trial_session_service();
  assert(info.high && can_byte==0x28 && last28[18]==0x10);
- for(unsigned i=0;i<9;i++){advance(200);n12_trial_session_service();assert(can_byte==0x28);}
+ for(unsigned i=0;i<9;i++){advance(212);n12_trial_session_service();assert(can_byte==0x28);}
  text_fail=0x92;
- callback(0x13,0);advance(200);n12_trial_session_service();assert(!info.high && can_byte==0x20 && !(text_owner&4u));
+ callback(0x13,0);advance(212);n12_trial_session_service();assert(!info.high && can_byte==0x20 && !(text_owner&4u));
  text_fail=0;before_can=can_count;
  assert(n12_key_tx_bridge(lcd292)==1 && can_count==before_can+1);
- advance(200);n12_trial_session_service();assert(text_owner&4u);
- callback(0x12,1);callback(0x12,0);advance(200);n12_trial_session_service();
+ advance(212);n12_trial_session_service();assert(text_owner&4u);
+ callback(0x12,1);callback(0x12,0);advance(212);n12_trial_session_service();
  assert(info.high && can_byte==0x30 && last28[18]==8);
- advance(200);n12_trial_session_service();assert(!info.high && can_byte==0x20);
+ advance(212);n12_trial_session_service();assert(!info.high && can_byte==0x20);
  key(0x11,100);n12_trial_session_service();assert(!keys.gesture.mode && !info.owner && can_byte==0xa0);
  assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(other)==1 && !memcmp(sent,other,20));

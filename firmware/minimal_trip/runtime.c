@@ -26,6 +26,11 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
   if(adc(ctx,&value)) {
    r->head=0;
    r->count=mtf_keys_sample(&r->keys,value,now,r->events);
+  } else {
+   /* Invalid read is not a release gesture; discard stale held input. */
+   r->keys=(mtf_keys){0};
+   r->service.app.held=0;
+   r->service.app.fired=false;
   }
  }
  while(r->count) {

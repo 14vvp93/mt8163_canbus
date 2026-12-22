@@ -51,23 +51,23 @@ jobs:
           fi
           sudo dpkg -i ~/.cache/arm-debs/*.deb
           arm-none-eabi-gcc --version
-      - name: Build stock-initialized V004 foreground
+      - name: Build stock-initialized V005 foreground
         run: |
           mkdir -p /tmp/mtf-build /tmp/mtf-release
-          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v004.ld,-Map,/tmp/mtf-build/v004.map firmware/minimal_trip/v004.c -o /tmp/mtf-build/v004.elf
-          arm-none-eabi-size /tmp/mtf-build/v004.elf
-          arm-none-eabi-objcopy -O binary /tmp/mtf-build/v004.elf /tmp/mtf-build/v004.bin
-          arm-none-eabi-objdump -d /tmp/mtf-build/v004.elf > /tmp/mtf-build/v004-disassembly.txt
-          node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v004.bin /tmp/mtf-build/v004-app.bin
-          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v004-app.bin /tmp/mtf-release/Minimal_Trip_V004.upg
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v005.ld,-Map,/tmp/mtf-build/v005.map firmware/minimal_trip/v005.c -o /tmp/mtf-build/v005.elf
+          arm-none-eabi-size /tmp/mtf-build/v005.elf
+          arm-none-eabi-objcopy -O binary /tmp/mtf-build/v005.elf /tmp/mtf-build/v005.bin
+          arm-none-eabi-objdump -d /tmp/mtf-build/v005.elf > /tmp/mtf-build/v005-disassembly.txt
+          node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v005.bin /tmp/mtf-build/v005-app.bin
+          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v005-app.bin /tmp/mtf-release/Minimal_Trip_V005.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_V004.upg > Minimal_Trip_V004.upg.sha256
-          sha256sum -c Minimal_Trip_V004.upg.sha256
+          sha256sum Minimal_Trip_V005.upg > Minimal_Trip_V005.upg.sha256
+          sha256sum -c Minimal_Trip_V005.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-V004-test
+          name: Minimal-Trip-V005-test
           path: /tmp/mtf-release/
       - uses: actions/upload-artifact@v4
         with:
-          name: V004-build-evidence
+          name: V005-build-evidence
           path: /tmp/mtf-build/

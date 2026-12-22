@@ -53,14 +53,12 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
  if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) {
   if((uint32_t)(now-s->group_since)>=80u) {
    s->count=0;
-   s->app.trip.remaining=0;
-   s->app.trip.release=true;
-   s->app.trip.active=false;
-   if(s->app.trip.change) {
-    s->app.trip.selected=(uint8_t)((s->app.trip.selected+1u)%COUNT);
-    s->app.trip.change=false;
+   /* Lost group: never credit an unconfirmed command or cancel menu.
+    * End any outstanding pulse and retry neutral release before switching. */
+   if(s->app.trip.remaining) {
+    s->app.trip.remaining=0;
+    s->app.trip.release=true;
    }
-   s->app.trip.clock=false;
   }
   return;
  }
@@ -92,6 +90,10 @@ int main(void)
  mtf_service_step(&failed,0,send,&t);
  mtf_service_step(&failed,80,send,&t);
  assert(!failed.count && !failed.app.trip.active);
+ failed.app.trip.active=true; failed.app.trip.remaining=1;
+ mtf_service_step(&failed,212,send,&t);
+ mtf_service_step(&failed,292,send,&t);
+ assert(!failed.count && failed.app.trip.active && !failed.app.trip.remaining && failed.app.trip.release);
  assert(mtf_service_input(&failed,0x16,1,81));
  return 0;
 }

@@ -40,7 +40,7 @@ void mtf_key(trip_state *s,key k,uint32_t now)
  if(!s->active) return;
  s->last=now;
  if(k==NEXT) s->remaining=1;
- if(k==NEXT_LONG) s->remaining=(uint8_t)((1000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
+ if(k==NEXT_LONG) s->remaining=(uint8_t)((2000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
 }
 void mtf_timeout(trip_state *s,uint32_t now)
 {
@@ -60,7 +60,7 @@ void mtf_payload(const trip_state *s,uint8_t out[8])
  const profile *p=&profiles[s->selected];
  memset(out,0,8);
  out[0]=s->remaining && !s->clock?p->d0high:0x80;
- out[4]=s->remaining?(s->clock?0x30:p->high):s->release?(s->clock?(s->active?0x20:0xa0):p->release):s->active?p->idle:0xa0;
+ out[4]=s->remaining?(s->clock?0x30:p->high):s->release?(s->clock?(s->active?0x20:0xa0):p->release):(s->active || s->selected==0 || s->selected>=6)?p->idle:0xa0;
  out[7]=s->remaining?(s->clock?0x08:p->d7high):0;
 }
 /* Advance only after successful transmission of the generated payload. */
@@ -79,6 +79,7 @@ void mtf_sent(trip_state *s)
 int main(void)
 {
  trip_state s={0}; char label[13]; uint8_t d[8];
+ mtf_payload(&s,d); assert(d[4]==0x20 && d[7]==0);
  for(unsigned i=0;i<COUNT;i++) {
   assert(s.selected==i);
   mtf_key(&s,MODE_LONG,0);
@@ -94,7 +95,7 @@ int main(void)
  }
  assert(s.selected==0);
  mtf_key(&s,MODE_LONG,0); mtf_key(&s,NEXT_LONG,1);
- assert(s.remaining==5);
+ assert(s.remaining==10);
  mtf_key(&s,MUTE_LONG,2);
  assert(s.release && s.selected==0);
  mtf_payload(&s,d); assert(d[4]==0x20);

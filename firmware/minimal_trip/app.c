@@ -67,7 +67,7 @@ int main(void)
  mtf_sent(&a.trip); mtf_sent(&a.trip);
  mtf_input(&a,0x11,1,5200); mtf_input(&a,0x11,0,6300);
  mtf_input(&a,0x13,1,6400); mtf_input(&a,0x13,0,7500);
- assert(a.trip.remaining==4 && !a.trip.clock);
+ assert(a.trip.remaining==8 && !a.trip.clock);
  return 0;
 }
 #endif

@@ -85,3 +85,5 @@ Manual exit: long MODE enters TripComputer, short MODE exits locally without a m
 [Bounded LCD scheduler](research/display/N12_PJCAN_LCD_SCHEDULER.md): qualify 28F/290/291 ownership and hold/release tests, then compare physical parked LCD and bus timing after recovery gates.
 
 [292 grouping trial](research/display/N12_BK_LCD_GROUP_TRIAL.md): qualify all source CI; preserve working clock commands; test only the changed group after recovery/export authorization. Do not synthesize unidentified IDs.
+
+[LCD startup trial](research/display/N12_BK_LCD_STARTUP_TRIAL.md): verify startup and group order, fixed Flash fit, stack and all CI before further source changes. Compare parked capture and native trip-page response only after recovery qualification. No new unqualified CAN IDs.

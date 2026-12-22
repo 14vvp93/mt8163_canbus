@@ -325,3 +325,5 @@ Full N12 reverse workflow generates complete linear and candidate reachable list
 - [Owner Raise vs working SimpleSoft CAN capture](display/N12_RAISE_OWNER_CAPTURE.md)
 
 - [Multi-capture state/source audit and qualified 292 group trial](display/N12_BK_LCD_GROUP_TRIAL.md)
+
+- [LCD startup and Settings sequence trial](display/N12_BK_LCD_STARTUP_TRIAL.md)

@@ -20,6 +20,7 @@ static int can_ok=1,text_fail;
 static uint8_t last28[20],last_text[2][20];
 static unsigned text_count[2];
 static unsigned group292_count;
+static uint32_t can_order;
 static uint8_t last292[20];
 void *n12_target_test_ram(uintptr_t address){
  switch(address){
@@ -44,7 +45,7 @@ int n12_target_test_send(uint8_t cmd,const uint8_t *p,unsigned n){
  media_log[media_count++]=*p;return 1;
 }
 int n12_target_test_can(const uint8_t *p){
- can_count++;memcpy(sent,p,20);
+ can_count++;can_order=(can_order<<8)|p[0];memcpy(sent,p,20);
  if(p[0]==0x8f){can_byte=p[15];memcpy(last28,p,20);}
  if(p[0]==0x90 || p[0]==0x91){unsigned i=p[0]-0x90;text_count[i]++;memcpy(last_text[i],p,20);if(text_fail==p[0])return 0;}
  if(p[0]==0x92){group292_count++;memcpy(last292,p,20);if(text_fail==0x92)return 0;}
@@ -82,16 +83,28 @@ int main(void){
  mode=1;marker=1;n12_trial_session_service();assert(!installed);
  marker=0;n12_trial_session_service();assert(installed && enabled);
  assert(!n12_trial_rx(start,6));
- assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0 && sent[18]==0);
+ memcpy(text1+12,"    Hel",7);memcpy(text2+12,"lo   \0\0",7);
+ can_ok=0;assert(n12_key_tx_bridge(record)==0 && !startup);can_ok=1;
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0x20 && sent[18]==0 && startup==1);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
+ assert(n12_key_tx_bridge(text2)==1 && !memcmp(sent,text2,20));
+ advance(149);n12_trial_session_service();assert(startup==1);
+ advance(1);n12_trial_session_service();assert(startup==2 && (can_order&0xffffu)==0x9091u);
+ assert(!memcmp(last_text[0]+12,"       ",7) && !memcmp(last_text[1]+12,"     \0\0",7));
+ assert(n12_key_tx_bridge(record)==1 && can_byte==0xa0);
+ assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent+12,"       ",7));
+ text1[12]='X';assert(n12_key_tx_bridge(text1)==1 && !memcmp(sent,text1,20));
  assert(n12_key_tx_bridge(lcd292)==1 && group292_count==1);
  callback(0x11,1);advance(1000);n12_trial_session_service();
- assert(keys.gesture.mode && !info.owner);
- advance(400);n12_trial_session_service();assert(info.owner && can_byte==0x20);
+ assert(keys.gesture.mode && !info.owner && group292_count==2);
+ assert((can_order&0xffffffu)==0x909192u);
+ advance(399);n12_trial_session_service();assert(!info.owner && group292_count==2);
+ advance(1);n12_trial_session_service();assert(info.owner && can_byte==0x20 && can_order==0x9091928fu);
  callback(0x11,0);
  assert(text_owner==7 && !memcmp(last_text[1]+12,"     \0\0",7));
  unsigned before_can=can_count;
  assert(n12_key_tx_bridge(record)==1 && can_count==before_can);
- assert(group292_count==2 && !memcmp(last292,lcd292,20));
+ assert(group292_count==3 && !memcmp(last292,lcd292,20));
  assert(n12_key_tx_bridge(lcd292)==1 && can_count==before_can);
  /* Different descriptor address or changed payload must never be suppressed. */
  assert(n12_key_tx_bridge(other)==1 && can_count==before_can+1);

@@ -33,7 +33,7 @@ static inline int n12_trip_text_tx(const uint8_t *record,int active,N12CanEnqueu
  if(!active || !n12_trip_text_record(record))return enqueue(record);
  uint8_t copy[20];
  for(unsigned i=0;i<20;i++)copy[i]=record[i];
- const char *text=record[0]==0x90?"Setting":"       ";
+ const char *text=active==1 && record[0]==0x90?"Setting":"       ";
  for(unsigned i=0;i<7;i++)copy[12+i]=(uint8_t)text[i];
  if(record[0]==0x91)copy[17]=copy[18]=0;
  return enqueue(copy);

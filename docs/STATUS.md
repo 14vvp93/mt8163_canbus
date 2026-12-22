@@ -346,3 +346,5 @@ Direct comparison complete: [Raise/SimpleSoft evidence](research/display/N12_RAI
 [Multi-capture state/source audit](../.github/workflows/bk-capture-state.yml): archived six earlier owner captures losslessly; correlate 50C/501/511 with control frames, 401 state and LCD group phase; cross-check recovered original descriptor and CAN dispatch evidence. Pending CI. No runtime changes or CAN transmission.
 
 [Multi-capture group trial](research/display/N12_BK_LCD_GROUP_TRIAL.md): source audit, offline and integration passed. Periodic 50C/501/511 unqualified; direct 292 group mismatch confirmed in three SimpleSoft captures. Add exact unchanged 292 to active group with per-record accepted ownership. Source regression pending; no deployment.
+
+[LCD startup and Settings sequence](research/display/N12_BK_LCD_STARTUP_TRIAL.md): preceding beef1e90 offline and public replay passed; integration failed before active link on stale group-count assertion. Startup clear, 20/A0 transition and ordering regression added; fixed-size link and CI pending. No physical qualification.

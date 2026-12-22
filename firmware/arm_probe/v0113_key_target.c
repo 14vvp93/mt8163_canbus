@@ -6,19 +6,26 @@ extern int n12_key_hook_target(uint32_t,int);
 extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
 static N12InfoService info;
-static uint8_t enabled,qualified,text_owner;
-static void group_text(void){
+static uint8_t enabled,qualified,text_owner,startup;
+static uint32_t startup_due;
+/* Only erase the patched greeting, never a later HU/stock message. */
+static int greeting(const uint8_t *r){
+ const char *s=r[0]==0x90?"    Hel":"lo   \0\0";
+ for(unsigned i=0;i<7;i++)if(r[12+i]!=(uint8_t)s[i])return 0;
+ return 1;
+}
+static void group_text(int active){
  text_owner=0;
  for(unsigned i=0;i<2;i++){
   const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*i);
   if(n12_trip_text_record(r) && r[0]==0x90u+i &&
-     n12_trip_text_tx(r,1,N12_STOCK_CAN)==1)text_owner|=1u<<i;
+     (active==1 || greeting(r)) && n12_trip_text_tx(r,active,N12_STOCK_CAN)==1)text_owner|=1u<<i;
  }
  const uint8_t *r=(const uint8_t *)N12_RAM(uint8_t,0x200004dcu);
- if(n12_lcd_292_record(r) && N12_STOCK_CAN(r)==1)text_owner|=4u;
+ if(active==1 && n12_lcd_292_record(r) && N12_STOCK_CAN(r)==1)text_owner|=4u;
 }
 static int trace_enqueue(const uint8_t *p){
- if(keys.gesture.mode)group_text();
+ if(keys.gesture.mode)group_text(1);
  int result=N12_STOCK_CAN(p);
  if(result!=1)text_owner=0;
  return result;
@@ -80,7 +87,7 @@ int n12_key_target_start(int authorized){
  enabled=1;return 1;
 }
 int n12_key_target_stop(void){
- qualified=text_owner=0;
+ qualified=text_owner=startup=0;
  n12_info_stop(&info);
  short_mode_pending=0;
  n12_key_control_stop(&keys,stock);
@@ -106,8 +113,12 @@ void n12_key_autonomous_service(void){
  if(!gate()){(void)n12_key_target_stop();return;}
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);
  if(!keys.raw)info.held=0;
+ if(startup==1 && (int32_t)(n12_v0113_ticks-startup_due)>=0){
+  if(!keys.gesture.mode)group_text(2);
+  startup=2;
+ }
  if(keys.gesture.mode && !info.running && !text_owner){
-  group_text();
+  group_text(1);
   info.due=n12_v0113_ticks+400u;
   info.running=1;
  }
@@ -121,21 +132,26 @@ int n12_key_tx_bridge(const uint8_t *record){
  N12CanEnqueue enqueue=N12_STOCK_CAN;
  /* Stock scheduler still owns every non-LCD record. A qualified 28F is
   * consumed locally only after its foreground enqueue was accepted. */
- if(N12_FUNCTIONAL_TRIAL && enabled && gate() &&
-    record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u) && n12_info_record(record,20)){
+ if(!N12_FUNCTIONAL_TRIAL || !enabled || !gate())return enqueue(record);
+ if(record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u) && n12_info_record(record,20)){
   if(info.owner)return 1;
   if(record[11]==0x80 && !(record[15]&0x18u)){
    uint8_t copy[20];for(unsigned i=0;i<20;i++)copy[i]=record[i];
-   copy[15]=0xa0;copy[18]=0;return enqueue(copy);
+   copy[15]=startup==2?0xa0:0x20;copy[18]=0;
+   int result=enqueue(copy);
+   if(!startup && result==1){startup=1;startup_due=n12_v0113_ticks+150u;}
+   return result;
   }
   return enqueue(record);
  }
- if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && record &&
+ if(record &&
     (record[0]==0x90 || record[0]==0x91) &&
-    record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*(record[0]-0x90u)))
-  return (info.owner && n12_trip_text_record(record) &&
+    record==(const uint8_t *)N12_RAM(uint8_t,0x200004b4u+20u*(record[0]-0x90u))){
+  if(keys.gesture.mode)return (info.owner && n12_trip_text_record(record) &&
           (text_owner&(1u<<(record[0]-0x90u))))?1:n12_trip_text_tx(record,1,enqueue);
- if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && info.owner &&
+  if(startup==2 && greeting(record))return n12_trip_text_tx(record,2,enqueue);
+ }
+ if(keys.gesture.mode && info.owner &&
     (text_owner&4u) && record==(const uint8_t *)N12_RAM(uint8_t,0x200004dcu) &&
     n12_lcd_292_record(record))return 1;
  return enqueue(record);

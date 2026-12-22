@@ -124,7 +124,7 @@ jobs:
       - name: Link candidate without modifying stock image
         run: |
           set -euo pipefail
-          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Os -Wall -Wextra -Werror -c firmware/arm_probe/v0113_uart_trial.c -o "$RUNNER_TEMP/trial/uart_trial.o"
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -Oz -Wall -Wextra -Werror -c firmware/arm_probe/v0113_uart_trial.c -o "$RUNNER_TEMP/trial/uart_trial.o"
           cp /tmp/key_package.o "$RUNNER_TEMP/trial/"
           cd "$RUNNER_TEMP/trial"
           cp "$GITHUB_WORKSPACE/firmware/arm_probe/v0113_session.c" session.c
@@ -325,7 +325,6 @@ jobs:
           ld.lld -T trial.ld --no-undefined --fatal-warnings -o resource-only.elf v0113_package.o uart_trial.o startup.o resource_session.o resource_keys.o resource_hook.o
           for unit in first_update v0113_bridge v0113_state v0113_memclr v0113_uart_trial v0113_key_hook; do
             opt=-Oz
-            if [ "$unit" = v0113_uart_trial ]; then opt=-Os; fi
             clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding "$opt" -ffunction-sections -fdata-sections -fstack-usage -DN12_KEY_HOOK_TARGET -I "$GITHUB_WORKSPACE/firmware/arm_probe" -c "$GITHUB_WORKSPACE/firmware/arm_probe/$unit.c" -o resource_stack_$unit.o
           done
           { echo 'Functional trial profile, not flashable; stack values are per function, not total'; size resource-only.elf; cat resource_*.su; } | tee ACTIVE_RESOURCE_REPORT.txt
@@ -978,7 +977,7 @@ jobs:
       # The exact parent + commit message permits only this explicitly requested
       # unqualified bench export; no assertion of physical recovery.
       - name: Verify requested bench package and matching updater
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'ece69df165ce66dec41e4046a103e428c5dff205' && github.event.head_commit.message == 'Export compact LCD sequence trial') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'beef1e904b3d00bafd7a72b9f9d10e626243ac31' && github.event.head_commit.message == 'Export completed LCD startup experiment') }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/trial"
@@ -1006,7 +1005,7 @@ jobs:
           print('Verified bench UPG:', json.dumps(info))
           PY
       - uses: actions/upload-artifact@v6
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'ece69df165ce66dec41e4046a103e428c5dff205' && github.event.head_commit.message == 'Export compact LCD sequence trial') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'beef1e904b3d00bafd7a72b9f9d10e626243ac31' && github.event.head_commit.message == 'Export completed LCD startup experiment') }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |

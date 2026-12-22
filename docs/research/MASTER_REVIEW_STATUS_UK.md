@@ -1,0 +1,12 @@
+# STATUS.md — повна ревізія журналу
+Source [STATUS](../STATUS.md), read in three contiguous character ranges 0–18000,18000–36000,36000–end.
+- Historical migration 8794b5e / import48806013077. Correct 28F source bit5->D4.4/D7.2, bit6->D4.3/D7.4. ADC selectors4/10, 39 callbacks not43. Candidate byte coverage93.01%, not semantic closure.
+- Offline #40–47 stock UART/CAN/state/service/ADC models; #62–109 source arbitration, bounded transport, lifecycle, loss, freshness and stack optimization. BSS1232 historical, UART batch frame144->56, scheduler step256->176 then104. No measured hardware throughput.
+- #110–120 passive motion, body arbitration, ambient, typed snapshots and public replay14292 MS frames,7 sessions,29088 identical UART bytes. Short401 DLC1..8 zero fill, presence distinct from D3 flag.
+- #120 onward INFO pulse/gesture/local LCD experiments isolated; no native reset qualification. Core profile CI49780737700/49780737665 identical synthetic/public traces267033/338670 bytes; full/core BSS1408/1344, text12242/10782. Later stock-preserving V0113 selected.
+- Actual owner V0112 two131072-byte reads,256 CRC blocks, loader identical reference, 15 dispatch IDs and08002D26 observer confirmed. Restore not demonstrated. Historical loader absent statements superseded.
+- V0113 package4 dry-run3320 flash/142 RAM, package9 active5612/232; later optimization documented separately. No blanket flash approval from CI.
+- INFO long press clock rounding is OEM-consistent; short page switching failed. Persistent UART06 LEN04 missing P1 reads stale20000D0C confirmed static, causality unproven. Center label independent of left trip values; short MODE exits,10s idle timeout.
+- PJCAN trial #121 failed native switching despite accepted queue. Independent sender, A0/20 release variants, grouped100-tick scheduling explored. Owner ON capture matches four SS28F payloads, 400 unchanged. SS extra50C and different501/511/401,292 cadence mismatch; 295 matches. Group and startup trials documented separately; later physical failure supersedes pending notes.
+- STATUS ends at integration #141 active link236B over6144; offline368/public98 passed. GC change proposed, not current HEAD status. Do not treat historical CI pending as present failure.
+No firmware changes. One complete document added to review count; global ledger reconciliation pending.

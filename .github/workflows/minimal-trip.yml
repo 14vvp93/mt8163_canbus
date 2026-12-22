@@ -57,7 +57,7 @@ jobs:
       - name: Build stock-initialized V100 foreground
         run: |
           mkdir -p /tmp/mtf-build /tmp/mtf-release
-          arm-none-eabi-gcc -DMTF_VERSION=\'"0.0.2"\' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v100.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/v100.c -o /tmp/mtf-build/v100.elf
+          arm-none-eabi-gcc -DMTF_VERSION='"0.0.2"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v100.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/v100.c -o /tmp/mtf-build/v100.elf
           arm-none-eabi-size /tmp/mtf-build/v100.elf
           arm-none-eabi-objcopy -O binary /tmp/mtf-build/v100.elf /tmp/mtf-build/v100.bin
           arm-none-eabi-objdump -d /tmp/mtf-build/v100.elf > /tmp/mtf-build/v100-disassembly.txt

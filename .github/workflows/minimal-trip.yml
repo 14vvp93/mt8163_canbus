@@ -57,3 +57,5 @@ jobs:
           arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x2de --stop-address=0x52c /tmp/stock.bin
           arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x4824 --stop-address=0x4900 /tmp/stock.bin
           arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x5004 --stop-address=0x5040 /tmp/stock.bin
+          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x4380 --stop-address=0x4474 /tmp/stock.bin
+          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x2e8 --stop-address=0x324 /tmp/stock.bin

@@ -1,5 +1,5 @@
 /* Experimental N32 bxCAN register core. Board clocks and pins are external.
- * Silent mode only. Register semantics require SDK/board verification. */
+ * Explicit active mode; register semantics based on recovered TX driver. */
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -24,14 +24,17 @@ static bool wait_bit(can_io *io, unsigned reg, uint32_t mask, bool set)
 
 /* Caller must keep physical TX isolated until board qualification.
  * Filter configuration and GPIO/clock setup are not performed here. */
-bool mtf_can_silent(can_io *io)
+static bool mtf_can_mode(can_io *io,bool active)
 {
     io->write(io->ctx,MCTRL,(io->read(io->ctx,MCTRL)&~2u)|1u);
     if (!wait_bit(io,MSTS,1,true)) return false;
-    io->write(io->ctx,BTR,0x803c0007u);
+    io->write(io->ctx,BTR,active?0x003c0007u:0x803c0007u);
     io->write(io->ctx,MCTRL,io->read(io->ctx,MCTRL)&~1u);
     return wait_bit(io,MSTS,1,false);
 }
+
+bool mtf_can_silent(can_io *io){return mtf_can_mode(io,false);}
+bool mtf_can_active(can_io *io){return mtf_can_mode(io,true);}
 
 /* Bank zero, standard data frames only; ID mask accepts all standard IDs.
  * Must be called with CAN in initialization mode and TX isolated. */
@@ -64,6 +67,41 @@ bool mtf_can_receive(can_io *io, uint16_t *id, uint8_t *len, uint8_t data[8])
     return true;
 }
 
+/* Single mailbox, no automatic retransmission policy assumed.
+ * Return true only on TXOK. Pending/abort state prevents duplicate enqueue.
+ * Call with the same frame until completion. */
+typedef struct { can_io *io; bool pending, aborting; uint32_t since; } can_tx;
+bool mtf_can_send(can_tx *t,uint16_t id,const uint8_t *d,uint8_t n,uint32_t now)
+{
+ can_io *io=t->io;
+ uint32_t status=io->read(io->ctx,8);
+ if(t->pending) {
+  if(status&1u) {
+   io->write(io->ctx,8,1u);
+   t->pending=t->aborting=false;
+   return !!(status&2u);
+  }
+  if(!t->aborting && (uint32_t)(now-t->since)>=20u) {
+   io->write(io->ctx,8,0x80u); t->aborting=true;
+  }
+  return false;
+ }
+ if(id>0x7ff || n>8 || !d || !(status&(1u<<26))) return false;
+ uint32_t lo=0,hi=0;
+ for(unsigned i=0;i<n;i++) {
+  if(i<4) lo|=(uint32_t)d[i]<<(8*i);
+  else hi|=(uint32_t)d[i]<<(8*(i-4));
+ }
+ io->write(io->ctx,8,1u);
+ io->write(io->ctx,0x180,(uint32_t)id<<21);
+ io->write(io->ctx,0x184,n);
+ io->write(io->ctx,0x188,lo);
+ io->write(io->ctx,0x18c,hi);
+ io->write(io->ctx,0x180,((uint32_t)id<<21)|1u);
+ t->pending=true; t->since=now;
+ return false;
+}
+
 #ifdef MTF_CAN_TEST
 #include <assert.h>
 typedef struct { uint32_t r[160]; bool ack; } mock;
@@ -86,6 +124,11 @@ int main(void){
     m.r[(RX0+4)/4]=2; m.r[(RX0+8)/4]=0x1234;
     assert(mtf_can_receive(&io,&id,&len,d));
     assert(id==0x401 && len==2 && d[0]==0x34 && d[1]==0x12 && d[2]==0);
+    can_tx t={.io=&io}; m.r[2]=1u<<26;
+    assert(!mtf_can_send(&t,0x28f,d,8,0));
+    assert(t.pending && m.r[0x180/4]==((0x28fu<<21)|1u));
+    m.r[2]=3; assert(mtf_can_send(&t,0x28f,d,8,1));
+    assert(!t.pending);
     return 0;
 }
 #endif

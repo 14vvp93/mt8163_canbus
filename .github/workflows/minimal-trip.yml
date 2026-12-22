@@ -1,0 +1,18 @@
+name: Minimal Trip Firmware
+on:
+  push:
+    paths:
+      - 'firmware/minimal_trip/**'
+      - '.github/workflows/minimal-trip.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compile and test protocol core
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_TEST firmware/minimal_trip/trip.c -o /tmp/mtf-test
+          /tmp/mtf-test

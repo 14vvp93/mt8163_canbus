@@ -978,7 +978,7 @@ jobs:
       # The exact parent + commit message permits only this explicitly requested
       # unqualified bench export; no assertion of physical recovery.
       - name: Verify requested bench package and matching updater
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '6a11d667f2e2ba27b2951d2a5d15172ee8fa31e6' && github.event.head_commit.message == 'Export user-requested 100-tick LCD bench candidate once') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'ceb0bc8251af3792b9e11f549dee7dbd8a575cb3' && github.event.head_commit.message == 'Export captured SimpleSoft protocol bench candidate') }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/trial"
@@ -1006,7 +1006,7 @@ jobs:
           print('Verified bench UPG:', json.dumps(info))
           PY
       - uses: actions/upload-artifact@v6
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == '6a11d667f2e2ba27b2951d2a5d15172ee8fa31e6' && github.event.head_commit.message == 'Export user-requested 100-tick LCD bench candidate once') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'ceb0bc8251af3792b9e11f549dee7dbd8a575cb3' && github.event.head_commit.message == 'Export captured SimpleSoft protocol bench candidate') }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |

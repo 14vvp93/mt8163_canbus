@@ -40,12 +40,18 @@ void mtf_main(void)
  if(!mtf_can_active(&can)) stop();
  runtime.tx.io=&can;
 #endif
- mmwrite(0,0xe000e014u,35999u);
+ /* Free-running SysTick: accumulate elapsed cycles rather than COUNTFLAG.
+  * Foreground must sample at least once per 466 ms at 36 MHz. */
+ mmwrite(0,0xe000e014u,0xffffffu);
  mmwrite(0,0xe000e018u,0);
  mmwrite(0,0xe000e010u,5);
- uint32_t now=0;
+ uint32_t now=0, cycles=0, previous=mmread(0,0xe000e018u);
  for(;;) {
-  if(mmread(0,0xe000e010u)&0x10000u) ++now;
+  uint32_t current=mmread(0,0xe000e018u);
+  cycles+=(previous-current)&0xffffffu;
+  previous=current;
+  now+=cycles/36000u;
+  cycles%=36000u;
 #ifdef MTF_ENABLE_TX
   mtf_runtime_step(&runtime,now,mtf_board_adc_read,&board);
 #else

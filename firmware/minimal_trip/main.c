@@ -1,7 +1,9 @@
 /* Experimental integrated image. Not an approved vehicle release.
- * Bootloader handoff must provide the stock 36 MHz clock and ADC clock. */
+ * Reuse stock clock if present, otherwise initialize from reset clock.
+ * ADC clock qualification remains a board prerequisite. */
 #include "runtime.c"
 #include "board.c"
+#include "clock.c"
 static uint32_t mmread(void *ctx,unsigned off)
 {
  return *(volatile uint32_t *)((uintptr_t)ctx+off);
@@ -13,11 +15,16 @@ static void mmwrite(void *ctx,unsigned off,uint32_t v)
 static mtf_runtime runtime;
 static can_io can={mmread,mmwrite,(void *)0x40006400u};
 static board_io board={mmread,mmwrite,0};
+static clock_io clockbus={mmread,mmwrite,(void *)0x40021000u};
 static void stop(void){for(;;) __asm volatile("nop");}
 void mtf_main(void)
 {
  /* Fail closed unless stock PLL and bus divisors are present. */
- if((mmread(0,0x40021004u)&0x003f070cu)!=0x0007040cu) stop();
+ if((mmread(0,0x40021004u)&0x003f3ffcu)!=0x0007040cu) {
+  /* Conservative flash wait states before increasing HCLK. */
+  mmwrite(0,0x40022000u,(mmread(0,0x40022000u)&~7u)|2u);
+  if(!mtf_clock36(&clockbus)) stop();
+ }
  mmwrite(0,0x40021018u,mmread(0,0x40021018u)|0x204u);
  mmwrite(0,0x4002101cu,mmread(0,0x4002101cu)|0x02000000u);
  if(!mtf_board_adc_init(&board)) stop();

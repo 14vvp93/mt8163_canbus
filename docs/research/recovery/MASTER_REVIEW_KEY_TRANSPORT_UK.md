@@ -1,0 +1,13 @@
+# Кнопки, транспорт і Recovery — 11 документів
+- N12_ADC_PIN_DIAGNOSTICS: ADC4 PA3/ADC10 PB1 candidate from GPIO masks and G435 reference, not connector proof. Normal sample selector5/service7. UART9A triplets channel10 then4 in payload, actual acquisition4 then10, flags1 not freshness, tail3 unknown. Service not passive.
+- N12_BK_CORE_PROFILE: core-only removes integrated experimental gesture/local numeric, retains stock arbitration and passive state. Same compile flag across TUs. Historical BSS1408/text12242 full.
+- N12_BK_HANDOFF: CI49780737700/49780737665, full/core BSS1408/1344 text12242/10782, step88/112 lifecycle160/152 recovery32/48 static frames. 14292 public frames8701 observed5591 outside3535 short401; 338670 identical trace bytes. Historical missing backup superseded. No maximum stack claim.
+- N12_FOREGROUND_RECOVERY: one owner, bounded pending batch, expiry before retry, CAN loss invalidates state, preserve published bytes, RX gap separate LINK fault, fresh rearm neutral proposed. Historical scheduler policy superseded where later changed.
+- N12_INDIRECT_KEY_DISPLAY: dispatcher52C RAM20000574, UART CE4 RAM2000050C, indirect3DB8->47B4 39 callbacks. Correction nine tables selector4 not5,10 voice/phone. SPI numeric1900 distinct CAN LCD.
+- N12_KEY_MUX_TIMER: CAN CB/CC separate ADC D1..D4 shared pair; second channel can overwrite held MODE, release may leave INFO bit set in isolated callback. Timer F0 initially zero F4=08006AFD, 437C emits UART12 [raw,02], reload20 ticks nominal200ms; no initial arming found.
+- N12_MAZDA_SWC_SOURCE: 470 only00/30/31/08, no MODE/PREV/NEXT. OEM resistance ranges51–56/140–154/286–315/534–589/985–1080/1940–2130/4800–5290 fit ideal 1k pull-up 12-bit ADC selector4 bins. Actual wiring and resistor unknown.
+- N12_OBSERVER_SITE_AUDIT: call08002D26 return08002D2A, stock consumer32B, 20B record, 131072 combinations; passive rejects IDE/RTR/wrong DLC, stock dispatcher does not. Original max uniform run17B identity data; no in-image placement then, later extension supersedes historical gate.
+- N12_QUALIFIED_KEYS: six resolved F0..F7 references no initial arming, 533 contexts300 unknown-only sites. Optional level arbitration and additive INFO bit, no physical release guarantee.
+- N12_STARTUP_ACTIVATION: four enable readback fault mocks, IRQ remains masked on mismatch, no guarantee disable succeeds.
+- N12_STOCK_TRANSPORT: FD LEN4..63 payload1..60, 15360 valid combinations,196 invalid lengths, ring128/127 usable, atomic batch<=7 messages <=98B historical scratch later reduced. No physical completion guarantee.
+No new firmware or physical tests. Some documents may overlap earlier foundations package; do not increment unique count until ledger reconciliation.

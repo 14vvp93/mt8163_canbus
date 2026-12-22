@@ -18,6 +18,8 @@ jobs:
           /tmp/mtf-test
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_PROFILE_TEST firmware/minimal_trip/profiles.c -o /tmp/mtf-profiles
           /tmp/mtf-profiles
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_APP_TEST firmware/minimal_trip/app.c -o /tmp/mtf-app
+          /tmp/mtf-app
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_CAN_TEST firmware/minimal_trip/can.c -o /tmp/mtf-can-test
           /tmp/mtf-can-test
       - name: Cross compile independent startup (not flashable)

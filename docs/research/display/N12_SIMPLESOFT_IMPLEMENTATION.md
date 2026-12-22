@@ -1,0 +1,3 @@
+# SimpleSoft implementation stage 1
+
+Captured INFO D4/D7 28/10, menu neutral 20/00, 200 tick cadence, 100 tick short and 2000 tick reset. Long MODE enters while held. Removed periodic UART diagnostic pages 9–14, retained internal counters pending test migration. Outside menu stock 28F passes unchanged. Existing Raise long PREV reset mapping retained pending clock menu integration. CLOCK, menu state machine, 291/292/295 changes, full diagnostic removal and test migration pending. No export authorized by this commit; not flash-ready. Existing PJCAN waveform assertions expected to fail until migrated.

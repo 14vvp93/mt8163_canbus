@@ -15,7 +15,10 @@ static inline N12GestureAction n12_gesture_step_policy(N12Gesture *s,uint8_t raw
  if(s->blocked){if(!raw)s->blocked=0;return out;}
  if(s->held){
   if((uint32_t)(now-s->since)>UINT32_MAX/2u){n12_gesture_cancel(s);return out;}
-  if(raw==s->held)return out;
+  if(raw==s->held){
+   if(bk_policy && raw==0x11 && !s->mode && (uint32_t)(now-s->since)>=hold){s->mode=1;s->last=now;out.action=N12_G_ENTER;}
+   return out;
+  }
   if(raw){n12_gesture_cancel(s);return out;}
   uint8_t key=s->held;s->held=0;
   uint32_t age=now-s->since;

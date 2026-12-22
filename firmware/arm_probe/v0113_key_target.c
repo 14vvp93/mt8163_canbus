@@ -6,7 +6,7 @@ extern int n12_key_hook_target(uint32_t,int);
 extern volatile uint32_t n12_v0113_ticks;
 static N12KeyControl keys;
 static N12InfoService info;
-static uint8_t enabled,qualified,seeded,change_xor,text_owner;
+static uint8_t enabled,qualified,text_owner;
 /* SWD-readable trial counters; no extra CAN or UART traffic. */
 volatile uint32_t n12_key_diag[8];
 uint8_t n12_info_trace[2][8];
@@ -85,7 +85,7 @@ int n12_key_target_start(int authorized){
  enabled=1;n12_key_diag[4]++;return 1;
 }
 int n12_key_target_stop(void){
- qualified=seeded=change_xor=text_owner=0;
+ qualified=text_owner=0;
  n12_info_stop(&info);
  short_mode_pending=0;
  n12_key_control_stop(&keys,stock);
@@ -111,17 +111,7 @@ int n12_key_tx_bridge(const uint8_t *record){
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() &&
     record==(const uint8_t *)N12_RAM(uint8_t,0x200004a0u) && n12_info_record(record,20)){
   if(info.owner)return 1;
-  /* Start at A0 on the first neutral stock frame, retaining subsequent
-   * stock CHANGE edges and every unrelated display/button field. */
-  if(!seeded && (record[15]&0x18u))return enqueue(record);
-  uint8_t mask=seeded?change_xor:(record[15]&0x80u)^0x80u;
-  uint8_t copy[20];
-  for(unsigned i=0;i<20;i++)copy[i]=record[i];
-  copy[15]=(record[15]^mask)|0x20u;
-  copy[18]=(record[18]&0xf8u)|n12_info_clock(record[18]);
-  int result=enqueue(copy);
-  if(result==1){seeded=1;change_xor=mask;}
-  return result;
+  return enqueue(record);
  }
  if(N12_FUNCTIONAL_TRIAL && enabled && gate() && keys.gesture.mode && record &&
     (record[0]==0x90 || record[0]==0x91) &&

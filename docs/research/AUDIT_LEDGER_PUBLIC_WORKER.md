@@ -1,0 +1,88 @@
+# public_worker main audit ledger
+{"excluded by topic/path":20,"full read":12,"pending targeted screening":12,"generated inventory or peripheral material; excluded by path":22,"partial screen":5,"excluded tools":1,"SHA duplicate; excluded":11}
+
+Status based on previous review records and current inventory; excluded by path is not full reading. Pinned historical AutoCan archive separately covered by migration and archived CAN reports. MCU voltage source not proven CAN. Manifest climate permission not protocol proof. Events bounded300 records, no raw CAN coverage. TOOLS reports JADX1.5.2 exit1, Apktool2.11.1; incomplete decompilation possible.
+
+- artifacts/AutoBtClient/REPORT.md | 232943 B | afc0470f71463e25f3dd2d5fe17d58d7b5891c28 | excluded by topic/path
+- artifacts/AutoBtClient/jadx-exit-code.txt | 2 B | 00750edc07d6415dcc07ae0351e9397b0222b7ba | excluded by topic/path
+- artifacts/AutoBtClient/signing/aapt-badging.txt | 6723 B | f1814b9176d102110c8119e3c60c15ef0478bdfa | excluded by topic/path
+- artifacts/AutoBtClient/signing/apk-sha256.txt | 105 B | 418b12c6bb7baaf183b45e7aacad1f00f34541e0 | excluded by topic/path
+- artifacts/AutoBtClient/signing/apksigner.txt | 1026 B | 9d387d826ca3fee0ba5c0b2b04bafb411a0c3ab9 | excluded by topic/path
+- artifacts/AutoBtClient/signing/zip-test.txt | 165643 B | dc66a857f3b969e44ba36b631f5fc79ce314d524 | excluded by topic/path
+- artifacts/AutoCanUpgrade/README.md | 458 B | b142c8f8e308d7927c2652fe939c3f51d2619e33 | full read
+- artifacts/AutoCanUpgrade/reports/ANALYSIS_UK.md | 6349 B | fa55be548b6d5cd40e88817bdc1dc7ab1c9eecfb | full read
+- artifacts/AutoCanUpgrade/reports/APK_CONTENTS.txt | 1122 B | 4a9d3f34400efcc7456bcc8b89c5866cd7f496af | full read
+- artifacts/AutoCanUpgrade/reports/FILE_INDEX.txt | 53507 B | e5239d0c4e786e23f35592690a404817060f0966 | pending targeted screening
+- artifacts/AutoCanUpgrade/reports/HANDLER_INDEX.txt | 977 B | 4b4d02046e0f6bcb4047c8277d9258f46adfb3c5 | full read
+- artifacts/AutoCanUpgrade/reports/TOOLS.txt | 33 B | ee7f24df6e6e8eefb85f3cc5b84ce3b047f01d59 | full read
+- artifacts/AutoCanUpgrade/reports/UPDATER_REFERENCES.txt | 46140 B | 5b1295df7e810bcc224caf5ea54bd4253b518448 | pending targeted screening
+- artifacts/BluetoothService/ANALYSIS.md | 15226 B | 4abd00910796fdf9bb5d87eecbba2ecb37ed7a6c | excluded by topic/path
+- artifacts/BluetoothService/jadx/BUILD_INFO.txt | 113 B | 6c90771289b4471953ca026418629664a07e9d57 | excluded by topic/path
+- artifacts/BluetoothService/jadx/FILE_INDEX.txt | 293503 B | ba1ccf0aed5c27fb1117e648706b1a18b8a14b9a | excluded by topic/path
+- artifacts/CarServises/BUILD_INFO.txt | 103 B | 013af73a97b279f8a126422ecc5d977e7c6cb060 | generated inventory or peripheral material; excluded by path
+- artifacts/CarServises/CONVERSION_INFO.txt | 12 B | cb8ba4e089dcf04e755bbcfd54e42fe00177b397 | generated inventory or peripheral material; excluded by path
+- artifacts/CarServises/EXTRACTION_INFO.txt | 19 B | cf9504f51b33c88da6f34f9f6e45aaa6ca9874fb | generated inventory or peripheral material; excluded by path
+- artifacts/CarServises/FILE_INDEX.txt | 8165 B | bad92e21210af7bc65a9c9263d6639b98906f6d6 | generated inventory or peripheral material; excluded by path
+- artifacts/CarServises/compactdex-file-info.txt | 114 B | b6c02b679b020ef5e52928cd49aef812c49e6231 | generated inventory or peripheral material; excluded by path
+- artifacts/CarServises/dex-file-info.txt | 136 B | 32b47d6c6d5eedc46076043cbca654311bb60e2a | generated inventory or peripheral material; excluded by path
+- artifacts/CarServises/jadx/boot-carservices_classes/BUILD_INFO.txt | 38 B | 3381d153bcb542658aa21210c5097dad74df9119 | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/README.md | 9241 B | b452dca895338aa40aeb35f7e9ec3a6aa11b22ca | partial screen
+- artifacts/MtkSystemUI/reports/APK-ARCHIVE-LIST.txt | 231510 B | aa6605ffe0f1178daaf9e26a3daf9dd26ea31eca | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/APK-FILE-TYPE.txt | 95 B | 6b49a2da5cee7fa946d6d7acb584063b2d55e260 | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/APKTOOL-FILE-INDEX.txt | 653516 B | 31e81c9dbb2d8ebc51377dfec20c4f06a9153d49 | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/DEX-INVENTORY.txt | 12 B | 0f978954fda903c9b56d9cd1ecb35f4c557b5849 | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/FILE_INDEX.txt | 789862 B | 43c182a775f66fb3a0739b57e7abfbb8d07c489d | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/JADX-FILE-INDEX.txt | 135980 B | f6f044d2e92368d50b0c44d37926248d9bca8140 | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/MANIFEST-SUMMARY.md | 9038 B | 61939580b91aeeec9c31f1a48f45e15b176643d4 | full read
+- artifacts/MtkSystemUI/reports/NATIVE-LIBRARIES.txt | 0 B | e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/RELEVANT-STRINGS.txt | 36741 B | 6581fa6559020d4a44b9ebda117581caf8421e1b | pending targeted screening
+- artifacts/MtkSystemUI/reports/SHA256SUMS.txt | 120 B | e3f675fb924892b745f848ed514f52a5f546b6dc | generated inventory or peripheral material; excluded by path
+- artifacts/MtkSystemUI/reports/jadx-status.txt | 61 B | 3304d037966e4c478570162c1a3aa56431e1c363 | generated inventory or peripheral material; excluded by path
+- artifacts/framework-res/REPORT.md | 14320 B | 90ede4d9935ca3f0fa2c405417e205ac55b8936a | generated inventory or peripheral material; excluded by path
+- artifacts/framework-res/apktool-file-list.txt | 112 B | a130fc36ac15aad08bb9e4c2e4cc5885e9eb10f7 | generated inventory or peripheral material; excluded by path
+- artifacts/framework-res/jadx-exit-code.txt | 2 B | 573541ac9702dd3969c9bc859d2b91ec1f7e6e56 | generated inventory or peripheral material; excluded by path
+- artifacts/framework-res/resource-file-count.txt | 5 B | 581cc8f752a1c1b51244e8a63da8e267983a2cd5 | generated inventory or peripheral material; excluded by path
+- artifacts/framework-res/resource-files.txt | 303963 B | 5cfb98b575df461634d4cace9bd1ddd53a5c7590 | generated inventory or peripheral material; excluded by path
+- artifacts/framework-res/resource-size.txt | 25 B | 6c3d920568bba339406479ca9f67cc576a8b0048 | generated inventory or peripheral material; excluded by path
+- artifacts/framework/MCU-REPORT.md | 5453350 B | 4afd33e463f3eb68153f09b0b9b1fa154481780a | pending targeted screening
+- artifacts/framework/README.md | 106 B | d5f15b36557d0deda8d39af3eccc98604f3249bd | full read
+- artifacts/framework/raw-strings.txt | 20142433 B | 934db6049988ca2bb3293a665ba3e10f1e2c1fd8 | pending targeted screening
+- artifacts/framework/vdex-dependencies.txt | 4401261 B | 1f5f3d576a48c38a53eca1909ccf26af36a21eb1 | pending targeted screening
+- docs/ARCHITECTURE.md | 16634 B | 7a2680bdc3b07da6d6488903a313738dd3e61bba | partial screen
+- docs/BLUETOOTH_BINDER_CONTRACTS.md | 5032 B | a0e4fa2ff87e8e48df24efab23c681a60316922c | excluded by topic/path
+- docs/PROJECT_COMPREHENSIVE_SUMMARY.md | 39370 B | ec11900c9bda1e0367f86442543dd70e785f63f9 | partial screen
+- docs/SOURCE_INFO_FIRMWARE_ANALYSIS.md | 22318 B | 4d9aaa7ab442900d93da0d10d017ae78c9e5a484 | partial screen
+- docs/hooks/LSPOSED.md | 2232 B | ffec9baa751b292feb13305f0121cc57b68da654 | full read
+- docs/modules/accessory/ANALYSIS.md | 25650 B | f8df93d7cd9ababe6f32715e556b416b7e7c23ae | pending targeted screening
+- docs/modules/accessory/BLUETOOTH_SERVICE.md | 23129 B | 07cecc5b5586a9fab06f987e5b9cd14154b56e4f | excluded by topic/path
+- docs/modules/events/ANALYSIS.md | 5909 B | 1873ef3fb92de55c698b3494c2ba8870b27dc8d1 | full read
+- docs/modules/voltage/ANALYSIS.md | 9578 B | 4112890261c3a5426a36c35754599eafa891ec45 | full read
+- docs/modules/voltage/LSPOSED.md | 637 B | aec6f48f525445fdec9145e1560d2a34334ac4a2 | full read
+- docs/modules/voltage/SYSTEM_SERVER.md | 2937 B | 7949b077303e2af93399e72533229e23a551d08c | full read
+- logs/mt8163_full_logca29.11.txt | 563740 B | 4fc57097c736e157cce63e0811856d5ef1ae99a3 | pending targeted screening
+- logs/mt8163_full_logcat222.txt | 926142 B | 4b226538306bd279f35c0ccf1ad4e0a2b4685db4 | pending targeted screening
+- logs/mt8163_full_logcat28.11.txt | 1121395 B | a5a9a3b6a8b9fbbef9dbb0bcaed85566833a18ef | pending targeted screening
+- logs/mt8163_logcat.txt | 1865529 B | 5d586152907d79c61db76591aa0c5e16e7a35de2 | pending targeted screening
+- logs/mt8163_logcat_dialog.txt | 678416 B | 5c09d2ec306ee24cac8b6b53861170c1a21c35f3 | pending targeted screening
+- patches/cd3313/p0/README.md | 5200 B | 66bb92fb5a9f6bbc3b1681fdbed54c57c7d4566b | excluded by topic/path
+- patches/cd3313/p1/README.md | 4379 B | 02c7364005bf154a1be8b70e947226ec430b4de9 | excluded by topic/path
+- reports/analysis_report.md | 37582 B | bbfe322b338df657d07fdc9a2f132c3e5c7a65f7 | partial screen
+- rom/system/vendor/lib/CD3313_AUDIT.md | 17444 B | 602b026dee220c2ddc65c846c9723a02d910b685 | excluded by topic/path
+- rom/system/vendor/lib/cd3313.dwarf.txt | 1554903 B | bdd673292f746795324421037eef2ea68c3f84a5 | excluded by topic/path
+- rom/system/vendor/lib/cd3313.elf.txt | 385885 B | ae0f09bb90a5403daf62820eec3fd9e8b2e8e0cf | excluded by topic/path
+- rom/system/vendor/lib/cd3313.symbols.txt | 4470 B | 34a47f8a883a665de8c7743630fd9bb29be7a2fa | excluded by topic/path
+- temp/MEDIA_MODULE.md | 10992 B | 88d578ca7afe9e1b34cb20793a533c5bd34c81f7 | excluded by topic/path
+- temp/MEDIA_MODULE_ANALYSIS.md | 40725 B | 1e93f0697d67b68bf3285bfee8bdc41555d221b6 | excluded by topic/path
+- temp/MEDIA_TEST_MATRIX.md | 13959 B | 7aa0798a309de7789b4a080d82a326e93192a442 | excluded by topic/path
+- temp/mt8163_tools-development/README.md | 4006 B | 0a8d7554b306cf9431d557e5dcce2b1e43506e98 | excluded tools
+- temp/mt8163_tools-development/docs/ARCHITECTURE.md | 16634 B | 7a2680bdc3b07da6d6488903a313738dd3e61bba | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/BLUETOOTH_BINDER_CONTRACTS.md | 5032 B | a0e4fa2ff87e8e48df24efab23c681a60316922c | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/PROJECT_COMPREHENSIVE_SUMMARY.md | 39370 B | ec11900c9bda1e0367f86442543dd70e785f63f9 | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/SOURCE_INFO_FIRMWARE_ANALYSIS.md | 22318 B | 4d9aaa7ab442900d93da0d10d017ae78c9e5a484 | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/hooks/LSPOSED.md | 2232 B | ffec9baa751b292feb13305f0121cc57b68da654 | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/modules/accessory/ANALYSIS.md | 25650 B | f8df93d7cd9ababe6f32715e556b416b7e7c23ae | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/modules/accessory/BLUETOOTH_SERVICE.md | 23129 B | 07cecc5b5586a9fab06f987e5b9cd14154b56e4f | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/modules/events/ANALYSIS.md | 5909 B | 1873ef3fb92de55c698b3494c2ba8870b27dc8d1 | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/modules/voltage/ANALYSIS.md | 9578 B | 4112890261c3a5426a36c35754599eafa891ec45 | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/modules/voltage/LSPOSED.md | 637 B | aec6f48f525445fdec9145e1560d2a34334ac4a2 | SHA duplicate; excluded
+- temp/mt8163_tools-development/docs/modules/voltage/SYSTEM_SERVER.md | 2937 B | 7949b077303e2af93399e72533229e23a551d08c | SHA duplicate; excluded

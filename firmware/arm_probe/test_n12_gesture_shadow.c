@@ -35,7 +35,9 @@ int main(void){
  s.model.keys.held[1]=0x13;n12_qkeys_gesture_tick(&s.model,8100);
  s.model.keys.held[1]=0;assert(n12_qkeys_gesture_tick(&s.model,8200).action==N12_G_NEXT);
  s.model.keys.held[1]=0x12;n12_qkeys_gesture_tick(&s.model,8300);
- s.model.keys.held[1]=0;assert(n12_qkeys_gesture_tick(&s.model,9300).action==N12_G_RESET);
+ s.model.keys.held[1]=0;assert(n12_qkeys_gesture_tick(&s.model,9300).action==N12_G_CLOCK_LONG);
+ s.model.keys.held[1]=0x13;n12_qkeys_gesture_tick(&s.model,9400);
+ s.model.keys.held[1]=0;assert(n12_qkeys_gesture_tick(&s.model,10400).action==N12_G_RESET);
  assert(!s.model.core.display.lcd.info.duration);
  n12_rec_fault_locked(&s,&r,N12_REC_CAN);
  assert(!s.model.gesture_bk_policy);

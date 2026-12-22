@@ -1,0 +1,24 @@
+name: IAP error audit
+on:
+  push:
+    paths: ['.github/workflows/iap-error-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-arm-none-eabi
+          curl -fsSL https://raw.githubusercontent.com/razziedazzel/mazda6-canbox-firmware/17233a1e073b1f7e9e05caedfaeb0fd2ec31d441/stock-backup/rz-mzd05-V0113-full-flash-128k.bin -o stock.bin
+          echo '7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a  stock.bin' | sha256sum -c -
+          mkdir audit
+          arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --stop-address=0x08002800 stock.bin > audit/loader.txt
+          grep -in -C 18 -E '#132([^0-9]|$)|#0x84([^0-9a-f]|$)' audit/loader.txt | tee audit/error-candidates.txt || true
+          grep -in -C 8 -E '08002800|08002780|#21788|#21804|#20480|#16384' audit/loader.txt | tee audit/bounds-candidates.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iap-disassembly
+          path: audit/

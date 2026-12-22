@@ -51,3 +51,9 @@ jobs:
         with:
           name: engineering-images-not-for-flashing
           path: /tmp/mtf-build/
+      - name: Extract stock ADC initialization evidence
+        run: |
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {fromLog} from "./tools/reverse/recover.mjs"; import {decodeImage} from "./tools/reverse/whole_image_codec.mjs"; writeFileSync("/tmp/stock.bin",decodeImage(Uint8Array.from(fromLog(readFileSync("tools/reverse/evidence/n12-original-dump.txt","utf8")))))'
+          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x2de --stop-address=0x52c /tmp/stock.bin
+          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x4824 --stop-address=0x4900 /tmp/stock.bin
+          arm-none-eabi-objdump -D -b binary -m arm -M force-thumb --start-address=0x5004 --stop-address=0x5040 /tmp/stock.bin

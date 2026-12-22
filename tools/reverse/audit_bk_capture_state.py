@@ -9,7 +9,7 @@ import io
 import pathlib
 import statistics
 
-WATCH = ['28F','290','291','292','400','401','433','501','50C','511','285']
+WATCH = ['28F','290','291','292','400','401','433','501','50C','511','285','581','583','58C','591','593']
 def read(path):
     raw = gzip.decompress(path.read_bytes()) if path.suffix == '.gz' else path.read_bytes()
     rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
@@ -90,4 +90,14 @@ def summarize(g):
         history=[(round(t-a,3),v) for t,_,v,_ in runs(g['401']) if a-.05<=t<=b+.4]
         print('press',round(a,3),round(b-a,3),p,n,'401 changes',history)
 for path in sorted(pathlib.Path('research/captures').glob('*.csv*')):
-    summarize(read(path))
+    g = read(path)
+    summarize(g)
+    print('STARTUP first observed frames (not necessarily electrical startup)')
+    for k in WATCH:
+        print(k, [(round(t,6),p) for t,p in g[k][:5]])
+    print('RADIO transition counts', {p:sum(v.replace(' ','')==p for _,v in g['50C']) for p in ('0C0100','010200','110200')})
+    print('STARTUP changes first 15s')
+    for k in ('285','28F','401','400','501','50C','511','58C'):
+        print(k, [(round(a,6),p,n) for a,b,p,n in runs(g[k]) if a<=15])
+    print('FIRST 28F and preceding 401', [(round(t,6),p) for t,p in g['401'] if g['28F'] and t<g['28F'][0][0]][-10:])
+    print('400 changes', [(round(a,6),p,n) for a,b,p,n in runs(g['400'])][:100])

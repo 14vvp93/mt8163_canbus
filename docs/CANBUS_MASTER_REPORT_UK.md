@@ -659,3 +659,251 @@ Eight documents fully reviewed. No new tests or firmware changes. Scope limited 
 - [UART commands](RAISE_UART_COMMANDS.md): 12 entries 00 text clear,06 keys,07 text,26 flags,83 vehicle settings,84 EQ,85 clock,90 request, E0 candidate no-op, E2 model,97/D9 service. 85 hour P0&7F<24 minute<60, 90 P0=31 returns6-byte EQ; E2 stores model and flag. FD additive sum, INFO press FD050600808B release FD050600000B. Clock10:17 example FD05850A11A2 (corrected checksum: original A5 erroneous). EQ FD049031C2 (corrected original C5). No symmetry assumed.
 - [AVR](../../../research/avr/ANALYSIS.md): CI50831642752, binary SHA256 2a29efa886d90de7884ba745837a19c85493afc3861b8037cb86c164b1142130; >=251ms 290/291/28F, neutral80000000A0000000, clock C0000000B0000000, INFO A0000000A8000000. Static not vehicle capture. Raise P0 bits0..4 -> D0 masks40/20/10/04/02; bit5 D4 10 D7 04, bit6 D4 08 D7 10, bit7 D7 08; P1 bit7 overrides gated D4 08. 06 02 80 physically MD IN, rejected; 06 00 80 long rounded clock consistent with OEM INFO. Do not repeat. Later short INFO and exact SS frame trials failed.
 No new firmware or physical experiments. Five full documents reviewed; cross-repository audit incomplete.
+
+---
+
+## 18.23. docs/research/protocol/MASTER_REVIEW_UART_UK.md
+
+Джерело blob: `83a93cfbbb8b24479fe2d121bbaf4d5fc80d3cfa`
+
+## Ревізія CAN–UART та телеметрії
+10 документів прочитано повністю. Частина загальної ревізії.
+- [Trip sentinel audit](RAISE_BK_TRIP_UART_SENTINEL_AUDIT.md): external 2005 BK 400=0122FFFE0079FFFE, 1085 identical frames. Computed FC0B400122FFFE007907FEE9, not physical UART. AutoCAN 34mph,6553.4 current,12.1 average,2046 range. D0 bit0 units, D1 speed, D4 mask1F,D6 mask07. Internal consumption mask3FFF differs from UART. FFFE and07FE collapse in range, no universal sentinel established.
+- [Native protocol](RAISE_NATIVE_UART_PROTOCOL.md): independent draft COBS/CRC16 CCITT-FALSE, LE, version1, sequence u16, payload<=48, max wire57, HELLO negotiation, CAN sample10 and diagnostics11, passive only, cap50 samples/s, 19200 8N1. Not stock or deployed.
+- [Passive observer ABI](RAISE_PASSIVE_OBSERVER_ABI.md): before dispatch at08002D26, original08002CAC; 24-byte wrapper,210-byte probe,27-byte state,48 additional stack bytes excluding scheduler/IRQ. Historical unlinked feasibility, not allocated memory.
+- [Scheduler](RAISE_SCHEDULER_AND_QUEUE_AUDIT.md): foreground periodic flags coalesce, CAN RX/TX and UART RX/TX; CAN rings512 each,20-byte record+prefix,24 records max; UART512/256. TIM4 thresholds2/5/10/50/100/200/500/1000, nominal1ms established in later clock audit. No measured jitter.
+- [Service97](RAISE_SERVICE_97_CAN_RX_XREF.md): CAN79D D0 bits0/1/2/6 map status flags, bit2 GPIO PC13 candidate; service97/99/9A distinct buffers, not raw CAN forwarding. Do not issue service commands.
+- [Service9A](RAISE_SERVICE_9A_ADC.md): local ADC channels4 and10, nine-byte payload, channel4 bytes3..5, channel10 bytes0..2, marker1 then BE result; bytes6..8 unknown. Not battery voltage or cabin temp proof.
+- [Framing audit](RAISE_TELEMETRY_UART_FRAMING_AUDIT.md): mixed parser ambiguity demonstrated by synthetic FD0BDE0000E90000000000D2, both fixed and length checksum valid. Arbitrary FD may be interpreted as climate. DE not allocated. Distinct negotiated namespace needed.
+- [UART queue](RAISE_UART_QUEUE_CAPACITY.md): RX512 TX256 (not1024), length prefix, empty slot, success1/full0, synchronous TXE/TC polling,64-byte local TX frame buffer. 12-byte frame at5Hz=60B/s or3.125% nominal line budget, not measured spare capacity.
+- [UART RX](RAISE_UART_RX_STATE_MACHINE.md): USART1 IRQ37, FD LEN CMD DATA SUM, LEN=N+3, checksum excludes header, valid queue only. Zero payload not established, no explicit bound in recovered states; separate raw recognizer unknown, do not exercise. Default selector2.
+- [UART TX](RAISE_UART_TX_PROFILES.md): selector1 2E ID N DATA ~(ID+N+S); selector2 flag B6 nonzero FD LEN ID DATA SUM; flag zero ID28 fixed FD DATA S; IDs11/12/32/40/7D/24/41/33/29 FC; others length FD. E2 changes format flag, not baud. No generic raw CAN access.
+### Conclusions
+Preserve stock priority, passive observation outside IRQ, explicit profile and freshness. Do not equate UART transformed trip values with raw CAN. All results historical/static unless specified; no firmware modifications. Full cross-repository review incomplete.
+
+
+---
+
+## 18.24. docs/research/recovery/MASTER_REVIEW_IAP_UK.md
+
+Джерело blob: `c579112beba17f1853bdc0ff06f4adbbde0ef09e`
+
+## Ревізія IAP/UPG — 13 документів
+- [Boundary](N12_IAP_BOUNDARY.md): marker61 reset, startup compares6, journal overlap; RCC helper not protection check, program result ignored.
+- [Control flow](N12_IAP_CONTROL_FLOW.md): 2816 state/event cases,25 active, six repeats,116 erase addresses step1024 not geometry. Delayed countdown8 does not recheck marker; MSP mask only, no full image validation. Five failed writes can fall through to received sum/length success;128 synthetic cases. Bound116KiB after intermediate write, final bypass.
+- [TX](N12_IAP_TX.md): 69 handshake/request/error/progress/version, 7D seven current/shadow fields, 99/9A/97 service,67 RCC+24. Shadow updated before queue; no arbitrary flash export. 128 change masks both phases and60 single-byte changes.
+- [Version](N12_IAP_VERSION_METADATA.md): app reads08001000 length clamp31, selector86, no authentication inference.
+- [UPG metadata](N12_UPG_METADATA.md): historical codec ambiguity superseded by loader audit; 128 masks tested, no new VW/Toyota samples.
+- [Host compatibility](N12_UPDATER_HOST_COMPATIBILITY.md): current APK selector02 matches loader, archived APK08 differs; BE24 offset,64-byte block, no explicit arraycopy bounds.
+- [Field entry](N12_FIELD_IAP_ENTRY_FAILURE.md): initial 2E handshake timed out, stock FC continued. Raw recognizer confirmed in CI50798441591; owner V0112 physical entry19200->38400, earlier high-bit stripped version selectors superseded by Python capture.
+- [Python field](N12_PYTHON_IAP_FIELD.md): actual valid86/87 replies, earlier06/07 corruption, physical loader entry confirmed not transfer.
+- [Update guide](N12_PYTHON_UPDATE_GUIDE.md): #107 actual27740 bytes SHA fcc9146af5e9f3522c5bfafef0de66dd51b7cf4c6af4278446ac0b6194adfd90, old27484-only check rejected before UART; 4ecacc0 supports both known lengths. Later owner update success reported separately, no independent readback.
+- [Stock IAP](N12_STOCK_IAP_REVERSE.md): loader10240 SHA8857c668574ec68f1119850e5e3514eb5727a54f7f114fb7793fa81abf52dd50, app21788. Header128 transformed sum excluding29 equals29; key28, identity OR mask56 required matches, payload BE32 length/sum. Mazda popcount295/permutation39/key180/check119/sum238, payload sum2108935. Not cryptographic authentication in inspected path. 32768 mask cases. Loader equality to owner established later.
+- [Host state](RAISE_IAP_STATE_MACHINE.md): archived APK886091 SHA86ab50bd0752ed3b19ffa65d2afb809b4fc5305e0b5e2dd91ecd26e590cd40da selector08, 81 ready/82 reject/83 progress/84 error/85 completion/86/87 versions. 400ms initial retry40,5000ms normal; no generic readback.
+- [Transfer limits](RAISE_UPDATER_TRANSFER_LIMITS.md): BE24 file offsets, no 64KiB host limit, N+4 wraps at252..255,251 arithmetic only; ignored file-load boolean, no explicit bounds before copy.
+- [Header integrity](RAISE_UPG_HEADER_INTEGRITY.md): early CRC screening negative, Mazda/VW second64-byte block bijective substitution21 distinct values, later loader resolves integrity; linear8677 entries489 branch candidates not CFG.
+Adjacent recovery scope retained only as CANBOX firmware compatibility context. No new tests, writes or firmware changes. Cross-repository audit incomplete.
+
+---
+
+## 18.25. docs/research/recovery/MASTER_REVIEW_KEY_TRANSPORT_UK.md
+
+Джерело blob: `180b7bb6262f1c4b9ae39bce6747ae9b4b2eeebe`
+
+## Кнопки, транспорт і Recovery — 11 документів
+- N12_ADC_PIN_DIAGNOSTICS: ADC4 PA3/ADC10 PB1 candidate from GPIO masks and G435 reference, not connector proof. Normal sample selector5/service7. UART9A triplets channel10 then4 in payload, actual acquisition4 then10, flags1 not freshness, tail3 unknown. Service not passive.
+- N12_BK_CORE_PROFILE: core-only removes integrated experimental gesture/local numeric, retains stock arbitration and passive state. Same compile flag across TUs. Historical BSS1408/text12242 full.
+- N12_BK_HANDOFF: CI49780737700/49780737665, full/core BSS1408/1344 text12242/10782, step88/112 lifecycle160/152 recovery32/48 static frames. 14292 public frames8701 observed5591 outside3535 short401; 338670 identical trace bytes. Historical missing backup superseded. No maximum stack claim.
+- N12_FOREGROUND_RECOVERY: one owner, bounded pending batch, expiry before retry, CAN loss invalidates state, preserve published bytes, RX gap separate LINK fault, fresh rearm neutral proposed. Historical scheduler policy superseded where later changed.
+- N12_INDIRECT_KEY_DISPLAY: dispatcher52C RAM20000574, UART CE4 RAM2000050C, indirect3DB8->47B4 39 callbacks. Correction nine tables selector4 not5,10 voice/phone. SPI numeric1900 distinct CAN LCD.
+- N12_KEY_MUX_TIMER: CAN CB/CC separate ADC D1..D4 shared pair; second channel can overwrite held MODE, release may leave INFO bit set in isolated callback. Timer F0 initially zero F4=08006AFD, 437C emits UART12 [raw,02], reload20 ticks nominal200ms; no initial arming found.
+- N12_MAZDA_SWC_SOURCE: 470 only00/30/31/08, no MODE/PREV/NEXT. OEM resistance ranges51–56/140–154/286–315/534–589/985–1080/1940–2130/4800–5290 fit ideal 1k pull-up 12-bit ADC selector4 bins. Actual wiring and resistor unknown.
+- N12_OBSERVER_SITE_AUDIT: call08002D26 return08002D2A, stock consumer32B, 20B record, 131072 combinations; passive rejects IDE/RTR/wrong DLC, stock dispatcher does not. Original max uniform run17B identity data; no in-image placement then, later extension supersedes historical gate.
+- N12_QUALIFIED_KEYS: six resolved F0..F7 references no initial arming, 533 contexts300 unknown-only sites. Optional level arbitration and additive INFO bit, no physical release guarantee.
+- N12_STARTUP_ACTIVATION: four enable readback fault mocks, IRQ remains masked on mismatch, no guarantee disable succeeds.
+- N12_STOCK_TRANSPORT: FD LEN4..63 payload1..60, 15360 valid combinations,196 invalid lengths, ring128/127 usable, atomic batch<=7 messages <=98B historical scratch later reduced. No physical completion guarantee.
+No new firmware or physical tests. Some documents may overlap earlier foundations package; do not increment unique count until ledger reconciliation.
+
+---
+
+## 18.26. docs/research/recovery/MASTER_REVIEW_RELIABILITY_UK.md
+
+Джерело blob: `2ee98de985cec7b7961e775897a31045b90d893d`
+
+## Надійність CAN runtime — 12 документів
+- [Endurance](N12_BK_ENDURANCE.md): 256 sessions,512000 scheduler calls, invalid ADC>4095 cannot refresh, synthetic overflow and wrap.
+- [Lifecycle loss](N12_BK_LIFECYCLE_LOSS.md): 86 combined fault cases; preflight all entries before retry, discard unpublished output, preserve published TX, invalidate snapshot and partial RX.
+- [Long session](N12_BK_LONG_SESSION.md): half-range expiry prevents stale resurrection, climate2000 ticks, clock60000, CAN cursor2000; neutral rearm after gesture expiry; 512 masks,670767 integrated checks, BSS1408/text12002/step88 historical object.
+- [Load](N12_CORE_LOAD_AUDIT.md):10000 steps,40000 CAN/160000 UART/20000 ADC synthetic, combined fault preflight; not throughput measurement.
+- [Deferral](N12_SCHEDULER_DEFERRAL.md): RX proceeds under retained TX, one ADC/channel/tick, optional event timeout zero disabled, no catchup.
+- [Freshness](N12_SCHEDULER_FRESHNESS.md): session generation resets cadence, base timestamp and ADC tick checks, half-range contract; later combined fault policy supersedes ordering.
+- [Stock service](N12_STOCK_SERVICE_MODEL.md): initial selector2 at20000504, zero previous records, events4F56/4F68/4F8C; UART31/40/41/29/32/33; 3F0 request only, 105C branch unresolved, max7 messages.
+- [Stock state](N12_STOCK_STATE_MODEL.md): shared UART40 for400/433/43E, 39E fallback before433, 400 D4 mask3F local/1F UART,393216 status cases; historical safe DLC restrictions.
+- [Remaining state](N12_STOCK_STATE_REMAINING.md):15 dispatch IDs represented,086 modulo65536(7744-10*raw), selector1 subtract8192 only above threshold, physical units unknown;2A0 FE sentinel;131072 cases.
+- [Batch stack](N12_UART_BATCH_STACK.md):98->14 byte scratch, validate capacity before single publish,65536 cases; no measured latency.
+- [Root UART](N12_UART_TRANSPORT.md): TIOCEXCL, proc fd checks, termios restore normal EOF; historical unpackaged helper, timeout/SELinux pending.
+- [Key silence](N12_RESOURCE_KEY_SILENCE.md): optional timeout zero disabled, global fault not guaranteed release, explicit rearm, no calibrated cadence.
+Historical offline evidence only. No new firmware, physical tests or CI execution. Full audit incomplete.
+
+---
+
+## 18.27. docs/research/recovery/MASTER_REVIEW_RESIDUAL_REFERENCE_UK.md
+
+Джерело blob: `e3c5f9bdc1709c732141e211dc6433aa19d7d79f`
+
+## Залишковий аудит і Mazda6 — 10 документів
+- N12_RESIDUAL_RUN13: 19272 code candidates +1208 literal gap bytes, 240 remaining of20720,98.84% classification only. AC8 mode1 retry phase1..3 threshold100, exception7D; mode2 64B stack buffer, no established length guard.
+- N12_RESIDUAL_RUN14: remaining240=190 zero fill+16 self-loop+18 wrapper+16 copy routine; all classified, not semantic closure. AC8 arguments10 scheduled/0 foreground support nominal100ms retries. Stock CAN RX/TX512 each, UART RX512/TX256, not frame capacities.
+- N12_REVISION_EVIDENCE: pinned reference V0113 full SHA7bcba9bae9c3d0adfd806d4c6a104c510f9179e56b891ad8d7e08fcd4e92bc0a, tags offsets4001/7B74; owner SRAM V0112 and matching debug IDs support family not exact part.
+- N12_STOCK_DEFECT_AUDIT: triage metrics not proof of defects.
+- N12_STORAGE_JOURNAL and RAISE_FLASH_PERSISTENCE: 64 slots stride64, programmed52 bytes, four compared bytes, markers5A5A5A5A/A5A5A5A5, sum first48, descending valid scan. UART84 save caller34FE. Journal overlaps update marker at slot32, preserve; no physical power-loss proof.
+- RAISE_FLASH_READ_XREF: fixed metadata read paths and journal copy, not arbitrary CAN or flash export.
+- N12_OFFLINE_CONSOLIDATION: historical BSS1244/text9502, step256->112 ADC128->56 LCD288->152 UART144->56 static frames, not maximum stack. Later physical backup supersedes missing-backup note.
+- N12_FIRST_UART_WRITE: owner27484-byte update stalled offset128 without ACK; resumed FF ACK, loader85 success reported, no independent flash readback.
+- N12_MAZDA6_REFERENCE_AUDIT: GH 423 speed raw/RPM BE2..3 /4/coolant D4-40, not BK verified;39E reverse candidate. GH 290 C0/29187 padded20/2920000000020000000, 100ms burst20ms spacing, clock28F D4=10 D7=04/10/08,40104 clock ACK not INFO. GH ADC measured ~991ohm, thresholds100/336/716/1200/1781/2435/3128, min of channels, not BK qualification. GH custom UART31 namespace incompatible by assumption; Flyaudio Binder9/5/6 not MT8163. GH TPMS active720/728 not BK scope. Reference code partial UART enqueue and pulse counter advancing on failed CAN enqueue are cautions. External repo review is historical and not a new exhaustive source audit.
+Ten documents read, no new hardware or firmware work. Unique global count pending reconciliation.
+
+---
+
+## 18.28. docs/research/recovery/MASTER_REVIEW_RUNTIME_UK.md
+
+Джерело blob: `7445ed630a702baec941c18c5e93ca9cbd3a8b2b`
+
+## Ревізія runtime CAN, ADC, UART — 13 документів
+- [Adapter](N12_ADAPTER_MODEL.md): qualified base A1, ordered CAN, loss clears protocol/ADC/display history retains text; ADC priority proposed not stock.
+- [ADC model](N12_ADC_KEYS_MODEL.md): selectors4/10, 8192 classifications; marker1 tick5, phase2 tick15, marker2 tick115 repeat10; replacement next stable sample; callback not UART repeat.
+- [ADC state](N12_ADC_KEY_STATE.md): nine tables, **39 callback pointers** (7*4+7+4), corrects earlier 43. Selector4 bins 3087..4095 idle,2464..3086 raw16,1823..2463 11,1219..1822 12,752..1218 13,380..751 14,112..379 15,0..111 idle. Selector10 bins3495..4095 idle,2813..3494 31,1932..2812 30,713..1931 08,0..712 idle. Assumed12bit; no voltage/pin proof. Nominal10ms sampling.
+- [Key routing](N12_BK_KEY_ROUTING_REGRESSION.md): 470 raw00/30/31/08, ADC4 raw11..16, CF&&!D0 MODE route; old DLC4 restriction superseded by short401 audit. 240 conversions each, no duplicate press; level policy differs from stock.
+- [Ring](N12_CAN_RING_COPY.md): SPSC direct unpublished slot, borrowed consumer, invalid IDE/RTR/DLC rejected,131072 combinations, stack56 vs144 B, BSS1232; not total stack.
+- [FIFO](N12_FIFO_UART_COMPLETION.md): FOVR0 bit4 observed loss episode, FULL alone not loss; UART empty ring AND TC bit6, TXE insufficient; W1C physical unverified.
+- [Scheduler](N12_FOREGROUND_SCHEDULER.md): 4 CAN/16 UART bytes, max1 request, one sample/channel and event, CAN backlog can starve LCD; coalescing no catchup, proposed.
+- [Key policy](N12_KEY_SOURCE_POLICY.md): explicit CAN470/ADC4/ADC10 mask, merge duplicates, release then handoff, priority CAN/ADC4/ADC10; 2304 overlap cases; no inferred source, gate closure cancels held MODE until release.
+- [Snapshot](N12_LCD_SNAPSHOT_STORAGE.md): direct output,6656 shared implementation comparisons, independent110000 tick regression; step176 vs256 B, text9006 vs9398 B historical.
+- [Lifecycle](N12_LIFECYCLE.md): STOPPED/SYNC/RUN/FAULT or DRAIN/STOPPED; explicit boundary, TC drain, no forced truncation.
+- [Events](N12_LIFECYCLE_EVENTS.md): RUN gates, UART gap LINK fault proposed, drain WAIT/IDLE/EXPIRED no reset authorization.
+- [CAN model](N12_STOCK_CAN_MODEL.md): 445 UART33 then32,3F3 staging31,482/48B preserve bits;65536/327680 cases, not binary differential.
+- [UART model](N12_STOCK_UART_MODEL.md): mode1 2E complement, mode2 FC/FD, special28 fixed; explicit profile, <=60 payload,62464 cases, zero length model only.
+Historical offline models, no new physical tests or firmware changes. Full audit incomplete.
+
+---
+
+## 18.29. docs/research/recovery/MASTER_REVIEW_STATIC_RUNS_UK.md
+
+Джерело blob: `3219a46e614a5a0c3d8916f65e453949c71048fa`
+
+## Статичний аудит — 11 документів
+- N12_CONSOLIDATED_AUDIT: run48904234964, reset marker61 at0801F800, journal overlap; 27 RX/39 TX sites, no loader in historical source.
+- N12_CONSOLIDATED_RUN12: run48909725453,19272/20720 candidate bytes93.01%,212 seeds7837 starts50 shared300 unknown-only9 indirect. CF0 parser FD LEN-3, additive checksum, no proven append bounds. ADC midpoint and idle3422/3803.
+- N12_CROSS_IMAGE_EXTENT: Mazda21788 vs VW95868 app bytes base08002800, same reset vector0800295D, SP200026A8 vs200030D8. 63/82 vector words match; not shared loader proof. Foreign image not transferable. 46 candidate pages not allocation.
+- N12_FULL_ANALYSIS_RUN2: run48864178385,39 callbacks,7789 candidates; C2 producer283A readers149E/25C8, CD producer283E no resolved reader; automatic47B4 false negative.
+- N12_FULL_ANALYSIS_RUN3: run48867071583,1033 RAM199 peripheral17 system contexts,47B4 write4816, UART83 CAN489/480/49A DLC8 settings not LCD.
+- N12_FULL_ANALYSIS_RUN4: run48868804485,508 contexts1356 RAM427 peripheral492 unknown-only; aux read425E no writer; timer one slot not256.
+- N12_FULL_ANALYSIS_RUN5: run48871302457,532 contexts490 calls; ADC phase countdown5/10/100/10, marker1 then2, changed key releases previous; nominal10ms sample.
+- N12_PROTOCOL_AUDIT_PACKAGE: run48874964041,192 stack sites classified,300 unknown-only,27 dispatch handlers; R0 loads not automatically payload offsets.
+- N12_PROTOCOL_SEMANTICS_RUN7: run48877264232,445 UART33/32 six-byte change records duplicate middle fields F(0)=FF else x-1; 482/48B settings masks physical labels unknown;43E D4 bits4/5/2/3->7/6/5/4, bit3 D4.0 OR D5.7, bit2 D4.1. 401 D3.1->status6 plus presence. 85 independent hour/min validation, E0/7FF no-op.
+- N12_TX_AUDIT_PACKAGE: run8 failed missing4804, corrected branch traversal, run9 succeeded. Preserve failed evidence, not hardware fault.
+- N12_TX_SEMANTICS_RUN9: run48884886183,39 TX sites, mode1 2E complement sum, mode2 FD/FC additive excluding header; special28 fixed FD when flag0, FC types11/12/32/40/7D/24/41/33/29. CAN builder std<800 else ext, no DLC validation. Periodic gating not physical timing.
+All eleven read. Historical claims superseded by later physical backup and integration reports where applicable. No new firmware or physical tests. Unique count pending reconciliation.
+
+---
+
+## 18.30. docs/research/recovery/MASTER_REVIEW_UPDATER_BOUNDARY_UK.md
+
+Джерело blob: `21ba6a18442557532d7724f1f32ebd4cfbd0ae6e`
+
+## Межі CANBOX updater та штатного образу
+Six documents read:
+- N12_ANDROID_UPDATER: Java phase1 bounded reads, drained writes, exclusive UART, explicit resume, SHA and coverage; historical no UI superseded.
+- RAISE_ANDROID_UPDATER: archived APK SHA86ab50bd0752ed3b19ffa65d2afb809b4fc5305e0b5e2dd91ecd26e590cd40da; 4096-byte file reads, unchanged UPG payload, adapter-directed BE24 offset and length, complement checksum excludes header. Historical ttyMT1 branch vs later actual ttyS2 evidence; 38400 update distinct from19200 runtime. No host authentication identified.
+- RAISE_AUTOUPDATE_ENTRYPOINT: AutoUpdate delegates com.hcn.canupgrade.AutoCanUpgradeActivity, separate com.hcn.mcuupgrade. No codec in traced delegation.
+- N12_FULL_REVERSE_PLAN: original21916 bytes SHA263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074; initialized RAM1524 from433 compressed bytes. Initial3618 candidate starts later7769, then later runs supersede. Cold A1/CF/mode zero, aux0C0602. No automatic runtime reseed. ADC source correction selector4.
+- RAISE_FULL_IMAGE_REVIEW: 343 blocks roundtrip; embedded VW identity not selected baud. Climate routine1E08 compares/copies and maps status, no direct UART TX; CD consumer unresolved. CAN consumer560 zero fills and calls52C, later observer confirmed. Early header unknown superseded by metadata studies.
+- N12_RECOVERY_DECISION: historical candidate MCU shortlist and unknown loader superseded by owner backup and reference evidence; restore remains unverified. UPG not complete backup.
+Scope decision: remaining purely SWD/RDP/PCB/UPG packaging and generated disassembly listings excluded from CAN/BC semantic report, not claimed read. Relevant updater/runtime boundaries retained. No firmware changes. Global unique ledger still pending.
+
+---
+
+## 18.31. docs/research/recovery/MASTER_REVIEW_V0113_FOUNDATIONS_UK.md
+
+Джерело blob: `28efcfeb9578e488a00cb609fb0cd87d6291227a`
+
+## Master review — V0113 foundations, backup and bench gates
+
+2026-12-22. Documentation-only retrospective of 15 source documents. Read against the stock-preserving V0113 strategy and later [integration review](MASTER_REVIEW_V0113_INTEGRATION_UK.md). Historical package figures and pending gates are not current firmware build results. No new implementation, hardware test or update image.
+
+### Source-by-source findings
+
+| Source | Retained result and limitation |
+|---|---|
+| [Development package 1](N12_V0113_DEVELOPMENT.md) | Exact V0113 application 21788 bytes; relocatable observer bridge at 08002D26 -> 08002CAC, preserves input/registers and stock dispatch, 24-byte wrapper save before C call. Originally unresolved provider/dispatcher. |
+| [Context package 2](N12_V0113_CONTEXT_REPORT.md) | TIM4 pending-clear edge 0800705C -> 08007138; qualified nominal tick (not guaranteed wall time), one shared context, 17-byte BK sample, 200-tick cadence, stock queue priority, transaction commits only after acceptance. |
+| [Foreground package 3](N12_V0113_FOREGROUND_REPORT.md) | Unconditional foreground selector at UPG offset 4FA0; 256-byte UART TX ring descriptor 20000CFC, backing 20001008. Invalid descriptor/loss clears observer. Earlier startup reachability assertion failed; no claim of complete indirect CFG. |
+| [Placement package 4](N12_V0113_PLACEMENT_REPORT.md) | ELF REL section/alignment/branch-range checks and exact reference bytes; first dry run 3320 B Flash/142 B RAM; one candidate RAM raw reference; no ownership inferred. Two memclr dependencies removed, two intentional stock symbols remained. |
+| [Handoff](N12_V0113_HANDOFF_2026-12-20.md) | Historical later package 4 measurement 3368 B Flash/142 B RAM, candidate 08008000 and 20004000. 46 FF pages are not free-space proof. CI model evidence and independent V0112 recovery gate. Historical long-NEXT and PREV/NEXT mapping superseded by owner requirements. |
+| [Functional package 9](N12_V0113_PACKAGE9_FUNCTIONAL.md) | Stock decoded UART RX record excludes SUM, exact six-byte control 07 B0 42 4B 01 OP; START/KEEPALIVE/STOP 1/2/3, trial only. 401 freshness 2000 ticks and CF gate, neutral marker ADC interception; 200/1500/200 tick candidate high/reset/gap. Queue acceptance is not CAN ACK or BC response. Historical active profile 5612 B Flash/232 BSS. |
+| [First update object](N12_FIRST_UPDATE_OBJECT.md) | ABI 1 caller-owned passive observer, 20-byte input, 120-byte host state/74-byte snapshot; exact nine slot DLCs plus 43E DLC6..8, original record unchanged; 131072 boundary cases, 12 allowed ID/DLC combinations. |
+| [First update preparation](N12_FIRST_UPDATE_PREPARATION.md) | Integrates independent 433/43E evidence, age handling even with backpressure/negotiation off, half-range wrap safeguards. Original-only UPG compare with conservative protected ranges, not exhaustive authorization. Historical local verification is not a new or approved local workflow. |
+| [Observer site](N12_OBSERVER_SITE_AUDIT.md) | 15 stock handlers, table 20000574..200005EC; original consumer 32-byte frame and stock dispatch input unchanged. Passive overlap 285/2A0/400/433, 43E independently monitored. Largest uniform in-image run 17 bytes in identity data; no approved insertion range. |
+| [Bench readiness](N12_BENCH_READINESS.md) | Earlier replacement-core candidate defaults and register readback fault tests; nominal 125 kbit/s CAN, 19200 UART, 1 ms tick remain conditional on actual clocks. Not a stock V0113 deployment proof. |
+| [Startup activation](N12_STARTUP_ACTIVATION.md) | Candidate source-enable readback before IRQ unmask; mismatch faults and leaves IRQs masked, best-effort disable is not physical isolation. |
+| [Shutdown readback](N12_SHUTDOWN_READBACK.md) | Candidate source shutdown checks four control fields; 15 failed-disable combinations exercised, fault requires external reset. No electrical safety inference. |
+| [Backup validation](N12_BACKUP_VALIDATION.md) | Two matching 128 KiB reads, strict pinned V0113 application equality, region hashes and journal diagnostics; cannot establish provenance/restoration alone. |
+| [Backup validator re-audit](N12_BACKUP_VALIDATOR_REAUDIT.md) | Separate acquisition consistency from exact V0113 equality; different legitimate revision may fail strict reference mode. Recommendation, not implementation. V9 failure log not inspected in source. |
+| [Owner V0112 backup](N12_OWNER_V0112_BACKUP.md) | Later physical acquisition evidence supersedes earlier “dump absent” statements: two equal complete reads, ZIP CRC and 256 independently reconstructed block CRCs, RDP1 active. Loader identical across V0112/V0113 (10240 bytes); application lengths 21804/21788; original owner archive remains private. No write/restore proof. |
+
+### Reconciled conclusions
+
+- Preserve exact V0113 loader, stock dispatch, LCD/UART and journal; V0112 owner backup is independent recovery reference, not development base. Distinguish archived app-only UPG from full physical readback.
+- Identical 15-entry CAN table IDs and 14 callback addresses across revisions, remaining 7FF callback relocated by 4 bytes. Both dispatch sites match at 08002D26; original caller differs (08007724/08007710). Static similarity is not complete semantic equivalence.
+- Stock application ends at 08007D2C (V0112) and 08007D1C (V0113), exclusive; stock zero-init ends at 200026A8. Historical RAM/Flash candidates and package metrics must not be mistaken for current approved allocation.
+- Preserve the current owner gesture goal: long MODE enters, NEXT advances, long PREV resets, short MODE exits, 10 s idle timeout. Historical package 9 lacked automatic idle exit and ignored short MODE inside INFO; earlier handoff had a different reset key. Do not revive either as final requirements. Physical Raise INFO/BC failure remains unresolved despite earlier trial enqueue tests; these are not proof of success.
+- Distinguish observed physical readback, static disassembly, host mocks, ARM build, and actual hardware behavior. No physical restore, timing/stack/queue qualification, or loader acceptance is established by this review.
+- Keep recovery source files private; no hardware or firmware changes in this batch. Prior report commit e2ac2daf passed offline regression run 51129066200.
+
+### Audit index (15 source files, exact blob revisions)
+- [N12_V0113_CONTEXT_REPORT.md](N12_V0113_CONTEXT_REPORT.md) — `c29597a7ef59c7dd37cc96dcac6dbf584f6a9c4c`
+- [N12_V0113_DEVELOPMENT.md](N12_V0113_DEVELOPMENT.md) — `82b9bda041f473964137342a68ef9993086cdcb2`
+- [N12_V0113_FOREGROUND_REPORT.md](N12_V0113_FOREGROUND_REPORT.md) — `5269d1291a7a0711a230f2bf469f9293fa09eb99`
+- [N12_V0113_HANDOFF_2026-12-20.md](N12_V0113_HANDOFF_2026-12-20.md) — `ec99f00475d1110658defa8649275e6872bb0b65`
+- [N12_V0113_PACKAGE9_FUNCTIONAL.md](N12_V0113_PACKAGE9_FUNCTIONAL.md) — `ecdb2d7f0178518b1f7a3b4bf9aa0fbe1e4ab363`
+- [N12_V0113_PLACEMENT_REPORT.md](N12_V0113_PLACEMENT_REPORT.md) — `f4d0ba11ab3a626af93004d3bc3012d718bfe165`
+- [N12_FIRST_UPDATE_OBJECT.md](N12_FIRST_UPDATE_OBJECT.md) — `2c6725038b141fe0925e2697e58872fc40100e36`
+- [N12_FIRST_UPDATE_PREPARATION.md](N12_FIRST_UPDATE_PREPARATION.md) — `a9a60f35490eb2347a9353521d5cdcb81bbc55aa`
+- [N12_OBSERVER_SITE_AUDIT.md](N12_OBSERVER_SITE_AUDIT.md) — `b954a7156f5a254fbf54817893fc794864a3133d`
+- [N12_STARTUP_ACTIVATION.md](N12_STARTUP_ACTIVATION.md) — `86acaf8fb1a44beb5b0c01745ac11e49c5b95368`
+- [N12_SHUTDOWN_READBACK.md](N12_SHUTDOWN_READBACK.md) — `3faa13f6a088d8260c349e89dd547304cb428524`
+- [N12_BENCH_READINESS.md](N12_BENCH_READINESS.md) — `804936e5bdfb2ec0a8399ef830e890e6965331e3`
+- [N12_BACKUP_VALIDATION.md](N12_BACKUP_VALIDATION.md) — `284fc24aa9bbda357b9d8565ed6613276012b94e`
+- [N12_BACKUP_VALIDATOR_REAUDIT.md](N12_BACKUP_VALIDATOR_REAUDIT.md) — `9121b224b6f1e5232a88392065e870d3cc3ef2e3`
+- [N12_OWNER_V0112_BACKUP.md](N12_OWNER_V0112_BACKUP.md) — `c71afb75b423f87c09144e82b50558856746e9e5`
+
+
+---
+
+## 18.32. docs/research/recovery/MASTER_REVIEW_V0113_INTEGRATION_UK.md
+
+Джерело blob: `d46d365f6574ab0cca89ae1856f4b6e85d0253ad`
+
+## V0113 — ревізія десяти документів інтеграції
+- [Autonomous INFO](N12_V0113_AUTONOMOUS_INFO.md): independent of HU/UART session; stock call08007636->08004BDC, selector8 record200004A0; single enqueue, non28F unchanged.
+- [Bench acceptance](N12_V0113_BENCH_ACCEPTANCE.md): historical CI50664300552,49 symbols,187 SP instructions, flash4828/6144 BSS228/2048; selected frame sums144/32/48 not worst case. Physical recovery not established in this checkpoint.
+- [Final candidate](N12_V0113_FINAL_CANDIDATE.md): CI50660095497, 12-byte text three spaces Mazda four spaces, ten changed literal bytes, Welcome preserved; six hook allowlist and bootloader equality. Historical nonflashable gate, not current release status.
+- [Integration trial](N12_V0113_INTEGRATION_TRIAL_REPORT.md): CI50630140886, five hooks CAN08002D26 timer0800705C startup08007AC8 foreground08007720 UART08003572; flash3924+16 BSS188, simulation only.
+- [Package10](N12_V0113_PACKAGE10_OPTIMIZATION.md): flash5612->4828 B, BSS228, reserve1316/1820 not stack; ADC4/10 confirmed static; reuse stock07 text writer.
+- [Package11](N12_V0113_PACKAGE11_LCD_CONTRACT.md): FD0F07 +12 ASCII +sum, latest stock text restore, no proven lease on disconnect; no competing UART.
+- [Package6](N12_V0113_PACKAGE6_CHECKPOINT.md): historical B0 dispatcher 07 B0 42 4B 01 action sum, B1 FC10 B1 42 4B 01 slot/fresh seq payload8 sum over bytes1..15; nine slots201/420/265/433/285/400/460/2A0/295, 5Hz max, timeout3000 ticks, passive RX then; later field reports supersede activation status.
+- [Package7](N12_V0113_PACKAGE7_CHECKPOINT.md): six hooks,4064+16 flash,4051 changed bytes, six simulated restored pages, resource-only5180/220; neutral200 ticks, telemetry100 ticks historical candidate.
+- [Package8](N12_V0113_PACKAGE8_CHECKPOINT.md): N32G432CB128KiB/32KiB, C8 24KiB SRAM; candidate20003000..20003800, stock MSP200026A8 gap2392; geometry not ownership. Resource5220/220, selected frames64/144/40/40 not total.
+- [UART trial](N12_V0113_UART_TRIAL.md): descriptor20000CFC backing20001008 capacity256, enqueue Thumb08005505, empty queue recheck, synchronous foreground only, historical ABI qualification pending.
+All ten original documents read. Historical checkpoints not current firmware status; no new tests or firmware modifications. Full review incomplete.
+
+---
+
+## 18.33. research/pjcan/MASTER_REVIEW_UK.md
+
+Джерело blob: `782e00da075596ec61771b791a6aec953299ed9d`
+
+## PJCAN — ревізія двох документів
+- [CAPABILITIES](CAPABILITIES.md): archived 4.0.0.62/63 dispatcher201/265/285/2A0/38A/3BA/400/420/433/460. 401 absent in main dispatcher only. 201 BE RPM<=10000; overlapping B1/B2 /1000 load and B2/B3 /100 speed are suspicious candidates, ROM operations inferred; B6*0.5 throttle. Runtime/revolutions accumulated. 265 bits5/6 enum,285 B0!=0 heuristic. 2A0/3BA shared climate flags, 2A0 reads B4 despite BK DLC4, do not copy. 38A registered object cleanup, no payload decode. 400 overlapping word reads not calibrated. 420 signed int8(B0-40), FF unavailable. 433 B2/B6 magnitudes with B1/B5 bit0, constants unresolved; door B0 bits7..3, B3 bits0/1 sensors. 460 B1 bits5/6 belt candidates. Client scanner API06 337 bytes count+16*21 records IDu32/data8/DLCu8/timestampu64; API07 two-byte control; timestamp units unknown. Client features not vehicle proof.
+- [README](README.md): four valid gzip images 4.0.0.6/2.47/0.62/0.63, last two C3 RV32, later0.85/4.1.7.243 protected and not decoded. 0.63 SHA256 5c85d381492b5c342305707983cb7c0738ce9a26d325ff09a6e520102cac14e7. Constructor290/291/28F stride40, initial80000000A0000003. INFO API13/14, bit16->D4.3, clock17->D4.4, change15->D4.7 XOR both edges, clock24 bit21->D7.1 and inverse. Conditional20/A8/20 or A0/28/A0. D7 03/05 conditional. Local mapper no401 gate, full path not proven. Registration10 pointers, period+20 and due+24 initialized zero, 250 timeout,60000 error backoff,10 RX deadline; no fixed wire cadence established. Runs50919970917/50920219658/50920434380 supersede RV64 misdecode. Later Raise PJCAN trial failed physical page change; no repeat without new evidence.
+No new binary analysis or firmware changes. Two original docs fully reviewed.

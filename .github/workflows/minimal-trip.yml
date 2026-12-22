@@ -24,6 +24,9 @@ jobs:
           /tmp/mtf-service
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_KEYS_TEST firmware/minimal_trip/keys.c -o /tmp/mtf-keys
           /tmp/mtf-keys
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -c firmware/minimal_trip/runtime.c -o /tmp/mtf-runtime.o
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -c firmware/minimal_trip/board.c -o /tmp/mtf-board.o
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -c firmware/minimal_trip/clock.c -o /tmp/mtf-clock.o
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_CAN_TEST firmware/minimal_trip/can.c -o /tmp/mtf-can-test
           /tmp/mtf-can-test
       - name: Cross compile independent startup (not flashable)

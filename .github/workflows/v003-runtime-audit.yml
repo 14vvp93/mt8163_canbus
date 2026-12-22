@@ -25,7 +25,7 @@ jobs:
                   hits=[hex(0x08000000+i) for i in range(0,len(b)-3,2) if b[i:i+4]==struct.pack('<I',v)]
                   print(hex(v), hits)
           PY
-          for range in 2c50:2dcc 62fe:632c 6a90:6d80 7a3c:7f00; do
+          for range in 1660:1700 2a40:2dcc 62fe:632c 6a90:6d80 7500:77c0 7a3c:7b00; do
             start=${range%:*}; end=${range#*:}
             arm-none-eabi-objdump -D -b binary -marm -Mforce-thumb --adjust-vma=0x08000000 --start-address=$((0x08000000+0x$start)) --stop-address=$((0x08000000+0x$end)) stock.bin | tee audit/app-$start.txt
           done

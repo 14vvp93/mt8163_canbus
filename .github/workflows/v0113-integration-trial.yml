@@ -978,7 +978,7 @@ jobs:
       # The exact parent + commit message permits only this explicitly requested
       # unqualified bench export; no assertion of physical recovery.
       - name: Verify requested bench package and matching updater
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'a02541aafe2265904283add79be1dbdc79b6008c' && github.event.head_commit.message == 'Export user-requested LCD 292 grouping bench candidate') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'a32f752feabc8b84df734e28a00062784f7d76e1' && github.event.head_commit.message == 'Export user-requested 50C freshness bench candidate') }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/trial"
@@ -1006,7 +1006,7 @@ jobs:
           print('Verified bench UPG:', json.dumps(info))
           PY
       - uses: actions/upload-artifact@v6
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'a02541aafe2265904283add79be1dbdc79b6008c' && github.event.head_commit.message == 'Export user-requested LCD 292 grouping bench candidate') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.recovery_verified) || (github.event_name == 'push' && github.event.before == 'a32f752feabc8b84df734e28a00062784f7d76e1' && github.event.head_commit.message == 'Export user-requested 50C freshness bench candidate') }}
         with:
           name: V0113-BK-BENCH-UNQUALIFIED
           path: |

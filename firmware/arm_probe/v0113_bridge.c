@@ -7,6 +7,10 @@ int n12_v0113_info_fresh(void){
  return seen401;
 }
 
+int n12_v0113_radio_fresh(void){
+ return seen401 && (uint32_t)(n12_v0113_ticks-last401)<500u;
+}
+
 void n12_v0113_observe_record(const uint8_t *record){
  if(!record)return;
  /* Independent from UART session; only valid standard data frame 401. */

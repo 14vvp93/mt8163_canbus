@@ -89,6 +89,7 @@ int n12_key_target_stop(void){
  enabled=0;return 1;
 }
 /* Isolated radio-presence hypothesis; no changes to other CAN IDs. */
+extern int n12_v0113_radio_fresh(void);
 static uint32_t radio_due;
 static uint8_t radio_active;
 static void radio_service(uint32_t now,int ready){
@@ -100,7 +101,7 @@ static void radio_service(uint32_t now,int ready){
 }
 void n12_key_autonomous_service(void){
  if(!N12_FUNCTIONAL_TRIAL)return;
- radio_service(n12_v0113_ticks,*N12_RAM(uint8_t,0x200003cfu) && !*N12_RAM(uint8_t,0x200003b6u));
+ radio_service(n12_v0113_ticks,n12_v0113_radio_fresh() && !*N12_RAM(uint8_t,0x200003b6u));
  if(!enabled){(void)n12_key_target_start(1);return;}
  if(!gate()){(void)n12_key_target_stop();return;}
  (void)n12_key_control_tick(&keys,n12_v0113_ticks,1,stock);

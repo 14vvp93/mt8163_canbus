@@ -1,7 +1,7 @@
 /* Standalone replay core; transport and runtime integration are separate. */
 #include <stdint.h>
 #include <stdbool.h>
-#define REPLAY_MAX 256u
+#define REPLAY_MAX 128u
 #define REPLAY_MS 30000u
 typedef struct { uint16_t at,id; uint8_t len,data[8]; } replay_frame;
 typedef struct {
@@ -70,9 +70,17 @@ void replay_ack(replay_state *s,bool ok)
 }
 #ifdef MTF_REPLAY_TEST
 #include <assert.h>
+#include "replay_wire.c"
 int main(void)
 {
  replay_state s={0};
+ replay_wire w={0};
+ uint16_t crc=rw_crc(rw_crc(0xffff,RW_CLEAR),0);
+ uint8_t packet[]={0xa5,0x5a,RW_CLEAR,0,(uint8_t)crc,(uint8_t)(crc>>8)};
+ for(unsigned i=0;i<sizeof(packet);i++) assert(rw_byte(&w,packet[i],i)==(i==sizeof(packet)-1));
+ assert(rw_load(&s,&w));
+ packet[5]^=1;
+ for(unsigned i=0;i<sizeof(packet);i++) assert(!rw_byte(&w,packet[i],10+i));
  replay_frame f={.id=0x28f,.len=8,.data={0x80,0,0,0,0x28,0,0,0x10}};
  assert(replay_add(&s,&f));
  assert(!replay_add(&s,&f));

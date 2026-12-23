@@ -9,9 +9,41 @@
 #ifndef MTF_VERSION
 #define MTF_VERSION "0.0.4"
 #endif
-static void stop(void);
 /* Polled UART: version query and stock IAP entry. */
 typedef struct { unsigned rx,tx,iap; uint32_t last; } version_state;
+/* Pure recognizer, shared by target and host regression. */
+static bool iap_byte(version_state *v,unsigned ch,uint32_t now)
+{
+ static const unsigned char entry[]={0xd9,0x46,0x8c,0xee};
+ if(v->iap && now-v->last>100u) v->iap=0;
+ v->last=now;
+ if(ch==entry[v->iap]) {
+  if(++v->iap==sizeof(entry)) { v->iap=0; return true; }
+ } else v->iap=ch==entry[0]?1:0;
+ return false;
+}
+#ifdef MTF_IAP_TEST
+#include <assert.h>
+int main(void)
+{
+ version_state v={0};
+ assert(!iap_byte(&v,0xd9,0));
+ assert(!iap_byte(&v,0x46,1));
+ assert(!iap_byte(&v,0x8c,2));
+ assert(iap_byte(&v,0xee,3));
+ assert(!iap_byte(&v,0xd9,4));
+ assert(!iap_byte(&v,0x46,105));
+ assert(!iap_byte(&v,0x8c,106));
+ assert(!iap_byte(&v,0xee,107));
+ assert(!iap_byte(&v,0xd9,108));
+ assert(!iap_byte(&v,0xd9,109));
+ assert(!iap_byte(&v,0x46,110));
+ assert(!iap_byte(&v,0x8c,111));
+ assert(iap_byte(&v,0xee,112));
+ return 0;
+}
+#else
+static void stop(void);
 static void version_step(version_state *v,uint32_t now)
 {
  static const char query[]="!N12VER?";
@@ -22,11 +54,7 @@ static void version_step(version_state *v,uint32_t now)
   unsigned ch=REG(UART+4)&255u;
   if(flags&15u) v->rx=v->iap=0;
   else {
-   static const unsigned char entry[]={0xd9,0x46,0x8c,0xee};
-   v->last=now;
-   if(ch==entry[v->iap]) {
-    if(++v->iap==sizeof(entry)) { v->iap=0; /* Stock app offset 0x0F58 + 0x08002800. */ STOCK_VOID(0x080036d8u)(); stop(); }
-   } else v->iap=ch==entry[0]?1:0;
+   if(iap_byte(v,ch,now)) { STOCK_VOID(0x080036d8u)(); stop(); }
   }
   if(!(flags&15u) && ch==(unsigned)query[v->rx]){
    v->last=now;
@@ -132,3 +160,5 @@ void v100_main(void)
   mtf_runtime_step(&runtime,now,read_keys,0);
  }
 }
+
+#endif

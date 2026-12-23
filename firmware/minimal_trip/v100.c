@@ -7,7 +7,7 @@
 #define ADC 0x40020800u
 #define UART 0x40013800u
 #ifndef MTF_VERSION
-#define MTF_VERSION "0.0.4"
+#define MTF_VERSION "0.0.5"
 #endif
 /* Polled UART: version query and stock IAP entry. */
 typedef struct { unsigned rx,tx,iap; uint32_t last; } version_state;
@@ -133,8 +133,8 @@ void v100_main(void)
  REG(0xe000ed08u)=0x08002800u;
  __asm volatile("dsb\nisb" ::: "memory");
  REG(0x40006414u)=0;
- if((REG(0x40021004u)&0x003f07fcu)!=0x0007040cu ||
-    REG(0x4000641cu)!=0x003c0007u || (REG(0x40006404u)&1u)) stop();
+ const bool can_ready=(REG(0x40021004u)&0x003f07fcu)==0x0007040cu &&
+    REG(0x4000641cu)==0x003c0007u && !(REG(0x40006404u)&1u);
  /* Nothing is stored outside original RAM; working state is on stock stack. */
  version_state version={0};
  mtf_runtime runtime={0};
@@ -151,13 +151,13 @@ void v100_main(void)
   now+=cycles/36000u;
   cycles%=36000u;
   /* Drain the accepted stock filter FIFO without forwarding vehicle data. */
-  if(REG(0x4000640cu)&3u) REG(0x4000640cu)=32u;
+  if(can_ready && (REG(0x4000640cu)&3u)) REG(0x4000640cu)=32u;
   if((int32_t)(now-wd_due)>=0) { wd_due=now+10; watchdog_service(); }
   version_step(&version,now);
   /* At 19200 baud a byte arrives every ~521 us. Do not enter ADC/CAN
    * service while an IAP or version request is being received. */
   if(version.iap || version.rx || version.tx) continue;
-  mtf_runtime_step(&runtime,now,read_keys,0);
+  if(can_ready) mtf_runtime_step(&runtime,now,read_keys,0);
  }
 }
 

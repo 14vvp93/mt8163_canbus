@@ -45,3 +45,36 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
   r->tx.aborting=true;
  }
 }
+
+#ifdef MTF_RUNTIME_TEST
+#include <assert.h>
+typedef struct { uint32_t status; unsigned sent,aborts; } runtime_mock;
+static uint32_t mock_read(void *ctx,unsigned off)
+{
+ return off==8?((runtime_mock*)ctx)->status:0;
+}
+static void mock_write(void *ctx,unsigned off,uint32_t value)
+{
+ runtime_mock *m=ctx;
+ if(off==8 && value==0x80) m->aborts++;
+ if(off==0x180 && (value&1)) { m->sent++; m->status=0; }
+}
+int main(void)
+{
+ runtime_mock m={.status=1u<<26};
+ can_io io={mock_read,mock_write,&m};
+ mtf_runtime r={0}; r.tx.io=&io;
+ mtf_runtime_step(&r,0,0,0);
+ assert(r.tx.pending && !r.tx.aborting && m.sent==1 && !m.aborts);
+ m.status=3;
+ mtf_runtime_step(&r,1,0,0);
+ assert(r.service.dis_phase==1 && !r.tx.pending);
+ m.status=1u<<26;
+ mtf_runtime_step(&r,213,0,0);
+ assert(r.tx.pending && !r.tx.aborting && m.sent==2 && !m.aborts);
+ m.status=3;
+ mtf_runtime_step(&r,214,0,0);
+ assert(r.service.dis_phase==2 && !r.tx.pending);
+ return 0;
+}
+#endif

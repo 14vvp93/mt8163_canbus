@@ -59,18 +59,18 @@ jobs:
       - name: Build stock-initialized V100 foreground
         run: |
           mkdir -p /tmp/mtf-build /tmp/mtf-release
-          arm-none-eabi-gcc -DMTF_VERSION='"0.0.4"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v100.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/v100.c -o /tmp/mtf-build/v100.elf
+          arm-none-eabi-gcc -DMTF_VERSION='"0.0.5"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v100.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/v100.c -o /tmp/mtf-build/v100.elf
           arm-none-eabi-size /tmp/mtf-build/v100.elf
           arm-none-eabi-objcopy -O binary /tmp/mtf-build/v100.elf /tmp/mtf-build/v100.bin
           arm-none-eabi-objdump -d /tmp/mtf-build/v100.elf > /tmp/mtf-build/v100-disassembly.txt
           node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v100.bin /tmp/mtf-build/v100-app.bin
-          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_0.0.4.upg
+          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_0.0.5.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_0.0.4.upg > Minimal_Trip_0.0.4.upg.sha256
-          sha256sum -c Minimal_Trip_0.0.4.upg.sha256
+          sha256sum Minimal_Trip_0.0.5.upg > Minimal_Trip_0.0.5.upg.sha256
+          sha256sum -c Minimal_Trip_0.0.5.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-0.0.4-test
+          name: Minimal-Trip-0.0.5-test
           path: /tmp/mtf-release/
       - name: Publish verified experimental firmware
         if: false # IAP recovery candidate: physical qualification required before publication
@@ -80,9 +80,9 @@ jobs:
           cd /tmp/mtf-release
           python3 - <<'PY'
           import hashlib,json,os,pathlib
-          p=pathlib.Path("Minimal_Trip_0.0.4.upg")
+          p=pathlib.Path("Minimal_Trip_0.0.5.upg")
           b=p.read_bytes()
-          pathlib.Path("manifest.json").write_text(json.dumps(dict(schema=1,target="RZ-MZD05-N12",version="0.0.4",channel="test",ci_passed=True,field_verified=False,commit=os.environ["GITHUB_SHA"],name=p.name,size=len(b),sha256=hashlib.sha256(b).hexdigest())))
+          pathlib.Path("manifest.json").write_text(json.dumps(dict(schema=1,target="RZ-MZD05-N12",version="0.0.5",channel="test",ci_passed=True,field_verified=False,commit=os.environ["GITHUB_SHA"],name=p.name,size=len(b),sha256=hashlib.sha256(b).hexdigest())))
           PY
           # Existing versions are immutable: compare the published manifest before release.
           python3 - <<'PY'
@@ -108,7 +108,7 @@ jobs:
           pathlib.Path("/tmp/firmware-already-published").write_text(str(same))
           PY
           if [ "$(cat /tmp/firmware-already-published)" = True ]; then exit 0; fi
-          gh release create "firmware-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "0.0.4 test" --notes "CI verified; physical test unconfirmed" manifest.json Minimal_Trip_0.0.4.upg Minimal_Trip_0.0.4.upg.sha256
+          gh release create "firmware-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "0.0.5 test" --notes "CI verified; physical test unconfirmed" manifest.json Minimal_Trip_0.0.5.upg Minimal_Trip_0.0.5.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: V100-build-evidence

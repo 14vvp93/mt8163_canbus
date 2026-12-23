@@ -14,16 +14,17 @@ final class N12Helper {
   return "";
  }
  private static String accRun(File helper,byte[] image,String sha,BeforeWrite before,N12Update.Progress progress,boolean test)throws Exception{
-  long deadline=android.os.SystemClock.elapsedRealtime()+15000;
+  long deadline=android.os.SystemClock.elapsedRealtime()+120000;
   boolean[] writing={false};
   while(true){
    try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){
     wire.probe();
+    progress.report("ARMED: polling IAP; cycle ACC now",0,0);
     new N12Update(wire).run(image,sha,test?0:image.length,true,progress,()->{},test,()->{before.run();writing[0]=true;});
     if(test)return "";
     try{android.os.SystemClock.sleep(1500);return query(wire);}catch(IOException e){return "";}
    }catch(IOException e){
-    if(writing[0]||android.os.SystemClock.elapsedRealtime()>=deadline||e.getMessage().startsWith("No verified N12 IAP"))throw e;
+    if(writing[0]||android.os.SystemClock.elapsedRealtime()>=deadline)throw e;
     progress.report("UART reconnect: "+e.getMessage(),0,0);
     android.os.SystemClock.sleep(100);
    }
@@ -41,7 +42,7 @@ final class N12Helper {
    File helper=new File(context.getFilesDir(),"n12_uart");
    try(InputStream in=context.getAssets().open(asset);FileOutputStream out=new FileOutputStream(helper)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
    if(!helper.setExecutable(true,true))throw new IOException("Cannot make helper executable");
-   if(gate!=null){gate.await();return accRun(helper,image,sha,before,progress,test);}
+   if(gate!=null){return accRun(helper,image,sha,before,progress,test);}
    try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){wire.probe();if(readVersion)return query(wire);if(test){new N12Update(wire).run(null,null,0,true,progress,gate,true,()->{});return "";}if(image!=null){if(gate==null&&!resume&&!N12Service.allowed(context,candidate,sha))throw new IOException("Same or older firmware");N12Update.verify(image,sha,image.length);new N12Update(wire).run(image,sha,image.length,resume,progress,gate,false,()->before.run());try{android.os.SystemClock.sleep(1500);return query(wire);}catch(IOException e){return "";}}return "";}
   }finally{busy.set(false);}
  }

@@ -35,7 +35,7 @@ public final class N12Update {
  private boolean tracing;
  private void log(String label,byte[] data){
   if(!tracing||trace.length()>=4096)return;
-  trace.append(label).append(' ');for(int i=0;i<Math.min(data.length,64);i++)trace.append(String.format(java.util.Locale.ROOT,"%02X ",u(data[i])));trace.append('\n');
+  trace.append(w.now()).append(' ').append(label).append(' ');for(int i=0;i<Math.min(data.length,64);i++)trace.append(String.format(java.util.Locale.ROOT,"%02X ",u(data[i])));trace.append('\n');
  }
  private void tx(byte[] data)throws IOException{log("TX",data);w.send(data);}
  public N12Update(Wire wire){w=wire;}

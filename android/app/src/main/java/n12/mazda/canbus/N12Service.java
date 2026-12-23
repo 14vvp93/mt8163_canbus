@@ -26,7 +26,7 @@ public final class N12Service extends Service {
  }
  static volatile String actual="";
  static String installed(android.content.Context c){return actual.isEmpty()?c.getSharedPreferences("n12_update",0).getString("installed_version",""):actual;}
- static boolean allowed(android.content.Context c,String version,String sha){android.content.SharedPreferences p=c.getSharedPreferences("n12_update",0);return sha!=null&&!sha.equalsIgnoreCase(p.getString("installed_sha",""))&&FirmwareVersion.newer(version,installed(c));}
+ static boolean allowed(android.content.Context c,String version,String sha){android.content.SharedPreferences p=c.getSharedPreferences("n12_update",0);return sha!=null&&!sha.equalsIgnoreCase(p.getString("installed_sha",""))&&(FirmwareVersion.number(version)<0||FirmwareVersion.newer(version,installed(c)));}
  static boolean pending(android.content.Context c){return c.getSharedPreferences("n12_update",0).getBoolean("pending",false);}
  static String history(android.content.Context c){return c.getSharedPreferences("n12_update",0).getString("history","No update started");}
  private NotificationManager nm;

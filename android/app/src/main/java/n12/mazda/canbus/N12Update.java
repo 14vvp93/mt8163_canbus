@@ -31,13 +31,20 @@ public final class N12Update {
  }
  private final Wire w;
  private byte[] buf=new byte[0];
+ private final StringBuilder trace=new StringBuilder();
+ private boolean tracing;
+ private void log(String label,byte[] data){
+  if(!tracing||trace.length()>=4096)return;
+  trace.append(label).append(' ');for(int i=0;i<Math.min(data.length,64);i++)trace.append(String.format(java.util.Locale.ROOT,"%02X ",u(data[i])));trace.append('\n');
+ }
+ private void tx(byte[] data)throws IOException{log("TX",data);w.send(data);}
  public N12Update(Wire wire){w=wire;}
  private void send(int cmd,byte[] data)throws IOException{
-  byte[] p=new byte[data.length+1];p[0]=(byte)cmd;System.arraycopy(data,0,p,1,data.length);w.send(frame(p));
+  byte[] p=new byte[data.length+1];p[0]=(byte)cmd;System.arraycopy(data,0,p,1,data.length);tx(frame(p));
  }
  private byte[] packet()throws IOException{
   byte[] buffered=parse();if(buffered!=null)return buffered;
-  byte[] in=w.receive();if(in.length>4096)throw new IOException("RX overflow");
+  byte[] in=w.receive();if(in.length>0)log("RX",in);if(in.length>4096)throw new IOException("RX overflow");
   int old=buf.length;buf=Arrays.copyOf(buf,old+in.length);System.arraycopy(in,0,buf,old,in.length);return parse();
  }
  private byte[] parse()throws IOException{
@@ -47,8 +54,8 @@ public final class N12Update {
    int n=u(buf[2]);if(u(buf[1])!=0x69||n<1||n>200){drop(1);continue;}
    if(buf.length<n+4)return null;
    int sum=0;for(int i=1;i<n+4;i++)sum+=u(buf[i]);
-   if((sum&255)!=255){w.send(new byte[]{(byte)0xf0});drop(1);continue;}
-   byte[] p=Arrays.copyOfRange(buf,3,n+3);drop(n+4);w.send(new byte[]{(byte)0xff});return p;
+   if((sum&255)!=255){tx(new byte[]{(byte)0xf0});drop(1);continue;}
+   byte[] p=Arrays.copyOfRange(buf,3,n+3);drop(n+4);tx(new byte[]{(byte)0xff});return p;
   }return null;
  }
  private void drop(int n){buf=Arrays.copyOfRange(buf,n,buf.length);}
@@ -59,11 +66,12 @@ public final class N12Update {
   for(int i=ID.length+1;i<p.length;i++)if(p[i]!=0)return false;return true;
  }
  public void run(byte[] image,String sha,int expectedSize,boolean resume,Progress progress)throws Exception{
-  image=image.clone();verify(image,sha,expectedSize);buf=new byte[0];long absolute=w.now()+300000;
-  if(!resume){w.baud(19200);long end=w.now()+7000;while(w.now()<end)packet();w.send(new byte[]{(byte)0xd9,0x46,(byte)0x8c,(byte)0xee});}
-  w.baud(38400);buf=new byte[0];long end=w.now()+5000,next=0;byte[] pending=null;boolean verified=false;
+  trace.setLength(0);tracing=true;image=image.clone();verify(image,sha,expectedSize);buf=new byte[0];long absolute=w.now()+300000;
+  if(!resume){w.baud(19200);long end=w.now()+7000;while(w.now()<end)packet();trace.setLength(0);tx(new byte[]{(byte)0xd9,0x46,(byte)0x8c,(byte)0xee});}
+  w.baud(38400);buf=new byte[0];long end=w.now()+15000,next=0;byte[] pending=null;boolean verified=false;
   while(w.now()<end){if(w.now()>=next){send(6,new byte[0]);next=w.now()+1000;}byte[] p=packet();if(p!=null&&(identity(p)||(resume&&magic(p)))){verified=true;if(magic(p))pending=p;break;}}
-  if(!verified)throw new IOException("No verified N12 IAP");
+  tracing=false;
+  if(!verified)throw new IOException("No verified N12 IAP (38400, 15s)\n"+trace);
   progress.report("IAP handshake",0,image.length);
   BitSet covered=new BitSet(image.length);boolean ready=false;int last=-1;long advance=w.now();end=w.now()+20000;next=0;
   while(w.now()<end&&w.now()<absolute){

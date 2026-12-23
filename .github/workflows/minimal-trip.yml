@@ -34,7 +34,7 @@ jobs:
           /tmp/mtf-can-test
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_V004_TEST firmware/minimal_trip/v004.c -o /tmp/mtf-v004
           /tmp/mtf-v004
-          cc -std=c11 -Wall -Wextra -DMTF_IAP_TEST firmware/minimal_trip/v100.c -o /tmp/mtf-iap
+          cc -std=c11 -Wall -Wextra -DMTF_IAP_TEST firmware/minimal_trip/main.c -o /tmp/mtf-iap
           /tmp/mtf-iap
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_RUNTIME_TEST firmware/minimal_trip/runtime.c -o /tmp/mtf-runtime-test
           /tmp/mtf-runtime-test
@@ -63,7 +63,7 @@ jobs:
       - name: Build stock-initialized V100 foreground
         run: |
           mkdir -p /tmp/mtf-build /tmp/mtf-release
-          arm-none-eabi-gcc -DMTF_VERSION='"0.0.6"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/v100.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/v100.c -o /tmp/mtf-build/v100.elf
+          arm-none-eabi-gcc -DMTF_VERSION='"0.0.6"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/main.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/main.c -o /tmp/mtf-build/v100.elf
           arm-none-eabi-size /tmp/mtf-build/v100.elf
           arm-none-eabi-objcopy -O binary /tmp/mtf-build/v100.elf /tmp/mtf-build/v100.bin
           arm-none-eabi-objdump -d /tmp/mtf-build/v100.elf > /tmp/mtf-build/v100-disassembly.txt

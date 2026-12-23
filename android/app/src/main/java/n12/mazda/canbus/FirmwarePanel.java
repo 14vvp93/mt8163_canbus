@@ -33,8 +33,20 @@ final class FirmwarePanel {
    new Thread(()->{String result;try{N12Helper.probe(a.getApplicationContext());result="UART exclusive open OK; closed without writes";}catch(Exception e){result="UART test failed: "+e.getMessage();}final String message=result;a.runOnUiThread(()->{status.append("\n"+message);probe.setEnabled(true);});},"N12 probe").start();
   });
   update=new Button(a);update.setText("UPDATE (BENCH)");update.setEnabled(false);root.addView(update);update.setOnClickListener(v->confirm());
+  Button accTest=new Button(a);accTest.setText("ACC TEST");root.addView(accTest);accTest.setOnClickListener(v->arm(true));
+  Button accFlash=new Button(a);accFlash.setText("ACC FLASH");root.addView(accFlash);accFlash.setOnClickListener(v->arm(false));
   liveStatus=new TextView(a);liveStatus.setTextColor(0xffc2cbd7);root.addView(liveStatus);renderUpdate();
   Button journal=new Button(a);journal.setText("UPDATE JOURNAL");root.addView(journal);journal.setOnClickListener(v->new android.app.AlertDialog.Builder(a).setTitle("Update journal").setMessage(N12Service.history(a)).setPositiveButton("Close",null).show());
+ }
+ private void arm(boolean test){
+  if(N12Service.running||downloading||readingVersion||(!test&&(!verified||image==null)))return;
+  if(!test&&N12Service.pending(a)&&!N12Service.recovery(a,sha)){status.setText("Select pending recovery package");return;}
+  new android.app.AlertDialog.Builder(a).setTitle(test?"ACC test":"ACC recovery flash").setMessage("Parked only. Stable power. Arm, wait for ARMED, then ACC OFF and ON once. Do not switch ACC off during writing.").setNegativeButton("Cancel",null).setPositiveButton("Arm",(d,w)->{
+   if(N12Service.running)return;N12Service.running=true;renderUpdate();
+   Intent i=new Intent(a,N12Service.class);i.putExtra("acc",true);i.putExtra("test",test);
+   if(!test){i.putExtra("image",image.clone());i.putExtra("sha",sha);i.putExtra("version",version);}
+   ((MainActivity)a).prepareFirmware(()->{try{a.startForegroundService(i);}catch(Exception e){N12Service.running=false;status.setText(e.toString());}});
+  }).show();
  }
  private void confirm(){if(!ready())return;final byte[] selected=image.clone();final String digest=sha, selectedVersion=version;boolean resume=N12Service.pending(a);if(resume&&!N12Service.recovery(a,sha))return;new android.app.AlertDialog.Builder(a).setTitle(resume?"Recover interrupted update":"Bench firmware update").setMessage("Experimental. Stable power required. Stop AutoCan if UART is busy. Do not switch off ACC. Recovery is not guaranteed.").setNegativeButton("Cancel",null).setPositiveButton("Start",(d,w)->{if(!ready()||!digest.equals(sha)||!selectedVersion.equals(version)||resume!=N12Service.pending(a))return;N12Service.running=true;renderUpdate();((MainActivity)a).prepareFirmware(()->{try{Intent i=new Intent(a,N12Service.class);i.putExtra("image",selected);i.putExtra("sha",digest);i.putExtra("version",selectedVersion);i.putExtra("resume",resume);a.startForegroundService(i);status.setText("Update started. Use UPDATE JOURNAL.");}catch(Exception e){N12Service.running=false;status.setText(e.toString());}});}).show();}
  private void pick(int request){if(downloading||readingVersion||N12Service.running)return;Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);a.startActivityForResult(i,request);}

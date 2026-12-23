@@ -15,6 +15,9 @@ final class N12Helper {
  }
  interface BeforeWrite{void run()throws IOException;}
  static String run(Context context,byte[] image,String sha,boolean resume,BeforeWrite before,N12Update.Progress progress,String candidate,boolean readVersion)throws Exception{
+  return run(context,image,sha,resume,before,progress,candidate,readVersion,null,false);
+ }
+ static String run(Context context,byte[] image,String sha,boolean resume,BeforeWrite before,N12Update.Progress progress,String candidate,boolean readVersion,N12Update.Gate gate,boolean test)throws Exception{
   if(!busy.compareAndSet(false,true))throw new IOException("Probe already running");
   try{
    String asset=null;for(String abi:Build.SUPPORTED_ABIS){if(abi.equals("armeabi-v7a")){asset="n12_uart_arm";break;}if(abi.equals("arm64-v8a")){asset="n12_uart_arm64";break;}}
@@ -22,7 +25,7 @@ final class N12Helper {
    File helper=new File(context.getFilesDir(),"n12_uart");
    try(InputStream in=context.getAssets().open(asset);FileOutputStream out=new FileOutputStream(helper)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
    if(!helper.setExecutable(true,true))throw new IOException("Cannot make helper executable");
-   try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){wire.probe();if(readVersion)return query(wire);if(image!=null){if(!resume&&!N12Service.allowed(context,candidate,sha))throw new IOException("Same or older firmware");N12Update.verify(image,sha,image.length);before.run();new N12Update(wire).run(image,sha,image.length,resume,progress);try{android.os.SystemClock.sleep(1500);return query(wire);}catch(IOException e){return "";}}return "";}
+   try(N12RootWire wire=new N12RootWire(helper.getAbsolutePath())){wire.probe();if(readVersion)return query(wire);if(test){new N12Update(wire).run(null,null,0,true,progress,gate,true,()->{});return "";}if(image!=null){if(gate==null&&!resume&&!N12Service.allowed(context,candidate,sha))throw new IOException("Same or older firmware");N12Update.verify(image,sha,image.length);new N12Update(wire).run(image,sha,image.length,resume,progress,gate,false,()->before.run());try{android.os.SystemClock.sleep(1500);return query(wire);}catch(IOException e){return "";}}return "";}
   }finally{busy.set(false);}
  }
 }

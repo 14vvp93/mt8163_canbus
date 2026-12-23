@@ -66,13 +66,18 @@ public final class N12Update {
   for(int i=ID.length+1;i<p.length;i++)if(p[i]!=0)return false;return true;
  }
  public void run(byte[] image,String sha,int expectedSize,boolean resume,Progress progress)throws Exception{
-  trace.setLength(0);tracing=true;image=image.clone();verify(image,sha,expectedSize);buf=new byte[0];long absolute=w.now()+300000;
-  if(!resume){w.baud(19200);long end=w.now()+7000;while(w.now()<end)packet();trace.setLength(0);tx(new byte[]{(byte)0xd9,0x46,(byte)0x8c,(byte)0xee});}
-  w.baud(38400);buf=new byte[0];long end=w.now()+15000,next=0;byte[] pending=null;boolean verified=false;
-  while(w.now()<end){if(w.now()>=next){send(6,new byte[0]);next=w.now()+1000;}byte[] p=packet();if(p!=null&&(identity(p)||(resume&&magic(p)))){verified=true;if(magic(p))pending=p;break;}}
+  run(image,sha,expectedSize,resume,progress,null,false,()->{});
+ }
+ public interface Gate {void await() throws Exception;}
+ public void run(byte[] image,String sha,int expectedSize,boolean resume,Progress progress,Gate gate,boolean test,Gate beforeWrite)throws Exception{
+  trace.setLength(0);tracing=true;if(!test){image=image.clone();verify(image,sha,expectedSize);}buf=new byte[0];long absolute=w.now()+300000;
+  if(gate==null&&!resume){w.baud(19200);long end=w.now()+7000;while(w.now()<end)packet();trace.setLength(0);tx(new byte[]{(byte)0xd9,0x46,(byte)0x8c,(byte)0xee});}
+  w.baud(38400);if(gate!=null)gate.await();absolute=w.now()+300000;buf=new byte[0];long end=w.now()+15000,next=0;byte[] pending=null;boolean verified=false;
+  while(w.now()<end){if(w.now()>=next){send(6,new byte[0]);next=w.now()+(gate==null?1000:50);}byte[] p=packet();if(p!=null&&(identity(p)||(gate==null&&resume&&magic(p)))){verified=true;if(magic(p))pending=p;break;}}
   tracing=false;
   if(!verified)throw new IOException("No verified N12 IAP (38400, 15s)\n"+trace);
-  progress.report("IAP handshake",0,image.length);
+  if(test){progress.report("Verified N12 IAP\n"+trace,0,0);return;}
+  beforeWrite.await();progress.report("IAP handshake",0,image.length);
   BitSet covered=new BitSet(image.length);boolean ready=false;int last=-1;long advance=w.now();end=w.now()+20000;next=0;
   while(w.now()<end&&w.now()<absolute){
    if(!ready&&w.now()>=next){send(1,MAGIC);next=w.now()+200;}

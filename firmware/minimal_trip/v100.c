@@ -7,20 +7,28 @@
 #define ADC 0x40020800u
 #define UART 0x40013800u
 #ifndef MTF_VERSION
-#define MTF_VERSION "0.0.2"
+#define MTF_VERSION "0.0.3"
 #endif
-/* Read-only, polled UART; no waiting and no CAN or IAP actions. */
-typedef struct { unsigned rx,tx; uint32_t last; } version_state;
+static void stop(void);
+/* Polled UART: version query and stock IAP entry. */
+typedef struct { unsigned rx,tx,iap; uint32_t last; } version_state;
 static void version_step(version_state *v,uint32_t now)
 {
  static const char query[]="!N12VER?";
  static const char reply[]="!N12VER=" MTF_VERSION "\n";
- if(v->rx && now-v->last>100u) v->rx=0;
+ if((v->rx||v->iap) && now-v->last>100u) v->rx=v->iap=0;
  uint32_t flags=REG(UART);
  if(flags&0x2fu){
   unsigned ch=REG(UART+4)&255u;
-  if(flags&15u) v->rx=0;
-  else if(ch==(unsigned)query[v->rx]){
+  if(flags&15u) v->rx=v->iap=0;
+  else {
+   static const unsigned char entry[]={0xd9,0x46,0x8c,0xee};
+   v->last=now;
+   if(ch==entry[v->iap]) {
+    if(++v->iap==sizeof(entry)) { v->iap=0; STOCK_VOID(0x080036d8u)(); stop(); }
+   } else v->iap=ch==entry[0]?1:0;
+  }
+  if(!(flags&15u) &&(ch==(unsigned)query[v->rx]){
    v->last=now;
    if(++v->rx==sizeof(query)-1){v->rx=0;if(!v->tx)v->tx=1;}
   }else v->rx=ch=='!'?1:0;

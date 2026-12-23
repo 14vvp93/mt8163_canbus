@@ -7,7 +7,7 @@
 #define ADC 0x40020800u
 #define UART 0x40013800u
 #ifndef MTF_VERSION
-#define MTF_VERSION "0.0.3"
+#define MTF_VERSION "0.0.4"
 #endif
 static void stop(void);
 /* Polled UART: version query and stock IAP entry. */
@@ -25,7 +25,7 @@ static void version_step(version_state *v,uint32_t now)
    static const unsigned char entry[]={0xd9,0x46,0x8c,0xee};
    v->last=now;
    if(ch==entry[v->iap]) {
-    if(++v->iap==sizeof(entry)) { v->iap=0; STOCK_VOID(0x080036d8u)(); stop(); }
+    if(++v->iap==sizeof(entry)) { v->iap=0; /* Stock app offset 0x0F58 + 0x08002800. */ STOCK_VOID(0x080036d8u)(); stop(); }
    } else v->iap=ch==entry[0]?1:0;
   }
   if(!(flags&15u) && ch==(unsigned)query[v->rx]){
@@ -126,6 +126,9 @@ void v100_main(void)
   if(REG(0x4000640cu)&3u) REG(0x4000640cu)=32u;
   if((int32_t)(now-wd_due)>=0) { wd_due=now+10; watchdog_service(); }
   version_step(&version,now);
+  /* At 19200 baud a byte arrives every ~521 us. Do not enter ADC/CAN
+   * service while an IAP or version request is being received. */
+  if(version.iap || version.rx || version.tx) continue;
   mtf_runtime_step(&runtime,now,read_keys,0);
  }
 }

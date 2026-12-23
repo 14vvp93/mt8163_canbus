@@ -28,10 +28,10 @@ static void version_step(version_state *v,uint32_t now)
     if(++v->iap==sizeof(entry)) { v->iap=0; STOCK_VOID(0x080036d8u)(); stop(); }
    } else v->iap=ch==entry[0]?1:0;
   }
-  if(!(flags&15u) &&(ch==(unsigned)query[v->rx]){
+  if(!(flags&15u) && ch==(unsigned)query[v->rx]){
    v->last=now;
    if(++v->rx==sizeof(query)-1){v->rx=0;if(!v->tx)v->tx=1;}
-  }else v->rx=ch=='!'?1:0;
+  }else v->rx=(!(flags&15u) && ch=='!')?1:0;
  }
  if(v->tx && (flags&0x80u)){
   REG(UART+4)=(unsigned)reply[v->tx-1];

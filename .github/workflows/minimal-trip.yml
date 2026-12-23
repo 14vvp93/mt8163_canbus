@@ -38,6 +38,8 @@ jobs:
           /tmp/mtf-iap
           cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_RUNTIME_TEST firmware/minimal_trip/runtime.c -o /tmp/mtf-runtime-test
           /tmp/mtf-runtime-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -DMTF_REPLAY_TEST firmware/minimal_trip/replay.c -o /tmp/mtf-replay-test
+          /tmp/mtf-replay-test
       - name: Cross compile independent startup (not flashable)
         run: |
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -fno-builtin -Os -nostdlib -fuse-ld=lld -Wl,-T,firmware/minimal_trip/linker.ld firmware/minimal_trip/startup.c -o /tmp/mtf.elf

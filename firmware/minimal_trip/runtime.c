@@ -22,18 +22,6 @@ static bool runtime_tx(void *ctx,uint16_t id,const uint8_t *data,uint8_t len)
 void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
 {
  r->now=now;
- /* Own the mailbox until radio TX completes; never interleave LCD groups. */
- if(r->radio_pending || (!r->tx.pending && !r->service.count &&
-    (r->radio_phase<3 || r->service.dis_phase>=2) && (int32_t)(now-r->radio_due)>=0)) {
-  static const uint8_t radio[3][3]={{0x0c,1,0},{1,2,0},{0x11,2,0}};
-  unsigned p=r->radio_phase<3?r->radio_phase:2;
-  bool ok=runtime_tx(r,0x50c,radio[p],3);
-  r->radio_pending=r->tx.pending;
-  if(ok && r->radio_phase<3) ++r->radio_phase;
-  if(!r->radio_pending) r->radio_due=now+(ok?620u:20u);
-  return;
- }
- if(r->radio_phase<3) return;
  if(!r->count && adc && (int32_t)(now-r->sample_due)>=0) {
   uint16_t value;
   r->sample_due=now+10;
@@ -46,6 +34,17 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
    r->service.app.held=0;
    r->service.app.fired=false;
   }
+ }
+ /* Own the mailbox until radio TX completes; never interleave LCD groups. */
+ if(r->radio_pending || (!r->tx.pending && !r->service.count &&
+    (int32_t)(now-r->radio_due)>=0)) {
+  static const uint8_t radio[3][3]={{0x0c,1,0},{1,2,0},{0x11,2,0}};
+  unsigned p=r->radio_phase<3?r->radio_phase:2;
+  bool ok=runtime_tx(r,0x50c,radio[p],3);
+  r->radio_pending=r->tx.pending;
+  if(ok && r->radio_phase<3) ++r->radio_phase;
+  if(!r->radio_pending) r->radio_due=now+(ok?620u:20u);
+  return;
  }
  while(r->count) {
   mtf_key_event *e=&r->events[r->head];
@@ -63,6 +62,10 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
 #ifdef MTF_RUNTIME_TEST
 #include <assert.h>
 typedef struct { uint32_t status; unsigned sent,aborts; uint32_t id,data,len; } runtime_mock;
+static bool test_adc(void *ctx,uint16_t *value)
+{
+ ++*(unsigned*)ctx; *value=4095; return true;
+}
 static uint32_t mock_read(void *ctx,unsigned off)
 {
  return off==8?((runtime_mock*)ctx)->status:0;
@@ -81,6 +84,13 @@ int main(void)
  runtime_mock m={.status=1u<<26};
  can_io io={mock_read,mock_write,&m};
  mtf_runtime r={0}; r.tx.io=&io;
+ unsigned samples=0;
+ mtf_runtime blocked={0}; blocked.tx.io=&io;
+ m.status=0;
+ mtf_runtime_step(&blocked,0,test_adc,&samples);
+ mtf_runtime_step(&blocked,10,test_adc,&samples);
+ assert(samples==2 && blocked.radio_phase==0);
+ m.status=1u<<26;
  static const uint32_t expected[]={0x010c,0x0201,0x0211};
  for(unsigned i=0;i<3;i++){
   uint32_t now=i*621u;

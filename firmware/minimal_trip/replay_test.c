@@ -12,9 +12,8 @@ int main(void)
  assert(!replay_command(&p,&r,&w,0));
  replay_frame f={.id=0x28f,.len=8,.data={0x80,0,0,0,0x20,0,0,0}};
  assert(replay_add(&p.schedule,&f));
- r.service.count=1;
  assert(!replay_command(&p,&r,&w,0));
- r.service.count=0;
+ r.service.dis_phase=2;
  assert(replay_command(&p,&r,&w,0));
  assert(p.owned && p.schedule.running);
  w.op=RW_CLEAR;w.len=0;

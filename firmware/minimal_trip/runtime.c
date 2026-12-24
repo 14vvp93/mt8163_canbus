@@ -50,7 +50,7 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
  }
  mtf_service_step(&r->service,now,runtime_tx,r);
  /* A discarded group must never credit its mailbox to the next group. */
- if(!r->service.count && r->tx.pending && !r->tx.aborting) {
+ if(r->service.dis_phase>=2 && !r->service.count && r->tx.pending && !r->tx.aborting) {
   r->tx.io->write(r->tx.io->ctx,8,0x80u);
   r->tx.aborting=true;
  }
@@ -103,13 +103,13 @@ int main(void)
  assert(r.tx.pending && !r.tx.aborting && m.sent==1 && !m.aborts);
  m.status=3;
  mtf_runtime_step(&r,1245,0,0);
- assert(r.service.count==4 && r.service.index==1 && !r.tx.pending);
+ assert(r.service.dis_phase==1 && !r.tx.pending);
  m.status=1u<<26;
- mtf_runtime_step(&r,1246,0,0);
+ mtf_runtime_step(&r,1457,0,0);
  assert(r.tx.pending && !r.tx.aborting && m.sent==2 && !m.aborts);
  m.status=3;
- mtf_runtime_step(&r,1247,0,0);
- assert(r.service.count==4 && r.service.index==2 && !r.tx.pending);
+ mtf_runtime_step(&r,1458,0,0);
+ assert(r.service.dis_phase==2 && !r.tx.pending);
  return 0;
 }
 #endif

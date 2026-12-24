@@ -6,19 +6,21 @@ typedef struct {
  mtf_app app;
  uint32_t due, group_since;
  uint8_t index, count;
- uint16_t ids[4];
- uint8_t data[4][8];
+ uint16_t ids[3];
+ uint8_t data[3][8];
  bool started;
+ uint8_t dis_phase;
+ bool dis_attempted;
  uint8_t info_stage;
+ uint32_t dis_since;
 } mtf_service;
 static void mtf_group(mtf_service *s)
 {
  uint8_t a[8],b[8],c[8];
  mtf_lcd(&s->app,a,b); mtf_payload(&s->app.trip,c);
- s->ids[0]=0x28f; s->ids[1]=0x290; s->ids[2]=0x291; s->ids[3]=0x292;
+ s->ids[0]=0x28f; s->ids[1]=0x290; s->ids[2]=0x291;
  memcpy(s->data[0],c,8); memcpy(s->data[1],a,8); memcpy(s->data[2],b,8);
- memset(s->data[3],0,8); s->data[3][4]=0x20;
- s->count=4; s->index=0;
+ s->count=3; s->index=0;
 }
 /* Events must be delivered only between groups to preserve pulse accounting. */
 bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
@@ -26,13 +28,26 @@ bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
  if(s->count) return false;
  uint8_t before=s->app.trip.remaining;
  mtf_input(&s->app,raw,marker,now);
- if(!before && s->app.trip.remaining>1) s->due=now;
- if(!s->info_stage && s->app.trip.remaining==1 && !s->app.trip.clock && raw==0x13 && !marker) { s->info_stage=1; s->due=now; }
+ if(s->dis_phase==2 && !before && s->app.trip.remaining>1) s->due=now;
+ if(s->dis_phase==2 && !s->info_stage && s->app.trip.remaining==1 && !s->app.trip.clock && raw==0x13 && !marker) { s->info_stage=1; s->due=now; }
  return true;
 }
 void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
 {
  if(!tx) return;
+ /* Cold-start experiment: two acknowledged neutral frames before LCD traffic. */
+ if(s->dis_phase<2) {
+  if(s->dis_phase && (int32_t)(now-s->due)<0) return;
+  if(!s->dis_attempted) { s->dis_attempted=true; s->dis_since=now; }
+  uint8_t d[8]={0x80,0,0,0,0x20,0,0,0};
+  if(s->dis_phase) d[4]=0xa0;
+  if(tx(ctx,0x28f,d,8)) { s->dis_phase++; s->due=now+212u; s->started=true; s->dis_attempted=false; }
+  else if((uint32_t)(now-s->dis_since)>=80u) {
+   /* Experimental startup must not block normal LCD service. */
+   s->dis_phase=2; s->due=now+212u; s->started=true;
+  }
+  return;
+ }
  if(!s->count) {
   uint8_t before=s->app.trip.remaining;
   mtf_app_tick(&s->app,now);
@@ -71,17 +86,31 @@ static bool send(void *ctx,uint16_t id,const uint8_t *data,uint8_t len)
 }
 int main(void)
 {
- test_tx t={0};
- mtf_service s={0};
+ mtf_service startup={0}; test_tx t={0};
+ t.ready=true;
+ mtf_service_step(&startup,0,send,&t);
+ assert(startup.dis_phase==1 && t.n==1);
+ mtf_service_step(&startup,211,send,&t); assert(t.n==1);
+ mtf_service_step(&startup,212,send,&t); assert(startup.dis_phase==2 && t.n==2);
+ t.n=0; t.ready=false;
+ mtf_service unavailable={0};
+ mtf_service_step(&unavailable,0,send,&t);
+ mtf_service_step(&unavailable,79,send,&t);
+ assert(unavailable.dis_phase==0);
+ mtf_service_step(&unavailable,80,send,&t);
+ assert(unavailable.dis_phase==2 && !unavailable.count);
+ mtf_service_step(&unavailable,292,send,&t);
+ assert(unavailable.count==3);
+ mtf_service s={.dis_phase=2};
  mtf_service_step(&s,0,send,&t);
- assert(s.count==4 && s.index==0);
+ assert(s.count==3 && s.index==0);
  assert(!mtf_service_input(&s,0x16,1,0));
  t.ready=true;
- for(unsigned i=0;i<4;i++) mtf_service_step(&s,i,send,&t);
- assert(!s.count && t.n==4 && t.id[0]==0x28f && t.id[3]==0x292);
- mtf_service_step(&s,211,send,&t); assert(t.n==4);
- mtf_service_step(&s,212,send,&t); assert(t.n==5);
- mtf_service failed={0}; t.ready=false;
+ for(unsigned i=0;i<3;i++) mtf_service_step(&s,i,send,&t);
+ assert(!s.count && t.n==3 && t.id[0]==0x28f && t.id[2]==0x291);
+ mtf_service_step(&s,211,send,&t); assert(t.n==3);
+ mtf_service_step(&s,212,send,&t); assert(t.n==4);
+ mtf_service failed={.dis_phase=2}; t.ready=false;
  mtf_service_step(&failed,0,send,&t);
  mtf_service_step(&failed,80,send,&t);
  assert(!failed.count && !failed.app.trip.active);
@@ -90,7 +119,7 @@ int main(void)
  mtf_service_step(&failed,292,send,&t);
  assert(!failed.count && failed.app.trip.active && !failed.app.trip.remaining && failed.app.trip.release);
  assert(mtf_service_input(&failed,0x16,1,81));
- mtf_service fast={.started=true,.due=1100};
+ mtf_service fast={.dis_phase=2,.started=true,.due=1100};
  fast.app.trip.active=true; fast.app.trip.last=0;
  t.n=0; t.ready=true;
  assert(mtf_service_input(&fast,0x13,1,0));

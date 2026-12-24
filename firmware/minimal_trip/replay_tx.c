@@ -6,7 +6,8 @@ typedef struct {
 } replay_tx;
 bool replay_take(replay_tx *p,mtf_runtime *r,uint32_t now)
 {
- if(p->owned || r->tx.pending || r->service.count || r->radio_pending) return false;
+ if(p->owned || r->tx.pending || r->service.count || r->radio_pending ||
+    r->service.dis_phase<2) return false;
  if(!replay_start(&p->schedule,now)) return false;
  p->owned=true;p->releasing=false;
  return true;
@@ -39,7 +40,7 @@ void replay_tx_step(replay_tx *p,mtf_runtime *r,uint32_t now)
  if(t->pending) return;
  if(!ok && !pending && now-p->release_since<20u) return;
  /* Restore a fresh normal LCD group, not a stale held key. */
- r->service=(mtf_service){0};
+ r->service=(mtf_service){.dis_phase=2};
  r->keys=(mtf_keys){0};
  r->head=r->count=0;
  r->sample_due=r->radio_due=now;

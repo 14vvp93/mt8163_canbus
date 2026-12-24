@@ -1,7 +1,7 @@
 # Mazda 3 BK — CAN Bus & Trip Computer
 
 ## Latest field baseline and experiment
-0.1.3 confirmed working by owner; both CI workflows passed. Stock climate display works without CAN adapter. 0.1.4 removes only experimental DIS startup pair; normal 28F/290/291/292 and 50C traffic retained. Field validation pending.
+0.1.3 confirmed working by owner; both CI workflows passed. Stock climate display works without CAN adapter. 0.1.4 removes only experimental DIS startup pair; normal 28F/290/291/292 and 50C traffic retained. Owner vehicle test: BC switching fails without DIS startup. 0.1.5 restores the 0.1.3 startup and omits only 0x292; field validation pending.
 
 
 **Engineering reference | 22 December 2026 | Consolidated research edition**

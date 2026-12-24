@@ -41,3 +41,6 @@ Removed passive RX statistics and !D0–!D5 UART commands; retain FIFO drain, ve
 
 ## 0.1.4 DIS startup experiment
 0.1.3 confirmed working on vehicle by owner, including independent stock climate display. Remove only experimental DIS startup pair and associated state; retain normal CAN group, radio, timings and safeguards. 0.1.4 field validation pending.
+
+## 0.1.5
+Owner confirmed 0.1.4 without DIS startup fails BC switching. Restore exact 0.1.3 DIS startup and omit only 0x292 from normal groups. Keep 0x50C and all pulse timing. Field validation pending.

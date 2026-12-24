@@ -65,20 +65,20 @@ jobs:
       - name: Build stock-initialized V100 foreground
         run: |
           mkdir -p /tmp/mtf-build /tmp/mtf-release
-          arm-none-eabi-gcc -DMTF_VERSION='"0.1.4"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/main.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/main.c -o /tmp/mtf-build/v100.elf
+          arm-none-eabi-gcc -DMTF_VERSION='"0.1.5"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/main.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/main.c -o /tmp/mtf-build/v100.elf
           arm-none-eabi-size /tmp/mtf-build/v100.elf
           arm-none-eabi-objcopy -O binary /tmp/mtf-build/v100.elf /tmp/mtf-build/v100.bin
           arm-none-eabi-objdump -d /tmp/mtf-build/v100.elf > /tmp/mtf-build/v100-disassembly.txt
           node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v100.bin /tmp/mtf-build/v100-app.bin
-          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_0.1.4.upg
+          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_0.1.5.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_0.1.4.upg > Minimal_Trip_0.1.4.upg.sha256
-          sha256sum -c Minimal_Trip_0.1.4.upg.sha256
-          printf '%s\n' '0.1.4: Single SimpleSoft protocol; no profile switching; MODE/NEXT/PREV hold threshold 700 ms; restored 2000 ms CAN pulse with immediate scheduling; INFO 70+30 ms repeat/release and constant 50C 110200; independent ADC sampling; experimental DIS startup removed; CAN abort recovery; passive diagnostics removed; stock RX FIFO drain, version query and IAP retained. Field verification pending.' > README.txt
-          python3 -c 'import hashlib,json,os,pathlib; p=pathlib.Path("Minimal_Trip_0.1.4.upg"); pathlib.Path("manifest.json").write_text(json.dumps(dict(schema=1,target="RZ-MZD05-N12",version="0.1.4",channel="test",ci_passed=True,field_verified=False,commit=os.environ["GITHUB_SHA"],name=p.name,size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())))'
+          sha256sum Minimal_Trip_0.1.5.upg > Minimal_Trip_0.1.5.upg.sha256
+          sha256sum -c Minimal_Trip_0.1.5.upg.sha256
+          printf '%s\n' '0.1.5: Single SimpleSoft protocol; no profile switching; MODE/NEXT/PREV hold threshold 700 ms; restored 2000 ms CAN pulse with immediate scheduling; INFO 70+30 ms repeat/release and constant 50C 110200; independent ADC sampling; DIS startup restored; 0x292 omitted; CAN abort recovery; passive diagnostics removed; stock RX FIFO drain, version query and IAP retained. Field verification pending.' > README.txt
+          python3 -c 'import hashlib,json,os,pathlib; p=pathlib.Path("Minimal_Trip_0.1.5.upg"); pathlib.Path("manifest.json").write_text(json.dumps(dict(schema=1,target="RZ-MZD05-N12",version="0.1.5",channel="test",ci_passed=True,field_verified=False,commit=os.environ["GITHUB_SHA"],name=p.name,size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())))'
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-0.1.4-test
+          name: Minimal-Trip-0.1.5-test
           path: /tmp/mtf-release/
       - uses: actions/upload-artifact@v4
         with:

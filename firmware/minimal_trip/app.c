@@ -30,8 +30,8 @@ void mtf_app_tick(mtf_app *a,uint32_t now)
   if(age>=5000u) a->fired=true;
   else if(a->held==0x16 && age>=2000u) {
    mtf_key(&a->trip,MUTE_LONG,now); a->fired=true;
-  } else if(a->held==0x11 && age>=1000u) {
-   mtf_key(&a->trip,MODE_LONG,now); a->fired=true;
+  } else if(age>=1000u && a->held!=0x16) {
+   mtf_key(&a->trip,a->held==0x11?MODE_LONG:a->held==0x13?NEXT_LONG:PREV_LONG,now); a->fired=true;
   }
  }
  mtf_timeout(&a->trip,now);
@@ -62,15 +62,27 @@ int main(void)
  mtf_sent(&a.trip); assert(a.trip.selected==1 && !a.trip.active);
  mtf_app_tick(&a,3500); mtf_input(&a,0x16,0,3600);
  mtf_sent(&a.trip); assert(a.trip.selected==1);
- mtf_input(&a,0x12,1,4000); mtf_input(&a,0x12,0,5100);
+ mtf_input(&a,0x12,1,4000); mtf_app_tick(&a,4999);
+ assert(!a.fired && !a.trip.remaining);
+ mtf_app_tick(&a,5000); assert(a.fired && a.trip.clock && a.trip.remaining==8);
+ mtf_app_tick(&a,5050); mtf_input(&a,0x12,0,5100);
  assert(a.trip.clock && a.trip.remaining==8);
  for(unsigned i=0;i<9;i++) mtf_sent(&a.trip);
  mtf_input(&a,0x12,1,5110); mtf_input(&a,0x12,0,5190);
  assert(a.trip.clock && a.trip.remaining==1);
  mtf_sent(&a.trip); mtf_sent(&a.trip);
  mtf_input(&a,0x11,1,5200); mtf_input(&a,0x11,0,6300);
- mtf_input(&a,0x13,1,6400); mtf_input(&a,0x13,0,7500);
+ mtf_input(&a,0x13,1,6400); mtf_app_tick(&a,7399);
+ assert(!a.fired && !a.trip.remaining);
+ mtf_app_tick(&a,7400); assert(a.fired && a.trip.remaining==8);
+ mtf_app_tick(&a,7450); mtf_input(&a,0x13,0,7500);
  assert(a.trip.remaining==8 && !a.trip.clock);
+ for(unsigned i=0;i<9;i++) mtf_sent(&a.trip);
+ mtf_input(&a,0x13,1,7600); mtf_app_tick(&a,8600);
+ assert(a.fired && a.trip.remaining==8);
+ for(unsigned i=0;i<9;i++) mtf_sent(&a.trip);
+ mtf_app_tick(&a,9000); mtf_input(&a,0x13,0,9100);
+ assert(!a.trip.remaining && !a.trip.release);
  return 0;
 }
 #endif

@@ -9,7 +9,7 @@ concurrency:
   group: firmware-publication
   cancel-in-progress: false
 permissions:
-  contents: write
+  contents: read
 jobs:
   protocol:
     runs-on: ubuntu-24.04
@@ -65,56 +65,21 @@ jobs:
       - name: Build stock-initialized V100 foreground
         run: |
           mkdir -p /tmp/mtf-build /tmp/mtf-release
-          arm-none-eabi-gcc -DMTF_VERSION='"0.0.6"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/main.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/main.c -o /tmp/mtf-build/v100.elf
+          arm-none-eabi-gcc -DMTF_VERSION='"0.0.7"' -mcpu=cortex-m4 -mthumb -Os -ffreestanding -ffunction-sections -fdata-sections -nostartfiles --specs=nosys.specs -Wl,--gc-sections,-T,firmware/minimal_trip/main.ld,-Map,/tmp/mtf-build/v100.map firmware/minimal_trip/main.c -o /tmp/mtf-build/v100.elf
           arm-none-eabi-size /tmp/mtf-build/v100.elf
           arm-none-eabi-objcopy -O binary /tmp/mtf-build/v100.elf /tmp/mtf-build/v100.bin
           arm-none-eabi-objdump -d /tmp/mtf-build/v100.elf > /tmp/mtf-build/v100-disassembly.txt
           node firmware/minimal_trip/v003-image.mjs /tmp/mtf-build/v100.bin /tmp/mtf-build/v100-app.bin
-          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_0.0.6.upg
+          node firmware/minimal_trip/package.mjs /tmp/mtf-build/v100-app.bin /tmp/mtf-release/Minimal_Trip_0.0.7.upg
           cd /tmp/mtf-release
-          sha256sum Minimal_Trip_0.0.6.upg > Minimal_Trip_0.0.6.upg.sha256
-          sha256sum -c Minimal_Trip_0.0.6.upg.sha256
+          sha256sum Minimal_Trip_0.0.7.upg > Minimal_Trip_0.0.7.upg.sha256
+          sha256sum -c Minimal_Trip_0.0.7.upg.sha256
+          printf '%s\n' '0.0.7: passive CAN counters; independent ADC sampling; bounded DIS startup; CAN abort recovery; UART !D0 through !D5 (401,433,501,511,3F0,50C).' 'Response: 8 hex digits each for count, changes, last ms, period ms; 2 for DLC; 16 for payload; LF. Counters may change during response. Stock filters retained. Field verification pending.' > README.txt
+          python3 -c 'import hashlib,json,os,pathlib; p=pathlib.Path("Minimal_Trip_0.0.7.upg"); pathlib.Path("manifest.json").write_text(json.dumps(dict(schema=1,target="RZ-MZD05-N12",version="0.0.7",channel="test",ci_passed=True,field_verified=False,commit=os.environ["GITHUB_SHA"],name=p.name,size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())))'
       - uses: actions/upload-artifact@v4
         with:
-          name: Minimal-Trip-0.0.6-test
+          name: Minimal-Trip-0.0.7-test
           path: /tmp/mtf-release/
-      - name: Publish verified experimental firmware
-        if: false # IAP recovery candidate: physical qualification required before publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd /tmp/mtf-release
-          python3 - <<'PY'
-          import hashlib,json,os,pathlib
-          p=pathlib.Path("Minimal_Trip_0.0.6.upg")
-          b=p.read_bytes()
-          pathlib.Path("manifest.json").write_text(json.dumps(dict(schema=1,target="RZ-MZD05-N12",version="0.0.6",channel="test",ci_passed=True,field_verified=False,commit=os.environ["GITHUB_SHA"],name=p.name,size=len(b),sha256=hashlib.sha256(b).hexdigest())))
-          PY
-          # Existing versions are immutable: compare the published manifest before release.
-          python3 - <<'PY'
-          import json, subprocess, pathlib, re
-          current=json.loads(pathlib.Path("manifest.json").read_text())
-          def number(v):
-              return int(v.replace(".","")) if re.fullmatch(r"[0-9]\.[0-9]\.[0-9]",v) else -1
-          releases=json.loads(subprocess.check_output(["gh","api","--paginate","--slurp","repos/"+__import__("os").environ["GITHUB_REPOSITORY"]+"/releases?per_page=100"]))
-          highest=0
-          same=False
-          for page in releases:
-              for release in page:
-                  if not release["tag_name"].startswith("firmware-test-"): continue
-                  assets=[a for a in release["assets"] if a["name"]=="manifest.json"]
-                  if not assets: continue
-                  old=json.loads(subprocess.check_output(["gh","api","-H","Accept: application/octet-stream",assets[0]["url"]]))
-                  n=number(old["version"])
-                  highest=max(highest,n)
-                  if n==number(current["version"]):
-                      if old["sha256"]!=current["sha256"]: raise SystemExit("Version already used for different firmware")
-                      same=True
-          if not same and number(current["version"])!=highest+1: raise SystemExit("Increment firmware version by one")
-          pathlib.Path("/tmp/firmware-already-published").write_text(str(same))
-          PY
-          if [ "$(cat /tmp/firmware-already-published)" = True ]; then exit 0; fi
-          gh release create "firmware-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "0.0.6 test" --notes "CI verified; physical test unconfirmed" manifest.json Minimal_Trip_0.0.6.upg Minimal_Trip_0.0.6.upg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: V100-build-evidence

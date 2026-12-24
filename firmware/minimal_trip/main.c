@@ -138,6 +138,8 @@ void v100_main(void)
  /* Nothing is stored outside original RAM; working state is on stock stack. */
  version_state version={0};
  mtf_runtime runtime={0};
+ typedef struct { uint32_t count,changes,last,period; uint8_t len,data[8]; } rx_stat;
+ volatile rx_stat monitor[6]={0};
  can_io can={mmread,mmwrite,(void *)0x40006400u};
  runtime.tx.io=&can;
  REG(0xe000e014u)=0xffffffu;
@@ -150,8 +152,22 @@ void v100_main(void)
   previous=current;
   now+=cycles/36000u;
   cycles%=36000u;
-  /* Drain the accepted stock filter FIFO without forwarding vehicle data. */
-  if(can_ready && (REG(0x4000640cu)&3u)) REG(0x4000640cu)=32u;
+  /* Observe accepted standard data frames without changing stock filters. */
+  if(can_ready) {
+   uint16_t id; uint8_t len,data[8];
+   if(mtf_can_receive(&can,&id,&len,data)) {
+    static const uint16_t ids[]={0x401,0x433,0x501,0x511,0x3f0,0x50c};
+    for(unsigned i=0;i<6;i++) if(id==ids[i]) {
+     volatile rx_stat *s=&monitor[i];
+     bool changed=s->len!=len;
+     for(unsigned j=0;j<8;j++) if(s->data[j]!=data[j]) changed=true;
+     if(s->count) { s->period=now-s->last; if(changed) s->changes++; }
+     s->count++; s->last=now; s->len=len;
+     for(unsigned j=0;j<8;j++) s->data[j]=data[j];
+     break;
+    }
+   }
+  }
   if((int32_t)(now-wd_due)>=0) { wd_due=now+10; watchdog_service(); }
   version_step(&version,now);
   /* At 19200 baud a byte arrives every ~521 us. Do not enter ADC/CAN

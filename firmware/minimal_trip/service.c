@@ -43,7 +43,9 @@ static void mtf_group(mtf_service *s)
 bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
 {
  if(s->count) return false;
+ uint8_t before=s->app.trip.remaining;
  mtf_input(&s->app,raw,marker,now);
+ if(s->dis_phase==2 && !before && s->app.trip.remaining>1) s->due=now;
  if(s->dis_phase==2 && !s->info_stage && s->app.trip.selected==0 && s->app.trip.remaining==1 && !s->app.trip.clock && raw==0x13 && !marker) { s->info_stage=1; s->due=now; }
  return true;
 }
@@ -64,7 +66,9 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
   return;
  }
  if(!s->count) {
+  uint8_t before=s->app.trip.remaining;
   mtf_app_tick(&s->app,now);
+  if(!before && s->app.trip.remaining>1) s->due=now;
   if(s->started && (int32_t)(now-s->due)<0) return;
   s->started=true; s->due=now+mtf_period(&s->app.trip);
   mtf_group(s); s->group_since=now;
@@ -132,6 +136,13 @@ int main(void)
  mtf_service_step(&failed,292,send,&t);
  assert(!failed.count && failed.app.trip.active && !failed.app.trip.remaining && failed.app.trip.release);
  assert(mtf_service_input(&failed,0x16,1,81));
+ mtf_service fast={.dis_phase=2,.started=true,.due=1100};
+ fast.app.trip.active=true; fast.app.trip.last=0;
+ t.n=0; t.ready=true;
+ assert(mtf_service_input(&fast,0x13,1,0));
+ mtf_service_step(&fast,999,send,&t); assert(!t.n);
+ mtf_service_step(&fast,1000,send,&t);
+ assert(t.n==1 && fast.app.trip.remaining==5 && fast.due==1212);
  return 0;
 }
 #endif

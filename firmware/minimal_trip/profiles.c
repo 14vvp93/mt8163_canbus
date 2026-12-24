@@ -36,8 +36,7 @@ void mtf_timeout(trip_state *s,uint32_t now)
 }
 void mtf_label(const trip_state *s,char out[13])
 {
- memcpy(out,"SIMPLESOFT 0",13);
- out[11]=s->active?'1':'0';
+ memcpy(out,s->active?"TripComputer":"            ",13);
 }
 void mtf_payload(const trip_state *s,uint8_t out[8])
 {
@@ -59,7 +58,7 @@ void mtf_sent(trip_state *s)
 int main(void) {
  trip_state s={0}; char label[13]; uint8_t d[8];
  mtf_payload(&s,d); assert(d[4]==0xa0 && d[7]==0);
- mtf_key(&s,MODE_LONG,0); mtf_label(&s,label); assert(!strcmp(label,"SIMPLESOFT 1"));
+ mtf_key(&s,MODE_LONG,0); mtf_label(&s,label); assert(!strcmp(label,"TripComputer"));
  mtf_key(&s,NEXT,1); mtf_payload(&s,d); assert(d[4]==0x28 && d[7]==0x10);
  mtf_sent(&s); mtf_payload(&s,d); assert(d[4]==0x20); mtf_sent(&s);
  mtf_key(&s,NEXT_LONG,2); assert(s.remaining==10);

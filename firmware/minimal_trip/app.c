@@ -48,12 +48,12 @@ int main(void)
 {
  mtf_app a={0}; uint8_t x[8],y[8];
  mtf_lcd(&a,x,y);
- assert(!memcmp(x+1,"SIMPLES",7) && !memcmp(y+1,"OFT 0",5));
+ assert(!memcmp(x+1,"       ",7) && !memcmp(y+1,"     ",5));
  mtf_input(&a,0x11,1,0); mtf_app_tick(&a,699); assert(!a.trip.active);
  mtf_app_tick(&a,700);
  assert(a.trip.active);
  mtf_input(&a,0x11,0,1100); assert(a.trip.active);
- mtf_lcd(&a,x,y); assert(y[5]=='1');
+ mtf_lcd(&a,x,y); assert(!memcmp(x+1,"TripCom",7) && !memcmp(y+1,"puter",5));
  mtf_input(&a,0x13,1,1200); mtf_input(&a,0x13,0,1300);
  assert(a.trip.remaining==1);
  mtf_sent(&a.trip); mtf_sent(&a.trip);

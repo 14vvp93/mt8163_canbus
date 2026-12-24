@@ -7,7 +7,7 @@ typedef struct {
 bool replay_take(replay_tx *p,mtf_runtime *r,uint32_t now)
 {
  if(p->owned || r->tx.pending || r->service.count || r->radio_pending ||
-    r->radio_phase<3 || r->service.dis_phase<2) return false;
+    r->service.dis_phase<2) return false;
  if(!replay_start(&p->schedule,now)) return false;
  p->owned=true;p->releasing=false;
  return true;

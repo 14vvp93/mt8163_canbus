@@ -35,3 +35,6 @@ No runtime head-unit UART, Android application, media forwarding or unrelated te
 
 ## 0.1.2 cleanup candidate
 Single SimpleSoft protocol; seven alternate profiles and MUTE profile switching removed. Radio phase counter removed. Hold threshold centralized. Preserve startup, UART diagnostics, IAP and all accepted CAN timings for isolated regression testing. Field validation pending.
+
+## 0.1.3 cleanup candidate
+Removed passive RX statistics and !D0–!D5 UART commands; retain FIFO drain, version query, IAP, watchdog, ADC sampling and CAN timing. Fixed obsolete radio_phase reference in host-only replay helper that blocked 0.1.2 CI. Replay tests retained. Field validation pending.

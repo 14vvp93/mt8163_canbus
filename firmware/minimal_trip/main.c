@@ -7,24 +7,10 @@
 #define ADC 0x40020800u
 #define UART 0x40013800u
 #ifndef MTF_VERSION
-#define MTF_VERSION "0.0.6"
+#define MTF_VERSION "0.1.3"
 #endif
 /* Polled UART: version query and stock IAP entry. */
-typedef struct { unsigned rx,tx,iap,diag; uint32_t last; } version_state;
-typedef struct { uint32_t count,changes,last,period; uint8_t len,data[8]; } rx_stat;
-/* Fixed-width hex snapshot: count, changes, last, period, DLC, payload. */
-static unsigned diag_char(const volatile rx_stat *s,unsigned pos)
-{
- static const char hex[]="0123456789ABCDEF";
- if(pos==50) return '\n';
- uint32_t v;
- if(pos<32) {
-  switch(pos/8) { case 0:v=s->count;break; case 1:v=s->changes;break; case 2:v=s->last;break; default:v=s->period; }
-  return hex[(v>>(4*(7-pos%8)))&15u];
- }
- if(pos<34) v=s->len; else v=s->data[(pos-34)/2];
- return hex[(v>>(4*(1-pos%2)))&15u];
-}
+typedef struct { unsigned rx,tx,iap; uint32_t last; } version_state;
 /* Pure recognizer, shared by target and host regression. */
 static bool iap_byte(version_state *v,unsigned ch,uint32_t now)
 {
@@ -54,15 +40,11 @@ int main(void)
  assert(!iap_byte(&v,0x46,110));
  assert(!iap_byte(&v,0x8c,111));
  assert(iap_byte(&v,0xee,112));
- rx_stat s={.count=0x12345678,.len=8,.data={0xab}};
- assert(diag_char(&s,0)=='1' && diag_char(&s,7)=='8');
- assert(diag_char(&s,33)=='8' && diag_char(&s,34)=='A' && diag_char(&s,35)=='B');
- assert(diag_char(&s,50)==10);
  return 0;
 }
 #else
 static void stop(void);
-static void version_step(version_state *v,uint32_t now,const volatile rx_stat *monitor)
+static void version_step(version_state *v,uint32_t now)
 {
  static const char query[]="!N12VER?";
  static const char reply[]="!N12VER=" MTF_VERSION "\n";
@@ -70,14 +52,11 @@ static void version_step(version_state *v,uint32_t now,const volatile rx_stat *m
  uint32_t flags=REG(UART);
  if(flags&0x2fu){
   unsigned ch=REG(UART+4)&255u;
-  v->diag=0;
   if(flags&15u) v->rx=v->iap=0;
   else {
    if(iap_byte(v,ch,now)) { STOCK_VOID(0x080036d8u)(); stop(); }
   }
-  if(!(flags&15u) && v->rx==1 && ch=='D') { v->rx=8; v->last=now; }
-  else if(!(flags&15u) && v->rx==8 && ch>='0' && ch<='5') { v->rx=0; if(!v->tx) v->diag=1+51*(ch-'0'); }
-  else if(v->rx<sizeof(query)-1 && !(flags&15u) && ch==(unsigned)query[v->rx]){
+  if(v->rx<sizeof(query)-1 && !(flags&15u) && ch==(unsigned)query[v->rx]){
    v->last=now;
    if(++v->rx==sizeof(query)-1){v->rx=0;if(!v->tx)v->tx=1;}
   }else v->rx=(!(flags&15u) && ch=='!')?1:0;
@@ -85,10 +64,6 @@ static void version_step(version_state *v,uint32_t now,const volatile rx_stat *m
  if(v->tx && (flags&0x80u)){
   REG(UART+4)=(unsigned)reply[v->tx-1];
   if(++v->tx==sizeof(reply))v->tx=0;
- } else if(v->diag && (flags&0x80u)) {
-  unsigned p=v->diag-1;
-  REG(UART+4)=diag_char(&monitor[p/51],p%51);
-  if(p%51==50) v->diag=0; else ++v->diag;
  }
 }
 
@@ -163,7 +138,6 @@ void v100_main(void)
  /* Nothing is stored outside original RAM; working state is on stock stack. */
  version_state version={0};
  mtf_runtime runtime={0};
- volatile rx_stat monitor[6]={0};
  can_io can={mmread,mmwrite,(void *)0x40006400u};
  runtime.tx.io=&can;
  REG(0xe000e014u)=0xffffffu;
@@ -176,24 +150,10 @@ void v100_main(void)
   previous=current;
   now+=cycles/36000u;
   cycles%=36000u;
-  /* Observe accepted standard data frames without changing stock filters. */
-  if(can_ready) {
-   uint16_t id; uint8_t len,data[8];
-   if(mtf_can_receive(&can,&id,&len,data)) {
-    static const uint16_t ids[]={0x401,0x433,0x501,0x511,0x3f0,0x50c};
-    for(unsigned i=0;i<6;i++) if(id==ids[i]) {
-     volatile rx_stat *s=&monitor[i];
-     bool changed=s->len!=len;
-     for(unsigned j=0;j<8;j++) if(s->data[j]!=data[j]) changed=true;
-     if(s->count) { s->period=now-s->last; if(changed) s->changes++; }
-     s->count++; s->last=now; s->len=len;
-     for(unsigned j=0;j<8;j++) s->data[j]=data[j];
-     break;
-    }
-   }
-  }
+  /* Drain stock RX FIFO without decoding or retaining frames. */
+  if(can_ready && (REG(0x4000640cu)&3u)) REG(0x4000640cu)=32u;
   if((int32_t)(now-wd_due)>=0) { wd_due=now+10; watchdog_service(); }
-  version_step(&version,now,monitor);
+  version_step(&version,now);
   /* At 19200 baud a byte arrives every ~521 us. Do not enter ADC/CAN
    * service while an IAP or version request is being received. */
   if(version.iap || version.rx || version.tx) continue;

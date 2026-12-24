@@ -7,7 +7,7 @@
 #define ADC 0x40020800u
 #define UART 0x40013800u
 #ifndef MTF_VERSION
-#define MTF_VERSION "0.1.6"
+#define MTF_VERSION "0.1.7"
 #endif
 /* Polled UART: version query and stock IAP entry. */
 typedef struct { unsigned rx,tx,iap; uint32_t last; } version_state;

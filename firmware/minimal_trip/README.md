@@ -47,3 +47,6 @@ Owner confirmed 0.1.4 without DIS startup fails BC switching. Restore exact 0.1.
 
 ## 0.1.6
 0.1.5 confirmed working on vehicle. Retain DIS and all four CAN IDs. LCD label TripComputer when active, spaces when inactive. No control timing changes.
+
+## 0.1.7
+Portable trip core extracted into firmware/trip. Existing runtime uses same source. No CAN timing or payload changes. Field validation pending.

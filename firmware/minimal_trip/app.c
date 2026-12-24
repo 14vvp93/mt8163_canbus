@@ -1,47 +1,4 @@
-/* Independent application adapter. Board supplies raw ADC key events and CAN TX. */
-#include "profiles.c"
-enum { MTF_HOLD_MS=700 };
-typedef struct {
- trip_state trip;
- uint32_t since;
- uint8_t held;
- bool fired;
-} mtf_app;
-void mtf_input(mtf_app *a,uint8_t raw,uint8_t marker,uint32_t now)
-{
- if(marker>2 || (raw!=0x11 && raw!=0x12 && raw!=0x13)) return;
- if(marker) {
-  if(!a->held) { a->held=raw; a->since=now; a->fired=false; }
-  return;
- }
- if(a->held!=raw) return;
- uint32_t age=now-a->since;
- if(!a->fired && age<5000u) {
-  if(raw==0x11) mtf_key(&a->trip,age>=MTF_HOLD_MS?MODE_LONG:MODE_SHORT,now);
-  if(raw==0x13) mtf_key(&a->trip,age>=MTF_HOLD_MS?NEXT_LONG:NEXT,now);
-  if(raw==0x12) mtf_key(&a->trip,age>=MTF_HOLD_MS?PREV_LONG:PREV_SHORT,now);
- }
- a->held=0;
-}
-void mtf_app_tick(mtf_app *a,uint32_t now)
-{
- if(a->held && !a->fired) {
-  uint32_t age=now-a->since;
-  if(age>=5000u) a->fired=true;
-  else if(age>=MTF_HOLD_MS) {
-   mtf_key(&a->trip,a->held==0x11?MODE_LONG:a->held==0x13?NEXT_LONG:PREV_LONG,now); a->fired=true;
-  }
- }
- mtf_timeout(&a->trip,now);
-}
-/* Existing C0/87 layout: seven characters followed by five and two zeros. */
-void mtf_lcd(const mtf_app *a,uint8_t first[8],uint8_t second[8])
-{
- char label[13]; mtf_label(&a->trip,label);
- first[0]=0xc0; second[0]=0x87;
- memcpy(first+1,label,7); memcpy(second+1,label+7,5);
- second[6]=second[7]=0;
-}
+#include "../trip/trip.c"
 #ifdef MTF_APP_TEST
 #include <assert.h>
 int main(void)

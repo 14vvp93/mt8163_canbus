@@ -10,7 +10,6 @@ typedef struct {
  mtf_key_event events[2];
  unsigned head,count;
  uint32_t sample_due,now,radio_due;
- uint8_t radio_phase;
  bool radio_pending;
 } mtf_runtime;
 typedef bool (*mtf_adc_read)(void *,uint16_t *);
@@ -41,7 +40,6 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
   static const uint8_t radio[3]={0x11,2,0};
   bool ok=runtime_tx(r,0x50c,radio,3);
   r->radio_pending=r->tx.pending;
-  if(ok && r->radio_phase<3) ++r->radio_phase;
   if(!r->radio_pending) r->radio_due=now+(ok?620u:20u);
   return;
  }
@@ -88,7 +86,7 @@ int main(void)
  m.status=0;
  mtf_runtime_step(&blocked,0,test_adc,&samples);
  mtf_runtime_step(&blocked,10,test_adc,&samples);
- assert(samples==2 && blocked.radio_phase==0);
+ assert(samples==2);
  m.status=1u<<26;
  static const uint32_t expected[]={0x0211,0x0211,0x0211};
  for(unsigned i=0;i<3;i++){
@@ -98,7 +96,7 @@ int main(void)
   assert(r.radio_pending && m.id==0x50c && m.len==3 && m.data==expected[i]);
   m.status=3;
   mtf_runtime_step(&r,now+1,0,0);
-  assert(r.radio_phase==i+1 && !r.radio_pending);
+  assert(!r.radio_pending);
  }
  m.sent=0; m.status=1u<<26;
  mtf_runtime_step(&r,1244,0,0);

@@ -32,3 +32,6 @@ Only OEM trip display control on MS-CAN 125 kbit/s. No Android telemetry, UART p
 
 ## Autonomous application scope
 No runtime head-unit UART, Android application, media forwarding or unrelated telemetry. Preserve stock bootloader for updates only. MODE long enters, short exits; NEXT short advances, long resets; PREV long invokes CLOCK regardless of MODE; MUTE held 2 s cycles eight profiles. LCD label is 12 characters including 0/1 state. Selector 4 ADC bins are reused from N12_ADC_KEY_STATE.md; sample every 10 ms with 50 ms debounce. ADC and board integration are implemented; see field baseline above. All testing through GitHub Actions.
+
+## 0.1.2 cleanup candidate
+Single SimpleSoft protocol; seven alternate profiles and MUTE profile switching removed. Radio phase counter removed. Hold threshold centralized. Preserve startup, UART diagnostics, IAP and all accepted CAN timings for isolated regression testing. Field validation pending.

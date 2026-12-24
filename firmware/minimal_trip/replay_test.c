@@ -13,7 +13,7 @@ int main(void)
  replay_frame f={.id=0x28f,.len=8,.data={0x80,0,0,0,0x20,0,0,0}};
  assert(replay_add(&p.schedule,&f));
  assert(!replay_command(&p,&r,&w,0));
- r.radio_phase=3;r.service.dis_phase=2;
+ r.service.dis_phase=2;
  assert(replay_command(&p,&r,&w,0));
  assert(p.owned && p.schedule.running);
  w.op=RW_CLEAR;w.len=0;

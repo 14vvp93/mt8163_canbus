@@ -18,26 +18,10 @@ static void mtf_group(mtf_service *s)
 {
  uint8_t a[8],b[8],c[8];
  mtf_lcd(&s->app,a,b); mtf_payload(&s->app.trip,c);
- unsigned p=s->app.trip.selected;
- /* C0/85 overlap variants need the last seven characters. */
- if(p==1 || p==4) {
-  char label[13]; mtf_label(&s->app.trip,label);
-  b[0]=0x85; memcpy(b+1,label+5,7);
- }
- bool text_first=p==1 || p==2;
- s->ids[0]=text_first?0x290:0x28f;
- s->ids[1]=text_first?0x291:0x290;
- s->ids[2]=text_first?0x28f:0x291;
- memcpy(s->data[0],text_first?a:c,8);
- memcpy(s->data[1],text_first?b:a,8);
- memcpy(s->data[2],text_first?c:b,8);
- s->count=3;
- if(p==0 || p==6 || p==7) {
-  s->ids[3]=0x292;
-  memset(s->data[3],0,8); s->data[3][4]=0x20;
-  s->count=4;
- }
- s->index=0;
+ s->ids[0]=0x28f; s->ids[1]=0x290; s->ids[2]=0x291; s->ids[3]=0x292;
+ memcpy(s->data[0],c,8); memcpy(s->data[1],a,8); memcpy(s->data[2],b,8);
+ memset(s->data[3],0,8); s->data[3][4]=0x20;
+ s->count=4; s->index=0;
 }
 /* Events must be delivered only between groups to preserve pulse accounting. */
 bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
@@ -46,7 +30,7 @@ bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
  uint8_t before=s->app.trip.remaining;
  mtf_input(&s->app,raw,marker,now);
  if(s->dis_phase==2 && !before && s->app.trip.remaining>1) s->due=now;
- if(s->dis_phase==2 && !s->info_stage && s->app.trip.selected==0 && s->app.trip.remaining==1 && !s->app.trip.clock && raw==0x13 && !marker) { s->info_stage=1; s->due=now; }
+ if(s->dis_phase==2 && !s->info_stage && s->app.trip.remaining==1 && !s->app.trip.clock && raw==0x13 && !marker) { s->info_stage=1; s->due=now; }
  return true;
 }
 void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
@@ -70,7 +54,7 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
   mtf_app_tick(&s->app,now);
   if(!before && s->app.trip.remaining>1) s->due=now;
   if(s->started && (int32_t)(now-s->due)<0) return;
-  s->started=true; s->due=now+mtf_period(&s->app.trip);
+  s->started=true; s->due=now+MTF_PERIOD;
   mtf_group(s); s->group_since=now;
  }
  if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) {

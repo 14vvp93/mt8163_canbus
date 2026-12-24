@@ -38,9 +38,8 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
  /* Own the mailbox until radio TX completes; never interleave LCD groups. */
  if(r->radio_pending || (!r->tx.pending && !r->service.count &&
     (int32_t)(now-r->radio_due)>=0)) {
-  static const uint8_t radio[3][3]={{0x0c,1,0},{1,2,0},{0x11,2,0}};
-  unsigned p=r->radio_phase<3?r->radio_phase:2;
-  bool ok=runtime_tx(r,0x50c,radio[p],3);
+  static const uint8_t radio[3]={0x11,2,0};
+  bool ok=runtime_tx(r,0x50c,radio,3);
   r->radio_pending=r->tx.pending;
   if(ok && r->radio_phase<3) ++r->radio_phase;
   if(!r->radio_pending) r->radio_due=now+(ok?620u:20u);
@@ -91,7 +90,7 @@ int main(void)
  mtf_runtime_step(&blocked,10,test_adc,&samples);
  assert(samples==2 && blocked.radio_phase==0);
  m.status=1u<<26;
- static const uint32_t expected[]={0x010c,0x0201,0x0211};
+ static const uint32_t expected[]={0x0211,0x0211,0x0211};
  for(unsigned i=0;i<3;i++){
   uint32_t now=i*621u;
   m.status=1u<<26;

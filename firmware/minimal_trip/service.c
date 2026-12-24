@@ -11,6 +11,7 @@ typedef struct {
  bool started;
  uint8_t dis_phase;
  bool dis_attempted;
+ uint8_t info_stage;
  uint32_t dis_since;
 } mtf_service;
 static void mtf_group(mtf_service *s)
@@ -42,7 +43,9 @@ static void mtf_group(mtf_service *s)
 bool mtf_service_input(mtf_service *s,uint8_t raw,uint8_t marker,uint32_t now)
 {
  if(s->count) return false;
- mtf_input(&s->app,raw,marker,now); return true;
+ mtf_input(&s->app,raw,marker,now);
+ if(s->dis_phase==2 && !s->info_stage && s->app.trip.selected==0 && s->app.trip.remaining==1 && !s->app.trip.clock && raw==0x13 && !marker) { s->info_stage=1; s->due=now; }
+ return true;
 }
 void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
 {
@@ -68,7 +71,7 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
  }
  if(!tx(ctx,s->ids[s->index],s->data[s->index],8)) {
   if((uint32_t)(now-s->group_since)>=80u) {
-   s->count=0;
+   s->count=0; s->info_stage=0;
    /* Lost group: never credit an unconfirmed command or cancel menu.
     * End any outstanding pulse and retry neutral release before switching. */
    if(s->app.trip.remaining) {
@@ -79,7 +82,10 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
   return;
  }
  if(++s->index==s->count) {
-  s->count=0; mtf_sent(&s->app.trip);
+  s->count=0;
+  if(s->info_stage==1 && s->app.trip.remaining) { s->info_stage=2; s->due=now+70u; return; }
+  if(s->info_stage==2) { s->info_stage=0; s->due=now+30u; }
+  mtf_sent(&s->app.trip);
  }
 }
 #ifdef MTF_SERVICE_TEST

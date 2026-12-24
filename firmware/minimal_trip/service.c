@@ -140,9 +140,9 @@ int main(void)
  fast.app.trip.active=true; fast.app.trip.last=0;
  t.n=0; t.ready=true;
  assert(mtf_service_input(&fast,0x13,1,0));
- mtf_service_step(&fast,999,send,&t); assert(!t.n);
- mtf_service_step(&fast,1000,send,&t);
- assert(t.n==1 && fast.app.trip.remaining==5 && fast.due==1212);
+ mtf_service_step(&fast,699,send,&t); assert(!t.n);
+ mtf_service_step(&fast,700,send,&t);
+ assert(t.n==1 && fast.app.trip.remaining==10 && fast.due==912);
  return 0;
 }
 #endif

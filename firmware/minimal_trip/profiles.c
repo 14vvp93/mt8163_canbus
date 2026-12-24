@@ -37,14 +37,14 @@ void mtf_key(trip_state *s,key k,uint32_t now)
  if(s->change || s->release || s->remaining) return;
  if(k==PREV_SHORT || k==PREV_LONG) {
   s->clock=true;
-  s->remaining=k==PREV_SHORT?1:(uint8_t)((1000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
+  s->remaining=k==PREV_SHORT?1:(uint8_t)((2000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
   s->last=now; return;
  }
  if(k==MODE_LONG) s->active=true;
  if(!s->active) return;
  s->last=now;
  if(k==NEXT) s->remaining=1;
- if(k==NEXT_LONG) s->remaining=(uint8_t)((1000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
+ if(k==NEXT_LONG) s->remaining=(uint8_t)((2000u+profiles[s->selected].period-1u)/profiles[s->selected].period);
 }
 void mtf_timeout(trip_state *s,uint32_t now)
 {
@@ -99,7 +99,7 @@ int main(void)
  }
  assert(s.selected==0);
  mtf_key(&s,MODE_LONG,0); mtf_key(&s,NEXT_LONG,1);
- assert(s.remaining==5);
+ assert(s.remaining==10);
  mtf_key(&s,MUTE_LONG,2);
  assert(s.release && s.selected==0);
  mtf_payload(&s,d); assert(d[4]==0x20);
@@ -111,8 +111,8 @@ int main(void)
  mtf_sent(&s); mtf_payload(&s,d); assert(d[4]==0xa0);
  mtf_sent(&s); assert(!s.clock);
  mtf_key(&s,PREV_LONG,10300);
- assert(s.clock && s.remaining==4);
- for(unsigned i=0;i<4;i++) { mtf_payload(&s,d); assert(d[4]==0x30 && d[7]==8); mtf_sent(&s); }
+ assert(s.clock && s.remaining==8);
+ for(unsigned i=0;i<8;i++) { mtf_payload(&s,d); assert(d[4]==0x30 && d[7]==8); mtf_sent(&s); }
  assert(s.release); mtf_sent(&s); assert(!s.clock);
  return 0;
 }

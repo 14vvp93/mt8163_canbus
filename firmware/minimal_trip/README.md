@@ -50,3 +50,6 @@ Owner confirmed 0.1.4 without DIS startup fails BC switching. Restore exact 0.1.
 
 ## 0.1.7
 Portable trip core extracted into firmware/trip. Existing runtime uses same source. No CAN timing or payload changes. Field validation pending.
+
+## 0.1.8
+MODE hold 1500 ms; NEXT/PREV remain 700 ms. CAN timings unchanged.

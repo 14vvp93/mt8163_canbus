@@ -9,7 +9,7 @@ typedef struct {
  bool active, release, clock;
  uint32_t last;
 } trip_state;
-enum { MTF_HOLD_MS=700 };
+enum { MTF_HOLD_MS=700, MTF_MODE_HOLD_MS=1500 };
 typedef struct {
  trip_state trip;
  uint32_t since;

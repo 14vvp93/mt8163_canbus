@@ -62,7 +62,7 @@ void mtf_input(mtf_app *a,uint8_t raw,uint8_t marker,uint32_t now)
  if(a->held!=raw) return;
  uint32_t age=now-a->since;
  if(!a->fired && age<5000u) {
-  if(raw==0x11) mtf_key(&a->trip,age>=MTF_HOLD_MS?MODE_LONG:MODE_SHORT,now);
+  if(raw==0x11) mtf_key(&a->trip,age>=MTF_MODE_HOLD_MS?MODE_LONG:MODE_SHORT,now);
   if(raw==0x13) mtf_key(&a->trip,age>=MTF_HOLD_MS?NEXT_LONG:NEXT,now);
   if(raw==0x12) mtf_key(&a->trip,age>=MTF_HOLD_MS?PREV_LONG:PREV_SHORT,now);
  }
@@ -73,7 +73,7 @@ void mtf_app_tick(mtf_app *a,uint32_t now)
  if(a->held && !a->fired) {
   uint32_t age=now-a->since;
   if(age>=5000u) a->fired=true;
-  else if(age>=MTF_HOLD_MS) {
+  else if(age>=(a->held==0x11?MTF_MODE_HOLD_MS:MTF_HOLD_MS)) {
    mtf_key(&a->trip,a->held==0x11?MODE_LONG:a->held==0x13?NEXT_LONG:PREV_LONG,now); a->fired=true;
   }
  }

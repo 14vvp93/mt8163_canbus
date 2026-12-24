@@ -10,6 +10,8 @@ typedef struct {
  uint8_t data[4][8];
  bool started;
  uint8_t dis_phase;
+ bool dis_attempted;
+ uint32_t dis_since;
 } mtf_service;
 static void mtf_group(mtf_service *s)
 {
@@ -48,9 +50,14 @@ void mtf_service_step(mtf_service *s,uint32_t now,mtf_tx tx,void *ctx)
  /* Cold-start experiment: two acknowledged neutral frames before LCD traffic. */
  if(s->dis_phase<2) {
   if(s->dis_phase && (int32_t)(now-s->due)<0) return;
+  if(!s->dis_attempted) { s->dis_attempted=true; s->dis_since=now; }
   uint8_t d[8]={0x80,0,0,0,0x20,0,0,0};
   if(s->dis_phase) d[4]=0xa0;
-  if(tx(ctx,0x28f,d,8)) { s->dis_phase++; s->due=now+212u; s->started=true; }
+  if(tx(ctx,0x28f,d,8)) { s->dis_phase++; s->due=now+212u; s->started=true; s->dis_attempted=false; }
+  else if((uint32_t)(now-s->dis_since)>=80u) {
+   /* Experimental startup must not block normal LCD service. */
+   s->dis_phase=2; s->due=now+212u; s->started=true;
+  }
   return;
  }
  if(!s->count) {
@@ -93,6 +100,14 @@ int main(void)
  mtf_service_step(&startup,211,send,&t); assert(t.n==1);
  mtf_service_step(&startup,212,send,&t); assert(startup.dis_phase==2 && t.n==2);
  t.n=0; t.ready=false;
+ mtf_service unavailable={0};
+ mtf_service_step(&unavailable,0,send,&t);
+ mtf_service_step(&unavailable,79,send,&t);
+ assert(unavailable.dis_phase==0);
+ mtf_service_step(&unavailable,80,send,&t);
+ assert(unavailable.dis_phase==2 && !unavailable.count);
+ mtf_service_step(&unavailable,292,send,&t);
+ assert(unavailable.count==4);
  mtf_service s={.dis_phase=2};
  mtf_service_step(&s,0,send,&t);
  assert(s.count==4 && s.index==0);

@@ -38,3 +38,6 @@ Single SimpleSoft protocol; seven alternate profiles and MUTE profile switching 
 
 ## 0.1.3 cleanup candidate
 Removed passive RX statistics and !D0–!D5 UART commands; retain FIFO drain, version query, IAP, watchdog, ADC sampling and CAN timing. Fixed obsolete radio_phase reference in host-only replay helper that blocked 0.1.2 CI. Replay tests retained. Field validation pending.
+
+## 0.1.4 DIS startup experiment
+0.1.3 confirmed working on vehicle by owner, including independent stock climate display. Remove only experimental DIS startup pair and associated state; retain normal CAN group, radio, timings and safeguards. 0.1.4 field validation pending.

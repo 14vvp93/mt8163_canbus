@@ -1,5 +1,9 @@
 # Mazda 3 BK — CAN Bus & Trip Computer
 
+## Latest field baseline and experiment
+0.1.3 confirmed working by owner; both CI workflows passed. Stock climate display works without CAN adapter. 0.1.4 removes only experimental DIS startup pair; normal 28F/290/291/292 and 50C traffic retained. Field validation pending.
+
+
 **Engineering reference | 22 December 2026 | Consolidated research edition**
 
 Target: Mazda 3 BK 2007, ZJ-VE 1.4 MTX, automatic climate control, MT8163 Android 9, Raise RZ-MZD05.

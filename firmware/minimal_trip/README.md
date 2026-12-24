@@ -2,7 +2,22 @@
 
 Independent experimental application for RZ-MZD05 / N32G432CB, not a patch of the Raise application. Preserve the original bootloader and existing recovery images. Primary evidence: [master report](../../docs/CANBUS_MASTER_REPORT_EN.md).
 
-## Scope
+## Validated field baseline — 0.1.1 (24 December 2026)
+
+Target: Mazda 3 BK 2007, Raise RZ-MZD05, SIMPLESOFT profile. Owner accepted 0.1.1 after vehicle testing; retain this baseline. Firmware commit `9d152b06f5fad53af3accaa6dce36a7e5172c5f9`. CI: [Minimal Trip #98](https://github.com/14vvp93/mt8163_canbus/actions/runs/51581941842), [Offline regression #510](https://github.com/14vvp93/mt8163_canbus/actions/runs/51581941851), both successful. [UPG artifact](https://github.com/14vvp93/mt8163_canbus/actions/runs/51581941842#artifacts).
+
+| Version | Result |
+|---|---|
+| 0.0.8 | INFO page change and reset work; long actions delayed until release. |
+| 0.0.9 | Long NEXT/PREV trigger during hold; owner reports excessive response time. |
+| 0.1.0 | 1000 ms CAN pulse fails: NEXT changes page instead of reset; CLOCK entry fails. |
+| 0.1.1 | Restored 2000 ms CAN pulse, 700 ms physical hold threshold and immediate scheduling; owner accepted. |
+
+MODE long enters, MODE short exits; NEXT short advances, NEXT long resets; PREV long enters CLOCK, PREV short steps. Long actions fire once during hold; release does not repeat. MUTE retains 2000 ms profile selection threshold. SIMPLESOFT nominal group period 212 ms; long pulse uses ten successful groups then release. Short INFO uses two active groups with 70 ms repeat and 30 ms release scheduling after group completion. Active INFO payload 8000000028000010; neutral active-menu payload 8000000020000000; CLOCK active payload 8000000030000008. Group order 28F/290/291/292; 292 payload 0000000020000000; radio 50C 110200 nominal 620 ms. These are implementation settings, not a newly measured 0.1.1 wire trace. Do not shorten long CAN pulses without new evidence. Preserve the working protocol and stock IAP path. Eight profiles remain; only SIMPLESOFT is the accepted baseline.
+
+Evidence boundary: owner acceptance is not a separately logged test of every clock subfunction or repeat flashing. No new physical capture or APK update in this checkpoint. Artifact manifest remains test-channel metadata. Historical failures below are retained as research history, not current status.
+
+## Original scope (historical)
 Only OEM trip display control on MS-CAN 125 kbit/s. No Android telemetry, UART protocol, climate, doors, branding or unrelated handlers. Do not initialize SPI or unknown GPIO unless evidence establishes necessity. No flashable release until startup, vector/linker layout, update packaging and recovery boundaries are checked.
 
 ## Experiment order
@@ -10,10 +25,10 @@ Only OEM trip display control on MS-CAN 125 kbit/s. No Android telemetry, UART p
 2. Compare SimpleSoft wake-to-first-successful INFO with Raise captures, including 0x401/0x400 feedback and sender attribution. Do not assume 0x401 is a command or D4 bit7 is DIS enable.
 3. Implement one bounded CAN TX owner and evidence-backed minimal display sequence; test offline before vehicle use. Matching four 0x28F payloads, isolated 0x50C and grouped 0x292 already failed in previous trials; isolation of the application is the new variable.
 4. Verify on stationary vehicle: baseline LCD, CLOCK positive control, INFO page change, reset only after INFO succeeds. Capture CAN and compare feedback. Stop TX on faults; no unrelated CAN IDs.
-5. Add steering input only after verifying its physical source; intended long MODE enter, NEXT advance, long PREV reset, short MODE exit, 10 s timeout. No assumption that UART is required.
+5. Add steering input only after verifying its physical source; intended long MODE enter, NEXT advance, long NEXT reset, short MODE exit, 10 s timeout. No assumption that UART is required.
 
 ## Status
-Specification only. No compiled or flashable firmware yet. Physical recovery remains unverified. Work through GitHub Actions; keep prior firmware untouched.
+0.1.1 is the accepted field baseline. Use GitHub Actions artifacts only; preserve earlier firmware and recovery images.
 
 ## Autonomous application scope
-No runtime head-unit UART, Android application, media forwarding or unrelated telemetry. Preserve stock bootloader for updates only. MODE long enters, short exits; NEXT short advances, long resets; PREV long invokes CLOCK regardless of MODE; MUTE held 2 s cycles eight profiles. LCD label is 12 characters including 0/1 state. Selector 4 ADC bins are reused from N12_ADC_KEY_STATE.md; sample every 10 ms with 50 ms debounce. Physical ADC setup and board integration remain pending. All testing through GitHub Actions.
+No runtime head-unit UART, Android application, media forwarding or unrelated telemetry. Preserve stock bootloader for updates only. MODE long enters, short exits; NEXT short advances, long resets; PREV long invokes CLOCK regardless of MODE; MUTE held 2 s cycles eight profiles. LCD label is 12 characters including 0/1 state. Selector 4 ADC bins are reused from N12_ADC_KEY_STATE.md; sample every 10 ms with 50 ms debounce. ADC and board integration are implemented; see field baseline above. All testing through GitHub Actions.

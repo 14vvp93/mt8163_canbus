@@ -4,7 +4,22 @@
 
 Target: Mazda 3 BK 2007, ZJ-VE 1.4 MTX, automatic climate control, MT8163 Android 9, Raise RZ-MZD05.
 
-## Executive summary
+## Validated field baseline — 0.1.1 (24 December 2026)
+
+Target: Mazda 3 BK 2007, Raise RZ-MZD05, SIMPLESOFT profile. Owner accepted 0.1.1 after vehicle testing; retain this baseline. Firmware commit `9d152b06f5fad53af3accaa6dce36a7e5172c5f9`. CI: [Minimal Trip #98](https://github.com/14vvp93/mt8163_canbus/actions/runs/51581941842), [Offline regression #510](https://github.com/14vvp93/mt8163_canbus/actions/runs/51581941851), both successful. [UPG artifact](https://github.com/14vvp93/mt8163_canbus/actions/runs/51581941842#artifacts).
+
+| Version | Result |
+|---|---|
+| 0.0.8 | INFO page change and reset work; long actions delayed until release. |
+| 0.0.9 | Long NEXT/PREV trigger during hold; owner reports excessive response time. |
+| 0.1.0 | 1000 ms CAN pulse fails: NEXT changes page instead of reset; CLOCK entry fails. |
+| 0.1.1 | Restored 2000 ms CAN pulse, 700 ms physical hold threshold and immediate scheduling; owner accepted. |
+
+MODE long enters, MODE short exits; NEXT short advances, NEXT long resets; PREV long enters CLOCK, PREV short steps. Long actions fire once during hold; release does not repeat. MUTE retains 2000 ms profile selection threshold. SIMPLESOFT nominal group period 212 ms; long pulse uses ten successful groups then release. Short INFO uses two active groups with 70 ms repeat and 30 ms release scheduling after group completion. Active INFO payload 8000000028000010; neutral active-menu payload 8000000020000000; CLOCK active payload 8000000030000008. Group order 28F/290/291/292; 292 payload 0000000020000000; radio 50C 110200 nominal 620 ms. These are implementation settings, not a newly measured 0.1.1 wire trace. Do not shorten long CAN pulses without new evidence. Preserve the working protocol and stock IAP path. Eight profiles remain; only SIMPLESOFT is the accepted baseline.
+
+Evidence boundary: owner acceptance is not a separately logged test of every clock subfunction or repeat flashing. No new physical capture or APK update in this checkpoint. Artifact manifest remains test-channel metadata. Historical failures below are retained as research history, not current status.
+
+## Executive summary (historical, superseded by field baseline above)
 
 SimpleSoft switches the OEM trip computer on the target vehicle. Raise does not yet reproduce that behavior, despite matching four observed 0x28F payloads. CLOCK works. Grouping 0x292 and adding periodic 0x50C did not resolve the tested failure. No independent DIS ON command has been established. Preserve the V0113 baseline and separate OEM display control from passive Android telemetry.
 

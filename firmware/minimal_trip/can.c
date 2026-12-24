@@ -84,6 +84,11 @@ bool mtf_can_send(can_tx *t,uint16_t id,const uint8_t *d,uint8_t n,uint32_t now)
    t->pending=t->aborting=false;
    return ok;
   }
+  /* A free mailbox cannot still own the aborted request. */
+  if(t->aborting && (status&(1u<<26))) {
+   t->pending=t->aborting=false;
+   return false;
+  }
   if(!t->aborting && (uint32_t)(now-t->since)>=20u) {
    io->write(io->ctx,8,0x80u); t->aborting=true;
   }
@@ -141,6 +146,16 @@ int main(void){
     m.r[2]=3;
     assert(!mtf_can_send(&t,0x290,d,8,90));
     assert(!t.pending);
+    m.r[2]=1u<<26;
+    assert(!mtf_can_send(&t,0x28f,d,8,100));
+    m.r[2]=0;
+    assert(!mtf_can_send(&t,0x28f,d,8,120));
+    assert(t.aborting);
+    m.r[2]=1u<<26;
+    assert(!mtf_can_send(&t,0x28f,d,8,121));
+    assert(!t.pending && !t.aborting);
+    assert(!mtf_can_send(&t,0x28f,d,8,122));
+    assert(t.pending);
     return 0;
 }
 #endif

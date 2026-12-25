@@ -7,7 +7,7 @@
 #define ADC 0x40020800u
 #define UART 0x40013800u
 #ifndef MTF_VERSION
-#define MTF_VERSION "0.1.8"
+#define MTF_VERSION "0.1.9"
 #endif
 /* Polled UART: version query and stock IAP entry. */
 typedef struct { unsigned rx,tx,iap; uint32_t last; } version_state;
@@ -44,7 +44,7 @@ int main(void)
 }
 #else
 static void stop(void);
-static void version_step(version_state *v,uint32_t now)
+static void version_step(version_state *v,mtf_swc *s,uint32_t now)
 {
  static const char query[]="!N12VER?";
  static const char reply[]="!N12VER=" MTF_VERSION "\n";
@@ -61,7 +61,9 @@ static void version_step(version_state *v,uint32_t now)
    if(++v->rx==sizeof(query)-1){v->rx=0;if(!v->tx)v->tx=1;}
   }else v->rx=(!(flags&15u) && ch=='!')?1:0;
  }
- if(v->tx && (flags&0x80u)){
+ if((flags&0x80u) && s->count && (s->pos || (!v->tx && !v->rx && !v->iap))) {
+  REG(UART+4)=swc_byte(s);
+ } else if(v->tx && (flags&0x80u)){
   REG(UART+4)=(unsigned)reply[v->tx-1];
   if(++v->tx==sizeof(reply))v->tx=0;
  }
@@ -153,7 +155,7 @@ void v100_main(void)
   /* Drain stock RX FIFO without decoding or retaining frames. */
   if(can_ready && (REG(0x4000640cu)&3u)) REG(0x4000640cu)=32u;
   if((int32_t)(now-wd_due)>=0) { wd_due=now+10; watchdog_service(); }
-  version_step(&version,now);
+  version_step(&version,&runtime.swc,now);
   /* At 19200 baud a byte arrives every ~521 us. Do not enter ADC/CAN
    * service while an IAP or version request is being received. */
   if(version.iap || version.rx || version.tx) continue;

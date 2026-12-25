@@ -3,7 +3,22 @@
 #include "service.c"
 #include "keys.c"
 #include "can.c"
+/* Raise old profile, FD 04 12 key sum. */
+typedef struct { uint8_t q[8],head,count,pos,held; bool trip; uint32_t since; } mtf_swc;
+static bool swc_push(mtf_swc *s,uint8_t key)
+{
+ if(s->count==8) return false;
+ s->q[(s->head+s->count)%8]=key; ++s->count; return true;
+}
+static inline uint8_t swc_byte(mtf_swc *s)
+{
+ uint8_t k=s->q[s->head], frame[]={0xfd,4,0x12,k,(uint8_t)(0x16+k)};
+ uint8_t v=frame[s->pos++];
+ if(s->pos==5){s->pos=0;s->head=(s->head+1)%8;--s->count;}
+ return v;
+}
 typedef struct {
+ mtf_swc swc;
  mtf_service service;
  mtf_keys keys;
  can_tx tx;
@@ -29,6 +44,8 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
    r->count=mtf_keys_sample(&r->keys,value,now,r->events);
   } else {
    /* Invalid read is not a release gesture; discard stale held input. */
+   if(r->swc.held && !r->swc.trip && r->swc.held>=0x13) (void)swc_push(&r->swc,0);
+   r->swc.held=0;
    r->keys=(mtf_keys){0};
    r->service.app.held=0;
    r->service.app.fired=false;
@@ -45,7 +62,20 @@ void mtf_runtime_step(mtf_runtime *r,uint32_t now,mtf_adc_read adc,void *ctx)
  }
  while(r->count) {
   mtf_key_event *e=&r->events[r->head];
-  if(!mtf_service_input(&r->service,e->raw,e->marker,e->time)) break;
+  mtf_swc *s=&r->swc;
+  if(s->count>5) break;
+  if(e->marker && !s->held) {
+   s->held=e->raw; s->since=e->time;
+   s->trip=e->raw<=0x13 && r->service.app.trip.active;
+   if(!s->trip && e->raw>=0x13) swc_push(s,e->raw);
+  }
+  if(s->trip || e->raw==0x11 || e->raw==0x12) {
+   if(!e->marker && !s->trip && e->time-s->since<(e->raw==0x11?1500u:700u)) {
+    swc_push(s,e->raw); swc_push(s,0);
+    r->service.app.held=0;
+   } else if(!mtf_service_input(&r->service,e->raw,e->marker,e->time)) break;
+  } else if(!e->marker && s->held) swc_push(s,0);
+  if(!e->marker) s->held=0;
   ++r->head; --r->count;
  }
  mtf_service_step(&r->service,now,runtime_tx,r);
